@@ -145,6 +145,85 @@ public object StatusNormalizer {
         return legacyStatusMap[lower] ?: "SUBMITTED"
     }
 
+  /** Neutral wire status for unmapped/unspecified records. */
+  public const val UNSPECIFIED_STATUS: String = "TRACKER_STATUS_UNSPECIFIED"
+
+  /** Canonical lifecycle states prior to formal submission where generated application documents remain mutable. */
+  public val preSubmissionStatuses: Set<String> =
+    setOf(
+      UNSPECIFIED_STATUS,
+      "RANKED",
+      "DRAFTING",
+      "DRAFTED",
+    )
+
+  /**
+   * Canonical lifecycle states at or beyond `SUBMITTED` where the HR-visible submission packet
+   * is strictly immutable.
+   */
+  public val submissionLockedStatuses: Set<String> =
+    setOf(
+      "SUBMITTED",
+      "RECRUITER_SCREENED",
+      "INTERVIEWING",
+      "NEGOTIATING_PRE_OFFER",
+      "OFFER",
+      "NEGOTIATING_POST_OFFER",
+      "HIRED",
+      "REJECTED",
+      "NO_RESPONSE",
+      "OFFER_DECLINED",
+      "APPLICATION_WITHDRAWN",
+    )
+
+  /**
+   * Returns `true` when [status] indicates the application has entered `SUBMITTED` or a subsequent
+   * post-submission state, locking its HR-visible artifacts against mutation.
+   *
+   * Handles null/blank inputs explicitly before calling [normalizeStatus].
+   *
+   * @param status Raw or canonical application status string.
+   * @return `true` if submitted/locked; `false` otherwise.
+   */
+  public fun isSubmissionLocked(status: String?): Boolean {
+    if (status.isNullOrBlank()) return false
+    val trimmed = status.trim()
+    if (trimmed.equals(UNSPECIFIED_STATUS, ignoreCase = true)) return false
+    return normalizeStatus(trimmed) in submissionLockedStatuses
+  }
+
+  /**
+   * Returns `true` when [status] represents a pre-submission state prior to formal filing.
+   *
+   * Handles `UNSPECIFIED_STATUS` explicitly before [normalizeStatus] so unknown values do not falsely count.
+   *
+   * @param status Raw or canonical application status string.
+   * @return `true` if null, blank, or a pre-submission status.
+   */
+  public fun isPreSubmissionStatus(status: String?): Boolean {
+    if (status.isNullOrBlank()) return true
+    val trimmed = status.trim()
+    if (trimmed.equals(UNSPECIFIED_STATUS, ignoreCase = true)) return true
+    return normalizeStatus(trimmed) in preSubmissionStatuses
+  }
+
+  /**
+   * Validates whether transitioning from [fromStatus] to [toStatus] preserves post-submission immutability.
+   *
+   * @param fromStatus Current stored status of the application.
+   * @param toStatus Proposed target status.
+   * @return `true` if permitted; `false` if regressing from submission-locked to pre-submission.
+   */
+  public fun canTransitionStatus(
+    fromStatus: String?,
+    toStatus: String,
+  ): Boolean {
+    if (isSubmissionLocked(fromStatus) && isPreSubmissionStatus(toStatus)) {
+      return false
+    }
+    return true
+  }
+
     private const val DEFAULT_STATUS_RANK: Int = 99
 
     /**

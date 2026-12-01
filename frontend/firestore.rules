@@ -198,6 +198,83 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
+    // Post-submission immutability (HR-isomorphism) helpers:
+    // Statuses where the application has been submitted or reached a post-submission outcome.
+    function isSubmissionLockedStatus(status) {
+      return status is string && status in [
+        'SUBMITTED',
+        'RECRUITER_SCREENED',
+        'INTERVIEWING',
+        'NEGOTIATING_PRE_OFFER',
+        'OFFER',
+        'NEGOTIATING_POST_OFFER',
+        'HIRED',
+        'REJECTED',
+        'NO_RESPONSE',
+        'OFFER_DECLINED',
+        'APPLICATION_WITHDRAWN',
+        'applied',
+        'status:applied',
+        'interview',
+        'status:interview',
+        'offer',
+        'status:offer',
+        'hired',
+        'status:hired',
+        'rejected',
+        'status:rejected',
+        'no_response',
+        'no-response',
+        'status:no-response',
+        'offer_declined',
+        'offer-declined',
+        'status:offer-declined',
+        'withdrawn',
+        'status:withdrawn'
+      ];
+    }
+
+    // Pre-submission statuses that cannot be transitioned back into once submission-locked.
+    function isPreSubmissionStatus(status) {
+      return status is string && status in [
+        'RANKED',
+        'DRAFTING',
+        'DRAFTED',
+        'TRACKER_STATUS_UNSPECIFIED',
+        'draft',
+        'drafting',
+        'status:drafting',
+        'drafted',
+        'ranked',
+        'status:ranked',
+        'lead',
+        'status:lead'
+      ];
+    }
+
+    // Artifact kinds representing the frozen submission snapshot.
+    function isFrozenSubmissionArtifactKind(kind) {
+      return kind is string && kind in [
+        'CV',
+        'COVER_LETTER',
+        'APPLICATION_ANSWERS',
+        'POSTING',
+        'JOB_DESCRIPTION',
+        'artifact:cv',
+        'artifact:cover-letter',
+        'artifact:application-answers',
+        'artifact:posting',
+        'artifact:job-description'
+      ];
+    }
+
+    // Check whether the parent application exists and is in a submission-locked status.
+    function isParentApplicationSubmissionLocked(applicationId) {
+      return exists(/databases/$(database)/documents/applications/$(applicationId)) &&
+             'status' in get(/databases/$(database)/documents/applications/$(applicationId)).data &&
+             isSubmissionLockedStatus(get(/databases/$(database)/documents/applications/$(applicationId)).data.status);
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -388,7 +465,10 @@ service cloud.firestore {
                        isValidApplication(request.resource.data);
       allow update: if isCandidateUser() &&
                        isValidApplication(request.resource.data) &&
-                       areImmutableFieldsUnchanged(['id']);
+                       areImmutableFieldsUnchanged(['id']) &&
+                       !('status' in resource.data &&
+                         isSubmissionLockedStatus(resource.data.status) &&
+                         isPreSubmissionStatus(request.resource.data.status));
       allow delete: if isCandidateUser();
 
       // Nested Events Subcollection
@@ -410,11 +490,22 @@ service cloud.firestore {
         allow create: if isCandidateUser() &&
                          isValidArtifact(request.resource.data) &&
                          (!('applicationId' in request.resource.data) ||
-                          request.resource.data.applicationId == applicationId);
+                          request.resource.data.applicationId == applicationId) &&
+                         (!isParentApplicationSubmissionLocked(applicationId) ||
+                          !('kind' in request.resource.data) ||
+                          !isFrozenSubmissionArtifactKind(request.resource.data.kind));
         allow update: if isCandidateUser() &&
                          isValidArtifact(request.resource.data) &&
-                         areImmutableFieldsUnchanged(['applicationId']);
-        allow delete: if isCandidateUser();
+                         areImmutableFieldsUnchanged(['applicationId']) &&
+                         (!isParentApplicationSubmissionLocked(applicationId) ||
+                          ((!('kind' in resource.data) ||
+                            !isFrozenSubmissionArtifactKind(resource.data.kind)) &&
+                           (!('kind' in request.resource.data) ||
+                            !isFrozenSubmissionArtifactKind(request.resource.data.kind))));
+        allow delete: if isCandidateUser() &&
+                         (!isParentApplicationSubmissionLocked(applicationId) ||
+                          !('kind' in resource.data) ||
+                          !isFrozenSubmissionArtifactKind(resource.data.kind));
       }
     }
 

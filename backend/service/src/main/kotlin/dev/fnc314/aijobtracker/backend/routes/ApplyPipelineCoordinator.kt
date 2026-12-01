@@ -12,9 +12,11 @@ import dev.fnc314.aijobtracker.backend.ai.client.DraftingRequest
 import dev.fnc314.aijobtracker.backend.compilation.DocumentCompilerService
 import dev.fnc314.aijobtracker.backend.ranking.RankResult
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
+import dev.fnc314.aijobtracker.records.parser.ArtifactUtils
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
+import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -177,6 +179,32 @@ public object ApplyPipelineCoordinator {
 
     private val jobs = ConcurrentHashMap<String, ArtifactJobSnapshot>()
     internal var artifactsRootDir: File = File("job-applications")
+    internal var applicationStatusLookup: (String) -> String? = ::fetchApplicationStatus
+
+    private fun fetchApplicationStatus(applicationId: String): String? =
+        runCatching {
+            BackendService.remoteDatabase
+                .collection("applications")
+                .document(applicationId)
+                .get()
+                .get()
+                .takeIf { it.exists() }
+                ?.getString("status")
+        }.getOrNull()
+
+    internal fun assertMutableForSubmissionArtifacts(
+        applicationId: String,
+        persistToRemote: Boolean,
+    ) {
+        if (!persistToRemote && applicationStatusLookup === ::fetchApplicationStatus) return
+        val currentStatus = applicationStatusLookup(applicationId)
+        if (StatusNormalizer.isSubmissionLocked(currentStatus)) {
+            throw SubmissionImmutableException(
+                "Application '$applicationId' is in post-submission status '$currentStatus'; " +
+                    "HR-visible submission artifacts (CV, cover letter, application answers, posting) are immutable."
+            )
+        }
+    }
 
     internal fun resolveFetchUrl(rawUrl: String): String {
         val linkedInId = Regex(
@@ -749,6 +777,7 @@ public object ApplyPipelineCoordinator {
         persistToRemote: Boolean = true,
         outputRootDir: File = artifactsRootDir,
     ): ArtifactJobAcceptedResponse {
+        assertMutableForSubmissionArtifacts(applicationId, persistToRemote)
         val jobId = "job_art_${UUID.randomUUID()}"
         val nowIso = java.time.Instant.now().toString()
         val initialSnapshot = ArtifactJobSnapshot(
@@ -805,6 +834,7 @@ public object ApplyPipelineCoordinator {
         persistToRemote: Boolean = true,
         outputRootDir: File = artifactsRootDir,
     ): ArtifactJobSnapshot {
+        assertMutableForSubmissionArtifacts(applicationId, persistToRemote)
         if (persistToRemote) {
             runCatching {
                 transitionApplicationStatus(
@@ -1151,6 +1181,12 @@ public object ApplyPipelineCoordinator {
     ) {
         val db = BackendService.remoteDatabase
         val appRef = db.collection("applications").document(applicationId)
+        val existingStatus = appRef.get().get().takeIf { it.exists() }?.getString("status")
+        if (!StatusNormalizer.canTransitionStatus(existingStatus, newStatus)) {
+            throw SubmissionImmutableException(
+                "Cannot transition '$applicationId' from post-submission status '$existingStatus' back to '$newStatus'."
+            )
+        }
         val updateMap = mutableMapOf<String, Any?>(
             "status" to newStatus,
             "updatedAt" to Timestamp.now(),

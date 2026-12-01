@@ -10,6 +10,7 @@ set -euo pipefail
 
 TOML_FILE="gradle/local.versions.toml"
 PROPERTIES_FILE="gradle.properties"
+CHANGELOG_FILE="CHANGELOG.md"
 VERSION=""
 NO_PUSH=false
 
@@ -32,7 +33,7 @@ for arg in "$@"; do
 done
 
 CURRENT_TOML_VERSION=$(sed -n -E 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$TOML_FILE" | head -n1)
-LATEST_GIT_TAG=$(git tag -l "version/*" | tr -s '[:space:]' '\n' | sort -V | tail -n1 | sed 's|^version/||')
+LATEST_GIT_TAG=$(git tag --no-column -l "version/*" | tr -s '[:space:]' '\n' | sort -V | tail -n1 | sed 's|^version/||')
 
 if [[ -z "$VERSION" ]]; then
     echo "Current toml version: ${CURRENT_TOML_VERSION:-None}"
@@ -55,10 +56,10 @@ if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
     exit 1
 fi
 
-# Ensure working tree is clean, or only gradle/local.versions.toml and gradle.properties are dirty
-UNCOMMITTED=$(git status --porcelain | grep -v "$TOML_FILE" | grep -v "$PROPERTIES_FILE" || true)
+# Ensure working tree is clean, or only gradle/local.versions.toml, gradle.properties, and CHANGELOG.md are dirty
+UNCOMMITTED=$(git status --porcelain | grep -v "$TOML_FILE" | grep -v "$PROPERTIES_FILE" | grep -v "$CHANGELOG_FILE" || true)
 if [[ -n "$UNCOMMITTED" ]]; then
-    echo "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE and $PROPERTIES_FILE:" >&2
+    echo "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE:" >&2
     git status -s >&2
     echo "Please commit or stash your changes before tagging a release." >&2
     exit 1
@@ -79,9 +80,14 @@ if [[ -f "$PROPERTIES_FILE" ]]; then
     sed -i '' -E "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 fi
 
-git add "$TOML_FILE" "$PROPERTIES_FILE"
+if [[ -f "scripts/generate_changelog.py" ]]; then
+    echo "📝 Generating $CHANGELOG_FILE for version/$VERSION..."
+    python3 scripts/generate_changelog.py --next-version "$VERSION" --output "$CHANGELOG_FILE"
+fi
+
+git add "$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE"
 git commit -m "chore(release): bump version to $VERSION"
-echo "✓ Committed $TOML_FILE and $PROPERTIES_FILE bump."
+echo "✓ Committed $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE bump."
 
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 echo "🚀 Creating git tag '$TAG_NAME' on branch '$BRANCH'..."

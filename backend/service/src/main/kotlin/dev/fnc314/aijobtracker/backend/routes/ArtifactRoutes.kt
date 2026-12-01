@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.routes
 
+import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.call
@@ -46,6 +47,12 @@ public fun Route.artifactRoutes(): Unit {
                 artifactJson.encodeToString(accepted),
                 ContentType.Application.Json,
                 status = HttpStatusCode.Accepted,
+            )
+        } catch (e: SubmissionImmutableException) {
+            call.respondText(
+                """{"status":"CONFLICT","error":"SUBMISSION_IMMUTABLE","message":"${e.message?.replace("\"", "\\\"")}"}""",
+                ContentType.Application.Json,
+                status = HttpStatusCode.Conflict,
             )
         } catch (e: Exception) {
             call.respondText(

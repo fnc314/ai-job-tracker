@@ -29,12 +29,14 @@ All accuracy rules from `05-cv-templates.md` and `03-writing-style.md` apply unc
 Usually 100–200 words, one paragraph, no formatting.
 
 **Structure that works:**
+
 1. Current status — what they are doing or completing now
 2. The single strongest piece of evidence, with its number and scale
 3. One line of trajectory: how they got here, if a pivot or specialisation is genuinely interesting
 4. What they want next, connected to this employer's actual work
 
 **Rules:**
+
 - **Lead with the strongest evidence, not chronology.** A career history told in order buries the best material when the strongest work is recent.
 - **Write one version per role type, not one for all applications.** The same history framed for a backend role and a data role are different paragraphs. Produce both, label them, and say which goes where.
 - **Tie it to this employer in the final sentence.** Generic self-introductions are the default and read as such.
@@ -59,6 +61,7 @@ Typically **project name, role, start date, end date, description.**
 These reward **a specific situation over an adjective**. Most applicants submit adjectives — "passionate", "fast learner", "team player" — so a concrete situation stands out by contrast.
 
 **Method:**
+
 1. Pick the single most distinctive true thing: usually a number, an unusual combination of backgrounds, or a problem shape that maps onto the employer's own work.
 2. Draft 4–6 candidates at different angles.
 3. **Count characters programmatically. Do not estimate.** Over-limit text is truncated mid-word.
@@ -68,14 +71,44 @@ Prefer the version that **maps the candidate's problem onto the employer's probl
 
 ## Output format
 
-Save to a plain `.txt` file the candidate can copy from, alongside their other application material for that employer. One file per employer, containing every field that employer asked for.
+Save pre-submission drafts (including multiple length variants and `NOTE TO SELF` blocks) to a companion draft file in the application's dated folder (`application_questions.md` or `<company>_application_forms.txt`) alongside their other application material for that employer. One file per employer, containing every field that employer asked for.
 
 Include:
+
 - A header naming the employer and the roles it covers
 - Each field, labelled, with word or character counts stated
 - Short variants where limits may be tighter than expected
 - **`NOTE TO SELF` blocks** for scope reminders and prepared answers to questions the content invites — clearly marked as *not for pasting into the form*
 - A dates quick-reference, so date fields stay consistent without re-deriving them
+
+Once portal/application question responses are finalized for submission, archive the exact prompt and submitted response verbatim in a dedicated HR-visible artifact **`application_answers.md`** (`artifact:application-answers` / `APPLICATION_ANSWERS`) inside `job-applications/<company>/<role>/<YYYY-MM-DD>/` using the standard below.
+
+## Recording Submitted Responses (Standard & Post-Submission Immutability)
+
+All submitted portal and free-text application question answers MUST be recorded inside `job-applications/<company>/<role>/<YYYY-MM-DD>/application_answers.md` using this canonical Markdown structure:
+
+```markdown
+# Application Answers: <Company> — <Role>
+
+**Date Submitted:** YYYY-MM-DD
+**Application ID:** `<applicationId>`
+**Source Documents:** `outcome.md`, `<cv_filename>.pdf` (`<cv_filename>.tex`), `<cover_filename>.pdf` (`<cover_filename>.tex`)
+
+---
+
+### Q1: "<Exact question / prompt text>"
+- **Word / Character Count:** <W> words / <C> characters *(measure programmatically; never estimate)*
+- **Response Submitted:**
+  > <Exact verbatim text submitted; preserve paragraph breaks using `>` blockquote lines>
+```
+
+**Rules for recording responses & HR-isomorphism:**
+
+1. **Finalize & upload before `SUBMITTED`:** `application_answers.md` is an HR-visible artifact (`artifact:application-answers`). Upload it via `TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --kind artifact:application-answers --path <path/to/application_answers.md>` **before** transitioning the application to `SUBMITTED`.
+2. **Post-submission immutability (frozen at `SUBMITTED`):** Once the application enters `SUBMITTED` (or any post-submission status), `application_answers.md` — along with the submitted CV, cover letter, and posting — is **strictly frozen** and must never be edited, regenerated, or overwritten. A `job-application` must remain isomorphic to what an outsider sees inside the employer's HR system.
+3. **Verbatim preservation:** Never paraphrase, condense, or alter submitted answers.
+4. **Source document attribution & programmatic counts:** Always record every grounding/reference document used under `Source Documents`, and measure word/character counts programmatically (e.g., Python or `wc`), never by estimation.
+5. **Knowledge-base isolation:** Newly surfaced anecdotes or clarifications update **only** the global candidate knowledge base (`.agents/skills/job-application-assistant/01-candidate-profile.md`) for future applications and `/interview` prep — **never** back-propagate them into already-`SUBMITTED` applications or `outcome.md` notes on submitted apps.
 
 ## Verification before handing it over
 

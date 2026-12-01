@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.cli.commands
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
@@ -14,6 +15,8 @@ import com.google.cloud.Timestamp
 import com.google.cloud.firestore.SetOptions
 import com.google.firebase.cloud.StorageClient
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.parser.ArtifactUtils
+import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
@@ -68,7 +71,17 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
         }
 
         val artifactName = filename ?: file.name
-        val artifactKind = kind ?: inferKind(artifactName)
+        val artifactKind = kind ?: ArtifactUtils.inferArtifactKind(artifactName)
+        val currentStatus = snap.getString("status")
+        if (StatusNormalizer.isSubmissionLocked(currentStatus) && ArtifactUtils.isSubmissionFrozenKind(artifactKind)) {
+            t.println(
+                red(
+                    "Error: application '$applicationId' is in post-submission status '$currentStatus'; " +
+                        "HR-visible artifact '$artifactName' ($artifactKind) is immutable and cannot be added or overwritten."
+                )
+            )
+            throw ProgramResult(1)
+        }
         val sha256 = computeSha256(file)
         val artifactId = UUID.randomUUID().toString()
         val now = Timestamp.now()
@@ -191,11 +204,35 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
                     }
 
                 val appId = matchedApp?.id ?: candidateAppId
-                foundCount++
-
+                val currentStatus = matchedApp?.getString("status")
                 val artifactName = f.name
-                val artifactKind = inferKind(artifactName)
+                val artifactKind = ArtifactUtils.inferArtifactKind(artifactName)
                 val sha256 = computeSha256(f)
+
+                if (StatusNormalizer.isSubmissionLocked(currentStatus) && ArtifactUtils.isSubmissionFrozenKind(artifactKind)) {
+                    val appRef = db.collection("applications").document(appId)
+                    val existingSnap = appRef.collection("artifacts")
+                        .whereEqualTo("filename", artifactName)
+                        .get().get()
+                    val existingSha = existingSnap.documents.firstOrNull()?.getString("sha256")
+                    when {
+                        existingSnap.isEmpty -> t.println(
+                            yellow(
+                                "⚠ FROZEN SKIP [$appId/$artifactName]: status=$currentStatus; " +
+                                    "refusing to register new HR-visible artifact post-submission."
+                            )
+                        )
+                        !existingSha.isNullOrBlank() && existingSha != sha256 -> t.println(
+                            red(
+                                "✗ FROZEN DRIFT [$appId/$artifactName]: status=$currentStatus; " +
+                                    "local sha256 differs from submitted snapshot — skipping overwrite."
+                            )
+                        )
+                    }
+                    continue
+                }
+
+                foundCount++
 
                 if (dryRun) {
                     t.println("  • Discovered: [${cDir.name}] $relPath ($artifactKind) -> appId: $appId")
@@ -268,17 +305,6 @@ private fun resolveFile(path: String): File {
         current = current.parentFile
     }
     return f
-}
-
-private fun inferKind(filename: String): String {
-    val lower = filename.lowercase()
-    return when {
-        lower.startsWith("main") || lower.contains("cv") || lower.contains("resume") -> "artifact:cv"
-        lower.startsWith("cover") || lower.contains("letter") -> "artifact:cover-letter"
-        lower.contains("jd") || lower.contains("description") -> "artifact:job-description"
-        lower.endsWith(".md") -> "artifact:outcome"
-        else -> "artifact:other"
-    }
 }
 
 private fun computeSha256(file: File): String {

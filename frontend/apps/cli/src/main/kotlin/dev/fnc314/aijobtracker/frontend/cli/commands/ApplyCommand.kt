@@ -15,6 +15,7 @@ import dev.fnc314.aijobtracker.backend.ai.client.AiRankingRequest
 import dev.fnc314.aijobtracker.backend.routes.ApplyPipelineCoordinator
 import dev.fnc314.aijobtracker.backend.routes.DuplicateResolution
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 import kotlinx.coroutines.runBlocking
 import java.io.File
 
@@ -125,14 +126,19 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
         }
 
         if (draftAssets) {
-            val snapshot = ApplyPipelineCoordinator.executeArtifactJob(
-                applicationId = deterministic.applicationId,
-                company = deterministic.company,
-                role = deterministic.role,
-                postingText = deterministic.postingText,
-                persistToRemote = allowWrites,
-                outputRootDir = File(outputRoot),
-            )
+            val snapshot = try {
+                ApplyPipelineCoordinator.executeArtifactJob(
+                    applicationId = deterministic.applicationId,
+                    company = deterministic.company,
+                    role = deterministic.role,
+                    postingText = deterministic.postingText,
+                    persistToRemote = allowWrites,
+                    outputRootDir = File(outputRoot),
+                )
+            } catch (e: SubmissionImmutableException) {
+                t.println(red(e.message ?: "Application submission packet is immutable."))
+                throw ProgramResult(1)
+            }
             if (snapshot.status == "SUCCESS") {
                 t.println(
                     green(

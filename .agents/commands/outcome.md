@@ -31,6 +31,7 @@ Follow these steps **in order**.
 
 1. Read the record with `mise run tracker list --open` (optionally `--limit N`). It prints JSON: each document carries `id`, `company`, `role`, `date`, `status`, `fitRating`, plus derived `counters` and `timeline`.
 2. **With an argument:** match documents case-insensitively on company (and role, if given). One match → proceed. Several → list them and ask. None → the application was made outside the workflow; collect company, role, date applied, channel, and posting URL from the user, then create the record with a JSON payload:
+
    ```bash
    TRACKER_ALLOW_WRITES=1 mise run tracker add --json - <<'JSON'
    {
@@ -44,11 +45,12 @@ Follow these steps **in order**.
    }
    JSON
    ```
+
    - The `id` is derived from `company` + `role`, never typed by hand. Add `--dry-run` first and read the resolved document back.
    - `channel` must be a `channel:*` value from `tracker.schema.json`. If the source is not a recognised ATS, use `channel:other` and keep the human label in `metadata.legacyChannel`.
    - `status` accepts the legacy labels below; the CLI namespaces them.
 3. **Without an argument:** list every open application (`--open`) as a numbered table (company, role, date applied, current status, days quiet, follow-ups sent) and ask which to update. **Days quiet** is `timeline.daysSinceActivity`; **follow-ups sent** is `counters.followUpsSent`. Both are computed from the event log — never re-parse prose to derive them. If any open record is 10+ days quiet with fewer than two follow-ups, add one line under the table: "Some of these have gone quiet - want a follow-up draft? (Step 2b)". If every record is resolved, say so and stop.
-4. Derive the archive folder path: `job-applications/<company>/<role>/<YYYY-MM-DD>/` (lower-kebab-case, stripping stop words and corporate suffixes, dated subdirectory — the convention documented in `documents/README.md`). Check whether the folder and an `outcome.md` already exist - if so, you are updating, not creating.
+4. Derive the archive folder path: `job-applications/<company>/<role>/<YYYY-MM-DD>/` (lower-kebab-case, stripping stop words and corporate suffixes, dated subdirectory — the canonical convention documented in `.agents/commands/apply.md` and this file, which supersede the removed `documents/README.md`). Check whether the folder and an `outcome.md` already exist - if so, you are updating, not creating.
 
 ---
 
@@ -57,10 +59,12 @@ Follow these steps **in order**.
 Ask the user what happened, then classify:
 
 **Progress updates** (application still open):
+
 - Interview invitation / stage scheduled or completed (phone screen, technical, case, final round)
 - Offer received (not yet accepted or declined)
 
-**Resolutions** (application closed) - these map to the status enum in `documents/README.md` that `/setup` parses:
+**Resolutions** (application closed) - these map to the canonical status enum parsed by `/setup`:
+
 - `hired` - accepted an offer
 - `offer_declined` - received an offer, turned it down
 - `rejected` - explicit rejection at any stage
@@ -68,6 +72,7 @@ Ask the user what happened, then classify:
 - `interview_only` - reached interviews but the process stalled or was abandoned without an explicit rejection
 
 Also collect, without interrogating - one or two open questions are enough:
+
 - Dates for the stages reached
 - Any feedback received, verbatim where the user remembers it
 - What they'd do differently, and any signal about what the company valued (these feed `/setup`'s calibration and STAR-candidate mining, so concrete beats polished)
@@ -93,9 +98,11 @@ Enter this branch from the `followup` argument (Step 0) or from the offer under 
 **Logging.** Once the user confirms they will send it (or have sent it), log it in the same turn - an unlogged follow-up breaks the next run's quiet-days math:
 
 - Append a `event:follow-up-sent` event:
+
   ```bash
   TRACKER_ALLOW_WRITES=1 mise run tracker event <applicationId> --type event:follow-up-sent --date YYYY-MM-DD --note "followed up via <channel>"
   ```
+
   The event increments `counters.followUpsSent` and resets `timeline.daysSinceActivity`; nothing needs to parse a note to recount.
 - Save the final note as `followup_YYYY-MM-DD.md` in the application's archive folder. Safe by documented convention: `/setup` reads only the four named archive files and ignores extras (the same rule that covers `/interview`'s prep files), and `job-applications/**` is gitignored personal data.
 
@@ -111,14 +118,32 @@ Create or update `job-applications/<Company>/<Role>/<YYYY-MM-DD>/`. All content 
 
 1. **`main_<company>_<role>.tex` and `cover_<company>_<role>.tex`** - copy (never move) the submitted files. Locate them via `mise run tracker get <applicationId>` → `artifacts[]` with `kind: artifact:cv` / `artifact:cover-letter` (each carries `localPath`, `driveUrl`, or `externalUrl`); if those are empty, look in the application's dated folder. If a file already exists in the archive, leave it - the archived version is what was actually submitted. If no draft files exist (application made outside `/apply`), skip with a note.
 2. **`job_posting.md`** - if it already exists, leave it. Otherwise try WebFetch on the tracker row's `source` URL and save the posting text. If the URL is dead (postings expire fast - this is exactly why the archive matters), ask the user to paste the posting, or write a stub noting the posting is unavailable. **Never reconstruct a posting from memory.**
-3. **`outcome.md`** - write or update it in exactly the format documented in `documents/README.md`, so `/setup` Path A parses it without special cases:
+3. **`outcome.md`** - write or update it in the unified canonical format shared by `.agents/commands/apply.md` and this file (preserving all `/setup` Path A fields while retaining fit evaluation and artifacts manifest). HR-visible submitted portal answers live separately in `application_answers.md` (`artifact:application-answers`), NOT inside `outcome.md`:
 
 ```markdown
-# Outcome: <Company> — <Role>
+# Job Application: <Company> — <Role>
 
+**Date:** <YYYY-MM-DD>
+**URL:** <source-URL>
+**Location:** <location>
 **Status:** in_progress | hired | offer_declined | rejected | no_response | interview_only
-
 **Date resolved:** YYYY-MM-DD   <- only when resolved; omit while in_progress
+**Salary:** <salary if known, or "Not disclosed">
+
+---
+
+## Initial Fit Evaluation
+<Preserve existing Step 1.5 fit evaluation if drafted via /apply>
+
+---
+
+## Artifacts Generated
+- **CV (HR-visible, frozen at SUBMITTED):** `<cv_filename>.pdf` (LaTeX source: `<cv_filename>.tex`)
+- **Cover Letter (HR-visible, frozen at SUBMITTED):** `<cover_filename>.pdf` (LaTeX source: `<cover_filename>.tex`)
+- **Application Answers (HR-visible, frozen at SUBMITTED):** `application_answers.md` *(when portal questions were submitted)*
+- **Outcome & Evaluation (private):** `outcome.md`
+
+---
 
 ## Interview stages reached
 - [x] Phone screen (YYYY-MM-DD)
@@ -127,12 +152,24 @@ Create or update `job-applications/<Company>/<Role>/<YYYY-MM-DD>/`. All content 
 - [ ] Final round
 - [ ] Offer received
 
+## Application Timeline & Status
+- **YYYY-MM-DD:** <milestone>
+
 ## Notes
-<feedback received, what to do differently, signals about what they valued -
+<application-specific recruiter feedback, stage notes, or retrospective signals -
 appended per update with a date, never overwritten>
 ```
 
-Update rules: tick stage checkboxes as they are reached (add the date in parentheses), append dated entries to Notes, and only change `Status` from `in_progress` to a final value on resolution. Re-running `/outcome` on the same application is idempotent - it appends new information, never duplicates or rewrites history.
+Update rules:
+
+- Tick stage checkboxes as they are reached (add the date in parentheses), append dated entries to `Notes` and `Application Timeline & Status`, and only change `Status` from `in_progress` (or `Applied` / `DRAFTED`) to a final value on resolution.
+- **HR-Isomorphism & Immutability:** Once an application reaches `SUBMITTED` (or any post-submission status), **all HR-visible artifacts (`CV`, `COVER_LETTER`, `APPLICATION_ANSWERS`, `POSTING`) are strictly frozen** and blocked by the CLI, backend, and Firestore security rules. Never regenerate or overwrite them, and never regress the status back to `DRAFTED` / `DRAFTING` / `RANKED`.
+- **Knowledge-base isolation:** Newly surfaced global candidate anecdotes or corrections go **only** to `.agents/skills/job-application-assistant/01-candidate-profile.md` — never back-propagate them into already-`SUBMITTED` applications.
+- After updating private application notes or interview stages in `outcome.md`, re-upload `outcome.md` only via:
+
+```bash
+TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --kind artifact:outcome --path job-applications/<company>/<role>/<YYYY-MM-DD>/outcome.md
+```
 
 **Thank-you note trigger:** when this step ticks a newly completed interview stage, offer in the same turn: "Want a short thank-you note for the interviewer? A prompt one is standard practice." If accepted, draft it under Step 2b's drafting and logging rules (same voice, same no-new-claims boundary, same `followup_YYYY-MM-DD.md` archive convention). Recording the stage is the trigger - no scanning for recent stages is ever needed.
 
@@ -143,14 +180,23 @@ Update rules: tick stage checkboxes as they are reached (add the date in parenth
 Record the change as an **event**. The record is an append-only log, so the update is a new entry rather than a field overwrite — that is what makes the history auditable and the derived counters correct.
 
 **Status change (funnel moved):**
+
 ```bash
 TRACKER_ALLOW_WRITES=1 mise run tracker status <applicationId> <status> --date YYYY-MM-DD --note "<what happened>"
 ```
+
 The CLI namespaces the status, emits the matching event (`event:interview-scheduled`, `event:rejection`, …), updates `isOpen`, recomputes `notesRendered`, and queues a Gmail sync check two hours out.
 
 **Activity that does not move the funnel** (follow-up sent, interview completed, assessment taken):
+
 ```bash
 TRACKER_ALLOW_WRITES=1 mise run tracker event <applicationId> --type event:follow-up-sent --date YYYY-MM-DD --note "..."
+```
+
+**Fit score updates** (uses strictly positional `<id>` and `<score>` arguments):
+
+```bash
+TRACKER_ALLOW_WRITES=1 mise run tracker score <applicationId> <score>
 ```
 
 **Corrections.** If the stored status is simply wrong, pass `--correction`; it emits `event:status-corrected` instead of pretending the funnel moved. A no-op status call is refused for the same reason.
@@ -204,9 +250,9 @@ If the recorded status is `hired`, congratulate the user warmly first - this is 
 ## Important Rules
 
 1. **Write data, don't interpret it.** The archive and tracker are the outputs; calibration belongs to `/setup`. This command never edits profile or framework files.
-2. **The archived version is the submitted version.** Existing files in the application folder are never overwritten by fresher drafts.
+2. **The submitted packet is immutable.** Once an application enters `SUBMITTED` (or any post-submission state), its HR-visible artifacts (`CV`, `COVER_LETTER`, `APPLICATION_ANSWERS`, `POSTING`) are frozen and never overwritten, regenerated, or deleted — enforced across CLI, backend, and Firestore security rules. Re-applying requires creating a new application record.
 3. **Never fabricate.** A dead posting URL gets a user-pasted copy or an explicit "unavailable" stub, not a reconstruction. Feedback is recorded as the user reports it.
-4. **Stay schema-compatible.** `outcome.md` follows the format in `documents/README.md` exactly (`in_progress` is the one addition, for open applications); every tracker write goes through `mise run tracker`, which validates against `tracker.schema.json`.
+4. **Stay schema-compatible.** `outcome.md` follows the canonical unified format documented in `.agents/commands/apply.md` and this file (which supersede `documents/README.md`), while submitted portal answers live in `application_answers.md` (`artifact:application-answers`) per `.agents/skills/job-application-assistant/08-application-forms.md`. Every tracker write goes through `mise run tracker`, which validates against `tracker.schema.json`.
 5. **Idempotent updates.** Re-running on the same application appends new stages and notes; it never duplicates folders, rows, or history.
 6. **Follow-ups: draft only, never send.** The follow-up branch produces text for the user to send themselves. It never emails, messages, or submits anything, and it must not be wired to tools that do.
 7. **Follow-ups: no new claims.** Every substantive statement in a follow-up or thank-you note comes from the archived submitted materials. Rule 3 applies with no exceptions.

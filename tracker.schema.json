@@ -3,7 +3,7 @@
   "$id": "https://github.com/fnc314/ai-job-tracker/tracker.schema.json",
   "title": "Job Search Tracker",
   "description": "Single contract for every document in the tracker store. Validates the JSON boundary (what scripts/tracker.py reads and writes); Firestore Timestamps are produced from these ISO strings on write. The enum registry lives ONLY in $defs so it cannot drift from the fields it constrains.",
-  "schemaVersion": 13,
+  "schemaVersion": 14,
   "x-supersedes": "job_search_tracker.schema.json v1 (CSV row contract)",
   "x-revision-log": [
     {
@@ -49,6 +49,10 @@
     {
       "version": 13,
       "note": "Added snippet (nullableString) to sourceEmail and unmatched items in proposal definition so email body content flows through the TUI for informed approval decisions."
+    },
+    {
+      "version": 14,
+      "note": "Added APPLICATION_ANSWERS artifact kind and enforced post-submission immutability (HR-isomorphism): once an application enters SUBMITTED or beyond, HR-visible artifacts (CV, COVER_LETTER, APPLICATION_ANSWERS, POSTING) are frozen and status cannot regress."
     }
   ],
   "x-naming": {
@@ -335,7 +339,8 @@
         "COVER_LETTER",
         "OUTCOME",
         "POSTING",
-        "ASSESSMENT"
+        "ASSESSMENT",
+        "APPLICATION_ANSWERS"
       ]
     },
     "actorValue": {

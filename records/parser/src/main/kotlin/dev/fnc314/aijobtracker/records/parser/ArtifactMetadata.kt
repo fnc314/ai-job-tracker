@@ -46,6 +46,14 @@ public class ArtifactError(
 ) : RuntimeException(message)
 
 /**
+ * Thrown when an operation attempts to modify, regenerate, overwrite, or regress
+ * an application whose HR-visible submission packet has been locked at `SUBMITTED`.
+ */
+public class SubmissionImmutableException(
+  message: String,
+) : IllegalStateException(message)
+
+/**
  * Artifact metadata utilities mirroring Python `artifacts.py`.
  *
  * Handles file hashing, content type detection, and GCS path construction.
@@ -60,9 +68,80 @@ public object ArtifactUtils {
     setOf(
       "CV",
       "COVER_LETTER",
+      "APPLICATION_ANSWERS",
+      "POSTING",
+      "OUTCOME",
+      "ASSESSMENT",
       "PORTFOLIO",
       "OTHER",
     )
+
+  /**
+   * Normalized HR-visible artifact kinds that become strictly immutable once an application
+   * enters `SUBMITTED` or any subsequent post-submission state.
+   */
+  public val SUBMISSION_FROZEN_KINDS: Set<String> =
+    setOf(
+      "CV",
+      "COVER_LETTER",
+      "APPLICATION_ANSWERS",
+      "POSTING",
+      "JOB_DESCRIPTION",
+    )
+
+  /**
+   * Normalizes an artifact kind string (e.g. `"artifact:application-answers"` or `"COVER_LETTER"`)
+   * into an uppercase underscore-separated canonical token.
+   *
+   * @param kind Raw wire or CLI artifact kind string.
+   * @return Normalized kind token, or empty string if null or blank.
+   */
+  public fun normalizeKind(kind: String?): String {
+    if (kind.isNullOrBlank()) return ""
+    return kind
+      .trim()
+      .lowercase()
+      .removePrefix("artifact:")
+      .replace('-', '_')
+      .uppercase()
+  }
+
+  /**
+   * Returns `true` if [kind] represents an HR-visible submission artifact that must be
+   * frozen once an application reaches `SUBMITTED`.
+   *
+   * @param kind Raw wire or CLI artifact kind string.
+   * @return `true` if [kind] is frozen post-submission; `false` for private/mutable kinds (such as `OUTCOME`).
+   */
+  public fun isSubmissionFrozenKind(kind: String?): Boolean {
+    if (kind.isNullOrBlank()) return false
+    return normalizeKind(kind) in SUBMISSION_FROZEN_KINDS
+  }
+
+  /**
+   * Infers the canonical namespaced artifact kind from a local filename.
+   *
+   * @param filename File basename to classify.
+   * @return Namespaced artifact kind (e.g. `"artifact:cv"`, `"artifact:application-answers"`).
+   */
+  public fun inferArtifactKind(filename: String): String {
+    val lower = filename.lowercase()
+    return when {
+      lower.startsWith("main") || lower.contains("cv") || lower.contains("resume") -> "artifact:cv"
+      lower.startsWith("cover") || lower.contains("letter") -> "artifact:cover-letter"
+      lower.contains("application_answers") ||
+        lower.contains("application-answers") ||
+        lower.contains("application_questions") ||
+        lower.contains("application-questions") ||
+        lower.contains("application_forms") -> "artifact:application-answers"
+      lower.contains("job_posting") ||
+        lower.contains("job-posting") ||
+        lower.contains("jd") ||
+        lower.contains("description") -> "artifact:posting"
+      lower.endsWith(".md") -> "artifact:outcome"
+      else -> "artifact:other"
+    }
+  }
 
   /**
    * Compute SHA-256 hash of a file.

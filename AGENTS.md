@@ -57,6 +57,14 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 - **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run detekt` before committing.
 - **Konsist**: Konsist architectural tests under `tests/` enforce visibility, KDoc coverage, naming conventions, and layer boundaries.
 
+## Release & Changelog Protocol (MANDATORY)
+
+- `CHANGELOG.md` is organized by `## version/X.Y.Z (YYYY-MM-DD)` sections (newest first), listing non-merge commit subjects as a simple bullet list truncated at **20 commits per release** with the omitted commit count on the **21st bullet** (`- *...and <N> additional commits omitted*`).
+- `CHANGELOG.md` is automatically rendered to `https://ai-job-tracker.fnc314.dev/changelog/index.html` by `scripts/build_docs_site.py` and linked from the landing page on every `version/*` tag push via `.github/workflows/pages.yml`.
+- Standard release workflow:
+  1. Commit all feature/fix changes cleanly with a thorough commit message.
+  2. Run `mise run release <X.Y.Z>`, which runs `scripts/generate_changelog.py --next-version <X.Y.Z>`, bumps `gradle/local.versions.toml` and `gradle.properties`, commits the release bump + `CHANGELOG.md`, creates annotated tag `version/X.Y.Z`, and pushes both branch and tag to `origin`.
+
 ## Candidate Profile
 
 ### Identity

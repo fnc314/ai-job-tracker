@@ -1,62 +1,287 @@
 # Changelog
 
-All notable changes to this project are documented here. The format is based on
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
-to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
-Releases are vetted checkpoints of `master`. If you maintain a personalized fork,
-prefer updating to a tagged release over pulling raw `master` (see
-[SETUP.md, section 8](SETUP.md#8-pulling-upstream-updates-into-your-fork)). The
-`framework_version` markers on methodology files tell you which of your customized
-files a release touched; `python3 tools/check_upstream_updates.py` lists them with
-per-file diff commands.
+## version/4.3.6 (2026-11-26)
 
-## [2.6.0] - 2026-11-17
+- fix(docs): bundle accurate Clikt package-list with DRI location overrides
 
-### Completed
-- **[RM-001] Kotlin-Only Migration (100% DONE)**:
-  - Migrated and eradicated all 56 legacy Python scripts and modules from `scripts/` and `lib/`, relocating them to `archive/`.
-  - Converted all 31 `.config/mise/tasks/**/*.py` tasks to native POSIX shell scripts (`.sh`) invoking `:frontend:apps-cli:run` or native backend targets.
-  - Implemented Kotlin CLI commands: `ProposalCommand` (subcommands: `list`, `show`, `approve`, `reject`, `expire`), `SalaryCommand`, `ExportCommand` (JSON, CSV, NDJSON), `LeadCommand`, `LabelsCommand`, `UpsertCommand`, and `BulkCommand`.
-  - Re-implemented `roadmap:status` as a high-performance shell/awk script fully compatible with GitHub rendering constraints.
-  - Removed Python interpreter (`python = "3.15.2"`) and `PYTHONPATH` from `mise.toml`.
-- **Database & Architecture Integrity**:
-  - Maintained canonical company slug invariant across all data mutations.
-  - Preserved Interface-First Naming invariants (`Remote`, `Local`, `Network`, `Blob`, `Email`) with zero baseline violations.
-  - Regenerated all task documentation (`docs/mise/`) and Zsh completions (`completions:generate`).
+## version/4.3.5 (2026-11-26)
 
-## [Unreleased]
+- ci(pages): separate build and deploy jobs to avoid deploy-pages artifact race condition
 
-- **Custom templates: any compile-to-PDF toolchain (Typst, ...)** - `/add-template` no longer
-  hardcodes a `lualatex`/`xelatex`/`pdflatex` engine enum. Custom templates now declare a
-  source extension and a full compile command, so Typst (`typst compile`) registers the same
-  way a custom LaTeX template does. Stock CV/cover letter templates stay LaTeX, unchanged.
+## version/4.3.4 (2026-11-26)
 
-## [1.0.0] - 2026-07-22
+- chore(release): bump version to 4.3.4
 
-First tagged release. This marks the framework as stable and gives forks a described
-checkpoint to update against instead of a moving `master`. It is a baseline of what
-already exists rather than a set of new changes; subsequent releases will document
-what changed since the previous tag.
+## version/4.3.3 (2026-11-26)
 
-At this baseline the framework provides:
+- feat(docs): configure third party external documentation links in Leaf docs plugin
 
-- **Application workflow** - a drafter/reviewer `/apply` pipeline (CV + cover letter),
-  plus `/setup`, `/scrape`, `/rank`, `/interview`, `/outcome`, `/upskill`,
-  `/expand`, `/html-report`, `/gmail-sync`, `/notion-sync`, `/add-portal`,
-  `/add-template`, and `/reset`.
-- **Portal search skills** - country-agnostic job-board CLIs (LinkedIn, freehire, and
-  the Danish boards) in the portable Agent Skills format under `.agents/skills/`,
-  discovered and orchestrated by `/scrape`, with an `enabled:` toggle for skipping
-  portals.
-- **Framework versioning** - `framework_version` markers on methodology files plus
-  `tools/check_framework_version.py` (CI guard) and `tools/check_upstream_updates.py`
-  (fork-side update preview).
-- **Privacy and safety guards** - `.gitignore` protection for personal data, the
-  `tools/security_guards.py` allowlist for `.gitignore` negations, and a CI policy of
-  making no live portal requests.
-- **Cross-runtime support** - a root `AGENTS.md` pointer so Codex and Antigravity can
-  discover the portable portal skills, with Claude Code as the reference runtime.
+## version/4.3.2 (2026-11-26)
 
-[Unreleased]: https://github.com/MadsLorentzen/ai-job-search/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/MadsLorentzen/ai-job-search/releases/tag/v1.0.0
+- fix(docs): exclude dokka-gradle-plugin from dokkaPlugin runtime classpath
+
+## version/4.3.1 (2026-11-26)
+
+- fix(docs): resolve custom Dokka plugin via version catalog instead of loose jar
+
+## version/4.3.0 (2026-11-26)
+
+- style(timeline): use Outlined Material icons and scale to 75% size
+- style(timeline): remove background circles behind timeline node icons and scale cleanly
+- style(timeline): calibrate JetLime timeline node icon size and vertical alignment
+- fix(frontend): center align JetLime timeline node icons and resize to small icon token
+- feat(frontend): migrate to EncryptedDataStore, cache push tokens, and add JetLime events screen
+- feat(frontend): integrate JetLime timeline in job application details
+
+## version/4.2.2 (2026-11-25)
+
+- fix(docs): align Dokka plugin jar version with release and resolve KDoc link warning
+
+## version/4.2.1 (2026-11-25)
+
+- chore(release): push by default on release task and keep suppression flags
+
+## version/4.2.0 (2026-11-25)
+
+- chore(release): bump version to 4.2.0
+
+## version/4.1.0 (2026-11-25)
+
+- feat(docs): native NavigationTreePlugin in plugins-docs and catalog modernization
+- refactor(auth): move AuthRepository and auth models to core:auth and eliminate domain leak
+- refactor(frontend): rename artifact-previewer feature to documents-viewer
+- docs(plans): update status of clean architecture 4.1.0 release plan to Completed
+- refactor(frontend): align clean architecture, extract :module di layer, and update release script
+
+## version/4.0.0 (2026-11-25)
+
+- chore(release): allow --suppress-auto-push flag in release task
+- feat(docs): dokka plugin gradle project rework, 3-layer dokka conventions, and 1:1 project hierarchy
+- fix(hooks): stage auto-generated task docs in pre-commit hook
+- compose nav graph plugin
+- ai apply pipeline isolation and agent embedding plan
+- new compose bom
+
+## version/3.4.2 (2026-11-24)
+
+- correction
+
+## version/3.4.1 (2026-11-24)
+
+- fix(tasks): fix zsh read prompt syntax and tag sorting in admin:release
+
+## version/3.4.0 (2026-11-24)
+
+- updates version to 3.4.0
+- deps; ui tweaks; docs
+- fix(docs): repair markdown rendering, raw HTML blocks, badges, and assets in docs site generator
+- chore(release): record completed backend deployment plan 214205_deploy-backend
+- feat(backend): event-driven company metrics sync via CloudEvents and CLI hooks
+
+## version/3.3.1 (2026-11-23)
+
+- Version update
+- missed change
+- chore(release): draft version/3.3.1 docs site fix and timeline enhancements
+- updates
+- structure of tests to a mutli-module structure
+- Global formatting and lint adherance
+- global practice enhancements and applications of linter/formatter; caching to CI Dokka tasks
+
+## version/3.3.0 (2026-11-22)
+
+- version/3.3.0
+- version/3.3.0
+- feat(mise): update release task to edit local.versions.toml, create git tag, and prompt push
+- feat(settings): add PermissionNotificationControl, deregister roadblock, and ElevatedButton styling
+- feat(data): implement PlatformPushTokenProvider and migrate to Firebase Messaging V1
+- feat(core): implement multiplatform AuthTokenProvider and Ktor BearerAuth plugin
+- feat(backend): add notification routes, Firestore security rules, and CLI device tools
+- Alphabetize mise.toml; declare JAVA_HOME in .env.local
+
+## version/3.2.0 (2026-11-21)
+
+- updates version
+- version updates and file format
+
+## version/3.1.1 (2026-11-21)
+
+- mise.toml fix for docs github workflow
+
+## version/3.1.0 (2026-11-21)
+
+- parsing; formatting of JOB-APPLICATION-STATES.md
+
+## version/3.0.1 (2026-11-20)
+
+- uses java v5 step
+
+## version/3.0.0 (2026-11-20)
+
+- feat(notifications): add multiplatform push notification architecture, backend FCM dispatch, and proposal override UI
+- reworks pre-commit to check for necessary artifacts to sync
+- explicit artifact upload points within JOB-APPLICATION-STATES
+- tweaks to email classification
+
+## version/2.9.0 (2026-11-20)
+
+- docs: establish canonical job application states and lifecycle gates
+- state alignment
+- ux tweaks
+- fix(android): enable built-in Kotlin in AGP 9 to compile Android application sources
+- feat(frontend): introduce AppText and link modifiers for universal selectable and interactive text
+
+## version/2.8.0 (2026-11-20)
+
+- ui tweaks; version 2.8.0
+- feat(auth): configure dynamic OAuth credentials via environment variables without hardcoded secrets
+
+## version/2.7.3 (2026-11-20)
+
+- docs(plans): mark backend assisted auth and desktop loopback plan as completed
+- feat(frontend): implement desktop OAuth loopback and Keychain credential persistence
+- feat(backend): implement backend/oauth module and auth exchange endpoints
+- docs(plan): add architecture plan for backend-assisted auth api and desktop loopback
+- docs(plan): specify macOS Keychain and encrypted vault for desktop token storage
+- docs(plan): add architecture plan for desktop JVM Google OAuth loopback sign-in
+- fix(frontend): update desktop and terminal mainClass to dev.fnc314.aijobtracker namespace
+- attempts to resolve crashing ktlint plugin in AS
+- file format
+- file format
+
+## version/2.7.2 (2026-11-20)
+
+- AS fixes
+- chore(gradle): sort bundles section alphabetically in libs.versions.toml
+- feat(gradle): decouple local project catalog into local.versions.toml
+- chore(release): unify repository version to 2.7.2 across catalog and subprojects
+- fixes setup instructions
+- package alignment
+- restores build_docs_site.py
+
+## version/2.7.1 (2026-11-20)
+
+- new .githooks
+
+## version/2.7.0 (2026-11-19)
+
+- enforcement of naming convention
+- updates gradle and some other deps in mise (bun, gcloud, firebase)
+- refactor(frontend): align top-level destination to Apply and drop Enum suffix
+- feat(records,backend,frontend): refactor company logo sub-object and fix metrics calculation
+- fix(frontend): resolve three compiler warnings
+- docs(plan): align fix-company-metrics-defect plan with canonical TEMPLATE.md format
+- stashed changes
+- ai-apply; backend fixes
+- refactor(email): harden pipeline with html stripping, label preservation, and otp filtering
+- build and style fixes
+- fixes logs
+- feat(frontend): add collapsible job application sections with animated chevron
+- fix(frontend): map SUBMITTED and lifecycle aliases to TrackerStatus in core-data
+- fix(tasks): correct search:apply argument handling and delegation
+- fix(report): output html report to reports/dashboard/ instead of legacy ui/ directory
+- feat(tasks): restore functional mise tasks to Kotlin CLI, add proposals edit, and prune obsolete migrations
+- email mise tasks
+- feat(tasks): migrate all mise tasks to .zsh and standardize GitHub Actions workflows to use zsh
+
+## version/2.6.0 (2026-11-17)
+
+- docs(release): document version 2.6.0 release and RM-001 completion in CHANGELOG
+- chore(archive): move legacy lib directory to archive/lib
+- docs(tasks): regenerate task documentation for shell task wrappers
+- feat(migration): complete RM-001 100% Kotlin migration, archive scripts, convert mise tasks to shell, remove Python from mise.toml
+- docs(plans): record and index rm-001 domain scripts and lead plan
+- feat(tracker): port lead command to Kotlin, archive alignment, salary, and proposals scripts, bump RM-001 to 90%
+- renamed files
+- docs(plans): complete 195419-rm-001-next-slices-plan
+- feat(tracker): migrate export command to Kotlin, archive superseded scripts, bump RM-001 to 85%
+- style(roadmap): add blank lines between metadata fields for GitHub markdown rendering
+- docs(plans): complete 193505-rm-001-chipping-away-plan and bump roadmap to 80%
+- feat(salary): implement SalaryBenchmarkEngine and SalaryCommand in Kotlin
+- chore(plans): standardize plan filenames to kebab-case and update template
+- feat(cli): migrate proposals management to Kotlin and convert mise tasks
+- chore(rm-001): archive one-off migration scripts and bump completion to 75%
+- fix(email): prioritize scripts over legacy lib and stage pending proposals
+- fix(records): add Pinterest application to tracker, relocate artifacts, and update UNRESOLVED bottom table
+- fix(records): add Lyft application to tracker, relocate artifacts, and update UNRESOLVED bottom table
+- fix(records): resolve Thomson Reuters and The Washington Post company aliases and add resolved applications
+- ci(deploy): configure Workload Identity Federation for Cloud Run backend deployment
+- *...and 3 additional commits omitted*
+
+## version/2.5.2 (2026-11-16)
+
+- firestore.rules
+- fix(auth,android): configure dedicated debug keystore and update server client ID for dev-fnc314-ai-job-tracker
+- docs(android): add adb logcat diagnostics for AIJT and Firebase auth
+- refactor(logging): standardize Android log calls and AppLogger default tag to AIJT
+- fix(widgets): migrate rememberTransformableState to non-deprecated 4-arg lambda
+- fix(ios): update bundle identifier to dev.fnc314.aijobtracker
+- feat(infra): migrate GCP and Firebase projects to dev-fnc314-ai-job-tracker
+- mise.toml format
+- adds firebase and gcloud deps
+- feat(security,frontend): implement backend api auth, in-repo encrypted credentials, and network config
+- feat(mobile,backend): implement mobile migration, on-device PDF rendering, and Cloud Run backend
+- feat(arch): standardize SAM fun interfaces and operator invoke pattern
+
+## version/2.5.1 (2026-11-16)
+
+- fix(docs): resolve all remaining KDoc link references in Factory, Logging, Widgets, and AppNavigator
+- fix(docs): resolve all remaining cross-module KDoc link references in frontend
+- fix(docs): resolve broken KDoc links across core modules
+- fix(build): add kotlin.native.ignoreDisabledTargets to suppress CI simulator warnings
+- fix(build): remove unused ExperimentalPathApi opt-in and suppress experimental AGP warnings
+- fix(build): suppress generic AGP SDK location warnings in gradle.properties
+- fix(docs): wire all 50 monorepo modules into Dokka aggregation and inject brand favicon
+- resolved some unresolved.md
+
+## version/2.5.0 (2026-11-16)
+
+- feat(docs): overhaul Dokka integration to reflect multi-build architecture and nested README frontpieces
+
+## version/2.1.0 (2026-11-16)
+
+- fix(docs): add brand favicon and apple touch icons to public docs site
+- docs(readme): add vector brand logo to header banner
+- feat(ui): add categorized sections, sticky headers, jump navigation, and scroll stabilization
+- feat(ui): add interactive title dropdown summary widget to top app bar
+- feat(branding): design cross-platform logo and update app identifiers
+- chore: remove obsolete launchd deploy directory
+- deletes
+
+## version/2.0.0 (2026-11-15)
+
+- docs(plans): mark naming inconsistencies and alignment plan as completed in registry
+- docs(site): bump public documentation landing badge to version/2.0.0 and update branding to AI Job Tracker
+- refactor(build): update rootProject names to ai-job-tracker and verify clean Dokka docs site
+- refactor(frontend): align packages, directories, and CMP resources to dev.fnc314.aijobtracker.frontend
+- refactor(backend,internal): align packages and directories to dev.fnc314.aijobtracker
+- refactor(records): align records proto and parser packages and directories to dev.fnc314.aijobtracker.records
+- refactor(plugins): migrate gradle tools and plugins to dev.fnc314.aijobtracker with directory alignment
+- docs(plans): record approved naming inconsistencies and alignment plan
+- fix(guards): allow !.env.ci in ALLOWED_IGNORE_NEGATIONS
+
+## version/1.0.0 (2026-11-15)
+
+- fix(docs): update TimestampConverter reference to fromRemote in Dokka kdoc
+- fix(env): use portable {{env.HOME}} for ANDROID paths in mise.toml
+- ci: fix GRADLE_USER_HOME in .env.ci without quotes
+- ci: set ANDROID_SDK_ROOT and GRADLE_OPTS in .env.ci
+- ci: add .env.ci, pass --stacktrace to docs:generate, and load .env.ci in workflow
+- chore(ci): include gradle init.d script, accept android licenses, and fix frontend settings
+- fix(ci): configure Android SDK paths and user home directly without deprecated tools package
+- feat(gradle): enable TYPESAFE_PROJECT_ACCESSORS feature preview and configure Android SDK in CI
+- fix(frontend): remove duplicate legacy dokka configuration block from frontend/build.gradle.kts
+- fix(gradle): declare repositories in subsystem and project-plugins settings.gradle.kts
+- fix(gradle): add google() and mavenCentral() repositories to root and frontend pluginManagement
+- fix(backend): replace type-safe projects accessors with project() dependencies for composite build compatibility
+- fix(records): use project(":records-proto") instead of projects.recordsProto for safe standalone evaluation
+- fix(env): remove redundant hardcoded JAVA_HOME in mise.toml so mise java plugin automatically provides it
+- fix(env): scope macos-specific JAVA_HOME and ANDROID paths in mise.toml
+- fix(env): remove corrupted encrypted COMPOSIO_API_KEY from mise.toml (loaded via .env.local)
+- fix(ci): selectively install mise tools without requiring age decryption key
+- docs(plan): mark public documentation and release plan completed
+- feat(release): add GitHub Pages workflow, site assembler, and release automation task
+- feat(docs): migrate dokka aggregation to root and streamline task docs
+- *...and 367 additional commits omitted*

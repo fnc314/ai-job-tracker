@@ -30,14 +30,15 @@ the contract in `tracker.schema.json`.
 ## Commands
 
 | goal | command |
-|---|---|
+| --- | --- |
 | Inspect | `mise run tracker list [--open --status --tag --limit]`, `mise run tracker get <id>` |
 | Add | `mise run tracker add --json <file\|->`, `upsert --json …`, `bulk --json …` |
 | Move the funnel | `mise run tracker status <id> <status> [--date --note] [--correction]` |
 | Record activity | `mise run tracker event <id> --type event:* [--date --note --json -]` |
-| Record a fit change | `mise run tracker score <id> --fit N [--note]` |
+| Record a fit change | `mise run tracker score <id> <score>` |
 | Align & Migrate | `mise run align [id]` or `mise run tracker align [id]` |
-| Register a file | `mise run tracker artifact <id> --kind artifact:* --path P` |
+| Register & upload artifact | `mise run artifacts:add <id> --path P [--kind artifact:*]` (uploads bytes to GCS + registers in Firestore) |
+| Sync local metadata | `mise run artifacts:sync [--company C]` (indexes local `job-applications/` metadata into Firestore; does not upload to GCS) |
 | Review Gmail | `mise run tracker proposals list\|show\|approve\|reject` |
 | Fetch support | `mise run tracker labels` (last seen Gmail labels) |
 | Views | `mise run tracker sheet --sync`; `mise run report`; `mise run dashboard` |

@@ -69,4 +69,23 @@ class StatusNormalizerTest {
         assertEquals(7, interviewingFields["statusRank"])
         assertTrue(interviewingFields["isOpen"] as Boolean)
     }
+
+    @Test
+    fun testSubmissionImmutabilityGuards() {
+        assertFalse(StatusNormalizer.isSubmissionLocked(null))
+        assertFalse(StatusNormalizer.isSubmissionLocked(""))
+        assertFalse(StatusNormalizer.isSubmissionLocked("TRACKER_STATUS_UNSPECIFIED"))
+        assertFalse(StatusNormalizer.isSubmissionLocked("RANKED"))
+        assertFalse(StatusNormalizer.isSubmissionLocked("DRAFTED"))
+        assertFalse(StatusNormalizer.isSubmissionLocked("PULLED"))
+
+        assertTrue(StatusNormalizer.isSubmissionLocked("SUBMITTED"))
+        assertTrue(StatusNormalizer.isSubmissionLocked("INTERVIEWING"))
+        assertTrue(StatusNormalizer.isSubmissionLocked("REJECTED"))
+
+        assertTrue(StatusNormalizer.canTransitionStatus("DRAFTED", "SUBMITTED"))
+        assertTrue(StatusNormalizer.canTransitionStatus("SUBMITTED", "INTERVIEWING"))
+        assertFalse(StatusNormalizer.canTransitionStatus("SUBMITTED", "DRAFTED"))
+        assertFalse(StatusNormalizer.canTransitionStatus("INTERVIEWING", "RANKED"))
+    }
 }

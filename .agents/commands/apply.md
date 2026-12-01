@@ -4,13 +4,16 @@ You are orchestrating a two-agent job application workflow. The job posting is p
 
 Follow these steps **exactly in order**. Do not skip steps.
 
-**Standing rule — write new facts back to the profile.** If the user confirms, corrects or supplies a fact that is not already in `01-candidate-profile.md` — a metric, a project detail, a skill, a scope correction — update that file in the same turn. Do not leave it living only in the conversation or in a draft.
+**Standing rule — write new facts back to the profile (Knowledge-Base Isolation).** If the user confirms, corrects or supplies a fact that is not already in `01-candidate-profile.md` — a metric, a project detail, a skill, a scope correction — update that file in the same turn. Do not leave it living only in the conversation or in a draft. This updates the **global candidate knowledge base** for *future* applications and `/interview` prep ONLY — **never** back-propagate new facts into an already-`SUBMITTED` application's files or artifacts.
+
+**Standing rule — post-submission immutability (HR-isomorphism).** Once an application enters `SUBMITTED` (or any post-submission status), its HR-visible artifacts (`CV`, `COVER_LETTER`, `APPLICATION_ANSWERS` / `application_answers.md`, `POSTING` / `job_posting.md`) are **strictly frozen** and must never be modified, regenerated, or overwritten. Re-applying to a role requires creating a new application record.
 
 This is not bookkeeping. A fact that exists only in chat **will be treated as unsupported by a later session and stripped from drafts as a fabrication.** Anything absent from the sources does not exist as far as future drafting is concerned, and the loss is silent — a real achievement quietly disappears from every subsequent CV.
 
 This rule is the input side of the Step 3 Factual Grounding Audit, not a competitor to it. The audit is deliberately strict: an ungrounded claim is removed, and it cannot tell a fabrication from a real fact the user stated out loud last week. That strictness is correct, and it is exactly why confirmed facts have to reach the sources in the same turn they surface. Write to `01-candidate-profile.md` specifically — it is one of the audit's three sources, so a fact recorded there is grounded on the next run. Adding a fact to `01` that `CLAUDE.md` and the master CV simply do not mention is an absence, not a contradiction, and does not trip the audit's profile-consistency warning; if the new fact *corrects* something either of those states, fix it there too rather than leaving the two sources disagreeing.
 
 **Token-efficiency rules for this workflow:**
+
 - Never re-Read a file whose contents are already in your context from an earlier step. If you read it in Step 1, it is still available in Step 2.
 - When dispatching the reviewer agent, pass draft content **inline in the agent prompt** rather than asking the agent to Read files you already have in memory.
 - Run the full verification checklist exactly once, at the end (Step 6). The reviewer focuses on content critique, not verification.
@@ -31,6 +34,7 @@ This rule is the input side of the Step 3 Factual Grounding Audit, not a competi
 ## Step 1: DRAFTER - Evaluate Fit
 
 Read the evaluation framework:
+
 - `.agents/skills/job-application-assistant/04-job-evaluation.md`
 - `.agents/skills/job-application-assistant/01-candidate-profile.md`
 
@@ -54,28 +58,61 @@ Present the evaluation to the user with:
 
 ## Step 1.5: ARCHIVE - Persist Evaluation
 
-Once the fit is calculated in Step 1, even before drafting begins, ensure the evaluation is recorded. This prevents data loss if the session is interrupted.
+Once the fit is calculated in Step 1, even before drafting begins, creating `outcome.md` is **mandatory** (never skipped) so evaluation data is persisted immediately if the session is interrupted.
 
-1.  **Application Folder**: Create `job-applications/<company>/<role>/<YYYY-MM-DD>/` if it doesn't exist (use today's date). Company and role names use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`).
-2.  **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score) to `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md`. The file MUST begin with a metadata header that includes the source URL so the posting can be revisited:
+1. **Application Folder**: Create `job-applications/<company>/<role>/<YYYY-MM-DD>/` if it doesn't exist (use today's date). Company and role names use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`).
+2. **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score) to `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md`. The file MUST use the following canonical structure (add `## Artifacts Generated` once drafts compile in Step 5f, while HR-visible submitted portal answers live separately in `application_answers.md` per `08-application-forms.md`):
 
-    ```markdown
-    # Job Application: <Company> — <Role>
+   ```markdown
+   # Job Application: <Company> — <Role>
 
-    **Date:** <YYYY-MM-DD>
-    **URL:** <source-URL>
-    **Location:** <location>
-    **Salary:** <salary if known, or "Not disclosed">
-    ```
+   **Date:** <YYYY-MM-DD>
+   **URL:** <source-URL>
+   **Location:** <location>
+   **Status:** DRAFTED
+   **Salary:** <salary if known, or "Not disclosed">
 
-    If the file exists, append a "## Initial Fit Evaluation" section.
-3.  **Update Tracker**: Record the score against the application **if it already exists** in the tracker:
-    - Find its id with `mise run tracker list --open` and matching the company (and role) case-insensitively. One match → use that id. Several → list them and ask. None → do not create anything (wait for `/outcome`, which owns the submission record).
-    - Then write the score:
-      ```bash
-      TRACKER_ALLOW_WRITES=1 mise run tracker score <applicationId> --fit <score> --note "initial evaluation"
-      ```
-    This appends `event:fit-recalculated` and updates `fitRating`; it never moves the funnel. The previous rating is kept in the event's `metadata.previousFitRating`, so a recalculation is auditable rather than an overwrite. Use `--dry-run` to see the event without writing.
+   ---
+
+   ## Initial Fit Evaluation
+
+   ### 1. Skills Match
+   <Key requirements vs candidate strengths and gaps>
+
+   ### 2. Experience Match
+   <Scope, seniority, and scale alignment>
+
+   ### 3. Behavioral / Culture Match
+   <Working style, team topology, values>
+
+   ### 4. Salary & Location Benchmark
+   <Compensation range vs candidate expectations>
+
+   ### 5. Overall Fit Score
+   - **Fit Score:** <XX / 100>
+   - **Recommendation:** <Recommendation summary>
+
+   ---
+
+   ## Artifacts Generated
+   <Populated in Step 5f once documents compile>
+
+   ---
+
+   ## Application Timeline & Status
+   - **<YYYY-MM-DD>:** Initial fit evaluation completed (Score: <XX>/100).
+   ```
+
+   Update `**Status:**` to `Applied` (or `in_progress` for `/outcome` lifecycle tracking) upon submission. If `outcome.md` already exists, preserve existing sections and append/update `## Initial Fit Evaluation`.
+3. **Update Tracker**: Record the score against the application **if it already exists** in the tracker so `fitRating` never defaults to `-1`:
+   - Find its id with `mise run tracker list --open` and matching the company (and role) case-insensitively. One match → use that id. Several → list them and ask. None → do not create anything (wait for `/outcome`, which owns the submission record, or sync score immediately right after record creation).
+   - Then write the score using the verified positional CLI syntax:
+
+     ```bash
+     TRACKER_ALLOW_WRITES=1 mise run tracker score <applicationId> <score>
+     ```
+
+   This appends a `RECALCULATE_FIT` timeline event and updates `fitRating`; it never moves the funnel.
 
 After presenting the evaluation, ask the user:
 > "Should I proceed with drafting the CV and cover letter for this role?"
@@ -89,6 +126,7 @@ After presenting the evaluation, ask the user:
 You already have `01-candidate-profile.md` and `04-job-evaluation.md` in context from Step 1. **Do not re-read them.**
 
 Read only the reference files you do not yet have:
+
 - `.agents/skills/job-application-assistant/03-writing-style.md`
 - `.agents/skills/job-application-assistant/05-cv-templates.md`
 - `.agents/skills/job-application-assistant/06-cover-letter-templates.md`
@@ -96,17 +134,20 @@ Read only the reference files you do not yet have:
 **Resolve the active template (do this once, reuse everywhere below):** if `05-cv-templates.md` or `06-cover-letter-templates.md` opens with an `ACTIVE-TEMPLATE` managed block (inserted by `/add-template`), read its declared **source extension** and **compile command** — these override the stock `.tex`/lualatex (CV) and `.tex`/xelatex (cover letter) defaults for the rest of this workflow. Call these `<CV_EXT>`/`<CV_COMPILE>` and `<COVER_EXT>`/`<COVER_COMPILE>`; where no block is present, they default to `.tex`, the stock lualatex command, and the stock xelatex command respectively. Every `.tex` reference below is really `<CV_EXT>` or `<COVER_EXT>` — stock behavior is unchanged, this only matters when a custom template is active.
 
 Also read the most recent existing CV and cover letter files for concrete structural reference (one of each is enough):
+
 - Read any existing `templates/cv/main_*<CV_EXT>` file as a structural reference
 - Read any existing `templates/cover-letters/cover_*<COVER_EXT>` or `templates/cover-letters/Cover_*<COVER_EXT>` file as a structural reference
 
 *The master candidate profile (`01-candidate-profile.md`), the master CV (`templates/cv/main_example.tex`), and CLAUDE.md's Candidate Profile section are the sole source of truth for facts; existing tailored CVs may be read for structure and phrasing only, never as a source of claims.*
 
 ### Requirement coverage (both documents)
+
 - **Every requirement the posting states gets addressed - matched or honestly gapped, never silently omitted.** A stated requirement the candidate lacks (a tool, a clearance, years of experience) is acknowledged with an honest bridge ("not in my daily toolkit yet; a natural extension of X"), because omission reads as hiding once an interviewer asks. Build the requirement list from Step 1 and check both drafts against it before Step 3.
 - **Engage nice-to-haves by name** where the profile supports honest adjacency (e.g. "conceptually aligned with <named tool>"), and use the posting's own term over a synonym wherever it is truthfully applicable - including in CV section headings (a posting hiring for "MLOps" should find a heading containing "MLOps", not only a paraphrase).
 - **Address stated logistics and prerequisites** in the cover letter where the posting raises them: security clearance willingness, start date or availability, commute or location fit, and the posting's reference/job ID where one exists. When the employer operates across several countries, a truthful language-capabilities sentence mapped to their footprint is high-value targeting.
 
 ### CV (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role><CV_EXT>`)
+
 - In the **CV language from the profile** (the `CV language:` line in CLAUDE.md's Identity section). When the profile does not set one, default to **English**. Never switch language per posting - the CV language is a profile-level choice, so all CVs stay consistent and reusable
 - Follow the moderncv/banking format from `05-cv-templates.md`
 - Tailor the profile statement and experience bullets to the specific role
@@ -115,6 +156,7 @@ Also read the most recent existing CV and cover letter files for concrete struct
 - **Grounding Audit:** Before writing to disk, audit all tailored bullet points against the union of three sources: `.agents/skills/job-application-assistant/01-candidate-profile.md` + the master CV (`templates/cv/main_example.tex`) + `CLAUDE.md`'s Candidate Profile section to verify that all dates, roles, and metrics match exactly (zero profile drift or fabrication).
 
 ### Cover Letter (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role><COVER_EXT>`)
+
 - **Match the language of the job posting** (Danish posting -> Danish cover letter, English posting -> English cover letter)
 - Follow the structure from `06-cover-letter-templates.md`
 - Use the `cover.cls` template
@@ -192,10 +234,12 @@ A JSON array of concrete edits the drafter can apply directly without re-reading
   "reason": "<one-line rationale: keyword match / company angle / reframing / style / grounding>"
 }
 ```
+
 Only use this format when you can quote the exact `old_string` from the drafts above. Make `old_string` unique — include enough surrounding context so it matches exactly once per file.
 
 **Part B — Narrative suggestions (for judgment calls that are not mechanical edits):**
 Prose suggestions grouped by category. Produce each category even if your finding is "no issues" — silence on a category can be mistaken for skipping it.
+
 - **Missed keywords/requirements** — what to add and roughly where, if it cannot be expressed as a clean string replacement
 - **Company/department-specific angles** — connections between experience and the company's strategic priorities, based on your research
 - **Action-oriented reframing** — identify passive, generic, or low-energy statements and suggest action-oriented rewrites. Use this category especially for structural weakness that doesn't fit a single-sentence swap (e.g., "the whole opening paragraph reads as passive — restructure around your single strongest match to the posting").
@@ -206,6 +250,7 @@ Prose suggestions grouped by category. Produce each category even if your findin
 Do **not** run a verification checklist — the drafter will do that in the final step. Focus on content critique.
 
 Return Part A and Part B together as a single structured message.
+
 ```
 
 ---
@@ -251,12 +296,14 @@ If either compile fails, fix the error and re-compile until clean.
 Read both PDFs via the Read tool and verify:
 
 **CV (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role>.pdf`):**
+
 - [ ] Exactly 2 pages (not 1, not 3)
 - [ ] No orphaned `\cventry` titles — a job/education title line must never sit alone at the bottom of page 1 with its bullets on page 2. This is the most common failure.
 - [ ] Section headings are not isolated at the top of page 2 with only 1-2 lines below
 - [ ] No awkward whitespace gaps
 
 **Cover letter (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role>.pdf`):**
+
 - [ ] Exactly 1 page
 - [ ] Signature block visible, not cut off or pushed to a second page
 - [ ] Bullet list font matches surrounding body text (both should be Raleway-Medium)
@@ -313,6 +360,39 @@ Failures here are template-level problems: fix them in the `<CV_EXT>` source (e.
 
 After the final clean compile, delete intermediate build files the compile command left behind — LaTeX toolchains leave `.aux`/`.log`/`.out`; a custom template's toolchain may leave nothing beyond the PDF. Keep the source file and the `.pdf`.
 
+### 5f. Finalize `outcome.md`, Sync Tracker Score & Upload Artifacts (MANDATORY)
+
+**Never skip this step.** Before presenting the final output:
+
+1. **Populate `## Artifacts Generated` in `outcome.md`:**
+   Update `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md` with exact relative filenames:
+
+   ```markdown
+   ## Artifacts Generated
+   - **CV (HR-visible, frozen at SUBMITTED):** `<cv_filename>.pdf` (LaTeX source: `<cv_filename>.<CV_EXT>`)
+   - **Cover Letter (HR-visible, frozen at SUBMITTED):** `<cover_filename>.pdf` (LaTeX source: `<cover_filename>.<COVER_EXT>`)
+   - **Application Answers (HR-visible, frozen at SUBMITTED):** `application_answers.md` *(include when portal/application questions are drafted/submitted; see `08-application-forms.md`)*
+   - **Outcome & Evaluation (private):** `outcome.md`
+   ```
+
+2. **Sync Fit Score:** Ensure the fit score is recorded in Firestore (if the application record exists) so `fitRating` is never `-1`:
+
+   ```bash
+   TRACKER_ALLOW_WRITES=1 mise run tracker score <applicationId> <score>
+   ```
+
+3. **Upload Artifacts to GCS & Firestore (before `SUBMITTED`):** Upload each generated artifact (CV PDF, CV source, Cover Letter PDF, Cover Letter source, `outcome.md`, and `application_answers.md` if present) using `artifacts:add` (which uploads file bytes to the GCS bucket and registers them in Firestore). Do this **before** marking the application `SUBMITTED`, because HR-visible artifacts (`CV`, `COVER_LETTER`, `APPLICATION_ANSWERS`, `POSTING`) lock permanently once `SUBMITTED`:
+
+   ```bash
+   TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --path <path/to/file>
+   ```
+
+4. **Verify Local-to-Firestore Index:** Run `artifacts:sync` to verify complete local directory indexing in Firestore metadata (note: `artifacts:sync` indexes metadata only and does **not** upload file bytes to GCS — `artifacts:add` is required for GCS uploads; on `SUBMITTED` applications, `artifacts:sync` detects drift and refuses to overwrite frozen HR-visible artifacts):
+
+   ```bash
+   TRACKER_ALLOW_WRITES=1 mise run artifacts:sync --company <company>
+   ```
+
 ---
 
 ## Step 6: Present Final Output
@@ -320,22 +400,32 @@ After the final clean compile, delete intermediate build files the compile comma
 Run the full verification checklist from `CLAUDE.md` now — this is the **only** verification pass in the workflow. Re-read both files once here to verify final state on disk matches your mental model after the Step 4 and Step 5 edits.
 
 ### Verification Checklist
-Report pass/fail for each item in the CLAUDE.md verification checklist (factual accuracy, targeting, consistency, quality).
+
+Report pass/fail for each item in the CLAUDE.md verification checklist (factual accuracy, targeting, consistency, quality), plus:
+
+- `outcome.md` populated with full evaluation and `## Artifacts Generated` manifest
+- Tracker fit score synced (not `-1`)
+- All artifacts uploaded to GCS and registered in Firestore
 
 ### Key Tailoring Decisions
+
 Summarize 3-5 key decisions made to tailor the application:
+
 - What was emphasized and why
 - What company-specific angles were incorporated
 - What the reviewer suggested that was most impactful
 - Any gaps that were acknowledged or reframed
 
 ### Application Link
+
 Always present the job posting URL so the user can revisit the original posting:
 
 > **Apply here:** [Job Posting](<source-URL>)
 
 ### Files Created
+
 List the files written:
+
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role><CV_EXT>`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role><COVER_EXT>`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md`
@@ -348,8 +438,9 @@ Check whether the posting or the portal it came from asks for free-text fields t
 
 > "This posting has free-text application fields I can draft too — [name the specific fields, e.g. a self-introduction paragraph and structured project entries]. Want those drafted?"
 
-**Only on yes**, read `08-application-forms.md` and draft the fields per its rules, grounded against the same three-source union as the CV and cover letter. Save per that file's "Output format" section. **On no, or when the posting has no such fields, say nothing further and move on** — this is an optional addition and never changes the default two-document output.
+**Only on yes**, read `08-application-forms.md` and draft the fields per its rules, grounded against the same three-source union as the CV and cover letter. Save pre-submission drafts per that file's "Output format" section. **On no, or when the posting has no such fields, say nothing further and move on** — this is an optional addition and never changes the default two-document output. Before marking the application `SUBMITTED`, record any final portal answers verbatim in `job-applications/<Company>/<Role>/<YYYY-MM-DD>/application_answers.md` per `08-application-forms.md`, update `01-candidate-profile.md` if any new global fact surfaced (never back-propagating into submitted apps), and upload via `TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --kind artifact:application-answers --path <path/to/application_answers.md>`. Once `SUBMITTED`, `application_answers.md` is frozen alongside the CV and cover letter.
 
 ### Next Steps
+
 - **Submitted?** `/outcome <company>` logs it in the tracker and starts the per-application record that `/setup` later uses to calibrate the fit framework.
 - **Interview scheduled?** `/interview` builds a stage-specific prep pack from this posting and the documents you just created.

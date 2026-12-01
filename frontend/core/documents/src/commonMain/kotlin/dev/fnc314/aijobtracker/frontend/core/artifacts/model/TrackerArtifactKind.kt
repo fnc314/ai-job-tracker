@@ -41,7 +41,10 @@ public sealed interface TrackerArtifactKind : WireContract {
         POSTING(displayName = "Posting", wireKey = "POSTING", wireTag = 4),
 
         /** Technical take-home assessment brief, code archive, or submission. */
-        ASSESSMENT(displayName = "Assessment", wireKey = "ASSESSMENT", wireTag = 5);
+        ASSESSMENT(displayName = "Assessment", wireKey = "ASSESSMENT", wireTag = 5),
+
+        /** Submitted portal or application form question responses (`application_answers.md`). */
+        APPLICATION_ANSWERS(displayName = "Application Answers", wireKey = "APPLICATION_ANSWERS", wireTag = 6);
     }
 
     /**
@@ -74,6 +77,8 @@ public sealed interface TrackerArtifactKind : WireContract {
         public val POSTING: TrackerArtifactKind = Known.POSTING
         /** Technical take-home assessment brief, code archive, or submission. */
         public val ASSESSMENT: TrackerArtifactKind = Known.ASSESSMENT
+        /** Submitted portal or application form question responses (`application_answers.md`). */
+        public val APPLICATION_ANSWERS: TrackerArtifactKind = Known.APPLICATION_ANSWERS
 
         /** All canonical [TrackerArtifactKind] entries. */
         public val entries: List<TrackerArtifactKind> = Known.entries

@@ -25,7 +25,7 @@ def get_current_git_version(repo_root: Path) -> str:
     """Detect current highest semantic version from git tags or fallback."""
     try:
         proc = subprocess.run(
-            ["git", "tag", "-l", "version/*"],
+            ["git", "tag", "--no-column", "-l", "version/*"],
             cwd=repo_root,
             capture_output=True,
             text=True,
@@ -214,6 +214,73 @@ def format_inline_markdown(text: str) -> str:
     return text
 
 
+def format_safe_changelog_inline(text: str) -> str:
+    """Formats inline code, bold, and italics safely after escaping raw HTML characters outside code spans."""
+    parts = re.split(r"(`[^`]+`)", text)
+    rendered: list[str] = []
+    for part in parts:
+        if part.startswith("`") and part.endswith("`") and len(part) >= 2:
+            rendered.append(f"<code>{html.escape(part[1:-1])}</code>")
+        else:
+            escaped = html.escape(part)
+            escaped = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", escaped)
+            escaped = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", escaped)
+            rendered.append(escaped)
+    return "".join(rendered)
+
+
+def render_changelog_html(changelog_md: str) -> str:
+    """Renders CHANGELOG.md into a release-indexed HTML page with deferred off-screen rendering."""
+    intro_lines: list[str] = []
+    releases: list[tuple[str, str, list[str]]] = []
+    current_heading: str | None = None
+    current_bullets: list[str] = []
+
+    for raw_line in changelog_md.splitlines():
+        stripped = raw_line.strip()
+        if stripped.startswith("# ") and current_heading is None and not intro_lines and not releases:
+            continue
+        if stripped.startswith("## "):
+            if current_heading is not None:
+                slug = re.sub(r"[^a-z0-9]+", "-", current_heading.lower()).strip("-")
+                releases.append((current_heading, slug, current_bullets))
+            current_heading = stripped[3:].strip()
+            current_bullets = []
+        elif current_heading is None:
+            if stripped:
+                intro_lines.append(stripped)
+        elif stripped.startswith("- ") or stripped.startswith("* "):
+            current_bullets.append(stripped[2:].strip())
+
+    if current_heading is not None:
+        slug = re.sub(r"[^a-z0-9]+", "-", current_heading.lower()).strip("-")
+        releases.append((current_heading, slug, current_bullets))
+
+    html_parts: list[str] = ["<h1>Release Changelog</h1>"]
+    if intro_lines:
+        html_parts.append(f"<p>{format_safe_changelog_inline(' '.join(intro_lines))}</p>")
+
+    if releases:
+        toc_links = []
+        for heading, slug, _ in releases:
+            label = heading.split(" ", 1)[0]
+            toc_links.append(f'<a class="badge changelog-pill" href="#{html.escape(slug)}">{html.escape(label)}</a>')
+        html_parts.append(f'<nav class="changelog-toc" aria-label="Release versions">{"".join(toc_links)}</nav>')
+
+    for idx, (heading, slug, bullets) in enumerate(releases):
+        deferred_cls = " changelog-release-deferred" if idx >= 3 else ""
+        html_parts.append(f'<section id="{html.escape(slug)}" class="changelog-release{deferred_cls}">')
+        html_parts.append(f"<h2>{format_safe_changelog_inline(heading)}</h2>")
+        if bullets:
+            html_parts.append("<ul>")
+            for bullet in bullets:
+                html_parts.append(f"<li>{format_safe_changelog_inline(bullet)}</li>")
+            html_parts.append("</ul>")
+        html_parts.append("</section>")
+
+    return "\n".join(html_parts)
+
+
 def wrap_with_material_layout(
     title: str,
     body_content: str,
@@ -382,6 +449,33 @@ def wrap_with_material_layout(
       display: flex;
       justify-content: center;
     }}
+    nav.changelog-toc {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1.25rem 0 2rem;
+    }}
+    a.changelog-pill {{
+      text-decoration: none;
+      transition: opacity 0.15s ease;
+    }}
+    a.changelog-pill:hover {{
+      opacity: 0.85;
+    }}
+    .changelog-release {{
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      scroll-margin-top: 5.5rem;
+    }}
+    .changelog-release:last-of-type {{
+      border-bottom: none;
+      margin-bottom: 0;
+    }}
+    .changelog-release-deferred {{
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 220px;
+    }}
     footer.app-footer {{
       text-align: center;
       padding: 2.5rem 1rem;
@@ -406,6 +500,7 @@ def wrap_with_material_layout(
       <a href="{base_prefix}readme/index.html" class="{'active' if current_nav == 'readme' else ''}">Overview</a>
       <a href="{base_prefix}dokka/index.html" class="{'active' if current_nav == 'dokka' else ''}">API Docs (Dokka)</a>
       <a href="{base_prefix}tasks/index.html" class="{'active' if current_nav == 'tasks' else ''}">Task Catalog</a>
+      <a href="{base_prefix}changelog/index.html" class="{'active' if current_nav == 'changelog' else ''}">Changelog</a>
       <a href="https://github.com/fnc314/ai-job-tracker" target="_blank" rel="noopener">GitHub</a>
       <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
     </nav>
@@ -602,7 +697,25 @@ def build_site(output_dir: Path, domain: str) -> None:
     (tasks_dest / "index.html").write_text(task_index_html, encoding="utf-8")
     print(f"✓ Rendered {len(task_files)} task doc pages into tasks/")
 
-    # 6. Inject CNAME & .nojekyll
+    # 6. Render Release Changelog
+    changelog_src = repo_root / "CHANGELOG.md"
+    changelog_dest = output_dir / "changelog"
+    changelog_dest.mkdir(parents=True, exist_ok=True)
+    if changelog_src.exists():
+        changelog_body = render_changelog_html(changelog_src.read_text(encoding="utf-8"))
+    else:
+        changelog_body = "<h1>Release Changelog</h1><p>No CHANGELOG.md found.</p>"
+    wrapped_changelog = wrap_with_material_layout(
+        title="Release Changelog",
+        body_content=changelog_body,
+        base_prefix="../",
+        version=version,
+        current_nav="changelog",
+    )
+    (changelog_dest / "index.html").write_text(wrapped_changelog, encoding="utf-8")
+    print("✓ Rendered changelog/index.html")
+
+    # 7. Inject CNAME & .nojekyll
     if domain:
         (output_dir / "CNAME").write_text(f"{domain}\n", encoding="utf-8")
         print(f"✓ Configured CNAME with {domain}")

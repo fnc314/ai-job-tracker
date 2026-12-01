@@ -24,7 +24,8 @@ v1 preps for a **specific application**. Generic no-target practice is out of sc
 1. **The archive** (maintained by `/outcome`): `job-applications/<Company>/<Role>/<YYYY-MM-DD>/`
    - `job_posting.md` - the exact posting the user applied to
    - `main_<company>_<role>.tex` and `cover_<company>_<role>.tex` - what was actually submitted. **These are what the interviewer read**; every talking point must be consistent with their claims.
-   - `outcome.md` - the stage reached so far and any recorded feedback from earlier stages. Feedback from stage N is the highest-value input for stage N+1 prep.
+   - `application_answers.md` (if present) - verbatim portal/application answers submitted to HR. These are part of the frozen submission packet and what the interviewer may probe.
+   - `outcome.md` - private fit evaluation, stage reached so far, and any recorded feedback from earlier stages. Feedback from stage N is the highest-value input for stage N+1 prep.
 2. **Fallbacks** (the application may predate `/outcome`): posting via WebFetch on the tracker row's `source` URL, or ask the user to paste it; CV via `templates/cv/main_<company>*.tex` and cover letter via `templates/cover-letters/cover_<company>_*.tex`. State plainly which context is missing rather than guessing - and suggest `/outcome <company>` to build the archive for next time.
 3. **Ask the user what this interview is** (skip anything `outcome.md` already records): stage (phone screen / technical / case / final round), date, format (phone, video, onsite), and who is interviewing (names and titles, if known).
 4. **Read the frameworks once** - do not re-read them in later steps:
@@ -53,27 +54,35 @@ Additions for interview purposes:
 Assemble a stage-appropriate prep document with these sections:
 
 ### 1. Likely questions
+
 Derive from four sources, in priority order:
+
 1. **Recorded feedback from earlier stages** (`outcome.md`) - anything flagged, doubted, or left unresolved will come back
 2. **The fit evaluation's gaps** - the requirements where the profile is weakest are the likeliest probes. For each, prepare an honest bridge answer per `07`'s "You don't have [X]" pattern: acknowledge, connect adjacent experience, show the learning path. **Never prepare an answer that invents experience.**
 3. **The posting's stated requirements** - competency by competency
 4. **The stage type** - phone screens get motivation and timeline questions; technical rounds get the posting's stack; final rounds get values, salary, and "any reservations" questions
 
 ### 2. STAR answer mapping
+
 Match the ready-made STAR examples in `07-interview-prep.md` to the likely questions using their "Use for" tags. Then:
+
 - For likely questions **no existing STAR example covers**, draft a new STAR answer grounded strictly in facts from `01-candidate-profile.md` - profile facts arranged into S/T/A/R, not embellished. Include these drafts in the prep pack; offer to append them to `07-interview-prep.md` only if the user explicitly approves.
 - If `/setup` left incomplete STAR stubs relevant to this role, surface them: the user should fill in the details before the interview.
 
 ### 3. Consistency brief
-A short list of the specific claims the submitted CV and cover letter make (achievements, numbers, skills emphasized) that the interviewer is most likely to probe. The rule stated plainly: **no claim in the room that isn't on the paper, and every claim on the paper must be defensible in depth.**
+
+A short list of the specific claims the frozen HR submission packet (`CV`, `COVER_LETTER`, and `application_answers.md`) makes (achievements, numbers, skills emphasized, portal motivation answers) compared against the current global candidate knowledge base (`01-candidate-profile.md`) so any clarifications or newly added anecdotes are framed as accurate interview bridges without ever modifying the frozen `SUBMITTED` files. The rule stated plainly: **never contradict what HR holds, prepare honest clarification bridges where the global profile adds nuance, and every claim must be defensible in depth.**
 
 ### 4. Tough questions, customized
+
 The relevant entries from `07`'s tough-question list with per-application answers - "Why this company specifically?" must use the verified hooks from Step 2, never a generic line.
 
 ### 5. Questions to ask
+
 Pick 4-6 from `07`'s categories, customized to the research and the stage: role and team questions at screens, tech and growth questions at technical rounds, culture and leadership questions by the final round (that is the last chance to detect a deal-breaker). Cut any question the research already answers publicly - asking it signals you didn't look.
 
 ### 6. Logistics
+
 The phone/video tips from `07` when the format calls for them, plus date and interviewer names as a header.
 
 Save the pack to `job-applications/<Company>/<Role>/<YYYY-MM-DD>/interview_prep_<stage>.md` (create the folder if this application predates `/outcome`). The folder is gitignored, so the pack stays personal; one file per stage, so earlier packs remain as history. Present the pack in chat as well - the file is the artifact, the conversation is the delivery.

@@ -8,8 +8,9 @@ user_invocable: true
 # job-search -- Router
 
 ## Mode Routing
+
 | Input | Action |
-|-------|--------|
+| ------- | -------- |
 | (empty) | Show command menu |
 | `setup` | `.agents/commands/setup.md` |
 | `apply <url>` | `.agents/commands/apply.md` |
@@ -27,6 +28,7 @@ user_invocable: true
 | `reset` | `.agents/commands/reset.md` |
 
 ## Context Loading
+
 Read `AGENTS.md` for candidate profile and shared workflow rules, then read and execute the requested mode file in `.agents/commands/`.
 
 ## Artifact Placement
@@ -40,11 +42,12 @@ job-applications/<company>/<role>/<YYYY-MM-DD>/
 - **Company and role** use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`)
 - **Date subdirectory** allows multiple applications to the same role over time
 - Each dated folder contains:
-  - `main_<company>_<role>.tex` — CV source
-  - `main_<company>_<role>.pdf` — Compiled CV
-  - `cover_<company>_<role>.tex` — Cover letter source
-  - `cover_<company>_<role>.pdf` — Compiled cover letter
-  - `outcome.md` — Fit evaluation and result
-  - `job_posting.md` — Original posting text (archived by `/outcome`)
+  - `main_<company>_<role>.tex` — CV source *(HR-visible; frozen at `SUBMITTED`)*
+  - `main_<company>_<role>.pdf` — Compiled CV *(HR-visible; frozen at `SUBMITTED`)*
+  - `cover_<company>_<role>.tex` — Cover letter source *(HR-visible; frozen at `SUBMITTED`)*
+  - `cover_<company>_<role>.pdf` — Compiled cover letter *(HR-visible; frozen at `SUBMITTED`)*
+  - `application_answers.md` — Verbatim portal / application question answers *(HR-visible `APPLICATION_ANSWERS`; frozen at `SUBMITTED`)*
+  - `job_posting.md` — Original posting text *(HR-visible `POSTING`; frozen at `SUBMITTED`)*
+  - `outcome.md` — Private fit evaluation, `## Artifacts Generated` manifest, interview stages, and application-specific feedback/notes *(mutable post-submission)*
 
-See `documents/README.md` for the full convention.
+See `.agents/commands/apply.md` and `.agents/commands/outcome.md` (and `.agents/skills/job-application-assistant/08-application-forms.md` for `application_answers.md` and post-submission immutability rules) for the canonical schema.

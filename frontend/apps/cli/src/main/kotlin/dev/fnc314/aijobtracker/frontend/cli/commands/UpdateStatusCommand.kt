@@ -1,12 +1,14 @@
 package dev.fnc314.aijobtracker.frontend.cli.commands
 
 import com.github.ajalt.clikt.core.CliktCommand
+import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.terminal.Terminal
 import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
+import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import dev.fnc314.aijobtracker.records.EventActor
 import dev.fnc314.aijobtracker.records.TrackerEvent
 import dev.fnc314.aijobtracker.records.TrackerEventType
@@ -113,6 +115,16 @@ internal class UpdateStatusCommand : CliktCommand(name = "status") {
         } catch (e: Exception) {
             t.println(red("Invalid target status: $newStatus (must be a valid TrackerStatus enum value)"))
             return
+        }
+
+        if (!StatusNormalizer.canTransitionStatus(previousStatus, newStatus)) {
+            t.println(
+                red(
+                    "Error: cannot regress '$applicationId' from post-submission status '$previousStatus' " +
+                        "back to pre-submission status '$newStatus'. Submitted application packets are immutable."
+                )
+            )
+            throw ProgramResult(1)
         }
 
         val chained = EventChainBuilder.computeNextLink(

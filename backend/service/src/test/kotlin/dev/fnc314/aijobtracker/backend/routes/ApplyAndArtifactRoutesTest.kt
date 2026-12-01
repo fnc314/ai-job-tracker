@@ -64,8 +64,10 @@ class ApplyAndArtifactRoutesTest {
     @Test
     fun `POST artifacts create returns 202 and GET artifacts jobs returns snapshot`(): Unit = testApplication {
         val originalRoot = ApplyPipelineCoordinator.artifactsRootDir
+        val originalLookup = ApplyPipelineCoordinator.applicationStatusLookup
         val tempRoot = kotlin.io.path.createTempDirectory("artifact-route-test").toFile()
         ApplyPipelineCoordinator.artifactsRootDir = tempRoot
+        ApplyPipelineCoordinator.applicationStatusLookup = { "DRAFTED" }
         try {
             application {
                 routing {
@@ -87,8 +89,35 @@ class ApplyAndArtifactRoutesTest {
             val statusResp = client.get("/artifacts/jobs/$jobId")
             assertEquals(HttpStatusCode.OK, statusResp.status)
         } finally {
+            ApplyPipelineCoordinator.applicationStatusLookup = originalLookup
             ApplyPipelineCoordinator.artifactsRootDir = originalRoot
             tempRoot.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `POST artifacts create returns 409 Conflict when application is SUBMITTED or INTERVIEWING`(): Unit = testApplication {
+        val originalLookup = ApplyPipelineCoordinator.applicationStatusLookup
+        try {
+            application {
+                routing {
+                    artifactRoutes()
+                }
+            }
+            for (lockedStatus in listOf("SUBMITTED", "INTERVIEWING")) {
+                ApplyPipelineCoordinator.applicationStatusLookup = { lockedStatus }
+                val conflictResp = client.post("/artifacts/create") {
+                    contentType(ContentType.Application.Json)
+                    setBody(
+                        """{"applicationId":"oloid--android-architect","company":"OLOID","role":"Android Architect","postingText":"Samsung Knox","persist":false}"""
+                    )
+                }
+                assertEquals(HttpStatusCode.Conflict, conflictResp.status)
+                val body = jsonCodec.parseToJsonElement(conflictResp.bodyAsText()).jsonObject
+                assertEquals("SUBMISSION_IMMUTABLE", body["error"]?.jsonPrimitive?.content)
+            }
+        } finally {
+            ApplyPipelineCoordinator.applicationStatusLookup = originalLookup
         }
     }
 

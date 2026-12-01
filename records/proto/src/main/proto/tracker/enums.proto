@@ -163,6 +163,7 @@ enum TrackerArtifactKind {
   OUTCOME = 3;
   POSTING = 4;
   ASSESSMENT = 5;
+  APPLICATION_ANSWERS = 6;    // HR-visible portal / application question answers (frozen at SUBMITTED)
 }
 
 // ============================================================================
