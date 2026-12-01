@@ -2,6 +2,11 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.0.0 (2026-11-30)
+
+- feat: enforce post-submission immutability (HR-isomorphism), add CHANGELOG.md & website changelog
+- new gradle version
+
 ## version/4.3.6 (2026-11-26)
 
 - fix(docs): bundle accurate Clikt package-list with DRI location overrides
