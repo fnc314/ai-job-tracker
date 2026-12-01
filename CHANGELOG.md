@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.1.0 (2026-12-01)
+
+- feat: dynamic scoring weights, bucketed multi-factor location scoring, and settings UI
+
 ## version/5.0.0 (2026-11-30)
 
 - feat: enforce post-submission immutability (HR-isomorphism), add CHANGELOG.md & website changelog
