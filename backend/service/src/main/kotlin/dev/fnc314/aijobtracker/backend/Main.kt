@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.backend.routes.notificationRoutes
 import dev.fnc314.aijobtracker.backend.routes.compilerRoutes
 import dev.fnc314.aijobtracker.backend.routes.rankingRoutes
 import dev.fnc314.aijobtracker.backend.routes.scrapingRoutes
+import dev.fnc314.aijobtracker.backend.routes.settingsRoutes
 import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthPlugin
 import dev.fnc314.aijobtracker.backend.webhook.emailWebhookRoute
 import io.ktor.server.application.call
@@ -155,6 +156,7 @@ public fun main(args: Array<String>): Unit {
 
                 scrapingRoutes()
                 rankingRoutes()
+                settingsRoutes()
                 applicationRoutes()
                 compilerRoutes()
                 artifactRoutes()

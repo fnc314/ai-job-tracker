@@ -7,11 +7,13 @@ import dev.fnc314.aijobtracker.backend.ai.client.ArtifactDraftingService
 import dev.fnc314.aijobtracker.backend.ai.client.DraftingRequest
 import dev.fnc314.aijobtracker.backend.ai.client.DraftingResponse
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
+import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -98,7 +100,8 @@ internal class DefaultAiRankingService : AiRankingService {
     override suspend operator fun invoke(request: AiRankingRequest): Result<AiRankingResponse> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val deterministic = RankScorer.evaluate(request.postingText)
+                val activeWeights = request.scoringWeights ?: ScoringWeights.DEFAULT
+                val deterministic = RankScorer.evaluate(request.postingText, activeWeights)
                 val baselineScore = if (request.deterministicScore > 0) {
                     request.deterministicScore
                 } else {
@@ -108,7 +111,7 @@ internal class DefaultAiRankingService : AiRankingService {
                 val baselineGaps = request.gaps.ifEmpty { deterministic.gaps }
                 val baselineDealBreakers = request.dealBreakers.ifEmpty { deterministic.deal_breakers }
 
-                val prompt = buildRankingPrompt(request, baselineScore, baselineStrengths, baselineGaps)
+                val prompt = buildRankingPrompt(request, activeWeights, baselineScore, baselineStrengths, baselineGaps)
                 val rawResponse = runCatching { GeminiRestTransport.generateText(prompt) }.getOrNull()
 
                 if (!rawResponse.isNullOrBlank()) {
@@ -135,14 +138,25 @@ internal class DefaultAiRankingService : AiRankingService {
 
     private fun buildRankingPrompt(
         request: AiRankingRequest,
+        weights: ScoringWeights,
         baselineScore: Int,
         strengths: List<String>,
         gaps: List<String>,
     ): String {
         val excerpt = request.postingText.take(MAX_POSTING_CHARS)
+        val dimSummary = "tech=${(weights.dimensions.technical * 100).toInt()}%, " +
+            "exp=${(weights.dimensions.experience * 100).toInt()}%, " +
+            "behav=${(weights.dimensions.behavioral * 100).toInt()}%, " +
+            "career=${(weights.dimensions.career * 100).toInt()}%"
+        val locPolicy = if (weights.location.override || weights.multipliers.location == 0.0) {
+            "OVERRIDDEN (0% location impact)"
+        } else {
+            "maxPenalty=-${weights.location.maxPenalty} pts, tier1=${weights.location.tiers.tier1.take(4).joinToString()}"
+        }
         return """
             Evaluate fit for Principal Android Software Engineer Franco N. Colaizzi (10+ years Kotlin, Java, Jetpack Compose, 3.5M+ MAU mobile banking architecture at PNC via CGI, 70% Gradle build-time reduction, 10M+ user auth migration, FIDO/MFA/Knox security, remote/Pittsburgh/NYC-DC $200k+).
             Deal-breakers: consulting agencies, hybrid-first roles (React Native/Flutter primary), pure people management, comp < $150k remote or < $200k HCOL.
+            Active Rubric Weights: $dimSummary | Location Policy: $locPolicy
             Target: ${request.company} - ${request.title}
             Deterministic Baseline Score: $baselineScore
             Strengths: ${strengths.joinToString()}
@@ -241,7 +255,7 @@ internal class DefaultAiRankingService : AiRankingService {
         )
     }
 
-    private fun kotlinx.serialization.json.JsonElement?.toStringList(): List<String> =
+    private fun JsonElement?.toStringList(): List<String> =
         (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) } ?: emptyList()
 }
 

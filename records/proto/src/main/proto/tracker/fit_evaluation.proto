@@ -7,15 +7,81 @@ import "google/protobuf/timestamp.proto";
 option java_package = "dev.fnc314.aijobtracker.records";
 option java_multiple_files = true;
 
-// ScoringWeights — dynamic dimension weights for deterministic fit scoring
-message ScoringWeights {
+// DimensionWeights — keyword matching dimension weights (must sum to 1.0)
+message DimensionWeights {
   double technical = 1;
   double experience = 2;
   double behavioral = 3;
   double career = 4;
-  double roleLevelMultiplier = 5;
-  double sectorMultiplier = 6;
-  double locationMultiplier = 7;
+}
+
+// BonusMultipliers — scaling multipliers applied to role-level, sector, and location adjustments
+message BonusMultipliers {
+  double roleLevel = 1;
+  double sector = 2;
+  double location = 3;
+}
+
+// LocationBonuses — point bonuses for preferred destination tiers
+message LocationBonuses {
+  int32 tier1 = 1;
+  int32 tier2 = 2;
+  int32 tier3 = 3;
+}
+
+// LocationPenalties — point penalties for conservative states and small high-CoL onsite cities
+message LocationPenalties {
+  int32 moderateConservative = 1;
+  int32 strongConservative = 2;
+  int32 smallCityHighCol = 3;
+}
+
+// LocationBaseline — Pittsburgh baseline size and cost-of-living anchor metrics
+message LocationBaseline {
+  int32 population = 1;
+  double landAreaSqMi = 2;
+  double colIndex = 3;
+}
+
+// LocationTiers — user-editable city/destination lists per positive scoring tier
+message LocationTiers {
+  repeated string tier1 = 1;
+  repeated string tier2 = 2;
+  repeated string tier3 = 3;
+}
+
+// LocationRegions — user-editable progressive islands and conservative state buckets
+message LocationRegions {
+  repeated string progressiveIslands = 1;
+  repeated string moderateConservativeStates = 2;
+  repeated string strongConservativeStates = 3;
+}
+
+// LocationScoringConfig — bucketed multi-factor location weights, anchors, and destination tiers
+message LocationScoringConfig {
+  bool override = 1;
+  int32 maxPenalty = 2;
+  double hybridPenaltyFactor = 3;
+  LocationBonuses bonuses = 4;
+  LocationPenalties penalties = 5;
+  LocationBaseline baseline = 6;
+  LocationTiers tiers = 7;
+  LocationRegions regions = 8;
+  map<string, int32> customCityAdjustments = 9;
+}
+
+// ScoringWeights — bucketed dynamic weights configuration for deterministic fit scoring
+message ScoringWeights {
+  DimensionWeights dimensions = 1;
+  BonusMultipliers multipliers = 2;
+  LocationScoringConfig location = 3;
+}
+
+// ScoringConfigRecord — singleton Firestore meta/scoring-weights configuration document
+message ScoringConfigRecord {
+  ScoringWeights weights = 1;
+  int32 schemaVersion = 2;
+  google.protobuf.Timestamp updatedAt = 3;
 }
 
 // TrackerFit — rubric version, evaluatedAt, gaps array, and scoring weights

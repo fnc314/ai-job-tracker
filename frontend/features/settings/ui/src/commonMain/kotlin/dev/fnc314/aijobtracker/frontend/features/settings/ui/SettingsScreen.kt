@@ -548,6 +548,13 @@ internal fun SettingsContent(
           }
         }
       }
+
+      // Section: Dynamic Job Scoring Weights & Multi-Factor Location Preferences
+      ScoringWeightsSettingsCard(
+        model = model,
+        onIntent = onIntent,
+        modifier = Modifier.fillMaxWidth(),
+      )
     }
   }
 }

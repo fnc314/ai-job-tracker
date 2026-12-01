@@ -12,6 +12,8 @@ import dev.fnc314.aijobtracker.backend.ai.client.DraftingRequest
 import dev.fnc314.aijobtracker.backend.compilation.DocumentCompilerService
 import dev.fnc314.aijobtracker.backend.ranking.RankResult
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
+import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
+import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
 import dev.fnc314.aijobtracker.records.parser.ArtifactUtils
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
@@ -180,6 +182,7 @@ public object ApplyPipelineCoordinator {
     private val jobs = ConcurrentHashMap<String, ArtifactJobSnapshot>()
     internal var artifactsRootDir: File = File("job-applications")
     internal var applicationStatusLookup: (String) -> String? = ::fetchApplicationStatus
+    internal var scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()
 
     private fun fetchApplicationStatus(applicationId: String): String? =
         runCatching {
@@ -647,7 +650,9 @@ public object ApplyPipelineCoordinator {
             }
         }.trim()
 
-        val evaluated = RankScorer.evaluate(scoringInput)
+        val activeWeights = runCatching { scoringConfigRepository.getScoringConfig().weights }
+            .getOrDefault(ScoringWeights.DEFAULT)
+        val evaluated = RankScorer.evaluate(scoringInput, activeWeights)
         val proposedId = providedApplicationId?.takeIf { it.isNotBlank() }
             ?: DocumentIdGenerator.documentId(company, role)
 

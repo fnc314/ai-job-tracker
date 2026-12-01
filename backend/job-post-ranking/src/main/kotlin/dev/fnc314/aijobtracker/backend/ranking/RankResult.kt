@@ -20,31 +20,34 @@ import kotlinx.serialization.Serializable
  * @property company The normalized company name.
  * @property role The target job role title.
  * @property locationVerdict The geographical location alignment evaluation verdict.
+ * @property location Bucketed multi-factor location evaluation details, when available.
  */
 @Serializable
 public data class RankResult(
-    /** The overall calculated match score (0-100). */
-    public val overall: Int,
-    /** The qualitative fit assessment verdict (e.g. STRONG_FIT, GOOD_FIT, etc.). */
-    public val verdict: String,
-    /** The technical dimension match score (0-100). */
-    public val technical: Int,
-    /** The experience dimension match score (0-100). */
-    public val experience: Int,
-    /** The behavioral and leadership dimension match score (0-100). */
-    public val behavioral: Int,
-    /** The career goals and domain alignment match score (0-100). */
-    public val career: Int,
-    /** List of identified disqualifiers or target mismatches. */
-    public val deal_breakers: List<String>,
-    /** List of identified candidate strengths relevant to the posting. */
-    public val strengths: List<String>,
-    /** List of identified candidate skill or experience gaps. */
-    public val gaps: List<String>,
-    /** The normalized company name. */
-    public val company: String,
-    /** The target job role title. */
-    public val role: String,
-    /** The geographical location alignment evaluation verdict. */
-    public val locationVerdict: String = "",
+  /** The overall calculated match score (0-100). */
+  public val overall: Int,
+  /** The qualitative fit assessment verdict (e.g. STRONG_FIT, GOOD_FIT, etc.). */
+  public val verdict: String,
+  /** The technical dimension match score (0-100). */
+  public val technical: Int,
+  /** The experience dimension match score (0-100). */
+  public val experience: Int,
+  /** The behavioral and leadership dimension match score (0-100). */
+  public val behavioral: Int,
+  /** The career goals and domain alignment match score (0-100). */
+  public val career: Int,
+  /** List of identified disqualifiers or target mismatches. */
+  public val deal_breakers: List<String>,
+  /** List of identified candidate strengths relevant to the posting. */
+  public val strengths: List<String>,
+  /** List of identified candidate skill or experience gaps. */
+  public val gaps: List<String>,
+  /** The normalized company name. */
+  public val company: String,
+  /** The target job role title. */
+  public val role: String,
+  /** The geographical location alignment evaluation verdict. */
+  public val locationVerdict: String = "",
+  /** Bucketed multi-factor location evaluation result. */
+  public val location: LocationEvaluationResult? = null,
 )

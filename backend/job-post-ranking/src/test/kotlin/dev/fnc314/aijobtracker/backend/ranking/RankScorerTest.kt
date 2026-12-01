@@ -96,22 +96,86 @@ class RankScorerTest {
     @Test
     fun testLocationScoringRemote() {
         val (bonus, verdict) = RankScorer.detectLocationBonus("Remote", "Android Engineer")
-        assertEquals(5, bonus, "Remote should give +5")
+        assertEquals(8, bonus, "Remote should give Tier 1 +8")
         assertEquals("PASS", verdict)
     }
 
     @Test
     fun testLocationScoringPittsburgh() {
         val (bonus, verdict) = RankScorer.detectLocationBonus("Pittsburgh, PA", "Android Engineer")
-        assertEquals(5, bonus, "Pittsburgh should give +5")
+        assertEquals(8, bonus, "Pittsburgh should give Tier 1 +8")
         assertEquals("PASS", verdict)
     }
 
     @Test
-    fun testLocationScoringNYCNeutral() {
-        val (bonus, verdict) = RankScorer.detectLocationBonus("New York, NY", "Android Engineer")
-        assertEquals(0, bonus, "NYC should be neutral")
-        assertEquals("ACCEPTABLE", verdict)
+    fun testLocationScoringTier2Hubs() {
+        val (nycBonus, nycVerdict) = RankScorer.detectLocationBonus("New York, NY", "Android Engineer")
+        assertEquals(5, nycBonus, "NYC should give Tier 2 +5")
+        assertEquals("POSITIVE_MAJOR", nycVerdict)
+
+        val (sfBonus, sfVerdict) = RankScorer.detectLocationBonus("San Francisco, CA", "Android Engineer")
+        assertEquals(5, sfBonus, "SF should give Tier 2 +5")
+        assertEquals("POSITIVE_MAJOR", sfVerdict)
+
+        val (paloBonus, paloVerdict) = RankScorer.detectLocationBonus("Palo Alto, CA", "Android Engineer")
+        assertEquals(5, paloBonus, "Palo Alto SV corridor should give Tier 2 +5")
+        assertEquals("POSITIVE_MAJOR", paloVerdict)
+    }
+
+    @Test
+    fun testLocationScoringTier3Boston() {
+        val (bostonBonus, bostonVerdict) = RankScorer.detectLocationBonus("Boston, MA", "Android Engineer")
+        assertEquals(2, bostonBonus, "Boston should give Tier 3 +2")
+        assertEquals("POSITIVE_MODERATE", bostonVerdict)
+    }
+
+    @Test
+    fun testLocationPenaltyCappedAt15AndOverridable() {
+        val text = """
+            Staff Android Engineer
+            Company: FinTech Corp
+            Location: Sarasota, FL (On-site)
+            Kotlin, Jetpack Compose, Gradle, mobile architecture, technical leadership.
+            Full-time in-office role.
+        """.trimIndent()
+
+        val capped = RankScorer.evaluate(
+            text,
+            ScoringWeights(
+                multipliers = BonusMultipliers(location = 3.0),
+                location = LocationScoringConfig(maxPenalty = 15),
+            ),
+        )
+        assertEquals("PENALTY", capped.locationVerdict)
+        assertEquals(LocationTier.TIER_4_NEUTRAL_OR_NEGATIVE.name, capped.location?.tier?.name)
+        assertTrue(
+            capped.gaps.any { it.contains("Location penalty (-15 pts") },
+            "Penalty must cap at -15 pts even with locationMultiplier=3.0; gaps=${capped.gaps}",
+        )
+
+        val overridden = RankScorer.evaluate(
+            text,
+            ScoringWeights(location = LocationScoringConfig(override = true)),
+        )
+        assertEquals("OVERRIDDEN", overridden.locationVerdict)
+        assertTrue(
+            overridden.gaps.none { it.contains("Location penalty") },
+            "Overridden evaluation should have no location miss penalty",
+        )
+        assertTrue(overridden.overall > capped.overall)
+    }
+
+    @Test
+    fun testExtractJobInfoReadsCompanyAndLocationHeaders() {
+        val text = """
+            Senior/Staff Android Engineer
+            Company: Brick
+            Location: San Francisco, CA
+        """.trimIndent()
+        val info = RankScorer.extractJobInfo(text)
+        assertEquals("Brick", info.company)
+        assertEquals("Senior/Staff Android Engineer", info.role)
+        assertEquals("San Francisco, CA", info.location)
     }
 
     // === Calibration ===
@@ -234,10 +298,12 @@ class RankScorerTest {
 
         val defaultResult = RankScorer.evaluate(text, ScoringWeights.DEFAULT)
         val techHeavyWeights = ScoringWeights(
-            technical = 0.50,
-            experience = 0.15,
-            behavioral = 0.10,
-            career = 0.25,
+            dimensions = DimensionWeights(
+                technical = 0.50,
+                experience = 0.15,
+                behavioral = 0.10,
+                career = 0.25,
+            ),
         )
         val techHeavyResult = RankScorer.evaluate(text, techHeavyWeights)
 

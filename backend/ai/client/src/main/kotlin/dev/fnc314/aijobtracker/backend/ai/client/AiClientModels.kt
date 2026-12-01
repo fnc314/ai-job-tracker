@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.ai.client
 
+import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
 import kotlinx.serialization.Serializable
 
 /**
@@ -21,6 +22,8 @@ public data class AiRankingRequest(
     public val gaps: List<String> = emptyList(),
     /** Baseline deal-breakers identified deterministically. */
     public val dealBreakers: List<String> = emptyList(),
+    /** Optional active [ScoringWeights] overriding default deterministic & calibration behavior. */
+    public val scoringWeights: ScoringWeights? = null,
 )
 
 /**

@@ -3,7 +3,7 @@
   "$id": "https://github.com/fnc314/ai-job-tracker/tracker.schema.json",
   "title": "Job Search Tracker",
   "description": "Single contract for every document in the tracker store. Validates the JSON boundary (what scripts/tracker.py reads and writes); Firestore Timestamps are produced from these ISO strings on write. The enum registry lives ONLY in $defs so it cannot drift from the fields it constrains.",
-  "schemaVersion": 14,
+  "schemaVersion": 15,
   "x-supersedes": "job_search_tracker.schema.json v1 (CSV row contract)",
   "x-revision-log": [
     {
@@ -53,6 +53,10 @@
     {
       "version": 14,
       "note": "Added APPLICATION_ANSWERS artifact kind and enforced post-submission immutability (HR-isomorphism): once an application enters SUBMITTED or beyond, HR-visible artifacts (CV, COVER_LETTER, APPLICATION_ANSWERS, POSTING) are frozen and status cannot regress."
+    },
+    {
+      "version": 15,
+      "note": "Added meta/scoring-weights document contract (scoringConfigRecord), extended scoringWeights (maxLocationPenalty, locationOverride, locationConfig), and added locationScoringConfig with multi-factor Pittsburgh baseline parameters and explicit user-editable destination/state tier lists."
     }
   ],
   "x-naming": {
@@ -1946,6 +1950,248 @@
         },
         "notes": {
           "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "dimensionWeights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "technical",
+        "experience",
+        "behavioral",
+        "career"
+      ],
+      "properties": {
+        "technical": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "experience": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "behavioral": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "career": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "bonusMultipliers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roleLevel": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "sector": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "location": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    },
+    "locationBonuses": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tier1": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tier2": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tier3": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "locationPenalties": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "moderateConservative": {
+          "type": "integer",
+          "maximum": 0
+        },
+        "strongConservative": {
+          "type": "integer",
+          "maximum": 0
+        },
+        "smallCityHighCol": {
+          "type": "integer",
+          "maximum": 0
+        }
+      }
+    },
+    "locationBaseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "population": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "landAreaSqMi": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "colIndex": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "locationTiers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tier1": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tier2": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tier3": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "locationRegions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "progressiveIslands": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "moderateConservativeStates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "strongConservativeStates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "locationScoringConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "override": {
+          "type": "boolean"
+        },
+        "maxPenalty": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        },
+        "hybridPenaltyFactor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bonuses": {
+          "$ref": "#/$defs/locationBonuses"
+        },
+        "penalties": {
+          "$ref": "#/$defs/locationPenalties"
+        },
+        "baseline": {
+          "$ref": "#/$defs/locationBaseline"
+        },
+        "tiers": {
+          "$ref": "#/$defs/locationTiers"
+        },
+        "regions": {
+          "$ref": "#/$defs/locationRegions"
+        },
+        "customCityAdjustments": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "scoringWeights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimensions",
+        "multipliers",
+        "location"
+      ],
+      "properties": {
+        "dimensions": {
+          "$ref": "#/$defs/dimensionWeights"
+        },
+        "multipliers": {
+          "$ref": "#/$defs/bonusMultipliers"
+        },
+        "location": {
+          "$ref": "#/$defs/locationScoringConfig"
+        }
+      }
+    },
+    "scoringConfigRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weights",
+        "schemaVersion"
+      ],
+      "properties": {
+        "weights": {
+          "$ref": "#/$defs/scoringWeights"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updatedAt": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/isoTimestamp"
+            },
+            {
+              "type": "string"
+            }
+          ]
         }
       }
     }

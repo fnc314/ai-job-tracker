@@ -159,7 +159,8 @@ public object RankScorer {
 
     /**
      * Try to extract company, role, and location from job text.
-     * Looks for "Role at Company" or "Company - Role" patterns in the first 10 lines.
+     * Looks for `Company:` / `Location:` headers as well as "Role at Company" or
+     * "Company - Role" patterns in the first 10 lines.
      */
     public fun extractJobInfo(text: String): JobInfo {
         var company = ""
@@ -171,17 +172,35 @@ public object RankScorer {
             val stripped = line.trim()
             if (stripped.isEmpty()) continue
 
-            if (" at " in stripped) {
-                val parts = stripped.split(" at ", limit = 2)
-                role = parts[0].trim()
-                company = parts[1].trim()
-                break
-            } else if (" - " in stripped) {
-                val parts = stripped.split(" - ", limit = 2)
-                company = parts[0].trim()
-                role = parts[1].trim()
-                break
+            if (stripped.startsWith("Company:", ignoreCase = true) && company.isEmpty()) {
+                company = stripped.substringAfter(":").trim()
+                continue
             }
+            if (stripped.startsWith("Location:", ignoreCase = true) && location.isEmpty()) {
+                location = stripped.substringAfter(":").trim()
+                continue
+            }
+
+            if (role.isEmpty()) {
+                if (" at " in stripped) {
+                    val parts = stripped.split(" at ", limit = 2)
+                    role = parts[0].trim()
+                    if (company.isEmpty()) company = parts[1].trim()
+                } else if (" - " in stripped) {
+                    val parts = stripped.split(" - ", limit = 2)
+                    if (company.isEmpty()) company = parts[0].trim()
+                    role = parts[1].trim()
+                }
+            }
+            if (company.isNotEmpty() && role.isNotEmpty() && location.isNotEmpty()) break
+        }
+        if (role.isEmpty() && company.isNotEmpty()) {
+            role = lines.firstOrNull {
+                val t = it.trim()
+                t.isNotEmpty() &&
+                    !t.startsWith("Company:", ignoreCase = true) &&
+                    !t.startsWith("Location:", ignoreCase = true)
+            }?.trim().orEmpty()
         }
         return JobInfo(company, role, location)
     }
@@ -224,26 +243,21 @@ public object RankScorer {
         }
     }
 
-    // === Location Scoring (from FitEvaluator) ===
+    // === Location Scoring (via multi-factor LocationScorer) ===
 
     /**
-     * Evaluate location and return a score bonus plus verdict.
-     * +5 for remote/Pittsburgh, neutral for NYC/DC.
-     * Returns a pair of (bonus, verdict).
+     * Evaluate location against [ScoringWeights.DEFAULT] using multi-factor [LocationScorer].
+     *
+     * Location misses never hard-veto a posting and are capped by `ScoringWeights.maxLocationPenalty`.
+     * Returns a pair of (adjustment, status verdict).
      */
     public fun detectLocationBonus(location: String, role: String): Pair<Int, String> {
-        val locStr = location.lowercase()
-        val roleLower = role.lowercase()
-        val isRemote = "remote" in locStr || "remote" in roleLower
-        val isPittsburgh = "pittsburgh" in locStr || "pa" in locStr
-        val isNyDc = listOf("new york", "nyc", "mclean", "dc", "washington", "virginia")
-            .any { it in locStr }
-
-        return when {
-            isRemote || isPittsburgh -> 5 to "PASS"
-            isNyDc -> 0 to "ACCEPTABLE"
-            else -> 0 to "NEUTRAL"
-        }
+        val evaluated = LocationScorer.evaluate(
+            locationHeader = location.takeIf { it.isNotBlank() },
+            fullText = role,
+            weights = ScoringWeights.DEFAULT,
+        )
+        return evaluated.points to evaluated.status
     }
 
     // === Calibration (from FitEvaluator) ===
@@ -342,26 +356,32 @@ public object RankScorer {
         val weakMatches = WEAK_TECH_KEYWORDS.filter { kw -> kw.lowercase() in text.lowercase() }
         val adjustedTechnical = maxOf(0, technicalScore - weakMatches.size * 10)
 
-        // 2. Weighted overall score using dynamic weights
+        // 2. Weighted overall score using dynamic bucketed weights
         var overall = (
-            adjustedTechnical * weights.technical
-            + experienceScore * weights.experience
-            + behavioralScore * weights.behavioral
-            + careerScore * weights.career
+            adjustedTechnical * weights.dimensions.technical
+            + experienceScore * weights.dimensions.experience
+            + behavioralScore * weights.dimensions.behavioral
+            + careerScore * weights.dimensions.career
         ).toInt()
 
         // 3. Role-level detection bonus
         val jobInfo = extractJobInfo(text)
         val roleBonus = detectRoleLevelBonus(jobInfo.role, text)
-        overall += (roleBonus * weights.roleLevelMultiplier).toInt()
+        overall += (roleBonus * weights.multipliers.roleLevel).toInt()
 
         // 4. Sector alignment bonus
         val sectorBonus = detectSectorBonus(jobInfo.company, text)
-        overall += (sectorBonus * weights.sectorMultiplier).toInt()
+        overall += (sectorBonus * weights.multipliers.sector).toInt()
 
-        // 5. Location scoring bonus
-        val (locationBonus, locationVerdict) = detectLocationBonus(jobInfo.location, jobInfo.role)
-        overall += (locationBonus * weights.locationMultiplier).toInt()
+        // 5. Location scoring adjustment (multi-factor, capped at -location.maxPenalty, overridable)
+        val locationEval = LocationScorer.evaluate(
+            locationHeader = jobInfo.location.takeIf { it.isNotBlank() },
+            fullText = text,
+            weights = weights,
+        )
+        val locationAdjustment = locationEval.points
+        val locationVerdict = locationEval.status
+        overall += locationAdjustment
 
         // 6. Calibration caps and overrides
         overall = applyCalibration(overall, jobInfo.company, jobInfo.role)
@@ -415,6 +435,12 @@ public object RankScorer {
             gaps.add("Weak-match technologies detected: ${weakMatches.joinToString(", ")}")
         }
 
+        if (locationAdjustment < 0) {
+            gaps.add(
+                "${locationEval.reason} (overridable via --ignore-location): ${jobInfo.location.ifBlank { locationEval.matchedDestination ?: locationEval.matchedState ?: "unspecified" }}"
+            )
+        }
+
         for (db in dealBreakers) {
             when (db) {
                 "consulting" -> gaps.add("DEAL-BREAKER: appears to be a consulting role")
@@ -436,6 +462,7 @@ public object RankScorer {
             company = jobInfo.company,
             role = jobInfo.role,
             locationVerdict = locationVerdict,
+            location = locationEval,
         )
     }
 
