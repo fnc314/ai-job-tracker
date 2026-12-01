@@ -2,6 +2,12 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.1.1 (2026-12-01)
+
+- ci(release): run backend Cloud Run deploy in parallel on version tags
+- chore(deps): update usage and node via mise.toml
+- fix(backend): pin eclipse-temurin:21-jre-noble and use GCE Ubuntu mirror for Cloud Build
+
 ## version/5.1.0 (2026-12-01)
 
 - feat: dynamic scoring weights, bucketed multi-factor location scoring, and settings UI
