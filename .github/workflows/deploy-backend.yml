@@ -1,29 +1,19 @@
 name: Deploy Backend to Cloud Run
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'backend/**'
-      - 'records/**'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - '.github/workflows/deploy-backend.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
-concurrency:
-  group: deploy-backend-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-backend-cloud-run
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

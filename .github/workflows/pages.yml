@@ -1,4 +1,4 @@
-name: Deploy Documentation to GitHub Pages
+name: Release Documentation & Backend
 
 on:
   push:
@@ -94,3 +94,11 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-backend:
+    name: Deploy Backend to Cloud Run
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-backend.yml
+    secrets: inherit
