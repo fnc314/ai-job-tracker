@@ -7,7 +7,6 @@ set -euo pipefail
 FRONTEND_ROOT="${MISE_PROJECT_ROOT:-$(git rev-parse --show-toplevel)}/frontend"
 
 MODULES=(
-    "core/artifacts"
     "core/data"
     "core/design-system"
     "core/logging"
