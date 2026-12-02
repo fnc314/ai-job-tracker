@@ -3,4 +3,4 @@
 - **Usage:** `dev:detekt`
 - **Aliases:** `detekt`
 
-Run Detekt static analysis across records and frontend
+Run Detekt static analysis across records, backend, internal, and frontend

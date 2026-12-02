@@ -1,0 +1,24 @@
+public class dev/fnc314/aijobtracker/gradletools/settings/SubsystemSettingsExtension {
+	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
+	public final fun catalogs (Lorg/gradle/api/Action;)V
+	public final fun getProjectRoot ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun toolBuilds (Lorg/gradle/api/Action;)V
+}
+
+public final class dev/fnc314/aijobtracker/gradletools/settings/SubsystemSettingsExtension$CatalogsDsl {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun register (Ljava/lang/String;)V
+	public final fun register (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class dev/fnc314/aijobtracker/gradletools/settings/SubsystemSettingsExtension$ToolBuildsDsl {
+	public fun <init> (Ljava/util/List;)V
+	public final fun include (Ljava/lang/String;)V
+}
+
+public final class dev/fnc314/aijobtracker/gradletools/settings/SubsystemSettingsPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/initialization/Settings;)V
+}
+

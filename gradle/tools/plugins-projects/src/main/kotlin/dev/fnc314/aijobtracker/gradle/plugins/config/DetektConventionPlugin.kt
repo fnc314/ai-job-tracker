@@ -1,54 +1,50 @@
 package dev.fnc314.aijobtracker.gradle.plugins.config
 
+import dev.detekt.gradle.extensions.DetektExtension
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
-import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 
 /**
- * Convention plugin that applies and configures Detekt static analysis and formatting.
+ * Applies and configures Detekt 2.x static analysis and formatting conventions for a [Project].
  *
- * Configures the master rule configuration at `config/detekt/detekt.yml`, attaches
- * `detekt-formatting` and `compose-rules` plugins, and standardizes multiplatform analysis.
+ * Resolves shared Detekt YAML configuration files from `config/detekt/detekt-*.yml`, configures
+ * source globbing across all `src/<sourceSet>/kotlin` directories, and attaches ktlint wrapper and
+ * Compose Detekt rule dependencies.
  */
 public class DetektConventionPlugin : Plugin<Project>, BaseConventionPlugin {
-    override fun apply(target: Project): Unit {
-        target.configurePlugin()
+  override fun apply(target: Project): Unit {
+    target.configurePlugin()
+  }
+
+  override fun Project.configurePlugin(): Unit {
+    pluginManager.apply(CatalogTypes.Plugins.DETEKT(this).get().pluginId)
+
+    extensions.configure(DetektExtension::class.java) { detekt ->
+      val configDir = rootProject.file("../../config/detekt").takeIf { it.exists() }
+        ?: rootProject.file("../config/detekt").takeIf { it.exists() }
+        ?: rootProject.file("config/detekt")
+
+      detekt.toolVersion.set(CatalogTypes.Versions.DETEKT.asString(this))
+      detekt.source.setFrom(
+        fileTree("src").include("*/kotlin/**/*.kt", "*/kotlin/**/*.kts"),
+      )
+      detekt.config.setFrom(
+        fileTree(configDir).include("detekt-*.yml"),
+      )
+      detekt.buildUponDefaultConfig.set(false)
+      detekt.allRules.set(false)
+      detekt.parallel.set(true)
     }
 
-    override fun Project.configurePlugin(): Unit {
-        pluginManager.apply(CatalogTypes.Plugins.DETEKT(this).get().pluginId)
-
-        extensions.configure(DetektExtension::class.java) { detekt ->
-            val configDir = rootProject.file("../../config/detekt").takeIf { it.exists() }
-                ?: rootProject.file("../config/detekt").takeIf { it.exists() }
-                ?: rootProject.file("config/detekt")
-
-            detekt.toolVersion = CatalogTypes.Versions.DETEKT.asString(this)
-            detekt.source.setFrom(
-                files(
-                    "src/commonMain/kotlin",
-                    "src/jvmMain/kotlin",
-                    "src/androidMain/kotlin",
-                    "src/main/kotlin"
-                )
-            )
-            detekt.config.setFrom(
-                fileTree(configDir).include("detekt-*.yml")
-            )
-            detekt.buildUponDefaultConfig = false
-            detekt.allRules = false
-            detekt.parallel = true
-        }
-
-        dependencies.add(
-            "detektPlugins",
-            CatalogTypes.Libraries.DETEKT_FORMATTING(this).get()
-        )
-        dependencies.add(
-            "detektPlugins",
-            CatalogTypes.Libraries.COMPOSE_RULES_DETEKT(this).get()
-        )
-    }
+    dependencies.add(
+      "detektPlugins",
+      CatalogTypes.Libraries.DETEKT_RULES_KTLINT_WRAPPER(this).get(),
+    )
+    dependencies.add(
+      "detektPlugins",
+      CatalogTypes.Libraries.COMPOSE_RULES_DETEKT(this).get(),
+    )
+  }
 }

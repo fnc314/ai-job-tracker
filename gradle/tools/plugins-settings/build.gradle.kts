@@ -32,6 +32,7 @@ kotlin {
 
 dependencies {
   gradleApi()
+  implementation(libs.version.catalogs.builder.gradle.plugin)
 }
 
 gradlePlugin {

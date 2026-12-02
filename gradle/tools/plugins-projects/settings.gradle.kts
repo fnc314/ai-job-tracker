@@ -1,29 +1,33 @@
+@file:Suppress("UnstableApiUsage")
+
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
 rootProject.name = "ai-job-tracker_gradle-tools_plugins-projects"
 
 pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    includeBuild("../plugins-docs")
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
+  includeBuild("../plugins-docs")
+}
+
+plugins {
+  id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+}
+
+versionCatalogsBuilder {
+  catalog("libs")
+  catalog("local")
+  catalog("tools")
 }
 
 dependencyResolutionManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    versionCatalogs {
-        create("libs") {
-            from(files("../../libs.versions.toml"))
-        }
-        create("local") {
-            from(files("../../local.versions.toml"))
-        }
-        create("tools") {
-            from(files("../../tools.versions.toml"))
-        }
-    }
+  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
 }

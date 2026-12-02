@@ -51,8 +51,6 @@ jobs:
 
       - name: Configure Environment and Android SDK
         run: |
-          mkdir -p "${HOME}/.gradle/init.d"
-          cp gradle/init.d/root.init.gradle.kts "${HOME}/.gradle/init.d/"
           # Export env vars from .env.ci
           if [ -f .env.ci ]; then
             cat .env.ci >> $GITHUB_ENV

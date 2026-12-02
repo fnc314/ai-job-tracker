@@ -4,10 +4,11 @@ import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
+import dev.fnc314.aijobtracker.gradle.plugins.config.DetektConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.configure
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 
 /**
  * Convention plugin configuring Android application SDK targets, toolchains, desugaring, and inspector tooling.
@@ -98,5 +99,11 @@ public class AndroidApplicationConventionPlugin : Plugin<Project>, BaseConventio
             "coreLibraryDesugaring",
             CatalogTypes.Libraries.DESUGARING(this),
         )
+
+        extensions.configure(KotlinBaseExtension::class.java) { kotlin ->
+            kotlin.jvmToolchain(CatalogTypes.Versions.JVM_TOOLCHAIN.asInt(this))
+        }
+
+        plugins.apply(DetektConventionPlugin::class.java)
     }
 }

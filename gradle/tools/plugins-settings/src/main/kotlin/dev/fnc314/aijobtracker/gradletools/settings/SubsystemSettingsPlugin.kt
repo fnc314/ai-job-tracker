@@ -1,36 +1,71 @@
+@file:Suppress("UnstableApiUsage")
+
 package dev.fnc314.aijobtracker.gradletools.settings
 
+import dev.fnc314.gradle.plugins.settings.versioncatalogsbuildergradlesettingsplugin.VersionCatalogsBuilderGradleSettingsPlugin
+import dev.fnc314.gradle.plugins.settings.versioncatalogsbuildergradlesettingsplugin.versionCatalogsBuilder
 import org.gradle.api.Plugin
 import org.gradle.api.initialization.Settings
+import org.gradle.api.initialization.resolve.RepositoriesMode
 import java.io.File
 
+/**
+ * Settings convention plugin for workspace subsystem builds (`backend`, `records`, `frontend`,
+ * `internal`, `tests`).
+ *
+ * Delegates workspace root discovery and shared version catalog registration (`libs`, `local`,
+ * `tools`) to [VersionCatalogsBuilderGradleSettingsPlugin], enables `TYPESAFE_PROJECT_ACCESSORS`,
+ * locks shared plugin/dependency repositories with [RepositoriesMode.PREFER_SETTINGS], configures
+ * the shared local Gradle build cache under `GRADLE_USER_HOME/build-caches`, and includes shared
+ * tool builds (`plugins-projects`, `plugins-docs`).
+ */
 public class SubsystemSettingsPlugin : Plugin<Settings> {
-  override fun apply(settings: Settings) {
-    val extension = settings.extensions.create("subsystemSettings", SubsystemSettingsExtension::class.java)
+  /**
+   * Applies subsystem settings conventions to the target Gradle [Settings] instance.
+   *
+   * @param settings The Gradle [Settings] instance being configured.
+   */
+  public override fun apply(settings: Settings) {
+    settings.plugins.apply(VersionCatalogsBuilderGradleSettingsPlugin::class.java)
+    val catalogsBuilder = settings.versionCatalogsBuilder
+    catalogsBuilder.catalog("libs")
+    catalogsBuilder.catalog("local")
+    catalogsBuilder.catalog("tools")
 
-    // Resolve projectRoot
-    val resolvedRoot: File = resolveRoot(settings)
-    extension.projectRoot.convention(settings.layout.settingsDirectory.dir(resolvedRoot.absolutePath))
+    val extension = settings.extensions.create(
+      "subsystemSettings",
+      SubsystemSettingsExtension::class.java,
+    )
+    extension.projectRoot.convention(catalogsBuilder.projectRoot)
 
-    // Enable standard features
     settings.enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-    // Configure repository defaults for pluginManagement & dependencyResolutionManagement
     settings.pluginManagement.repositories { handler ->
       handler.google()
       handler.mavenCentral()
       handler.gradlePluginPortal()
     }
 
-    settings.dependencyResolutionManagement.repositories { handler ->
-      handler.google()
-      handler.mavenCentral()
+    settings.dependencyResolutionManagement { management ->
+      management.repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+      management.repositories { handler ->
+        handler.google()
+        handler.mavenCentral()
+        handler.gradlePluginPortal()
+      }
+    }
+
+    settings.buildCache { cache ->
+      cache.local { localCache ->
+        localCache.isEnabled = true
+        localCache.isPush = true
+        localCache.directory = settings.gradle.gradleUserHomeDir.resolve("build-caches")
+      }
     }
 
     settings.gradle.settingsEvaluated {
-      val rootDir = extension.projectRoot.get().asFile
+      val rootDir = catalogsBuilder.projectRoot.get().asFile
 
-      // Include tool builds
       val toolsToInclude = if (extension.toolBuildsList.isNotEmpty()) {
         extension.toolBuildsList
       } else {
@@ -46,39 +81,6 @@ public class SubsystemSettingsPlugin : Plugin<Settings> {
           settings.pluginManagement.includeBuild(buildDir.absolutePath)
         }
       }
-
-      // Configure catalogs
-      val catalogs = if (extension.catalogsList.isNotEmpty()) {
-        extension.catalogsList
-      } else {
-        mapOf("libs" to null, "local" to null)
-      }
-
-      for ((name, customPath) in catalogs) {
-        val relPath = customPath ?: "gradle/$name.versions.toml"
-        val catalogFile = File(rootDir, relPath)
-        if (catalogFile.exists() && settings.dependencyResolutionManagement.versionCatalogs.findByName(name) == null) {
-          settings.dependencyResolutionManagement.versionCatalogs.create(name) { catalog ->
-            catalog.from(catalogFile)
-          }
-        }
-      }
     }
-  }
-
-  private fun resolveRoot(settings: Settings): File {
-    System.getenv("GRADLE_DOCS_ROOT")?.let { File(it) }?.takeIf { it.exists() }?.let { return it }
-    System.getenv("WORKSPACE_ROOT")?.let { File(it) }?.takeIf { it.exists() }?.let { return it }
-
-    // Upwards search for gradle/wrapper/gradle-wrapper.properties
-    var current: File? = settings.settingsDir
-    while (current != null) {
-      if (File(current, "gradle/wrapper/gradle-wrapper.properties").exists()) {
-        return current
-      }
-      current = current.parentFile
-    }
-
-    return settings.settingsDir.parentFile ?: settings.settingsDir
   }
 }

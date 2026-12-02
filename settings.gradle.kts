@@ -1,5 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -15,20 +17,29 @@ pluginManagement {
 
 plugins {
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+  id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+}
+
+versionCatalogsBuilder {
+  catalog("libs")
+  catalog("local")
+  catalog("tools")
 }
 
 dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
   repositories {
     google()
     mavenCentral()
+    gradlePluginPortal()
   }
-  versionCatalogs {
-    create("local") {
-      from(files("gradle/local.versions.toml"))
-    }
-    create("tools") {
-      from(files("gradle/tools.versions.toml"))
-    }
+}
+
+buildCache {
+  local {
+    isEnabled = true
+    isPush = true
+    directory = gradle.gradleUserHomeDir.resolve("build-caches")
   }
 }
 

@@ -128,6 +128,12 @@ gradlePlugin {
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DataSourceDependenciesConventionPlugin"
       displayName = "Data Source Dependencies Convention"
     }
+    create("kotlin-jvm") {
+      id = libs.plugins.local.kotlin.jvm.map { it.pluginId }.get()
+      description = "Applies Kotlin/JVM toolchain, explicit API, Detekt, testing, and Dokka conventions"
+      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.KotlinJvmConventionPlugin"
+      displayName = "Kotlin JVM Convention"
+    }
     create("detekt") {
       id = libs.plugins.local.detekt.map { it.pluginId }.get()
       description = "Applies Detekt static analysis and formatting conventions"
@@ -135,8 +141,8 @@ gradlePlugin {
       displayName = "Detekt Static Analysis Convention"
     }
     create("backend-service") {
-      id = "dev.fnc314.aijobtracker.backend-service"
-      description = "Applies backend service conventions (Ktor, Firebase, JVM 21)"
+      id = libs.plugins.local.backend.service.map { it.pluginId }.get()
+      description = "Applies backend service conventions (Ktor, Firebase, Kotlin/JVM)"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.BackendServiceConventionPlugin"
       displayName = "Backend Service Convention"
     }

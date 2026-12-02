@@ -1,9 +1,5 @@
 plugins {
-  alias(libs.plugins.kotlinJvm)
-}
-
-kotlin {
-  jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
+  alias(libs.plugins.local.kotlin.jvm)
 }
 
 dependencies {

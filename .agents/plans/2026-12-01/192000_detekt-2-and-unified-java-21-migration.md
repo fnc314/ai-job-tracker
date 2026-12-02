@@ -359,7 +359,7 @@ Audit of [gradle/init.d/root.init.gradle.kts](file:///Users/fnc314/Code/ai/ai-jo
 - [x] Registry `README.md` row added / status synchronized
 - [x] **Pre-Execution Commit 0:** Commit and push existing `.github/workflows/*.yml` changes + plan docs to `main`
 - [x] **Phase 1 Commit 1:** Commit version unification (`libs.versions.toml`, `mise.toml`, `gradle-daemon-jvm.properties`, `.config/mise/tasks/` `-p` removal)
-- [ ] **Phase 2 Commit 2:** Commit Detekt `2.0.0-alpha.7` `config/detekt/` alignment & cleanup
-- [ ] **Phase 3 Commit 3:** Commit repo-wide convention & settings plugins (`CatalogTypes.kt`, `KotlinJvmConventionPlugin`, `DetektConventionPlugin`, `BackendServiceConventionPlugin`, `version-catalogs-builder:3.1.2` + `SubsystemSettingsPlugin`/`init.d` cleanup, and included-build adoption)
+- [x] **Phase 2 Commit 2:** Commit Detekt `2.0.0-alpha.7` `config/detekt/` alignment & cleanup (`c0ea9828`)
+- [x] **Phase 3 Commit 3:** Commit repo-wide convention & settings plugins (`CatalogTypes.kt`, `KotlinJvmConventionPlugin`, `DetektConventionPlugin`, `BackendServiceConventionPlugin`, `version-catalogs-builder:3.1.3` targeting JVM 17 + `SubsystemSettingsPlugin`/`init.d` cleanup, and included-build adoption)
 - [ ] **Phase 4 Commit 4:** Commit repo-wide violation fixes, `@RequiresApi` gating, KDoc/Dokka fixes, mark plan `Completed`, and push `git push origin main`
 - [ ] **Final Release:** Run `mise run release 5.2.0` and verify `version/5.2.0` parallel release (Pages + Cloud Run backend)

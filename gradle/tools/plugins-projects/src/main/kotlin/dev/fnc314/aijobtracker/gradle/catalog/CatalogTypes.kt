@@ -84,7 +84,7 @@ internal sealed interface CatalogTypes<out T> {
     ANDROIDX_ROOM3_COMPILER(catalogKey = "androidx-room3-compiler"),
     KSP_GRADLE_PLUGIN(catalogKey = "ksp-gradle-plugin"),
     DOKKA_GRADLE_PLUGIN(catalogKey = "dokka-gradle-plugin"),
-    DETEKT_FORMATTING(catalogKey = "detekt-formatting"),
+    DETEKT_RULES_KTLINT_WRAPPER(catalogKey = "detekt-rules-ktlint-wrapper"),
     COMPOSE_RULES_DETEKT(catalogKey = "compose-rules-detekt"),
     COMPOSE_CONSTRAINT_LAYOUT(catalogKey = "compose-constraint"),
     KONSIST(catalogKey = "konsist"),
@@ -146,6 +146,8 @@ internal sealed interface CatalogTypes<out T> {
     KSP("ksp"),
     DETEKT("detekt"),
     LOCAL_DETEKT("local-detekt"),
+    LOCAL_BACKEND_SERVICE("local-backend-service"),
+    LOCAL_KOTLIN_JVM("local-kotlin-jvm"),
     GOOGLE_PLAY_SERVICES("google-play-services"),
     ;
 

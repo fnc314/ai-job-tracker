@@ -33,7 +33,7 @@ for top_level in "${TOP_LEVEL_DIRS[@]}"; do
       for app_dir in frontend/apps/*/; do
         [ -d "$app_dir" ] || continue
         app_name=$(basename "$app_dir")
-        if [ -f "${app_dir}build.gradle.kts" ] && grep -q -E "local\.kotlin\.multiplatform|local\.multiplatform\.library|detekt" "${app_dir}build.gradle.kts"; then
+        if [ -f "${app_dir}build.gradle.kts" ] && grep -q -E "local\.kotlin\.multiplatform|local\.multiplatform\.library|local\.kotlin\.jvm|local\.android\.application|detekt" "${app_dir}build.gradle.kts"; then
           TASKS+=(":frontend:apps-${app_name}:detekt")
         fi
       done

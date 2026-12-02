@@ -1,10 +1,6 @@
 plugins {
-    alias(libs.plugins.kotlinJvm)
-    application
-}
-
-kotlin {
-    explicitApi()
+  alias(libs.plugins.local.kotlin.jvm)
+  application
 }
 
 application {

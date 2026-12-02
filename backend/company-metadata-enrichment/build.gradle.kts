@@ -1,21 +1,7 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 plugins {
-    alias(libs.plugins.kotlinJvm)
-    alias(libs.plugins.kotlinSerialization)
-    `maven-publish`
-}
-
-kotlin {
-    jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
-    explicitApi()
-    compilerOptions {
-        jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.toolchain.get())
-        val kotlinVer = libs.versions.kotlin.asProvider().get().substringBeforeLast(".")
-        apiVersion = KotlinVersion.fromVersion(kotlinVer)
-        languageVersion = KotlinVersion.fromVersion(kotlinVer)
-    }
+  alias(libs.plugins.local.kotlin.jvm)
+  alias(libs.plugins.kotlinSerialization)
+  `maven-publish`
 }
 
 dependencies {

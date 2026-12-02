@@ -1,16 +1,6 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
-    alias(libs.plugins.kotlinJvm)
-    alias(libs.plugins.protobuf)
-  alias(tools.plugins.docs.leaf)
-}
-
-kotlin {
-    jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
-    compilerOptions {
-        jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.toolchain.get())
-    }
+  alias(libs.plugins.local.kotlin.jvm)
+  alias(libs.plugins.protobuf)
 }
 
 dependencies {
