@@ -86,7 +86,7 @@ Public API documentation and architecture checks pass, and the migration registr
 - Run `mise run dev:konsist` and `mise run docs:generate`; fix violations and unresolved documentation links exposed by those gates.
 - Update `.agents/plans/README.md` from version-catalogs-builder `3.1.2` to the actual catalog value `3.1.3`.
 
-### * Step 5: Run release gates and close migration bookkeeping
+### ✓ Step 5: Run release gates and close migration bookkeeping
 
 The verified migration is recorded as complete and the planned `5.2.0` release succeeds, once the working tree is safe to release.
 
