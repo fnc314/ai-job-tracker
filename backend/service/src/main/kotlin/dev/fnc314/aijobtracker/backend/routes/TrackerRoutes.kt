@@ -92,7 +92,7 @@ private fun Route.trackerCompanyRoutes(): Unit {
       val jsonMap = result.mapValues { (_, v) ->
         when (v) {
           is List<*> -> JsonArray(v.map { JsonPrimitive(it?.toString() ?: "") })
-          else -> JsonPrimitive(v?.toString() ?: "")
+          else -> JsonPrimitive(v.toString())
         }
       }
       call.respondText(Json.encodeToString(JsonObject(jsonMap)), ContentType.Application.Json)

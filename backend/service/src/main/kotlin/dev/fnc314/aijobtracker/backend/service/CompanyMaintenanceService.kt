@@ -166,7 +166,7 @@ internal object CompanyMaintenanceService {
     sourceData["updatedAt"] = Timestamp.now()
 
     val subcollectionsData = listOf("events", "artifacts").mapNotNull { collName ->
-      val subdocs = sourceRef.collection(collName).get().get().documents.map { it.id to (it.data ?: emptyMap()) }
+      val subdocs = sourceRef.collection(collName).get().get().documents.map { it.id to it.data }
       if (subdocs.isNotEmpty()) collName to subdocs else null
     }.toMap()
 
