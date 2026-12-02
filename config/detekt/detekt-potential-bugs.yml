@@ -29,31 +29,6 @@ potential-bugs:
   Deprecation:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: DontDowncastCollectionTypes
-  # ELI5: Forbids casting read-only collections (List) down to mutable collections (MutableList).
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/potential-bugs#dontdowncastcollectiontypes
-  # ─────────────────────────────────────────────────────────────────────────────
-  DontDowncastCollectionTypes:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: DoubleMutabilityForCollection
-  # ELI5: Forbids having 'var' of a 'MutableList'; use 'val' with MutableList or 'var' with immutable List.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/potential-bugs#doublemutabilityforcollection
-  # ─────────────────────────────────────────────────────────────────────────────
-  DoubleMutabilityForCollection:
-    active: true
-    mutableTypes:
-      - 'kotlin.collections.MutableList'
-      - 'kotlin.collections.MutableMap'
-      - 'kotlin.collections.MutableSet'
-      - 'java.util.ArrayList'
-      - 'java.util.LinkedHashSet'
-      - 'java.util.HashSet'
-      - 'java.util.LinkedHashMap'
-      - 'java.util.HashMap'
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ElseCaseInsteadOfExhaustiveWhen
   # ELI5: Encourages exhaustive 'when' on enums and sealed classes without an 'else' so adding variants causes compiler errors.
   # Type: Boolean
@@ -150,22 +125,6 @@ potential-bugs:
   InvalidRange:
     active: true
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: IteratorHasNextCallsNextMethod
-  # ELI5: Catches broken custom Iterator implementations where hasNext() accidentally calls next().
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/potential-bugs#iteratorhasnextcallsnextmethod
-  # ─────────────────────────────────────────────────────────────────────────────
-  IteratorHasNextCallsNextMethod:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: IteratorNotThrowingNoSuchElementException
-  # ELI5: Ensures next() on custom iterators throws NoSuchElementException when exhausted.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/potential-bugs#iteratornotthrowingnosuchelementexception
-  # ─────────────────────────────────────────────────────────────────────────────
-  IteratorNotThrowingNoSuchElementException:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: LateinitUsage
   # ELI5: Flags 'lateinit var' usage; prefer constructor injection or nullable types.
   # Type: Boolean
@@ -175,14 +134,6 @@ potential-bugs:
     active: false
     excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/androidUnitTest/**', '**/androidInstrumentedTest/**', '**/jsTest/**', '**/iosTest/**']
     ignoreOnClassesPattern: ''
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: MapGetWithNotNullAssertionOperator
-  # ELI5: Forbids 'map[key]!!'; use 'map.getValue(key)' or handle nulls safely with '?:'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/potential-bugs#mapgetwithnotnullassertionoperator
-  # ─────────────────────────────────────────────────────────────────────────────
-  MapGetWithNotNullAssertionOperator:
-    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: MissingPackageDeclaration
   # ELI5: Requires every source file to declare a 'package ...' statement at the top.

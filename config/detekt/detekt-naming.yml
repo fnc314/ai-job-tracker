@@ -45,21 +45,21 @@ naming:
     forbiddenName: ["Firestore", "Firebase", "Gcs", "Gmail", "Composio", "Ktor", "Kermit", "JPype"]
     excludes: ["**/impl/**", "**/KmpInspector*", "**/FirestoreProvider.kt", "**/JPypeBridge.kt", "**/test/**", "**/*Test/**"]
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: FunctionMaxLength
+  # Rule: FunctionNameMaxLength
   # ELI5: Flags function names that are excessively long and verbose.
   # Type: Int (maximum character count)
-  # Docs: https://detekt.dev/docs/rules/naming#functionmaxlength
+  # Docs: https://detekt.dev/docs/rules/naming#functionnamemaxlength
   # ─────────────────────────────────────────────────────────────────────────────
-  FunctionMaxLength:
+  FunctionNameMaxLength:
     active: false
     maximumFunctionNameLength: 30
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: FunctionMinLength
+  # Rule: FunctionNameMinLength
   # ELI5: Flags function names that are too short to be descriptive (e.g., single-letter functions).
   # Type: Int (minimum character count)
-  # Docs: https://detekt.dev/docs/rules/naming#functionminlength
+  # Docs: https://detekt.dev/docs/rules/naming#functionnameminlength
   # ─────────────────────────────────────────────────────────────────────────────
-  FunctionMinLength:
+  FunctionNameMinLength:
     active: false
     minimumFunctionNameLength: 3
   # ─────────────────────────────────────────────────────────────────────────────

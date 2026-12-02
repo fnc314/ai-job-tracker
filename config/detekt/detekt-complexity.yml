@@ -8,7 +8,7 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   CognitiveComplexMethod:
     active: false
-    threshold: 15
+    allowedComplexity: 15
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ComplexCondition
   # ELI5: Stops if-statements from chaining too many "&&" and "||" conditions together into unreadable logic.
@@ -17,7 +17,7 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   ComplexCondition:
     active: true
-    threshold: 4
+    allowedConditions: 4
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ComplexInterface
   # ELI5: Warns when an interface has too many methods or properties, violating the Interface Segregation Principle.
@@ -29,7 +29,7 @@ complexity:
     ignoreOverloaded: false
     includePrivateDeclarations: false
     includeStaticDeclarations: false
-    threshold: 10
+    allowedDefinitions: 10
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: CyclomaticComplexMethod
   # ELI5: Measures the number of independent execution paths through a method; flags overly branchy functions.
@@ -53,7 +53,7 @@ complexity:
       - "run"
       - "use"
       - "with"
-    threshold: 15
+    allowedComplexity: 15
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: LabeledExpression
   # ELI5: Discourages labeled break/continue jumps (e.g., "break@loop") that create confusing spaghetti flow.
@@ -71,7 +71,7 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   LargeClass:
     active: true
-    threshold: 600
+    allowedLines: 600
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: LongMethod
   # ELI5: Flags functions that are too long, encouraging extraction of smaller single-purpose helpers.
@@ -83,7 +83,7 @@ complexity:
     excludes: ["**/PlatformSignInHandler*"]
     ignoreAnnotated:
       - "Composable"
-    threshold: 60
+    allowedLines: 60
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: LongParameterList
   # ELI5: Flags functions or constructors taking too many parameters, which should be grouped into a parameter object.
@@ -92,8 +92,8 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   LongParameterList:
     active: true
-    constructorThreshold: 10
-    functionThreshold: 10
+    allowedConstructorParameters: 10
+    allowedFunctionParameters: 10
     ignoreAnnotated:
       - "Composable"
     ignoreAnnotatedParameter: []
@@ -107,7 +107,7 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   MethodOverloading:
     active: false
-    threshold: 6
+    allowedOverloads: 6
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NamedArguments
   # ELI5: Requires callers to use named arguments when calling functions with many parameters to avoid ambiguity.
@@ -117,7 +117,7 @@ complexity:
   NamedArguments:
     active: false
     ignoreArgumentsMatchingNames: false
-    threshold: 3
+    allowedArguments: 3
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NestedBlockDepth
   # ELI5: Stops deep indentation pyramids where loops and conditionals are nested inside other loops and conditionals.
@@ -126,30 +126,7 @@ complexity:
   # ─────────────────────────────────────────────────────────────────────────────
   NestedBlockDepth:
     active: true
-    threshold: 4
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: NestedScopeFunctions
-  # ELI5: Discourages nesting scope functions (let inside apply inside run), which makes "it" and "this" confusing.
-  # Type: List<String> (functions) / Int (threshold)
-  # Docs: https://detekt.dev/docs/rules/complexity#nestedscopefunctions
-  # ─────────────────────────────────────────────────────────────────────────────
-  NestedScopeFunctions:
-    active: false
-    functions:
-      - "kotlin.apply"
-      - "kotlin.run"
-      - "kotlin.with"
-      - "kotlin.let"
-      - "kotlin.also"
-    threshold: 1
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: ReplaceSafeCallChainWithRun
-  # ELI5: Suggests replacing repeated long safe call chains like "x?.a?.b?.c" with a cleaner "x?.run { ... }".
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/complexity#replacesafecallchainwithrun
-  # ─────────────────────────────────────────────────────────────────────────────
-  ReplaceSafeCallChainWithRun:
-    active: false
+    allowedDepth: 4
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: StringLiteralDuplication
   # ELI5: Flags the same string literal repeated in multiple places; extract it to a constant instead.
@@ -159,10 +136,10 @@ complexity:
   StringLiteralDuplication:
     active: false
     excludes: ["**/test/**", "**/androidTest/**", "**/commonTest/**", "**/jvmTest/**", "**/androidUnitTest/**", "**/androidInstrumentedTest/**", "**/jsTest/**", "**/iosTest/**"]
-    excludeStringsWithLessThan5Characters: true
+    allowedWithLengthLessThan: 5
     ignoreAnnotation: true
     ignoreStringsRegex: "$^"
-    threshold: 3
+    allowedDuplications: 3
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: TooManyFunctions
   # ELI5: Flags files or classes that declare an excessive number of functions, indicating bloated responsibilities.
@@ -176,9 +153,8 @@ complexity:
     ignoreDeprecated: false
     ignoreOverridden: false
     ignorePrivate: false
-    thresholdInClasses: 15
-    thresholdInEnums: 15
-    thresholdInFiles: 15
-    thresholdInInterfaces: 15
-    thresholdInObjects: 20
-
+    allowedFunctionsPerClass: 15
+    allowedFunctionsPerEnum: 15
+    allowedFunctionsPerFile: 15
+    allowedFunctionsPerInterface: 15
+    allowedFunctionsPerObject: 20

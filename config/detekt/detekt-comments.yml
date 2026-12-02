@@ -8,23 +8,23 @@ comments:
   # ─────────────────────────────────────────────────────────────────────────────
   AbsentOrWrongFileLicense:
     active: false
-    licenseTemplateFile: 'license.template'
+    licenseTemplate: ''
     licenseTemplateIsRegex: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: CommentOverPrivateFunction
+  # Rule: DocumentationOverPrivateFunction
   # ELI5: Discourages comments over private functions; name the function clearly instead of explaining it.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/comments#commentoverprivatefunction
+  # Docs: https://detekt.dev/docs/rules/comments#documentationoverprivatefunction
   # ─────────────────────────────────────────────────────────────────────────────
-  CommentOverPrivateFunction:
+  DocumentationOverPrivateFunction:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: CommentOverPrivateProperty
+  # Rule: DocumentationOverPrivateProperty
   # ELI5: Discourages comments over private properties; self-explanatory property names are preferred.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/comments#commentoverprivateproperty
+  # Docs: https://detekt.dev/docs/rules/comments#documentationoverprivateproperty
   # ─────────────────────────────────────────────────────────────────────────────
-  CommentOverPrivateProperty:
+  DocumentationOverPrivateProperty:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: DeprecatedBlockTag

@@ -1,13 +1,22 @@
 style:
   active: true
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: AlsoCouldBeApply
-  # ELI5: Suggests using 'apply' instead of 'also' when code modifies properties of the receiver.
+  # Rule: AbstractClassCanBeConcreteClass
+  # ELI5: Flags abstract classes that contain no abstract members and can be concrete.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#alsocouldbeapply
+  # Docs: https://detekt.dev/docs/rules/style#abstractclasscanbeconcreteclass
   # ─────────────────────────────────────────────────────────────────────────────
-  AlsoCouldBeApply:
-    active: false
+  AbstractClassCanBeConcreteClass:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: AbstractClassCanBeInterface
+  # ELI5: Flags abstract classes that only declare abstract members and can be interfaces.
+  # Type: Boolean
+  # Docs: https://detekt.dev/docs/rules/style#abstractclasscanbeinterface
+  # ─────────────────────────────────────────────────────────────────────────────
+  AbstractClassCanBeInterface:
+    active: true
+    ignoreSealedClasses: false
   BracesOnIfStatements:
     active: false
     multiLine: "always"
@@ -164,13 +173,13 @@ style:
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ForbiddenImport
   # ELI5: Forbids importing specific disallowed packages or classes.
-  # Type: List<String> (imports)
+  # Type: List<String> (forbiddenImports / allowedImports)
   # Docs: https://detekt.dev/docs/rules/style#forbiddenimport
   # ─────────────────────────────────────────────────────────────────────────────
   ForbiddenImport:
     active: false
-    forbiddenPatterns: ""
-    imports: []
+    forbiddenImports: []
+    allowedImports: []
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ForbiddenMethodCall
   # ELI5: Forbids calling specific dangerous or banned methods across the codebase.
@@ -304,12 +313,12 @@ style:
     excludeRawStrings: true
     maxLineLength: 220
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: MayBeConst
+  # Rule: MayBeConstant
   # ELI5: Suggests adding 'const' modifier to top-level or object val properties with primitive literals.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#maybeconst
+  # Docs: https://detekt.dev/docs/rules/style#maybeconstant
   # ─────────────────────────────────────────────────────────────────────────────
-  MayBeConst:
+  MayBeConstant:
     active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ModifierOrder
@@ -327,12 +336,6 @@ style:
   # ─────────────────────────────────────────────────────────────────────────────
   MultilineLambdaItParameter:
     active: false
-  MultilineRawStringIndentation:
-    active: false
-    indentSize: 4
-    trimmingMethods:
-      - "trimIndent"
-      - "trimMargin"
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NestedClassesVisibility
   # ELI5: Flags public nested classes inside internal classes; they should be internal as well.
@@ -384,14 +387,6 @@ style:
   OptionalUnit:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: PreferToOverPairSyntax
-  # ELI5: Encourages writing 'a to b' instead of verbose 'Pair(a, b)'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#prefertooverpairsyntax
-  # ─────────────────────────────────────────────────────────────────────────────
-  PreferToOverPairSyntax:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ProtectedMemberInFinalClass
   # ELI5: Flags 'protected' visibility in final classes where members cannot be overridden; use private/internal.
   # Type: Boolean
@@ -399,6 +394,14 @@ style:
   # ─────────────────────────────────────────────────────────────────────────────
   ProtectedMemberInFinalClass:
     active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: RangeUntilInsteadOfRangeTo
+  # ELI5: Suggests using '0 until n' or '0..<n' instead of '0..(n - 1)'.
+  # Type: Boolean
+  # Docs: https://detekt.dev/docs/rules/style#rangeuntilinsteadofrangeto
+  # ─────────────────────────────────────────────────────────────────────────────
+  RangeUntilInsteadOfRangeTo:
+    active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: RedundantExplicitType
   # ELI5: Flags explicit type declarations like 'val x: String = "hello"' that the compiler infers cleanly.
@@ -408,20 +411,12 @@ style:
   RedundantExplicitType:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: RedundantHigherOrderMapUsage
-  # ELI5: Flags redundant map calls like 'list.map { it }'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#redundanthigherordermapusage
-  # ─────────────────────────────────────────────────────────────────────────────
-  RedundantHigherOrderMapUsage:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: RedundantVisibilityModifierRule
+  # Rule: RedundantVisibilityModifier
   # ELI5: Flags redundant 'public' modifiers when explicit API mode is disabled.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#redundantvisibilitymodifierrule
+  # Docs: https://detekt.dev/docs/rules/style#redundantvisibilitymodifier
   # ─────────────────────────────────────────────────────────────────────────────
-  RedundantVisibilityModifierRule:
+  RedundantVisibilityModifier:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ReturnCount
@@ -454,12 +449,12 @@ style:
   SerialVersionUIDInSerializableClass:
     active: true
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: SpacingBetweenPackageAndImports
+  # Rule: SpacingAfterPackageAndImports
   # ELI5: Enforces exactly one empty line between package declaration and import statements.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#spacingbetweenpackageandimports
+  # Docs: https://detekt.dev/docs/rules/style#spacingafterpackageandimports
   # ─────────────────────────────────────────────────────────────────────────────
-  SpacingBetweenPackageAndImports:
+  SpacingAfterPackageAndImports:
     active: false
   StringShouldBeRawString:
     active: false
@@ -484,17 +479,6 @@ style:
   TrailingWhitespace:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: TrimMultilineRawString
-  # ELI5: Enforces calling .trimIndent() or .trimMargin() on multiline raw strings.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#trimmultilinerawstring
-  # ─────────────────────────────────────────────────────────────────────────────
-  TrimMultilineRawString:
-    active: false
-    trimmingMethods:
-      - "trimIndent"
-      - "trimMargin"
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnderscoresInNumericLiterals
   # ELI5: Encourages separating long numbers with underscores (e.g., '1_000_000') for readability.
   # Type: Int (threshold digits)
@@ -505,30 +489,6 @@ style:
     active: false
     allowNonStandardGrouping: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnnecessaryAbstractClass
-  # ELI5: Flags abstract classes that contain no abstract members and can be concrete.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unnecessaryabstractclass
-  # ─────────────────────────────────────────────────────────────────────────────
-  UnnecessaryAbstractClass:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnnecessaryAnnotationUseSiteTarget
-  # ELI5: Flags redundant use-site targets like '@property:Foo' when '@Foo' directly applies.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unnecessaryannotationusesitetarget
-  # ─────────────────────────────────────────────────────────────────────────────
-  UnnecessaryAnnotationUseSiteTarget:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnnecessaryApply
-  # ELI5: Flags 'apply' blocks that do not configure anything on the receiver.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unnecessaryapply
-  # ─────────────────────────────────────────────────────────────────────────────
-  UnnecessaryApply:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnnecessaryBackticks
   # ELI5: Flags identifiers wrapped in backticks (``foo``) when they are not reserved keywords.
   # Type: Boolean
@@ -538,14 +498,6 @@ style:
     active: false
   UnnecessaryBracesAroundTrailingLambda:
     active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnnecessaryFilter
-  # ELI5: Flags redundant collection filtering before operations that already filter (e.g. filter().count()).
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unnecessaryfilter
-  # ─────────────────────────────────────────────────────────────────────────────
-  UnnecessaryFilter:
-    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnnecessaryInheritance
   # ELI5: Flags redundant inheritance like 'class Foo : Any()'.
@@ -563,14 +515,6 @@ style:
   UnnecessaryInnerClass:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnnecessaryLet
-  # ELI5: Flags 'x.let { it.foo() }' that can be replaced with direct call 'x.foo()'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unnecessarylet
-  # ─────────────────────────────────────────────────────────────────────────────
-  UnnecessaryLet:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnnecessaryParentheses
   # ELI5: Removes redundant parentheses around expressions that do not affect operator precedence.
   # Type: Boolean
@@ -580,20 +524,12 @@ style:
     active: false
     allowForUnclearPrecedence: false
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UntilInsteadOfRangeTo
-  # ELI5: Suggests using '0 until n' instead of '0..(n - 1)'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#untilinsteadofrangeto
-  # ─────────────────────────────────────────────────────────────────────────────
-  UntilInsteadOfRangeTo:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnusedImports
+  # Rule: UnusedImport
   # ELI5: Detects and removes unused import statements.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unusedimports
+  # Docs: https://detekt.dev/docs/rules/style#unusedimport
   # ─────────────────────────────────────────────────────────────────────────────
-  UnusedImports:
+  UnusedImport:
     active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnusedParameter
@@ -613,12 +549,12 @@ style:
   UnusedPrivateClass:
     active: true
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UnusedPrivateMember
-  # ELI5: Flags private functions or properties that are never used.
+  # Rule: UnusedPrivateFunction
+  # ELI5: Flags private functions that are never used.
   # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#unusedprivatemember
+  # Docs: https://detekt.dev/docs/rules/style#unusedprivatefunction
   # ─────────────────────────────────────────────────────────────────────────────
-  UnusedPrivateMember:
+  UnusedPrivateFunction:
     active: true
     allowedNames: ""
   # ─────────────────────────────────────────────────────────────────────────────
@@ -631,14 +567,6 @@ style:
     active: true
     allowedNames: "_|ignored|expected|serialVersionUID|.*DataSource|.*Holder|.*Database"
   # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseAnyOrNoneInsteadOfFind
-  # ELI5: Suggests 'any { ... }' instead of 'find { ... } != null'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#useanyornoneinsteadoffind
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseAnyOrNoneInsteadOfFind:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UseArrayLiteralsInAnnotations
   # ELI5: Encourages writing '[A::class, B::class]' instead of 'arrayOf(A::class, B::class)' in annotations.
   # Type: Boolean
@@ -646,23 +574,6 @@ style:
   # ─────────────────────────────────────────────────────────────────────────────
   UseArrayLiteralsInAnnotations:
     active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseCheckNotNull
-  # ELI5: Suggests using 'checkNotNull(x)' instead of 'check(x != null)'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#usechecknotnull
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseCheckNotNull:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseCheckOrError
-  # ELI5: Suggests using 'check(cond)' or 'error(msg)' instead of throwing IllegalStateException manually.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#usecheckorerror
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseCheckOrError:
-    active: true
-    excludes: ["**/PlatformSignInHandler*"]
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UseDataClass
   # ELI5: Flags classes that only contain public properties and no logic; they should be declared as 'data class'.
@@ -672,75 +583,9 @@ style:
   UseDataClass:
     active: false
     allowVars: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseEmptyCounterpart
-  # ELI5: Suggests using 'emptyList()' / 'emptyMap()' instead of 'listOf()' / 'mapOf()'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#useemptycounterpart
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseEmptyCounterpart:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseIfEmptyOrIfBlank
-  # ELI5: Suggests using string '.ifEmpty { ... }' or '.ifBlank { ... }' instead of manual ternary or if statements.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#useifemptyorifblank
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseIfEmptyOrIfBlank:
-    active: false
   UseIfInsteadOfWhen:
     active: false
     ignoreWhenContainingVariableDeclaration: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseIsNullOrEmpty
-  # ELI5: Suggests using '.isNullOrEmpty()' instead of 'x == null || x.isEmpty()'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#useisnullorempty
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseIsNullOrEmpty:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UselessCallOnNotNull
-  # ELI5: Flags calling '.orEmpty()' on a collection or string that is already non-nullable.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#uselesscallonnotnull
-  # ─────────────────────────────────────────────────────────────────────────────
-  UselessCallOnNotNull:
-    active: true
-  UseLet:
-    active: false
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseOrEmpty
-  # ELI5: Suggests using 'list.orEmpty()' instead of 'list ?: emptyList()'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#useorempty
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseOrEmpty:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseRequire
-  # ELI5: Suggests using 'require(cond)' instead of manually throwing IllegalArgumentException.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#userequire
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseRequire:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseRequireNotNull
-  # ELI5: Suggests using 'requireNotNull(x)' instead of 'require(x != null)'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#userequirenotnull
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseRequireNotNull:
-    active: true
-  # ─────────────────────────────────────────────────────────────────────────────
-  # Rule: UseSumOfInsteadOfFlatMapSize
-  # ELI5: Suggests 'sumOf { it.list.size }' instead of allocating intermediate lists with 'flatMap { ... }.size'.
-  # Type: Boolean
-  # Docs: https://detekt.dev/docs/rules/style#usesumofinsteadofflatmapsize
-  # ─────────────────────────────────────────────────────────────────────────────
-  UseSumOfInsteadOfFlatMapSize:
-    active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UtilityClassWithPublicConstructor
   # ELI5: Flags utility classes with only static/companion methods having a public constructor; declare as 'object' instead.
@@ -772,8 +617,3 @@ style:
       - "androidx.compose.material3.*"
       - "androidx.compose.runtime.*"
       - "androidx.compose.ui.input.key.*"
-
-# ═════════════════════════════════════════════════════════════════════════════
-# COMPOSE RULES (io.nlopez.compose.rules:detekt)
-# Official compose-rules enforcing Jetpack / Multiplatform Compose best practices
-# ═════════════════════════════════════════════════════════════════════════════
