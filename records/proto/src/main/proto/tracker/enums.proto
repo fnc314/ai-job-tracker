@@ -150,6 +150,8 @@ enum ApplicationChannel {
   TALEO = 17;
   // channel:wellfound
   WELLFOUND = 18;
+  // channel:freehire
+  FREEHIRE = 19;
 }
 
 // ============================================================================
@@ -375,4 +377,28 @@ enum CompanySector {
   RETAIL = 10;
   ENERGY = 11;
   TELECOM = 12;
+}
+
+// ============================================================================
+// PortalHealthStatus
+// Operational status returned by Step 4.75 health probes for search portals
+// ============================================================================
+enum PortalHealthStatus {
+  PORTAL_HEALTH_STATUS_UNSPECIFIED = 0;
+  HEALTHY = 1;
+  DEGRADED = 2;
+  BROKEN = 3;
+  INCONCLUSIVE = 4;
+}
+
+// ============================================================================
+// ScrapeSessionStatus
+// Lifecycle state of a persisted scrape execution session
+// ============================================================================
+enum ScrapeSessionStatus {
+  SCRAPE_SESSION_STATUS_UNSPECIFIED = 0;
+  SCRAPE_RUNNING = 1;
+  SCRAPE_COMPLETED = 2;
+  SCRAPE_PARTIAL_FAILURE = 3;
+  SCRAPE_FAILED = 4;
 }

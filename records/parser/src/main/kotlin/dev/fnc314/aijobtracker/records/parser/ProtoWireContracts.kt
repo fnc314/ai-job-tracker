@@ -4,8 +4,12 @@ import dev.fnc314.aijobtracker.records.ApplicationChannel
 import dev.fnc314.aijobtracker.records.Confidence
 import dev.fnc314.aijobtracker.records.DerivedFrom
 import dev.fnc314.aijobtracker.records.EventActor
+import dev.fnc314.aijobtracker.records.PortalHealthStatus
 import dev.fnc314.aijobtracker.records.Region
 import dev.fnc314.aijobtracker.records.RoleLocation
+import dev.fnc314.aijobtracker.records.ScrapeSessionStatus
+import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.records.SubmissionConfidence
 import dev.fnc314.aijobtracker.records.SyncKind
 import dev.fnc314.aijobtracker.records.SyncState
 import dev.fnc314.aijobtracker.records.Tag
@@ -15,7 +19,6 @@ import dev.fnc314.aijobtracker.records.TrackerEditState
 import dev.fnc314.aijobtracker.records.TrackerEventType
 import dev.fnc314.aijobtracker.records.TrackerStatus
 import dev.fnc314.aijobtracker.records.Trigger
-import dev.fnc314.aijobtracker.records.SubmissionConfidence
 
 /**
  * Canonical Firestore wire key for [TrackerStatus] proto enum entries.
@@ -197,3 +200,72 @@ public val SubmissionConfidence.wireKey: String
 
       else -> name
     }
+
+/**
+ * Canonical remote wire key for [PortalHealthStatus] proto enum entries.
+ */
+public val PortalHealthStatus.wireKey: String
+  get() =
+    when (this) {
+      PortalHealthStatus.PORTAL_HEALTH_STATUS_UNSPECIFIED,
+      PortalHealthStatus.UNRECOGNIZED,
+      -> ""
+
+      else -> name
+    }
+
+/**
+ * Canonical remote wire key for [ScrapeSessionStatus] proto enum entries.
+ */
+public val ScrapeSessionStatus.wireKey: String
+  get() =
+    when (this) {
+      ScrapeSessionStatus.SCRAPE_SESSION_STATUS_UNSPECIFIED,
+      ScrapeSessionStatus.UNRECOGNIZED,
+      -> ""
+
+      else -> name
+    }
+
+/**
+ * Canonical remote wire key for [ScrapedPostingStatus] proto enum entries.
+ */
+public val ScrapedPostingStatus.wireKey: String
+  get() =
+    when (this) {
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_UNSPECIFIED,
+      ScrapedPostingStatus.UNRECOGNIZED,
+      -> ""
+
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW -> "NEW"
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REVIEWED -> "REVIEWED"
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REJECTED -> "REJECTED"
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED -> "APPLIED"
+      ScrapedPostingStatus.SCRAPED_POSTING_STATUS_IGNORED -> "IGNORED"
+    }
+
+/**
+ * Resolves a portal skill slug or short portal identifier to its canonical [ApplicationChannel].
+ *
+ * Accepts both `<portal>-search` slugs (e.g. `"ashby-search"`, `"hn-hiring-search"`) and short
+ * identifiers (e.g. `"ashby"`, `"hacker-news"`, `"freehire"`).
+ *
+ * @param slug Raw portal identifier or skill slug.
+ * @return Matching [ApplicationChannel], or [ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED].
+ */
+public fun applicationChannelFromPortalSlug(slug: String): ApplicationChannel =
+  when (slug.trim().lowercase()) {
+    "ashby", "ashby-search" -> ApplicationChannel.ASHBY
+    "freehire", "freehire-search" -> ApplicationChannel.FREEHIRE
+    "greenhouse", "greenhouse-search" -> ApplicationChannel.GREENHOUSE
+    "hn-hiring", "hn-hiring-search", "hacker-news", "hackernews" -> ApplicationChannel.HACKER_NEWS
+    "icims", "icims-search" -> ApplicationChannel.ICIMS
+    "lever", "lever-search" -> ApplicationChannel.LEVER
+    "linkedin", "linkedin-search" -> ApplicationChannel.LINKEDIN
+    "remoteok", "remoteok-search" -> ApplicationChannel.REMOTEOK
+    "smartrecruiters", "smartrecruiters-search" -> ApplicationChannel.SMARTRECRUITERS
+    "taleo", "taleo-search" -> ApplicationChannel.TALEO
+    "workable", "workable-search" -> ApplicationChannel.WORKABLE
+    "workday", "workday-search" -> ApplicationChannel.WORKDAY
+    else -> ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED
+  }

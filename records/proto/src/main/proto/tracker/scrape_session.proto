@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package tracker;
+
+import "google/protobuf/timestamp.proto";
+import "tracker/enums.proto";
+
+option java_package = "dev.fnc314.aijobtracker.records";
+option java_multiple_files = true;
+
+// Search query parameters captured for a cached scrape session.
+message ScrapeQuery {
+  repeated string terms = 1;
+  string location = 2;
+}
+
+// Portal outcomes recorded for a scrape session.
+message ScrapePortals {
+  repeated string requested = 1;
+  repeated string succeeded = 2;
+  map<string, string> failed = 3;
+}
+
+// Aggregated posting counters produced by a scrape session.
+message ScrapeSessionCounts {
+  int32 discovered = 1;
+  int32 newPostings = 2;
+  int32 duplicates = 3;
+  int32 massPostingGroups = 4;
+}
+
+// Persisted record for a scrape execution stored in `scrape-sessions/{sessionId}`.
+message ScrapeSession {
+  string sessionId = 1;
+  EventActor triggeredBy = 2;
+  ScrapeSessionStatus status = 3;
+  ScrapeQuery query = 4;
+  ScrapePortals portals = 5;
+  ScrapeSessionCounts counts = 6;
+  repeated string postingUuids = 7;
+  google.protobuf.Timestamp createdAt = 8;
+  google.protobuf.Timestamp completedAt = 9;
+}

@@ -13,7 +13,7 @@ mise run setup --check  # read-only readiness report
 mise run setup --sheet  # interactive setup; also regenerates the Sheet
 ```
 
-Mock applications use companies beginning with `Mock ` and mock message IDs beginning
+Mock applications use companies beginning with `Mock` and mock message IDs beginning
 with `mock`. The generator writes only a plain inbox-read JSON payload — it makes **no
 Composio call** — then normal `mise run tracker import` and `mise run email:collect` create the
 Firestore documents and pending proposals. The TUI, dashboard, generated Sheet, and
@@ -136,23 +136,9 @@ composio link gmail          # one-time OAuth consent for the mailbox
 
 The CLI keeps its own login (`~/.composio/`), so `COMPOSIO_API_KEY` in `.env.local` is optional for CLI-driven flows. Headless runs (including `launchd`) use the CLI login, which is why no cloud secret is required.
 
-### Bun (for job search tools)
+### JDK 21 (for Kotlin skill tools & backend)
 
-The job portal CLIs (four Danish portals plus the country-agnostic `linkedin-search` and `freehire-search` tools) are written in TypeScript and run with Bun.
-
-- macOS/Linux:
-
-```bash
-curl -fsSL https://bun.sh/install | bash
-```
-
-- Windows PowerShell:
-
-```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://bun.sh/install.ps1 | iex"
-```
-
-If you prefer a package manager, `winget install Oven-sh.Bun` also works on Windows.
+The job portal CLIs live as Kotlin/JVM skill modules under `backend/skills/search/` and are executed on-the-fly via `.agents/skills/_bin/run-skill.zsh` (`--mode auto|local|remote`) or in-process by `backend:service`. `mise install` installs Temurin JDK 21 and Gradle automatically.
 
 ### LaTeX (for compiling CVs and cover letters)
 
@@ -279,7 +265,7 @@ MCP (Model Context Protocol) servers give AI agents direct access to tools like 
 **How to configure MCP for your agent:**
 
 | Agent | Global MCP config location |
-|---|---|
+| --- | --- |
 | Junie | `~/.junie/mcp/mcp.json` |
 | Shared agents | `~/.agents/mcp/mcp.json` |
 | Cursor | `~/.cursor/mcp.json` |
@@ -307,29 +293,14 @@ cd ai-job-search
 Or manually: fork on GitHub, then clone your fork.
 
 ## 3. Install job search CLI dependencies
-Run these from the repository root.
 
-- PowerShell:
+Run from the repository root to pre-build all executable skill fat JARs (the launcher `.agents/skills/_bin/run-skill.zsh` also builds them on the fly when needed):
 
-```powershell
-$tools = @("jobbank-search", "jobdanmark-search", "jobindex-search", "jobnet-search", "linkedin-search", "freehire-search")
-foreach ($tool in $tools) {
-  Push-Location ".agents/skills/$tool/cli"
-  bun install
-  Pop-Location
-}
-```
-
-- Bash / zsh / Git Bash:
 ```bash
-for tool in jobbank-search jobdanmark-search jobindex-search jobnet-search linkedin-search freehire-search; do
-  (cd .agents/skills/$tool/cli && bun install)
-done
+mise run skill:build-all
 ```
 
-For `linkedin-search` and `freehire-search` the install is optional: both have zero runtime dependencies and run with plain `bun`; `bun install` only pulls TypeScript dev types.
-
-If you're outside Denmark, you can generate an equivalent search skill for your local job board with `/add-portal` — it scaffolds the same CLI structure for any public portal and test-runs a live query before registering. See the "Job search tools" section in the README.
+If you're outside Denmark, you can generate an equivalent search skill for your local job board with `/add-portal`. See the "Job search tools" section in the README.
 
 ## 4. Run the setup interview
 
@@ -356,7 +327,7 @@ All three paths produce the same result: fully populated profile files.
 ### What gets populated
 
 | File | Content |
-|------|---------|
+| ------ | --------- |
 | `CLAUDE.md` | Your full candidate profile |
 | `01-candidate-profile.md` | Structured education, experience, skills |
 | `02-behavioral-profile.md` | Behavioral assessment |
@@ -384,6 +355,7 @@ If you have salary data (from a union, salary survey, Glassdoor, or personal res
 
 1. **Option A:** Create `salary_data.json` manually in the repo root (see `tools/README_SALARY_TOOL.md` for the format)
 2. **Option B:** Convert from Excel:
+
    ```bash
    mise run salary:convert-excel path/to/salary-data.xlsx --source "My Salary Data 2025"
    ```
@@ -405,6 +377,7 @@ Or paste the job description directly:
 ```
 
 Claude will:
+
 1. Evaluate the fit against your profile
 2. Ask if you want to proceed
 3. Draft a tailored CV and cover letter
@@ -460,17 +433,23 @@ mise run tracker sheet --sync
 The three tabs (Applications, Events, Summary) are replaced wholesale. Never hand-edit the Sheet: fix the record and re-sync.
 
 ### Interactive Terminal TUI
+
 Run the keyboard-navigable terminal tracker:
+
 ```bash
 mise run tui
 ```
+
 Use `j`/`k` to navigate, `Enter` to view full dossiers and outreach templates, and `1`–`5` to sort columns. Layout preferences can be tweaked in `ui/terminal/tui_config.json`.
 
 ### Web Dashboard & Server
+
 Launch the local web dashboard server (auto-opens in your browser):
+
 ```bash
 mise run dashboard
 ```
+
 - Open `http://127.0.0.1:8000` to review status KPIs, interview conversion funnel, and sector distributions.
 - Visit `http://127.0.0.1:8000/refresh` or run `mise run report` to regenerate the HTML report from the tracker.
 
@@ -516,49 +495,62 @@ Upstream keeps improving the methodology files your fork has personalized, so pl
 
 1. **Commit your personalization to your fork.** `/setup` edits CLAUDE.md and the profile skill files in place — those edits are *yours*, and your fork is private working space, so commit them. The genuinely sensitive files (tracker, salary data, `documents/`, application archives) are gitignored and never enter git either way. An uncommitted working tree is the most common reason `git pull` refuses to merge at all (`Your local changes ... would be overwritten`).
 2. **Preview what changed before pulling:**
+
    ```bash
    git fetch upstream    # or origin, if you cloned the template directly
    mise run dev:check-upstream
    ```
+
    It compares the `framework_version` markers in your framework files against upstream and lists exactly which methodology files changed, with the diff command for each.
 3. **Merge normally.** `git merge upstream/master` (or `git pull`) three-way-merges upstream's edits around your personalization; because methodology edits rarely touch the lines `/setup` filled in, most updates land cleanly. A conflict in a personalized file is a *feature*, not a failure — it means upstream changed methodology in a section you customized, and the version marker plus its changelog commit tell you why. Resolve by keeping your data and adopting the methodology change around it.
 
 ### Tracker writes are refused
+
 `mise run tracker` exits with a write-gate error unless `TRACKER_ALLOW_WRITES=1` is in the environment. `.env.local` supplies it; check that you are running from the repo root (where `mise.toml` applies) or export it for the command.
 
 ### Firestore permission denied / "Could not automatically determine credentials"
+
 The service-account key is missing or unreadable. Confirm `TRACKER_SA_KEY` points at an existing file (default `~/.config/ai-job-tracker/sa.json`, mode `600`) and that the service account has `roles/datastore.user` on the project and `roles/storage.objectAdmin` on the artifact bucket.
 
 ### `firebase emulators` fails to start
+
 The Firestore emulator needs Java 11+. Check `java -version`; on macOS `brew install openjdk` and follow the `brew` caveats to put it on `PATH`.
 
 ### `The tool response payload is too large` during Gmail sync
+
 Composio caps a single Gmail response at roughly 50 full messages. `mise run email:read-inbox` pages in batches of 50 for this reason; if you call `GMAIL_FETCH_EMAILS` yourself, keep `max_results` at 50 or use `page_token`.
 
 ### `launchd` job exits non-zero or finds no `composio`
+
 Agents start with a minimal `PATH` and do not read your shell profile. `scripts/gmail-fetch.sh` adds `~/.local/bin` and common Homebrew paths and locates `composio` explicitly; if the CLI lives elsewhere, set `COMPOSIO_BIN` in the plist's `EnvironmentVariables`. Inspect `launchctl print gui/$(id -u)/<label>` and the log in `~/Library/Logs/`.
 
 ### A leaked key was committed
+
 Removing a secret from the latest commit does not remove it from history. Rotate/revoke the key in Google Cloud first, then rewrite the history (for example `git filter-repo --replace-text replacements.txt`) and force-push. This repo's own history was scrubbed this way on 2026-10-31.
 
 ## Troubleshooting
 
 ### "salary_data.json not found"
+
 This is expected if you haven't set up salary benchmarking. The `/apply` workflow skips this step automatically.
 
 ### Job search CLI tools not working
-Make sure Bun is installed and you ran `bun install` in each CLI directory. The tools require network access to fetch job listings.
+
+Make sure JDK 21 is available (`mise install` or `java -version`) and `.agents/skills/_bin/run-skill.zsh <portal>-search --mode local health` runs cleanly. The tools require network access to fetch job listings (or `JOB_TRACKER_BACKEND_URL` for `--mode remote`).
 
 ### LaTeX compilation errors
+
 - CV: uses `lualatex` (pdflatex often fails on modern MiKTeX with `fontawesome5` font-expansion errors; lualatex handles the same sources cleanly)
 - Cover letter: uses `xelatex` (for custom fonts in `OpenFonts/fonts/`)
 - Make sure your LaTeX distribution includes the `moderncv` package
 
 ### Fonts not found in cover letter
+
 The cover letter template expects fonts in `templates/cover-letters/OpenFonts/fonts/`. Make sure this directory exists and contains the Lato and Raleway font files.
 
-### Stale `.claude/settings.local.json` from an older clone
-Shared Claude Code permissions now live in `.claude/settings.json` (scoped to `bun run`, `mise run:*`, and `mise:*`). Earlier versions of this repo committed a broader `.claude/settings.local.json` that pre-approved `Bash(curl:*)`, `Bash(python:*)` and `Bash(bun:*)`. If you cloned before that change, git leaves the old file behind in your working copy, and its permissions still apply on top of `settings.json`. Delete it (or trim it to your own personal overrides):
+### Stale `.claude/settings.json` / `.claude/settings.local.json`
+
+Shared Claude Code permissions live in `.claude/settings.json` (scoped to `.agents/skills/_bin/run-skill.zsh:*`, `mise run:*`, and `mise:*`). Delete any legacy `.claude/settings.local.json` left over from older clones (or trim it to your own personal overrides):
 
 ```bash
 rm .claude/settings.local.json
@@ -569,11 +561,13 @@ rm .claude/settings.local.json
 ## 7. Remote Task Offload (Google Cloud Run & Cloud Scheduler)
 
 You can offload routine sweeps (such as proposal expiration, due-sync processing, and background email inbox scanning) to execute unattended on Google Cloud Run while remaining **strictly $0 / always free tier** using Google Cloud Free Tier quotas:
+
 - **Cloud Run**: Minimum instances = 0 (scale-to-zero compute). First 2M requests/month free.
 - **Cloud Scheduler**: 1 scheduled routine sweep CRON job (Google provides 3 free jobs/month).
 - **Artifact Registry & Cloud Build**: Sized within free tier limits.
 
 ### 1. Enable Required GCP APIs
+
 ```bash
 gcloud services enable run.googleapis.com \
   cloudscheduler.googleapis.com \
@@ -583,6 +577,7 @@ gcloud services enable run.googleapis.com \
 ```
 
 ### 2. Create Artifact Registry Repository
+
 ```bash
 gcloud artifacts repositories create job-tracker-backend \
   --repository-format=docker \
@@ -592,7 +587,9 @@ gcloud artifacts repositories create job-tracker-backend \
 ```
 
 ### 3. Configure Environment Variables
+
 In your `.env.local`:
+
 ```bash
 REMOTE_GCP_PROJECT=job-search-fnc314-dev
 REMOTE_GCP_REGION=us-east1
@@ -601,6 +598,7 @@ REMOTE_BUILD_MODE=local   # "local" (uses Docker) or "cloud" (uses Cloud Build)
 ```
 
 ### 4. Deploy via Mise Tasks
+
 All deployment and execution workflows are hidden behind `mise`:
 
 ```bash
@@ -619,4 +617,3 @@ mise run remote:sweep
 # Tear down remote service and scheduler (guarantee $0 cost):
 mise run remote:destroy
 ```
-

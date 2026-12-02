@@ -9,9 +9,11 @@ import dev.fnc314.aijobtracker.backend.routes.notificationRoutes
 import dev.fnc314.aijobtracker.backend.routes.rankingRoutes
 import dev.fnc314.aijobtracker.backend.routes.scrapingRoutes
 import dev.fnc314.aijobtracker.backend.routes.settingsRoutes
+import dev.fnc314.aijobtracker.backend.routes.skillRoutes
 import dev.fnc314.aijobtracker.backend.routes.trackerOperationalRoutes
 import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthPlugin
 import dev.fnc314.aijobtracker.backend.webhook.emailWebhookRoute
+import dev.fnc314.aijobtracker.records.parser.SkillToolJson
 import io.ktor.http.ContentType
 import io.ktor.server.application.call
 import io.ktor.server.engine.embeddedServer
@@ -54,6 +56,7 @@ public fun main(args: Array<String>): Unit {
       route("") {
         install(ApiKeyAuthPlugin)
 
+        skillRoutes()
         scrapingRoutes()
         rankingRoutes()
         settingsRoutes()
@@ -99,6 +102,15 @@ private fun handleCliInvocation(args: Array<String>): Boolean {
     args.contains("--migrate-potentials") -> {
       println("Executing zero-app migration to potentials locally (dryRun: $dryRun)...")
       BackendRouteErrors.executeCli("migration") { BackendService.migrateZeroAppToPotentials(dryRun = dryRun) }
+      true
+    }
+    args.contains("--import-local-scrapes") -> {
+      val includeLegacy = args.contains("--include-legacy-reports")
+      val summary = BackendService.importLocalScrapes(
+        dryRun = dryRun,
+        includeLegacyReports = includeLegacy,
+      )
+      println(SkillToolJson.encodeToString(summary))
       true
     }
     else -> false

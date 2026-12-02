@@ -1,17 +1,21 @@
 ## `search:scrape`
 
-Search job portals and collect new listings (markdown output, save-seen to Firestore by default)
-
+Search job portals and collect new listings (auto/local/remote offload via Kotlin skill JARs or @backend)
 
 - **Usage:** `search:scrape [FLAGS]`
 - **Aliases:** `scrape`
 
 ### Flags
-- **`-q --query <query>`** — Explicit query (repeatable); overrides search-queries.md
-- **`--limit <limit>`** — Max results per portal per query (default: 20)
-- **`--priority <priority>`** — Priority categories to run, 0 = all (default: 3)
-- **`--focus <focus>`** — Focus area to prioritize queries (e.g. Android)
-- **`--no-save-seen`** — Skip writing seen postings to Firestore (default: saves)
-- **`--json`** — Output as JSON instead of a Markdown table
-- **`--summary`** — Only show summary stats, not individual results
+
+- **`--mode <mode>`** — Execution mode: auto (default), local, or remote
+
+  **Default:** `auto`
+- **`-q --query <keywords>`** — Override query terms (defaults to 'Android')
+- **`--limit <limit>`** — Max results per portal
+
+  **Default:** `20`
+- **`--priority <priority>`** — Priority filter (all|high|medium)
+- **`--focus <focus>`** — Focus category filter
+- **`--no-save-seen`** — Skip persisting scraped session to backend cache
+- **`--json`** — Output results as JSON
 - **`--health`** — Only check portal health (probe each portal)

@@ -12,15 +12,16 @@ description: >
   job posting.
 context: fork
 enabled: true  # set to false to keep this portal installed but have /scrape skip it
-allowed-tools: Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts *)
+allowed-tools: Bash(.agents/skills/_bin/run-skill.zsh linkedin-search *)
 ---
 
 # LinkedIn Search Skill
 
 Search live job listings from LinkedIn's public job board for **any country/region**
-(and remote). No authentication, no API key, and **zero runtime dependencies** — it runs
-with just `bun`. The location is always passed explicitly, so the same skill works for a
-forker in any market out of the box.
+(and remote). No authentication, no API key, and invoked via
+`.agents/skills/_bin/run-skill.zsh linkedin-search` (Kotlin/JVM skill module with
+`--mode auto|local|remote`, defaulting to `auto`). The location is always passed
+explicitly, so the same skill works for a forker in any market out of the box.
 
 > This is a country-agnostic worked example of the repo's job-portal-skill pattern.
 > LinkedIn's `jobs-guest` endpoints are global and the HTML parsing is country-independent;
@@ -43,10 +44,11 @@ Run it on your own responsibility.
 ### Search job listings
 
 ```bash
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search --location "<place>" [flags]
+.agents/skills/_bin/run-skill.zsh linkedin-search [--mode auto|local|remote] search --location "<place>" [flags]
 ```
 
 Key flags:
+
 - `--location <text>` / `-l <text>` — **required.** A LinkedIn place string, e.g. `"Mumbai, Maharashtra, India"`, `"Berlin, Germany"`, `"London, United Kingdom"`, or `"Remote"`.
 - `--query <text>` / `-q <text>` — keyword search (title, skill, role). Recommended.
 - `--jobage <days>` — posted within N days: `1`, `7`, `14`, `30`. Omit for all postings.
@@ -58,33 +60,39 @@ Key flags:
 ### Fetch full job detail
 
 ```bash
-bun run .agents/skills/linkedin-search/cli/src/cli.ts detail <id|url> [--format json|plain]
+.agents/skills/_bin/run-skill.zsh linkedin-search detail <id|url> [--format json|plain]
 ```
 
 `id` is the job ID from `search` results (e.g. `4426311357`). You may also pass a full
 LinkedIn `jobs/view/...` URL or a `urn:li:jobPosting:...` URN. Returns the full description,
 seniority, employment type, job function, industries, and apply link.
 
+### Check portal health
+
+```bash
+.agents/skills/_bin/run-skill.zsh linkedin-search health [--format json|plain]
+```
+
 ## Usage examples
 
 ```bash
 # Data engineer roles in Bengaluru, last 30 days
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search -q "data engineer" -l "Bengaluru, Karnataka, India" --jobage 30 --format table
+.agents/skills/_bin/run-skill.zsh linkedin-search search -q "data engineer" -l "Bengaluru, Karnataka, India" --jobage 30 --format table
 
 # Product manager roles in Berlin, remote
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search -q "product manager" -l "Berlin, Germany" --remote remote --format table
+.agents/skills/_bin/run-skill.zsh linkedin-search search -q "product manager" -l "Berlin, Germany" --remote remote --format table
 
 # Any role, fully remote
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search -q "paralegal" -l "Remote" --format table
+.agents/skills/_bin/run-skill.zsh linkedin-search search -q "paralegal" -l "Remote" --format table
 
 # Full details for a specific job
-bun run .agents/skills/linkedin-search/cli/src/cli.ts detail 4426311357 --format plain
+.agents/skills/_bin/run-skill.zsh linkedin-search detail 4426311357 --format plain
 ```
 
 ## Output formats
 
 | Format | Best for |
-|--------|----------|
+| -------- | ---------- |
 | `json` | Default — programmatic use, passing IDs to `detail` |
 | `table` | Quick human-readable scanning |
 | `plain` | Reading a single job's full detail (`detail` command) |

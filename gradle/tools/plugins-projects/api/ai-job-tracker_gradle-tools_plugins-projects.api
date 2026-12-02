@@ -108,3 +108,62 @@ public final class dev/fnc314/aijobtracker/gradle/plugins/functional/KotlinMulti
 	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
 }
 
+public final class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
+	public fun <init> (Lorg/gradle/api/file/ArchiveOperations;)V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+	public fun configurePlugin (Lorg/gradle/api/Project;)V
+	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolExtension {
+	public fun <init> ()V
+	public abstract fun getId ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract interface class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId : java/io/Serializable {
+	public static final field Companion Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Companion;
+	public abstract fun getDomain ()Ljava/lang/String;
+	public abstract fun getGradleModuleName ()Ljava/lang/String;
+	public abstract fun getSlug ()Ljava/lang/String;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Companion {
+	public final fun fromGradlePath (Ljava/lang/String;)Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId;
+	public final fun getEntries ()Ljava/util/List;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search : java/lang/Enum, dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId {
+	public static final field ASHBY Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field FREEHIRE Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field GREENHOUSE Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field HN_HIRING Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field ICIMS Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field LEVER Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field LINKEDIN Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field REMOTEOK Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field SMARTRECRUITERS Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field TALEO Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field WORKABLE Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static final field WORKDAY Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public fun getDomain ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getGradleModuleName ()Ljava/lang/String;
+	public fun getSlug ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+	public static fun values ()[Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Search;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow : java/lang/Enum, dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId {
+	public static final field APPLICATION_ASSISTANT Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+	public static final field INTERVIEW_PREP Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+	public static final field JOB_SCRAPER Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+	public static final field UPSKILL Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+	public fun getDomain ()Ljava/lang/String;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public fun getGradleModuleName ()Ljava/lang/String;
+	public fun getSlug ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+	public static fun values ()[Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+}
+

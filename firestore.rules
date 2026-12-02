@@ -88,8 +88,36 @@ rules_version = '2';
 // Collection: pending-proposals
 // Document ID: [proposalId]
 //
+// Collection: scrape-sessions
+// Document ID: [sessionId]
+// Fields:
+//   - sessionId: string (optional, 1..200 chars, immutable once set)
+//   - triggeredBy: string (optional, 1..100 chars)
+//   - status: string (optional, 1..100 chars; ScrapeSessionStatus enum)
+//   - query: map (optional: terms list <= 200, location string <= 500)
+//   - portals: map (optional: requested list <= 100, succeeded list <= 100, failed map <= 100)
+//   - counts: map (optional: discovered, newPostings, duplicates, massPostingGroups >= 0)
+//   - postingUuids: list of strings (optional, max 5000 items)
+//   - createdAt: timestamp or string (optional)
+//   - completedAt: timestamp or string (optional)
+//
 // Collection: scraped-postings
 // Document ID: [postingId]
+// Fields:
+//   - id / uuid / jobId / dedupKey / normalizedUrl / companySlug / titleSlug: string (optional)
+//   - title / company / url / location / portal / searchQuery / description: string (optional)
+//   - postingDate / applicationDeadline / rejectionReason / appliedToId / status: string (optional)
+//   - fitStatus: string (optional; ScrapedPostingStatus enum or short legacy status)
+//   - fitRating: number (optional, 0..100)
+//   - scrapeCount: number (optional, >= 0)
+//   - keyRequirements / skills: list (optional, max 200 items)
+//   - sessionIds: list (optional, max 500 items)
+//   - links: map (optional: canonicalApply, recruiterSearch, peerSearch, source, normalized)
+//   - massPosting: map (optional: groupId, locations list <= 200)
+//   - evaluation: map (optional: quickFitBand, fitRating, verdict)
+//   - locationDetails: map (optional: tier, workMode)
+//   - compensation: map (optional: rawText)
+//   - firstScrapedAt / lastScrapedAt / createdAt / updatedAt: timestamp or string (optional)
 //
 // Collection: sync-requests
 // Document ID: [requestId]
@@ -427,13 +455,152 @@ service cloud.firestore {
              validOptionalTimestampOrString(data, 'updatedAt');
     }
 
+    function isValidScrapeSessionStatus(status) {
+      return status is string &&
+             status.size() >= 1 &&
+             status.size() <= 100 &&
+             status in [
+               'SCRAPE_SESSION_STATUS_UNSPECIFIED',
+               'SCRAPE_RUNNING',
+               'SCRAPE_COMPLETED',
+               'SCRAPE_PARTIAL_FAILURE',
+               'SCRAPE_FAILED'
+             ];
+    }
+
+    function isValidScrapeQuery(query) {
+      return query.keys().hasOnly(['terms', 'location']) &&
+             validOptionalList(query, 'terms', 200) &&
+             validOptionalString(query, 'location', 0, 500);
+    }
+
+    function isValidScrapePortals(portals) {
+      return portals.keys().hasOnly(['requested', 'succeeded', 'failed']) &&
+             validOptionalList(portals, 'requested', 100) &&
+             validOptionalList(portals, 'succeeded', 100) &&
+             validOptionalMap(portals, 'failed') &&
+             (!('failed' in portals) || portals.failed == null || portals.failed.size() <= 100);
+    }
+
+    function isValidScrapeSessionCounts(counts) {
+      return counts.keys().hasOnly(['discovered', 'newPostings', 'duplicates', 'massPostingGroups']) &&
+             validOptionalNumber(counts, 'discovered', 0, 1000000) &&
+             validOptionalNumber(counts, 'newPostings', 0, 1000000) &&
+             validOptionalNumber(counts, 'duplicates', 0, 1000000) &&
+             validOptionalNumber(counts, 'massPostingGroups', 0, 1000000);
+    }
+
+    function isValidScrapeSession(data) {
+      return data.keys().hasOnly([
+               'sessionId',
+               'triggeredBy',
+               'status',
+               'query',
+               'portals',
+               'counts',
+               'postingUuids',
+               'createdAt',
+               'completedAt'
+             ]) &&
+             validOptionalString(data, 'sessionId', 1, 200) &&
+             validOptionalString(data, 'triggeredBy', 1, 100) &&
+             (!('status' in data) || data.status == null || isValidScrapeSessionStatus(data.status)) &&
+             validOptionalMap(data, 'query') &&
+             (!('query' in data) || data.query == null || isValidScrapeQuery(data.query)) &&
+             validOptionalMap(data, 'portals') &&
+             (!('portals' in data) || data.portals == null || isValidScrapePortals(data.portals)) &&
+             validOptionalMap(data, 'counts') &&
+             (!('counts' in data) || data.counts == null || isValidScrapeSessionCounts(data.counts)) &&
+             validOptionalList(data, 'postingUuids', 5000) &&
+             validOptionalTimestampOrString(data, 'createdAt') &&
+             validOptionalTimestampOrString(data, 'completedAt');
+    }
+
+    function isValidScrapedPostingFitStatus(status) {
+      return status is string && (
+        status in [
+          'SCRAPED_POSTING_STATUS_UNSPECIFIED',
+          'SCRAPED_POSTING_STATUS_NEW',
+          'SCRAPED_POSTING_STATUS_REVIEWED',
+          'SCRAPED_POSTING_STATUS_REJECTED',
+          'SCRAPED_POSTING_STATUS_APPLIED',
+          'SCRAPED_POSTING_STATUS_IGNORED'
+        ] ||
+        (status.size() >= 1 && status.size() <= 20)
+      );
+    }
+
+    function isValidPostingLinks(links) {
+      return links.keys().hasOnly(['canonicalApply', 'recruiterSearch', 'peerSearch', 'source', 'normalized']) &&
+             validOptionalString(links, 'canonicalApply', 0, 2000) &&
+             validOptionalString(links, 'recruiterSearch', 0, 2000) &&
+             validOptionalString(links, 'peerSearch', 0, 2000) &&
+             validOptionalString(links, 'source', 0, 2000) &&
+             validOptionalString(links, 'normalized', 0, 2000);
+    }
+
+    function isValidMassPostingCluster(massPosting) {
+      return massPosting.keys().hasOnly(['groupId', 'locations']) &&
+             validOptionalString(massPosting, 'groupId', 0, 300) &&
+             validOptionalList(massPosting, 'locations', 200);
+    }
+
+    function isValidPostingEvaluation(evaluation) {
+      return evaluation.keys().hasOnly(['quickFitBand', 'fitRating', 'verdict']) &&
+             validOptionalString(evaluation, 'quickFitBand', 0, 100) &&
+             validOptionalNumber(evaluation, 'fitRating', 0, 100) &&
+             validOptionalString(evaluation, 'verdict', 0, 5000);
+    }
+
+    function isValidPostingLocationDetails(locationDetails) {
+      return locationDetails.keys().hasOnly(['tier', 'workMode']) &&
+             validOptionalString(locationDetails, 'tier', 0, 100) &&
+             validOptionalString(locationDetails, 'workMode', 0, 100);
+    }
+
+    function isValidPostingCompensation(compensation) {
+      return compensation.keys().hasOnly(['rawText']) &&
+             validOptionalString(compensation, 'rawText', 0, 1000);
+    }
+
     function isValidScrapedPosting(data) {
       return validOptionalString(data, 'id', 1, 200) &&
+             validOptionalString(data, 'uuid', 0, 200) &&
+             validOptionalString(data, 'dedupKey', 0, 500) &&
+             validOptionalString(data, 'normalizedUrl', 0, 2000) &&
+             validOptionalString(data, 'companySlug', 0, 200) &&
+             validOptionalString(data, 'titleSlug', 0, 300) &&
              validOptionalString(data, 'url', 0, 2000) &&
              validOptionalString(data, 'title', 0, 300) &&
              validOptionalString(data, 'company', 0, 200) &&
              validOptionalString(data, 'location', 0, 200) &&
+             validOptionalString(data, 'portal', 0, 100) &&
+             validOptionalString(data, 'searchQuery', 0, 500) &&
+             validOptionalString(data, 'postingDate', 0, 100) &&
+             validOptionalString(data, 'applicationDeadline', 0, 100) &&
+             validOptionalString(data, 'jobId', 0, 200) &&
+             validOptionalString(data, 'description', 0, 100000) &&
+             validOptionalList(data, 'keyRequirements', 200) &&
+             validOptionalList(data, 'skills', 200) &&
              validOptionalString(data, 'status', 0, 50) &&
+             (!('fitStatus' in data) || data.fitStatus == null || isValidScrapedPostingFitStatus(data.fitStatus)) &&
+             validOptionalNumber(data, 'fitRating', 0, 100) &&
+             validOptionalNumber(data, 'scrapeCount', 0, 1000000) &&
+             validOptionalString(data, 'rejectionReason', 0, 2000) &&
+             validOptionalString(data, 'appliedToId', 0, 200) &&
+             validOptionalList(data, 'sessionIds', 500) &&
+             validOptionalMap(data, 'links') &&
+             (!('links' in data) || data.links == null || isValidPostingLinks(data.links)) &&
+             validOptionalMap(data, 'massPosting') &&
+             (!('massPosting' in data) || data.massPosting == null || isValidMassPostingCluster(data.massPosting)) &&
+             validOptionalMap(data, 'evaluation') &&
+             (!('evaluation' in data) || data.evaluation == null || isValidPostingEvaluation(data.evaluation)) &&
+             validOptionalMap(data, 'locationDetails') &&
+             (!('locationDetails' in data) || data.locationDetails == null || isValidPostingLocationDetails(data.locationDetails)) &&
+             validOptionalMap(data, 'compensation') &&
+             (!('compensation' in data) || data.compensation == null || isValidPostingCompensation(data.compensation)) &&
+             validOptionalTimestampOrString(data, 'firstScrapedAt') &&
+             validOptionalTimestampOrString(data, 'lastScrapedAt') &&
              validOptionalTimestampOrString(data, 'createdAt') &&
              validOptionalTimestampOrString(data, 'updatedAt');
     }
@@ -576,6 +743,18 @@ service cloud.firestore {
                        isValidPendingProposal(request.resource.data);
       allow update: if isCandidateUser() &&
                        isValidPendingProposal(request.resource.data);
+      allow delete: if isCandidateUser();
+    }
+
+    // Scrape Sessions Collection (cached scrape runs and outcomes)
+    match /scrape-sessions/{sessionId} {
+      allow read: if isCandidateUser();
+      allow create: if isCandidateUser() &&
+                       isValidScrapeSession(request.resource.data);
+      allow update: if isCandidateUser() &&
+                       isValidScrapeSession(request.resource.data) &&
+                       (!('sessionId' in resource.data) ||
+                        areImmutableFieldsUnchanged(['sessionId']));
       allow delete: if isCandidateUser();
     }
 

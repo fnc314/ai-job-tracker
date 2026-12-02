@@ -1,120 +1,544 @@
 package dev.fnc314.aijobtracker.backend.routes
 
-import com.google.cloud.Timestamp
-import com.google.cloud.firestore.Firestore
-import com.google.cloud.firestore.FirestoreException
-import com.google.cloud.firestore.SetOptions
-import com.google.firebase.FirebaseException
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
-import dev.fnc314.aijobtracker.backend.BackendService
+import dev.fnc314.aijobtracker.backend.ai.client.AiRankingRequest
+import dev.fnc314.aijobtracker.backend.ai.client.AiRankingResponse
+import dev.fnc314.aijobtracker.backend.ranking.RankScorer
 import dev.fnc314.aijobtracker.backend.scraping.JobScraperService
-import dev.fnc314.aijobtracker.backend.scraping.model.ScrapedJobPosting
+import dev.fnc314.aijobtracker.backend.scraping.ScrapeOrchestrator
+import dev.fnc314.aijobtracker.backend.scraping.ScrapeRequest
+import dev.fnc314.aijobtracker.backend.service.CachedPostingEntry
+import dev.fnc314.aijobtracker.backend.service.FirestoreScrapeCacheRepository
+import dev.fnc314.aijobtracker.backend.service.ScrapeCacheRepository
+import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
+import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchQuery
+import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.records.parser.PortalDetailResponseRecord
+import dev.fnc314.aijobtracker.records.parser.PostingEvaluationRecord
+import dev.fnc314.aijobtracker.records.parser.ScrapeSessionRecord
+import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
+import dev.fnc314.aijobtracker.records.parser.SkillId
+import dev.fnc314.aijobtracker.records.parser.SkillToolErrorRecord
+import dev.fnc314.aijobtracker.records.parser.SkillToolJson
+import dev.fnc314.aijobtracker.records.parser.wireKey
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
-import kotlinx.coroutines.flow.toList
-import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import java.security.MessageDigest
-
-private const val SCRAPED_DOC_ID_LENGTH: Int = 40
 
 /**
- * Registers unversioned job scraping HTTP routes and synchronizes results directly to Firestore.
+ * Request body accepted by `POST /jobs/scrape` and `POST /skills/scrape/run`.
+ */
+@Serializable
+public data class ScrapeRunRequest(
+  /** Single query string when [terms] is omitted. */
+  public val query: String = "",
+  /** Multiple query terms executed across selected portals. */
+  public val terms: List<String> = emptyList(),
+  /** Optional geographic location filter. */
+  public val location: String = "",
+  /** Optional list of portal slugs or enum names. */
+  public val searches: List<String> = emptyList(),
+  /** Alias for [searches] preserving existing API callers. */
+  public val sources: List<String> = emptyList(),
+  /** Optional company board or tenant targets. */
+  public val targets: List<String> = emptyList(),
+  /** Maximum results per portal query. */
+  public val limit: Int = PortalSearchQuery.DEFAULT_LIMIT,
+  /** Whether to cache session and discovered postings into Firestore (default `true`). */
+  public val saveSeen: Boolean = true,
+)
+
+/**
+ * Canonical JSON response returned by `POST /jobs/scrape` and `POST /skills/scrape/run`.
+ */
+@Serializable
+public data class ScrapeRunResponse(
+  /** Persisted or computed scrape session summary. */
+  public val session: ScrapeSessionRecord,
+  /** All enriched postings discovered during the scrape session. */
+  public val postings: List<ScrapedPostingRecord>,
+  /** Count of newly discovered postings not previously seen. */
+  public val newPostingsCount: Int,
+  /** Count of postings deduplicated against prior history. */
+  public val duplicateCount: Int,
+)
+
+/**
+ * Canonical JSON envelope for `GET /scrape/sessions`.
+ */
+@Serializable
+public data class ScrapeSessionListResponse(
+  /** Ordered scrape session summaries. */
+  public val sessions: List<ScrapeSessionRecord>,
+  /** Session ID cursor for fetching the next page, or `null` when exhausted. */
+  public val nextCursor: String? = null,
+)
+
+/**
+ * Canonical JSON envelope for `GET /scrape/sessions/{sessionId}`.
+ */
+@Serializable
+public data class ScrapeSessionDetailResponse(
+  /** Cached session metadata. */
+  public val session: ScrapeSessionRecord,
+  /** Cached postings filtered by optional query parameters. */
+  public val postings: List<ScrapedPostingRecord>,
+)
+
+/**
+ * Optional request body for `POST /scrape/postings/{postingId}/rank`.
+ */
+@Serializable
+public data class ScrapePostingRankRequest(
+  /** When `true`, also invokes Tier 2 AI semantic ranking refinement. */
+  public val useAi: Boolean = false,
+)
+
+/**
+ * Response returned by `POST /scrape/postings/{postingId}/rank`.
+ */
+@Serializable
+public data class ScrapePostingRankResponse(
+  /** Updated cached posting record reflecting new score and verdict. */
+  public val posting: ScrapedPostingRecord,
+  /** Tier 1 deterministic `RankScorer` score (`0..100`). */
+  public val deterministicScore: Int,
+  /** Qualitative verdict band assigned after evaluation. */
+  public val verdict: String,
+  /** Optional Tier 2 AI evaluation payload when requested. */
+  public val aiEvaluation: AiRankingResponse? = null,
+)
+
+/**
+ * Optional request body for `POST /scrape/postings/{postingId}/apply`.
+ */
+@Serializable
+public data class ScrapePostingApplyRequest(
+  /** Whether to persist the promoted `applications/{id}` record to Firestore. */
+  public val persist: Boolean = true,
+  /** Optional override for the hiring company display name. */
+  public val companyOverride: String? = null,
+  /** Optional override for the target job title. */
+  public val roleOverride: String? = null,
+)
+
+/**
+ * Response returned by `POST /scrape/postings/{postingId}/apply`.
+ */
+@Serializable
+public data class ScrapePostingApplyResponse(
+  /** Canonical tracker application ID (`<company>--<role>-<YYYY-MM-DD>` or merged ID). */
+  public val applicationId: String,
+  /** Clickable external URL to complete application submission. */
+  public val canonicalApplyUrl: String,
+  /** Full deterministic evaluation produced during promotion. */
+  public val deterministicEvaluation: DeterministicApplyResponse,
+  /** Whether the tracker application document was written to Firestore. */
+  public val persisted: Boolean,
+)
+
+/**
+ * Request body for `PATCH /scrape/postings/{postingId}/status`.
+ */
+@Serializable
+public data class ScrapePostingStatusPatchRequest(
+  /** Target lifecycle status (`NEW`, `REVIEWED`, `REJECTED`, `APPLIED`, `IGNORED`). */
+  public val status: String,
+  /** Optional rejection or dismissal rationale. */
+  public val rejectionReason: String? = null,
+)
+
+private const val DEFAULT_SESSION_LIMIT: Int = 20
+private const val HIGH_FIT_THRESHOLD: Int = 70
+private const val MEDIUM_FIT_THRESHOLD: Int = 45
+
+/**
+ * Registers scraping orchestration, cached session inspection, and Compose role-triage endpoints
+ * (`/jobs/scrape`, `/skills/scrape/run`, `/scrape/sessions`, `/scrape/postings/{id}/...`).
  *
- * @param scraperService Job scraper coordinator.
- * @param database Optional Firestore client instance; defaults to [BackendService.remoteDatabase].
+ * @param scraperService Registry-driven portal scraping service.
+ * @param cacheRepository Persistence repository for scrape sessions and cached postings.
+ * @param scoringConfigRepository Dynamic scoring weights repository.
  */
 public fun Route.scrapingRoutes(
   scraperService: JobScraperService = JobScraperService.create(),
-  database: Firestore? = null,
+  cacheRepository: ScrapeCacheRepository = FirestoreScrapeCacheRepository(),
+  scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository(),
 ): Unit {
+  val orchestrator = ScrapeOrchestrator(scraperService)
+
   post("/jobs/scrape") {
-    BackendRouteErrors.executeRoute(call) {
-      val body = call.receiveText()
-      val parsedJson = if (body.isNotBlank()) Json.parseToJsonElement(body).jsonObject else null
-
-      val query = parsedJson?.get("query")?.jsonPrimitive?.content ?: ""
-      val location = parsedJson?.get("location")?.jsonPrimitive?.content ?: ""
-
-      val searchesElement = parsedJson?.get("searches") ?: parsedJson?.get("sources")
-      val targetSources = parseTargetSources(searchesElement)
-
-      val jobs: List<ScrapedJobPosting> = scraperService(query, location, targetSources).toList()
-      val db = database ?: resolveDatabaseOrNull()
-
-      if (db != null && jobs.isNotEmpty()) {
-        persistScrapedPostings(db, jobs)
-      }
-
-      val responseJson = Json.encodeToString(jobs)
-      call.respondText(
-        """{"status":"SUCCESS","query":"$query","location":"$location","count":${jobs.size},"jobs":$responseJson}""",
-        ContentType.Application.Json,
-      )
-    }
+    handleRunScrape(call, orchestrator, cacheRepository, scoringConfigRepository)
+  }
+  post("/skills/scrape/run") {
+    handleRunScrape(call, orchestrator, cacheRepository, scoringConfigRepository)
+  }
+  get("/scrape/sessions") {
+    handleListSessions(call, cacheRepository)
+  }
+  get("/scrape/sessions/{sessionId}") {
+    handleGetSession(call, cacheRepository)
+  }
+  get("/scrape/postings/{postingId}") {
+    handleGetPosting(call, cacheRepository)
+  }
+  post("/scrape/postings/{postingId}/detail") {
+    handlePostingDetail(call, scraperService, cacheRepository)
+  }
+  post("/scrape/postings/{postingId}/rank") {
+    handlePostingRank(call, cacheRepository, scoringConfigRepository)
+  }
+  post("/scrape/postings/{postingId}/apply") {
+    handlePostingApply(call, cacheRepository)
+  }
+  patch("/scrape/postings/{postingId}/status") {
+    handlePatchPostingStatus(call, cacheRepository)
   }
 }
 
-private fun parseTargetSources(searchesElement: JsonElement?): Set<String>? =
-  searchesElement?.let { element ->
-    try {
-      element.jsonArray.mapNotNull { it.jsonPrimitive.content.uppercase().trim() }.toSet()
-    } catch (_: SerializationException) {
-      null
-    } catch (_: IllegalStateException) {
-      null
-    } catch (_: IllegalArgumentException) {
-      null
-    }
-  }
-
-private fun resolveDatabaseOrNull(): Firestore? =
-  try {
-    BackendService.remoteDatabase
-  } catch (_: IllegalStateException) {
-    null
-  } catch (_: FirebaseException) {
-    null
-  } catch (_: FirestoreException) {
-    null
-  }
-
-private fun persistScrapedPostings(
-  db: Firestore,
-  jobs: List<ScrapedJobPosting>,
+private suspend fun handleRunScrape(
+  call: ApplicationCall,
+  orchestrator: ScrapeOrchestrator,
+  cacheRepository: ScrapeCacheRepository,
+  scoringConfigRepository: ScoringConfigRepository,
 ) {
-  val coll = db.collection("scraped-postings")
-  for (job in jobs) {
-    val docId = if (job.url.isNotBlank()) {
-      MessageDigest.getInstance("SHA-256")
-        .digest(job.url.toByteArray())
-        .joinToString("") { "%02x".format(it) }
-        .take(SCRAPED_DOC_ID_LENGTH)
+  BackendRouteErrors.executeRoute(call) {
+    val body = call.receiveText()
+    val request = if (body.isBlank()) {
+      ScrapeRunRequest()
     } else {
-      job.id
+      SkillToolJson.decodeFromString(ScrapeRunRequest.serializer(), body)
     }
-    val docRef = coll.document(docId)
-    val docData = mapOf(
-      "id" to job.id,
-      "url" to job.url,
-      "title" to job.title,
-      "company" to job.company,
-      "location" to job.location,
-      "portal" to job.portal,
-      "description" to job.description,
-      "postingDate" to job.datePosted,
-      "status" to "new",
-      "updatedAt" to Timestamp.now(),
+
+    val rawPortals = request.searches.ifEmpty { request.sources }
+    val resolvedPortals = resolveRequestedPortals(call, rawPortals) ?: return@executeRoute
+    val terms = request.terms.ifEmpty {
+      listOfNotNull(request.query.takeIf { it.isNotBlank() })
+    }
+    val dedupState = runCatching { cacheRepository.loadKnownDedupState() }
+      .getOrDefault(dev.fnc314.aijobtracker.backend.service.KnownScrapeDedupState())
+    val weights = runCatching { scoringConfigRepository.getScoringConfig().weights }
+      .getOrDefault(dev.fnc314.aijobtracker.backend.ranking.ScoringWeights.DEFAULT)
+
+    val result = orchestrator.execute(
+      ScrapeRequest(
+        terms = terms,
+        location = request.location,
+        portals = resolvedPortals,
+        targets = request.targets,
+        limit = request.limit,
+        weights = weights,
+        existingUrls = dedupState.existingUrls,
+        existingDedupKeys = dedupState.existingDedupKeys,
+        existingApplications = dedupState.existingApplications,
+      ),
     )
-    docRef.set(docData, SetOptions.merge())
+
+    if (request.saveSeen) {
+      cacheRepository.saveSession(result.session)
+      cacheRepository.upsertPostings(result.session.sessionId, result.postings)
+    }
+
+    val payload = ScrapeRunResponse(
+      session = result.session,
+      postings = result.postings,
+      newPostingsCount = result.newPostings.size,
+      duplicateCount = result.duplicatePostings.size,
+    )
+    call.respondText(SkillToolJson.encodeToString(payload), ContentType.Application.Json)
   }
+}
+
+private suspend fun handleListSessions(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val limit = call.request.queryParameters["limit"]?.toIntOrNull()?.coerceAtLeast(1) ?: DEFAULT_SESSION_LIMIT
+    val cursor = call.request.queryParameters["cursor"]?.takeIf { it.isNotBlank() }
+    val sessions = cacheRepository.listSessions(limit = limit, cursor = cursor)
+    val nextCursor = if (sessions.size >= limit) sessions.lastOrNull()?.sessionId else null
+    call.respondText(
+      SkillToolJson.encodeToString(ScrapeSessionListResponse(sessions = sessions, nextCursor = nextCursor)),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun handleGetSession(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val sessionId = call.parameters["sessionId"].orEmpty()
+    val session = cacheRepository.getSession(sessionId)
+    if (session == null) {
+      call.respondNotFound("Scrape session '$sessionId' not found.")
+      return@executeRoute
+    }
+    val params = call.request.queryParameters
+    val postings = cacheRepository.listSessionPostings(
+      sessionId = sessionId,
+      status = params["status"],
+      portal = params["portal"],
+      fitBand = params["fitBand"],
+      onlyNew = params["onlyNew"].equals("true", ignoreCase = true),
+    )
+    call.respondText(
+      SkillToolJson.encodeToString(ScrapeSessionDetailResponse(session = session, postings = postings)),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun handleGetPosting(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val postingId = call.parameters["postingId"].orEmpty()
+    val entry = cacheRepository.getPosting(postingId)
+    if (entry == null) {
+      call.respondNotFound("Scraped posting '$postingId' not found.")
+      return@executeRoute
+    }
+    call.respondText(SkillToolJson.encodeToString(entry.posting), ContentType.Application.Json)
+  }
+}
+
+private suspend fun handlePostingDetail(
+  call: ApplicationCall,
+  scraperService: JobScraperService,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val postingId = call.parameters["postingId"].orEmpty()
+    val entry = cacheRepository.getPosting(postingId)
+    if (entry == null) {
+      call.respondNotFound("Scraped posting '$postingId' not found.")
+      return@executeRoute
+    }
+    if (entry.posting.description.isNotBlank()) {
+      call.respondText(
+        SkillToolJson.encodeToString(PortalDetailResponseRecord(posting = entry.posting)),
+        ContentType.Application.Json,
+      )
+      return@executeRoute
+    }
+    val detailResponse = fetchLivePostingDetail(scraperService, entry)
+    val updated = cacheRepository.updatePostingDetail(postingId, detailResponse) ?: detailResponse.posting
+    call.respondText(
+      SkillToolJson.encodeToString(detailResponse.copy(posting = updated)),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun fetchLivePostingDetail(
+  scraperService: JobScraperService,
+  entry: CachedPostingEntry,
+): PortalDetailResponseRecord {
+  val url = entry.posting.links.canonicalApply.ifBlank { entry.posting.links.source }
+  val portalId = SkillId.Search.fromSlugOrNull(entry.posting.source.portal)
+  if (portalId != null) {
+    val descriptor = scraperService.registry.descriptor(portalId)
+    if (descriptor?.supportsDetail == true && descriptor.detailProvider != null) {
+      val live = runCatching {
+        scraperService.detail(portalId, url.ifBlank { entry.posting.source.board }, entry.posting.id)
+      }.getOrNull()
+      if (live != null) return live
+    }
+  }
+  val parsed = runCatching { ApplyPipelineCoordinator.fetchAndParsePosting(url, null) }.getOrNull()
+  val enriched = entry.posting.copy(description = parsed?.postingText.orEmpty())
+  return PortalDetailResponseRecord(posting = enriched)
+}
+
+private suspend fun handlePostingRank(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+  scoringConfigRepository: ScoringConfigRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val postingId = call.parameters["postingId"].orEmpty()
+    val entry = cacheRepository.getPosting(postingId)
+    if (entry == null) {
+      call.respondNotFound("Scraped posting '$postingId' not found.")
+      return@executeRoute
+    }
+    val body = call.receiveText()
+    val rankReq = if (body.isBlank()) {
+      ScrapePostingRankRequest()
+    } else {
+      SkillToolJson.decodeFromString(ScrapePostingRankRequest.serializer(), body)
+    }
+
+    val p = entry.posting
+    val text = listOf(p.role.title, p.company.name, p.location.raw, p.description)
+      .filter { it.isNotBlank() }
+      .joinToString(separator = "\n")
+    val weights = runCatching { scoringConfigRepository.getScoringConfig().weights }
+      .getOrDefault(dev.fnc314.aijobtracker.backend.ranking.ScoringWeights.DEFAULT)
+    val rankResult = RankScorer.evaluate(text, weights)
+    val aiResponse = if (rankReq.useAi) {
+      evaluateAiRanking(p, text, rankResult, weights, entry.appliedToId)
+    } else {
+      null
+    }
+
+    val finalScore = aiResponse?.score ?: rankResult.overall
+    val finalVerdict = aiResponse?.verdict ?: rankResult.verdict
+    val evalRecord = PostingEvaluationRecord(
+      quickFitBand = when {
+        finalScore >= HIGH_FIT_THRESHOLD -> "high"
+        finalScore >= MEDIUM_FIT_THRESHOLD -> "medium"
+        else -> "low"
+      },
+      fitRating = finalScore,
+      verdict = finalVerdict,
+    )
+    val updated = cacheRepository.updatePostingEvaluation(postingId, evalRecord) ?: p.copy(evaluation = evalRecord)
+    call.respondText(
+      SkillToolJson.encodeToString(
+        ScrapePostingRankResponse(
+          posting = updated,
+          deterministicScore = rankResult.overall,
+          verdict = finalVerdict,
+          aiEvaluation = aiResponse,
+        ),
+      ),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun evaluateAiRanking(
+  posting: ScrapedPostingRecord,
+  text: String,
+  rankResult: dev.fnc314.aijobtracker.backend.ranking.RankResult,
+  weights: dev.fnc314.aijobtracker.backend.ranking.ScoringWeights,
+  appliedToId: String,
+): AiRankingResponse =
+  ApplyPipelineCoordinator.evaluateWithAi(
+    request = AiRankingRequest(
+      postingText = text,
+      company = posting.company.name,
+      title = posting.role.title,
+      deterministicScore = rankResult.overall,
+      strengths = rankResult.strengths,
+      gaps = rankResult.gaps,
+      dealBreakers = rankResult.dealBreakers,
+      scoringWeights = weights,
+    ),
+    applicationId = appliedToId.takeIf { it.isNotBlank() },
+  )
+
+private suspend fun handlePostingApply(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val postingId = call.parameters["postingId"].orEmpty()
+    val entry = cacheRepository.getPosting(postingId)
+    if (entry == null) {
+      call.respondNotFound("Scraped posting '$postingId' not found.")
+      return@executeRoute
+    }
+    val body = call.receiveText()
+    val applyReq = if (body.isBlank()) {
+      ScrapePostingApplyRequest()
+    } else {
+      SkillToolJson.decodeFromString(ScrapePostingApplyRequest.serializer(), body)
+    }
+
+    val p = entry.posting
+    val canonicalUrl = p.links.canonicalApply.ifBlank { p.links.source }
+    val eval = ApplyPipelineCoordinator.evaluateDeterministic(
+      url = canonicalUrl.takeIf { it.isNotBlank() },
+      rawText = p.description.takeIf { it.isNotBlank() } ?: "${p.role.title} at ${p.company.name}\n${p.location.raw}",
+      companyOverride = applyReq.companyOverride ?: p.company.name,
+      roleOverride = applyReq.roleOverride ?: p.role.title,
+      providedApplicationId = entry.appliedToId.takeIf { it.isNotBlank() },
+      persistToRemote = applyReq.persist,
+      resolution = DuplicateResolution.MERGE,
+    )
+    cacheRepository.markPostingApplied(postingId, eval.applicationId)
+    call.respondText(
+      SkillToolJson.encodeToString(
+        ScrapePostingApplyResponse(
+          applicationId = eval.applicationId,
+          canonicalApplyUrl = canonicalUrl,
+          deterministicEvaluation = eval,
+          persisted = eval.persisted,
+        ),
+      ),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun handlePatchPostingStatus(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val postingId = call.parameters["postingId"].orEmpty()
+    val body = call.receiveText()
+    val req = SkillToolJson.decodeFromString(ScrapePostingStatusPatchRequest.serializer(), body)
+    val status = ScrapedPostingStatus.entries.firstOrNull { entry ->
+      entry != ScrapedPostingStatus.UNRECOGNIZED &&
+        entry != ScrapedPostingStatus.SCRAPED_POSTING_STATUS_UNSPECIFIED &&
+        (entry.name.equals(req.status, ignoreCase = true) || entry.wireKey.equals(req.status, ignoreCase = true))
+    }
+    if (status == null) {
+      val err = SkillToolErrorRecord(
+        error = "Unknown posting status '${req.status}'. Expected NEW, REVIEWED, REJECTED, APPLIED, or IGNORED.",
+        code = "INVALID_STATUS",
+      )
+      call.respondText(SkillToolJson.encodeToString(err), ContentType.Application.Json, HttpStatusCode.BadRequest)
+      return@executeRoute
+    }
+    val updated = cacheRepository.updatePostingStatus(postingId, status, req.rejectionReason)
+    if (updated == null) {
+      call.respondNotFound("Scraped posting '$postingId' not found.")
+      return@executeRoute
+    }
+    call.respondText(SkillToolJson.encodeToString(updated), ContentType.Application.Json)
+  }
+}
+
+private suspend fun resolveRequestedPortals(
+  call: ApplicationCall,
+  rawPortals: List<String>,
+): Set<SkillId.Search>? {
+  val cleaned = rawPortals.map { it.trim() }.filter { it.isNotEmpty() }
+  if (cleaned.isEmpty()) return null
+  val resolved = LinkedHashSet<SkillId.Search>()
+  for (raw in cleaned) {
+    val parsed = SkillId.Search.fromSlugOrNull(raw)
+    if (parsed == null) {
+      val err = SkillToolErrorRecord(
+        error = "Unknown portal identifier '$raw'.",
+        code = "UNKNOWN_PORTAL",
+      )
+      call.respondText(SkillToolJson.encodeToString(err), ContentType.Application.Json, HttpStatusCode.BadRequest)
+      return null
+    }
+    resolved.add(parsed)
+  }
+  return resolved
+}
+
+private suspend fun ApplicationCall.respondNotFound(message: String) {
+  val err = SkillToolErrorRecord(error = message, code = "NOT_FOUND")
+  respondText(SkillToolJson.encodeToString(err), ContentType.Application.Json, HttpStatusCode.NotFound)
 }

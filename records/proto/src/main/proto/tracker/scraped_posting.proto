@@ -36,4 +36,40 @@ message ScrapedPosting {
   string appliedToId = 23;
   google.protobuf.Timestamp createdAt = 24;
   google.protobuf.Timestamp updatedAt = 25;
+  repeated string sessionIds = 26;
+  PostingLinks links = 27;
+  MassPostingCluster massPosting = 28;
+  PostingEvaluation evaluation = 29;
+  PostingLocationSummary locationDetails = 30;
+  PostingCompensation compensation = 31;
+}
+
+// Normalized and enrichment links attached to a scraped job posting.
+message PostingLinks {
+  string canonicalApply = 1;
+  string recruiterSearch = 2;
+  string peerSearch = 3;
+}
+
+// Multi-location cluster metadata when one posting targets several cities.
+message MassPostingCluster {
+  string groupId = 1;
+  repeated string locations = 2;
+}
+
+// Lightweight evaluation verdict captured on a scraped posting.
+message PostingEvaluation {
+  string quickFitBand = 1;
+  string verdict = 2;
+}
+
+// Structured location summary and work arrangement tier for a scraped posting.
+message PostingLocationSummary {
+  string tier = 1;
+  RoleLocation workMode = 2;
+}
+
+// Raw salary or compensation snippet extracted from a posting.
+message PostingCompensation {
+  string rawText = 1;
 }

@@ -12,7 +12,7 @@ description: >
   "are there any <tech role> jobs in <place>", look up this freehire job posting.
 context: fork
 enabled: true  # set to false to keep this portal installed but have /scrape skip it
-allowed-tools: Bash(bun run .agents/skills/freehire-search/cli/src/cli.ts *)
+allowed-tools: Bash(.agents/skills/_bin/run-skill.zsh freehire-search *)
 ---
 
 # freehire Search Skill
@@ -20,7 +20,8 @@ allowed-tools: Bash(bun run .agents/skills/freehire-search/cli/src/cli.ts *)
 Search live job listings from the **[freehire.me](https://freehire.me)** job
 aggregator — an open-source IT job board that normalizes postings from ~50 ATS
 platforms across many countries into one schema. No authentication, no API key,
-and **zero runtime dependencies** — it runs with just `bun`. The market is chosen
+and invoked via `.agents/skills/_bin/run-skill.zsh freehire-search` (Kotlin/JVM
+skill module with `--mode auto|local|remote`, defaulting to `auto`). The market is chosen
 per query via facet flags (`--region`, `--country`), so the same skill works for a
 forker in any market out of the box.
 
@@ -56,7 +57,7 @@ base-URL env var, `FREEHIRE_API_URL` (default `https://freehire.me`), so pointin
 it at a local instance is a one-line change:
 
 ```bash
-FREEHIRE_API_URL=http://localhost:8080 bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "go"
+FREEHIRE_API_URL=http://localhost:8080 .agents/skills/_bin/run-skill.zsh freehire-search search -q "go"
 ```
 
 Caveat: standing up the *API* is light, but keeping a *full, continuously-fresh*
@@ -75,10 +76,11 @@ at the hosted API.
 ### Search job listings
 
 ```bash
-bun run .agents/skills/freehire-search/cli/src/cli.ts search [-q "<keywords>"] [facet flags]
+.agents/skills/_bin/run-skill.zsh freehire-search [--mode auto|local|remote] search [-q "<keywords>"] [facet flags]
 ```
 
 Key flags:
+
 - `--query <text>` / `-q <text>` — keyword search (title, skill, role). Full-text; optional.
 - `--jobage <days>` — posted within N days (maps to `posted_within_days`).
 - `--page <n>` — 1-indexed page. Default 1.
@@ -86,6 +88,7 @@ Key flags:
 - `--format json|table|plain` — default `json`.
 
 Facet filters (values come from freehire's controlled vocabularies; comma-separate for OR within a facet):
+
 - `--region <codes>` — macro-region, e.g. `global`, `eu`, `us`, `apac`, `latam`, `cis`. `--region eu,us`. Use `none` to match jobs whose region could **not** be resolved (see "Partial data" below).
 - `--country <codes>` — ISO-3166 alpha-2, e.g. `--country DE,GB`
 - `--city <names>` — city name(s), e.g. `--city Berlin`
@@ -105,7 +108,7 @@ Facet filters (values come from freehire's controlled vocabularies; comma-separa
 ### Fetch full job detail
 
 ```bash
-bun run .agents/skills/freehire-search/cli/src/cli.ts detail <slug|url> [--format json|plain]
+.agents/skills/_bin/run-skill.zsh freehire-search detail <slug|url> [--format json|plain]
 ```
 
 `slug` is the `id` from a `search` result (e.g. `golang-zensar-2bxu6dxm`). You may
@@ -113,29 +116,35 @@ also pass a full `https://freehire.me/jobs/<slug>` URL. Returns the full (HTML-s
 description, skills, region/country, and — when the posting is enriched — seniority,
 category, employment type, and salary.
 
+### Check portal health
+
+```bash
+.agents/skills/_bin/run-skill.zsh freehire-search health [--format json|plain]
+```
+
 ## Usage examples
 
 ```bash
 # Senior backend roles, table view
-bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "backend engineer" --seniority senior --limit 10 --format table
+.agents/skills/_bin/run-skill.zsh freehire-search search -q "backend engineer" --seniority senior --limit 10 --format table
 
 # Remote React roles in the EU
-bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "react" --remote remote --region eu --format table
+.agents/skills/_bin/run-skill.zsh freehire-search search -q "react" --remote remote --region eu --format table
 
 # DevOps roles in Germany posted in the last 14 days
-bun run .agents/skills/freehire-search/cli/src/cli.ts search --category devops --country DE --jobage 14 --format table
+.agents/skills/_bin/run-skill.zsh freehire-search search --category devops --country DE --jobage 14 --format table
 
 # ML/AI roles anywhere, fully remote
-bun run .agents/skills/freehire-search/cli/src/cli.ts search -q "machine learning" --category ml_ai --remote remote --format table
+.agents/skills/_bin/run-skill.zsh freehire-search search -q "machine learning" --category ml_ai --remote remote --format table
 
 # Full details for a specific job
-bun run .agents/skills/freehire-search/cli/src/cli.ts detail golang-zensar-2bxu6dxm --format plain
+.agents/skills/_bin/run-skill.zsh freehire-search detail golang-zensar-2bxu6dxm --format plain
 ```
 
 ## Output formats
 
 | Format | Best for |
-|--------|----------|
+| -------- | ---------- |
 | `json` | Default — programmatic use, passing a result's `id` (slug) to `detail` |
 | `table` | Quick human-readable scanning |
 | `plain` | Reading a single job's full detail (`detail` command) |

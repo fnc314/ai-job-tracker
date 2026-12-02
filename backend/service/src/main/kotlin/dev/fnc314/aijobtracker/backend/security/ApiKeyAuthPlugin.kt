@@ -7,6 +7,10 @@ import io.ktor.server.response.respondText
 
 private const val BEARER_PREFIX: String = "Bearer "
 
+internal object ApiKeyAuthSettings {
+  internal var keyProvider: () -> String? = { System.getenv("JOB_TRACKER_API_KEY") }
+}
+
 /**
  * Route-scoped plugin that verifies the request contains a valid API key.
  *
@@ -19,7 +23,7 @@ public val ApiKeyAuthPlugin: io.ktor.server.application.RouteScopedPlugin<Unit> 
     name = "ApiKeyAuthPlugin"
 ) {
     onCall { call ->
-        val expectedKey = System.getenv("JOB_TRACKER_API_KEY")?.trim()
+        val expectedKey = ApiKeyAuthSettings.keyProvider()?.trim()
         if (expectedKey.isNullOrBlank()) {
             // Local dev mode without key configured
             return@onCall

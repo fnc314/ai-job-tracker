@@ -33,8 +33,8 @@ Reviews here are empirical. Bug reports are reproduced on master before the fix 
 
 - State the failing case and how to reproduce it.
 - **Reproduce on the real path, not a constructed input.** A test that fails on master and passes on the fix is necessary but not sufficient: the failing input has to be one the workflow actually produces, not one the test hand-builds. Show the failure through the path the code really runs - the documented CLI invocation, real portal output, an actual data file - not a synthetic value fed straight to the function. A fix whose only demonstration is an input the real code path never receives gets declined even though its test is green.
-- Put CLI tests in `.agents/skills/<name>/cli/tests/` (bun test, network-free where possible); Python tool tests in `tests/`.
-- Run what CI runs: `mise run dev:lint`, `mise run dev:check-upstream`, `bun run typecheck` in touched CLIs, and `mise run test`.
+- Put skill tests in `backend/skills/search/<name>/src/test/kotlin/` (network-free `MockEngine` tests); Python tool tests in `tests/`.
+- Run what CI runs: `mise run dev:lint`, `mise run dev:check-upstream`, `./gradlew -p backend test assembleAllSkillJars`, and `mise run test`.
 
 **Credit norm:** a change that incorporates your actual code gets a `Co-authored-by` trailer; a change written independently from your observation or report gets a named mention in the commit message and PR. Both happen unprompted.
 

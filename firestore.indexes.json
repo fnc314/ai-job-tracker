@@ -72,6 +72,30 @@
         { "fieldPath": "portal", "order": "ASCENDING" },
         { "fieldPath": "lastScrapedAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "scraped-postings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "sessionIds", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "fitRating", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "scraped-postings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "fitStatus", "order": "ASCENDING" },
+        { "fieldPath": "lastScrapedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "scrape-sessions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [

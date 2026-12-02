@@ -32,6 +32,7 @@
   projects-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.compose" }
   projects-kotlin-jvm = { id = "dev.fnc314.aijobtracker.gradletools.projects.kotlin-jvm" }
   projects-detekt = { id = "dev.fnc314.aijobtracker.gradletools.projects.detekt" }
+  projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
 
   # Project dependency convention plugins
   projects-dependencies-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.dependencies.compose" }

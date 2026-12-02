@@ -146,5 +146,11 @@ gradlePlugin {
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.BackendServiceConventionPlugin"
       displayName = "Backend Service Convention"
     }
+    create("skill-tool") {
+      id = tools.plugins.projects.skill.tool.map { it.pluginId }.get()
+      description = "Applies Kotlin/JVM skill CLI conventions and cacheable skillJar fat-JAR packaging"
+      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.SkillToolConventionPlugin"
+      displayName = "Skill Tool Convention"
+    }
   }
 }

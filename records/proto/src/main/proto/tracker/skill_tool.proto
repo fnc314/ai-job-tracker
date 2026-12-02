@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package tracker;
+
+import "tracker/enums.proto";
+import "tracker/scraped_posting.proto";
+
+option java_package = "dev.fnc314.aijobtracker.records";
+option java_multiple_files = true;
+
+// Standardized error payload emitted by skill CLIs and remote endpoints.
+message SkillToolError {
+  string error = 1;
+  string code = 2;
+  string portal = 3;
+  bool retryable = 4;
+}
+
+// Nested pagination metadata for portal search responses.
+message PaginationMeta {
+  int32 page = 1;
+  int32 count = 2;
+  int32 total = 3;
+}
+
+// Nested request and pagination metadata for portal search responses.
+message PortalSearchMeta {
+  string query = 1;
+  string location = 2;
+  string portal = 3;
+  repeated string targetsSearched = 4;
+  PaginationMeta pagination = 5;
+}
+
+// Canonical response envelope for portal job search executions.
+message PortalSearchResponse {
+  PortalSearchMeta meta = 1;
+  repeated ScrapedPosting results = 2;
+}
+
+// Nested employment classification details for a full posting lookup.
+message PostingEmploymentMetadata {
+  string type = 1;
+  string seniority = 2;
+  string department = 3;
+}
+
+// Canonical response envelope for single-posting detail lookups.
+message PortalDetailResponse {
+  ScrapedPosting posting = 1;
+  PostingEmploymentMetadata employment = 2;
+}
+
+// Health check probe report emitted for a search portal.
+message PortalHealthReport {
+  string portal = 1;
+  ApplicationChannel channel = 2;
+  PortalHealthStatus status = 3;
+  string reason = 4;
+  string probeQuery = 5;
+  int32 sampleCount = 6;
+}
+
+// Self-describing metadata for an offloaded skill tool exposed by backend.
+message SkillDescriptor {
+  string id = 1;
+  string domain = 2;
+  string description = 3;
+  repeated string endpoints = 4;
+  repeated string modes = 5;
+}

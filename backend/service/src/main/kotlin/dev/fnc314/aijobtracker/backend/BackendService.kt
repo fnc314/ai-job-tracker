@@ -8,6 +8,8 @@ import dev.fnc314.aijobtracker.backend.service.CompanyMetricsService
 import dev.fnc314.aijobtracker.backend.service.EmailDiscoveryService
 import dev.fnc314.aijobtracker.backend.service.EmailSyncService
 import dev.fnc314.aijobtracker.backend.service.EventTimelineService
+import dev.fnc314.aijobtracker.backend.service.LocalScrapeCacheImporter
+import dev.fnc314.aijobtracker.backend.service.LocalScrapeImportSummary
 import java.io.File
 
 /**
@@ -287,6 +289,29 @@ public object BackendService {
    */
   public fun migrateZeroAppToPotentials(dryRun: Boolean = true): Map<String, Any> =
     CompanyMaintenanceService.migrateZeroAppToPotentials(dryRun)
+
+  /**
+   * Imports local `job-scraper/seen_jobs.json` metadata (and optional legacy markdown reports)
+   * into Firestore `scrape-sessions` and `scraped-postings`.
+   *
+   * @param seenJobsFile Path to `job-scraper/seen_jobs.json`.
+   * @param generatedDir Directory scanned for legacy markdown reports when [includeLegacyReports] is true.
+   * @param dryRun When `true`, computes session and posting counts without writing to Firestore.
+   * @param includeLegacyReports When `true`, includes legacy `generated/scrape-*.md` files.
+   * @return [LocalScrapeImportSummary] detailing grouped dates, portals, and counts.
+   */
+  public fun importLocalScrapes(
+    seenJobsFile: File = LocalScrapeCacheImporter.resolveDefaultFile("job-scraper/seen_jobs.json"),
+    generatedDir: File = LocalScrapeCacheImporter.resolveDefaultFile("generated"),
+    dryRun: Boolean = false,
+    includeLegacyReports: Boolean = false,
+  ): LocalScrapeImportSummary =
+    LocalScrapeCacheImporter().importLocal(
+      seenJobsFile = seenJobsFile,
+      generatedDir = generatedDir,
+      dryRun = dryRun,
+      includeLegacyReports = includeLegacyReports,
+    )
 
   private const val DEFAULT_PROPOSAL_EXPIRATION_DAYS: Long = 14L
 }

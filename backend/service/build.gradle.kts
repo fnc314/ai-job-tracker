@@ -12,13 +12,17 @@ dependencies {
   implementation(projects.ai.client)
   implementation(projects.jobPostRanking)
   implementation(projects.jobPostScraping)
+  implementation(projects.skills.runtime)
+  implementation(projects.skills.search.core)
   implementation(projects.artifactCompilation)
   implementation(projects.oauth)
   implementation(local.records.proto)
   implementation(local.records.parser)
+  implementation(libs.protobuf.kotlin)
 
   testImplementation(kotlin("test"))
   testImplementation(libs.ktor.server.test.host)
+  testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.mockk)
 }
 

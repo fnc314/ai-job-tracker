@@ -24,7 +24,7 @@ internal sealed interface CatalogTypes<out T> {
         config,
         when (this@CatalogTypes) {
           is Versions, is Plugins, is ToolsPlugins -> project.provider { null }
-          is Libraries, is Bundles -> fromCatalog(project)
+          is Libraries, is Bundles, is LocalLibraries -> fromCatalog(project)
         },
       )
     }
@@ -92,6 +92,8 @@ internal sealed interface CatalogTypes<out T> {
     KMP_INSPECTOR_NOOP(catalogKey = "kmp-inspector-noop"),
     DESUGARING(catalogKey = "desugaring"),
     COMPOSE_BOM(catalogKey = "compose-bom"),
+    CLIKT(catalogKey = "clikt"),
+    PROTOBUF_KOTLIN(catalogKey = "protobuf-kotlin"),
     ;
 
     override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
@@ -162,11 +164,26 @@ internal sealed interface CatalogTypes<out T> {
     override val catalogKey: String,
   ) : CatalogTypes<Provider<PluginDependency>> {
     DOCS_LEAF("docs-leaf"),
+    PROJECTS_SKILL_TOOL("projects-skill-tool"),
     ;
 
     override fun fromCatalog(project: Project): Provider<PluginDependency> =
       project.toolsVersionCatalog.findPlugin(catalogKey).orElseThrow {
         IllegalArgumentException("Missing plugin '$catalogKey' in tools catalog")
+      }
+  }
+
+  /** Strongly-typed local module coordinates from `gradle/local.versions.toml`. */
+  enum class LocalLibraries(
+    override val catalogKey: String,
+  ) : CatalogTypes<Provider<MinimalExternalModuleDependency>> {
+    RECORDS_PROTO(catalogKey = "records-proto"),
+    RECORDS_PARSER(catalogKey = "records-parser"),
+    ;
+
+    override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
+      project.localVersionCatalog.findLibrary(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing library '$catalogKey' in local catalog")
       }
   }
 }
@@ -178,6 +195,10 @@ internal val Project.versionCatalog: VersionCatalog
 /** Extension to retrieve the 'tools' VersionCatalog (internal). */
 internal val Project.toolsVersionCatalog: VersionCatalog
   get() = extensions.getByType(VersionCatalogsExtension::class.java).named("tools")
+
+/** Extension to retrieve the 'local' VersionCatalog (internal). */
+internal val Project.localVersionCatalog: VersionCatalog
+  get() = extensions.getByType(VersionCatalogsExtension::class.java).named("local")
 
 /** Convenience lookup extension on Project (internal) */
 internal fun <T> Project.fromCatalog(catalogType: CatalogTypes<T>): T = catalogType.fromCatalog(this)

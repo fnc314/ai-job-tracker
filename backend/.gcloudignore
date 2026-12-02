@@ -10,3 +10,10 @@ artifact-compilation/build/**
 job-post-ranking/build/**
 job-post-scraping/build/**
 oauth/build/**
+.gradle/**
+ai/client/build/**
+company-metadata-enrichment/build/**
+email-classification/build/**
+event-chain/build/**
+skills/**/build/**
+tracker-conventions/build/**

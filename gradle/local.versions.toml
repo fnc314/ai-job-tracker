@@ -21,6 +21,20 @@
   backend-event-chain = { module = "dev.fnc314.aijobtracker.backend:event-chain", version.ref = "version" }
   backend-job-post-scraping = { module = "dev.fnc314.aijobtracker.backend:job-post-scraping", version.ref = "version" }
   backend-artifact-compilation = { module = "dev.fnc314.aijobtracker.backend:artifact-compilation", version.ref = "version" }
+  backend-skills-runtime = { module = "dev.fnc314.aijobtracker.backend.skills:runtime", version.ref = "version" }
+  backend-skills-search-core = { module = "dev.fnc314.aijobtracker.backend.skills.search:core", version.ref = "version" }
+  backend-skills-search-ashby = { module = "dev.fnc314.aijobtracker.backend.skills.search:ashby", version.ref = "version" }
+  backend-skills-search-freehire = { module = "dev.fnc314.aijobtracker.backend.skills.search:freehire", version.ref = "version" }
+  backend-skills-search-greenhouse = { module = "dev.fnc314.aijobtracker.backend.skills.search:greenhouse", version.ref = "version" }
+  backend-skills-search-hn-hiring = { module = "dev.fnc314.aijobtracker.backend.skills.search:hn-hiring", version.ref = "version" }
+  backend-skills-search-icims = { module = "dev.fnc314.aijobtracker.backend.skills.search:icims", version.ref = "version" }
+  backend-skills-search-lever = { module = "dev.fnc314.aijobtracker.backend.skills.search:lever", version.ref = "version" }
+  backend-skills-search-linkedin = { module = "dev.fnc314.aijobtracker.backend.skills.search:linkedin", version.ref = "version" }
+  backend-skills-search-remoteok = { module = "dev.fnc314.aijobtracker.backend.skills.search:remoteok", version.ref = "version" }
+  backend-skills-search-smartrecruiters = { module = "dev.fnc314.aijobtracker.backend.skills.search:smartrecruiters", version.ref = "version" }
+  backend-skills-search-taleo = { module = "dev.fnc314.aijobtracker.backend.skills.search:taleo", version.ref = "version" }
+  backend-skills-search-workable = { module = "dev.fnc314.aijobtracker.backend.skills.search:workable", version.ref = "version" }
+  backend-skills-search-workday = { module = "dev.fnc314.aijobtracker.backend.skills.search:workday", version.ref = "version" }
 
   # Frontend Subsystem — Apps & Core
   frontend-apps-core = { group = "dev.fnc314.aijobtracker.apps.core", name = "core", version.ref = "version" }
@@ -98,6 +112,20 @@
     "backend-email-classification",
     "backend-company-metadata-enrichment",
     "backend-event-chain",
+    "backend-skills-runtime",
+    "backend-skills-search-core",
+    "backend-skills-search-ashby",
+    "backend-skills-search-freehire",
+    "backend-skills-search-greenhouse",
+    "backend-skills-search-hn-hiring",
+    "backend-skills-search-icims",
+    "backend-skills-search-lever",
+    "backend-skills-search-linkedin",
+    "backend-skills-search-remoteok",
+    "backend-skills-search-smartrecruiters",
+    "backend-skills-search-taleo",
+    "backend-skills-search-workable",
+    "backend-skills-search-workday",
   ]
   frontend = [
     "frontend-apps-core",
