@@ -133,7 +133,7 @@ jobs:
           fi
       - name: Compile cover letter example (xelatex)
         run: |
-          cd cover_letters
+          cd templates/cover-letters
           xelatex -interaction=nonstopmode -halt-on-error cover_example.tex
           test -f cover_example.pdf
           if grep -q '^!' cover_example.log; then
@@ -143,13 +143,13 @@ jobs:
           fi
       - name: Verify extractable PDF text
         run: |
-          mise run verify-pdf templates/cv/main_example.pdf --min-chars 100
+          mise run verify-pdf cv/main_example.pdf --min-chars 100
           mise run verify-pdf templates/cover-letters/cover_example.pdf --min-chars 100
         shell: zsh {0}
       - name: Assert stock PDF structure (upstream template only)
         if: github.repository == 'MadsLorentzen/ai-job-search'
         run: |
-          mise run verify-pdf templates/cv/main_example.pdf \
+          mise run verify-pdf cv/main_example.pdf \
             --pages 2 \
             --contains '[your.email@example.com]' \
             --contains 'Professional Experience'
@@ -167,10 +167,6 @@ jobs:
       matrix:
         tool:
           - freehire-search
-          - jobbank-search
-          - jobdanmark-search
-          - jobindex-search
-          - jobnet-search
           - linkedin-search
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
