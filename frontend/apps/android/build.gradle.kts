@@ -19,6 +19,7 @@ navgraph {
 dependencies {
   implementation(projects.apps.core)
   implementation(projects.core.data)
+  implementation(projects.core.designSystem)
   implementation(projects.core.navigation)
   implementation(libs.navigation3.runtime)
   implementation(libs.navigation3.ui)

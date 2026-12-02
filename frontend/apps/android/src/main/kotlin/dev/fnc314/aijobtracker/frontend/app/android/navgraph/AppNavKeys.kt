@@ -1,4 +1,4 @@
-package dev.fnc314.aijobtracker.app.android.navgraph
+package dev.fnc314.aijobtracker.frontend.app.android.navgraph
 
 import androidx.navigation3.runtime.NavKey
 import com.github.skydoves.navgraph.annotations.NavGraphRoot
