@@ -10,45 +10,7 @@ class BackendServiceTest {
 
     @Test
     fun `test calculateMetricsForApplications with mixed application records`() {
-        val apps = listOf(
-            mapOf(
-                "status" to "DRAFTING",
-                "fitRating" to 80,
-                "compensationMin" to 140000.0,
-                "compensationMax" to 170000.0,
-                "channel" to "LINKEDIN",
-                "location" to "Pittsburgh, PA"
-            ),
-            mapOf(
-                "status" to "APPLIED",
-                "fitRating" to 90,
-                "compensation" to mapOf("min" to 150000.0, "max" to 220000.0, "currency" to "USD"),
-                "channel" to "LINKEDIN",
-                "location" to "Remote"
-            ),
-            mapOf(
-                "status" to "INTERVIEW",
-                "fitRating" to 95,
-                "channel" to "REFERRAL",
-                "location" to "Pittsburgh, PA" // duplicate location to test dedup
-            ),
-            mapOf(
-                "status" to "OFFER_EXPECTED",
-                "fitRating" to 92,
-                "compensationMin" to 200000.0,
-                "compensationMax" to 210000.0,
-                "channel" to "LINKEDIN",
-                "location" to "New York, NY"
-            ),
-            mapOf(
-                "status" to "REJECTED",
-                "fitRating" to 75,
-                "channel" to "DIRECT",
-                "location" to "Remote"
-            )
-        )
-
-        val metrics = BackendService.calculateMetricsForApplications(apps)
+        val metrics = BackendService.calculateMetricsForApplications(buildMixedApplicationRecords())
 
         @Suppress("UNCHECKED_CAST")
         val counts = metrics["counts"] as Map<String, Any>
@@ -89,6 +51,44 @@ class BackendServiceTest {
         // Timestamp
         assertNotNull(metrics["lastCalculatedAt"])
     }
+
+    private fun buildMixedApplicationRecords(): List<Map<String, Any?>> = listOf(
+        mapOf(
+            "status" to "DRAFTING",
+            "fitRating" to 80,
+            "compensationMin" to 140000.0,
+            "compensationMax" to 170000.0,
+            "channel" to "LINKEDIN",
+            "location" to "Pittsburgh, PA"
+        ),
+        mapOf(
+            "status" to "APPLIED",
+            "fitRating" to 90,
+            "compensation" to mapOf("min" to 150000.0, "max" to 220000.0, "currency" to "USD"),
+            "channel" to "LINKEDIN",
+            "location" to "Remote"
+        ),
+        mapOf(
+            "status" to "INTERVIEW",
+            "fitRating" to 95,
+            "channel" to "REFERRAL",
+            "location" to "Pittsburgh, PA" // duplicate location to test dedup
+        ),
+        mapOf(
+            "status" to "OFFER_EXPECTED",
+            "fitRating" to 92,
+            "compensationMin" to 200000.0,
+            "compensationMax" to 210000.0,
+            "channel" to "LINKEDIN",
+            "location" to "New York, NY"
+        ),
+        mapOf(
+            "status" to "REJECTED",
+            "fitRating" to 75,
+            "channel" to "DIRECT",
+            "location" to "Remote"
+        )
+    )
 
     @Test
     fun `test calculateMetricsForApplications with empty applications list`() {

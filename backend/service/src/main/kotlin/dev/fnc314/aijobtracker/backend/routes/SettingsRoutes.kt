@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.routes
 
+import dev.fnc314.aijobtracker.backend.BackendRouteErrors
 import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
 import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
 import io.ktor.http.ContentType
@@ -27,57 +28,48 @@ private val settingsJson =
  *
  * @param repository [ScoringConfigRepository] backing Firestore `meta/scoring-weights`.
  */
-public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()) {
+public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()): Unit {
   get("/settings/scoring-weights") {
-    try {
+    BackendRouteErrors.executeRoute(call) {
       val config = repository.getScoringConfig()
       call.respondText(
         settingsJson.encodeToString(config),
         ContentType.Application.Json,
         status = HttpStatusCode.OK,
       )
-    } catch (e: Exception) {
-      call.respondText(
-        """{"status":"ERROR","message":"${e.message?.replace("\"", "\\\"").orEmpty()}"}""",
-        ContentType.Application.Json,
-        status = HttpStatusCode.InternalServerError,
-      )
     }
   }
 
   put("/settings/scoring-weights") {
-    try {
-      val bodyText = call.receiveText()
-      if (bodyText.isBlank()) {
+    BackendRouteErrors.executeRoute(call) {
+      try {
+        val bodyText = call.receiveText()
+        if (bodyText.isBlank()) {
+          call.respondText(
+            """{"status":"ERROR","message":"Request body cannot be empty"}""",
+            ContentType.Application.Json,
+            status = HttpStatusCode.BadRequest,
+          )
+          return@executeRoute
+        }
+
+        val rootObj = settingsJson.parseToJsonElement(bodyText).jsonObject
+        val weightsElement: JsonObject = rootObj["weights"]?.jsonObject ?: rootObj
+        val weights = settingsJson.decodeFromJsonElement(ScoringWeights.serializer(), weightsElement)
+        val saved = repository.saveScoringConfig(weights)
         call.respondText(
-          """{"status":"ERROR","message":"Request body cannot be empty"}""",
+          settingsJson.encodeToString(saved),
+          ContentType.Application.Json,
+          status = HttpStatusCode.OK,
+        )
+      } catch (e: IllegalArgumentException) {
+        val escaped = BackendRouteErrors.escapeJson(e.message.orEmpty())
+        call.respondText(
+          """{"status":"ERROR","message":"$escaped"}""",
           ContentType.Application.Json,
           status = HttpStatusCode.BadRequest,
         )
-        return@put
       }
-
-      val rootObj = settingsJson.parseToJsonElement(bodyText).jsonObject
-      val weightsElement: JsonObject = rootObj["weights"]?.jsonObject ?: rootObj
-      val weights = settingsJson.decodeFromJsonElement(ScoringWeights.serializer(), weightsElement)
-      val saved = repository.saveScoringConfig(weights)
-      call.respondText(
-        settingsJson.encodeToString(saved),
-        ContentType.Application.Json,
-        status = HttpStatusCode.OK,
-      )
-    } catch (e: IllegalArgumentException) {
-      call.respondText(
-        """{"status":"ERROR","message":"${e.message?.replace("\"", "\\\"").orEmpty()}"}""",
-        ContentType.Application.Json,
-        status = HttpStatusCode.BadRequest,
-      )
-    } catch (e: Exception) {
-      call.respondText(
-        """{"status":"ERROR","message":"${e.message?.replace("\"", "\\\"").orEmpty()}"}""",
-        ContentType.Application.Json,
-        status = HttpStatusCode.InternalServerError,
-      )
     }
   }
 }

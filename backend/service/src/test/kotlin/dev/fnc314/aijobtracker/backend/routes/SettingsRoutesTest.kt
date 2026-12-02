@@ -71,34 +71,10 @@ class SettingsRoutesTest {
         }
       }
 
-      val putBody =
-        """
-        {
-          "weights": {
-            "dimensions": { "technical": 0.40, "experience": 0.25, "behavioral": 0.15, "career": 0.20 },
-            "multipliers": { "roleLevel": 1.0, "sector": 1.0, "location": 1.0 },
-            "location": {
-              "override": false,
-              "maxPenalty": 10,
-              "tiers": {
-                "tier1": ["remote", "pittsburgh", "denver"],
-                "tier2": ["new york", "san francisco"],
-                "tier3": ["boston"]
-              },
-              "regions": {
-                "progressiveIslands": ["austin", "raleigh"],
-                "moderateConservativeStates": ["NC", "OH"],
-                "strongConservativeStates": ["TX"]
-              }
-            }
-          }
-        }
-        """.trimIndent()
-
       val putResp =
         client.put("/settings/scoring-weights") {
           contentType(ContentType.Application.Json)
-          setBody(putBody)
+          setBody(sampleScoringWeightsPayload())
         }
       assertEquals(HttpStatusCode.OK, putResp.status)
       val savedJson = jsonCodec.parseToJsonElement(putResp.bodyAsText()).jsonObject
@@ -107,20 +83,8 @@ class SettingsRoutesTest {
       val getResp = client.get("/settings/scoring-weights")
       assertEquals(HttpStatusCode.OK, getResp.status)
       val fetched = jsonCodec.parseToJsonElement(getResp.bodyAsText()).jsonObject
-      val location =
-        fetched["weights"]?.jsonObject?.get("location")?.jsonObject
-          ?: error("Missing location bucket")
-      assertEquals(10, location["maxPenalty"]?.jsonPrimitive?.int)
-      val tier1 =
-        location["tiers"]
-          ?.jsonObject
-          ?.get("tier1")
-          ?.jsonArray
-          ?.map { it.jsonPrimitive.content }
-          ?: error("Missing tiers.tier1")
-      assertTrue("denver" in tier1)
+      assertLocationOverridesPersisted(fetched)
 
-      // Verify /jobs/rank picks up the persisted weights dynamically
       val rankResp =
         client.post("/jobs/rank") {
           contentType(ContentType.Application.Json)
@@ -140,6 +104,45 @@ class SettingsRoutesTest {
           ?.int,
       )
     }
+
+  private fun sampleScoringWeightsPayload(): String =
+    """
+    {
+      "weights": {
+        "dimensions": { "technical": 0.40, "experience": 0.25, "behavioral": 0.15, "career": 0.20 },
+        "multipliers": { "roleLevel": 1.0, "sector": 1.0, "location": 1.0 },
+        "location": {
+          "override": false,
+          "maxPenalty": 10,
+          "tiers": {
+            "tier1": ["remote", "pittsburgh", "denver"],
+            "tier2": ["new york", "san francisco"],
+            "tier3": ["boston"]
+          },
+          "regions": {
+            "progressiveIslands": ["austin", "raleigh"],
+            "moderateConservativeStates": ["NC", "OH"],
+            "strongConservativeStates": ["TX"]
+          }
+        }
+      }
+    }
+    """.trimIndent()
+
+  private fun assertLocationOverridesPersisted(fetched: kotlinx.serialization.json.JsonObject) {
+    val location =
+      fetched["weights"]?.jsonObject?.get("location")?.jsonObject
+        ?: error("Missing location bucket")
+    assertEquals(10, location["maxPenalty"]?.jsonPrimitive?.int)
+    val tier1 =
+      location["tiers"]
+        ?.jsonObject
+        ?.get("tier1")
+        ?.jsonArray
+        ?.map { it.jsonPrimitive.content }
+        ?: error("Missing tiers.tier1")
+    assertTrue("denver" in tier1)
+  }
 
   @Test
   fun `PUT settings scoring-weights returns 400 on invalid sum or penalty cap`(): Unit =

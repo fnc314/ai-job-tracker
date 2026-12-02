@@ -5,6 +5,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.response.respondText
 
+private const val BEARER_PREFIX: String = "Bearer "
+
 /**
  * Route-scoped plugin that verifies the request contains a valid API key.
  *
@@ -25,8 +27,8 @@ public val ApiKeyAuthPlugin: io.ktor.server.application.RouteScopedPlugin<Unit> 
 
         val apiKeyHeader = call.request.headers["X-Api-Key"]?.trim()
         val authHeader = call.request.headers["Authorization"]?.trim()
-        val bearerToken = if (authHeader?.startsWith("Bearer ", ignoreCase = true) == true) {
-            authHeader.substring(7).trim()
+        val bearerToken = if (authHeader?.startsWith(BEARER_PREFIX, ignoreCase = true) == true) {
+            authHeader.substring(BEARER_PREFIX.length).trim()
         } else {
             null
         }

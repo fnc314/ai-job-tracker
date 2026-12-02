@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.firebase.auth.FirebaseAuth
+import dev.fnc314.aijobtracker.backend.BackendRouteErrors
 import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.backend.oauth.AuthExchangeRequest
 import dev.fnc314.aijobtracker.backend.oauth.AuthSession
@@ -47,35 +48,35 @@ public fun Route.authRoutes(): Unit {
 }
 
 private suspend fun handleAuthExchange(call: io.ktor.server.application.ApplicationCall) {
-    try {
-        val bodyText = call.receiveText()
-        if (bodyText.isBlank()) {
-            call.respondText(
-                authJson.encodeToString(AuthErrorResponse(message = "Request body must not be empty")),
-                ContentType.Application.Json,
-                status = HttpStatusCode.BadRequest,
-            )
-            return
-        }
-
-        val request = authJson.decodeFromString<AuthExchangeRequest>(bodyText)
-
-        BackendService.initFirebaseApp()
-
-        val firebaseAuth = FirebaseAuth.getInstance()
-        val session: AuthSession = OAuthExchangeService.exchange(request, firebaseAuth)
-
-        call.respondText(
-            authJson.encodeToString(session),
-            ContentType.Application.Json,
-            status = HttpStatusCode.OK,
-        )
-    } catch (e: Exception) {
-        val errorMsg = e.message ?: "Authentication exchange failed"
-        call.respondText(
-            authJson.encodeToString(AuthErrorResponse(message = errorMsg)),
-            ContentType.Application.Json,
-            status = HttpStatusCode.Unauthorized,
-        )
+  BackendRouteErrors.executeRoute(
+    call = call,
+    status = HttpStatusCode.Unauthorized,
+    onErrorPayload = { error ->
+      val errorMsg = error.message ?: "Authentication exchange failed"
+      authJson.encodeToString(AuthErrorResponse(message = errorMsg))
+    },
+  ) {
+    val bodyText = call.receiveText()
+    if (bodyText.isBlank()) {
+      call.respondText(
+        authJson.encodeToString(AuthErrorResponse(message = "Request body must not be empty")),
+        ContentType.Application.Json,
+        status = HttpStatusCode.BadRequest,
+      )
+      return@executeRoute
     }
+
+    val request = authJson.decodeFromString<AuthExchangeRequest>(bodyText)
+
+    BackendService.initFirebaseApp()
+
+    val firebaseAuth = FirebaseAuth.getInstance()
+    val session: AuthSession = OAuthExchangeService.exchange(request, firebaseAuth)
+
+    call.respondText(
+      authJson.encodeToString(session),
+      ContentType.Application.Json,
+      status = HttpStatusCode.OK,
+    )
+  }
 }
