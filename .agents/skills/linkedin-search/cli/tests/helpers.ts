@@ -1,6 +1,7 @@
 import { join } from "path";
 
 const CLI_PATH = join(import.meta.dir, "../src/cli.ts");
+const MOCK_FETCH_PATH = join(import.meta.dir, "mock-fetch.ts");
 
 export interface CLIResult {
   stdout: string;
@@ -9,7 +10,7 @@ export interface CLIResult {
 }
 
 export async function runCLI(args: string[]): Promise<CLIResult> {
-  const proc = Bun.spawn(["bun", "run", CLI_PATH, ...args], {
+  const proc = Bun.spawn(["bun", "run", "--preload", MOCK_FETCH_PATH, CLI_PATH, ...args], {
     stdout: "pipe",
     stderr: "pipe",
   });
