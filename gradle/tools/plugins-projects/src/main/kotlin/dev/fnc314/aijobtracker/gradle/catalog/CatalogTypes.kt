@@ -23,7 +23,7 @@ internal sealed interface CatalogTypes<out T> {
       dependencies.addProvider(
         config,
         when (this@CatalogTypes) {
-          is Versions, is Plugins -> project.provider { null }
+          is Versions, is Plugins, is ToolsPlugins -> project.provider { null }
           is Libraries, is Bundles -> fromCatalog(project)
         },
       )
@@ -156,11 +156,28 @@ internal sealed interface CatalogTypes<out T> {
         IllegalArgumentException("Missing plugin '$catalogKey' in catalog")
       }
   }
+
+  /** Strongly-typed plugin declarations from `gradle/tools.versions.toml`. */
+  enum class ToolsPlugins(
+    override val catalogKey: String,
+  ) : CatalogTypes<Provider<PluginDependency>> {
+    DOCS_LEAF("docs-leaf"),
+    ;
+
+    override fun fromCatalog(project: Project): Provider<PluginDependency> =
+      project.toolsVersionCatalog.findPlugin(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing plugin '$catalogKey' in tools catalog")
+      }
+  }
 }
 
 /** Extension to retrieve the default 'libs' VersionCatalog (internal) */
 internal val Project.versionCatalog: VersionCatalog
   get() = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+
+/** Extension to retrieve the 'tools' VersionCatalog (internal). */
+internal val Project.toolsVersionCatalog: VersionCatalog
+  get() = extensions.getByType(VersionCatalogsExtension::class.java).named("tools")
 
 /** Convenience lookup extension on Project (internal) */
 internal fun <T> Project.fromCatalog(catalogType: CatalogTypes<T>): T = catalogType.fromCatalog(this)

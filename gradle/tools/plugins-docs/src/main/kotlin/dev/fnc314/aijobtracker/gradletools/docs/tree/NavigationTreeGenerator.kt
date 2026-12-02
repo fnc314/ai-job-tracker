@@ -10,17 +10,26 @@ import java.io.File
 public object NavigationTreeGenerator {
 
   private sealed interface TreeNode {
-    data class Folder(val children: MutableMap<String, TreeNode> = mutableMapOf()) : TreeNode
+    data class Folder(
+      internal val children: MutableMap<String, TreeNode> = mutableMapOf(),
+    ) : TreeNode
+
     data class Leaf(
-      val module: DokkaConfiguration.DokkaModuleDescription,
-      val relPath: String,
-      val srcDir: File,
-      val name: String,
-      val fullPath: String,
+      internal val module: DokkaConfiguration.DokkaModuleDescription,
+      internal val relPath: String,
+      internal val srcDir: File,
+      internal val name: String,
+      internal val fullPath: String,
     ) : TreeNode
   }
 
-  public fun process(outputDir: File, modules: List<DokkaConfiguration.DokkaModuleDescription>) {
+  /**
+   * Transforms generated Dokka navigation fragments in [outputDir] into a collapsible hierarchy.
+   *
+   * @param outputDir Root Dokka HTML output directory.
+   * @param modules Registered Dokka subproject module descriptors.
+   */
+  public fun process(outputDir: File, modules: List<DokkaConfiguration.DokkaModuleDescription>): Unit {
     val tree = mutableMapOf<String, TreeNode>()
 
     for (m in modules) {

@@ -105,5 +105,6 @@ public class AndroidApplicationConventionPlugin : Plugin<Project>, BaseConventio
         }
 
         plugins.apply(DetektConventionPlugin::class.java)
+        plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
     }
 }

@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.records.parser
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -14,7 +15,7 @@ import kotlinx.serialization.json.Json
  * @property experience The experience dimension match score (0-100).
  * @property behavioral The behavioral and leadership dimension match score (0-100).
  * @property career The career goals and domain alignment match score (0-100).
- * @property deal_breakers List of identified disqualifiers or target mismatches.
+ * @property dealBreakers List of identified disqualifiers or target mismatches.
  * @property strengths List of identified candidate strengths relevant to the posting.
  * @property gaps List of identified candidate skill or experience gaps.
  * @property company The normalized company name.
@@ -35,7 +36,8 @@ public data class RankResult(
   /** The career goals and domain alignment match score (0-100). */
   public val career: Int,
   /** List of identified disqualifiers or target mismatches. */
-  public val deal_breakers: List<String>,
+  @SerialName("deal_breakers")
+  public val dealBreakers: List<String>,
   /** List of identified candidate strengths relevant to the posting. */
   public val strengths: List<String>,
   /** List of identified candidate skill or experience gaps. */
@@ -68,14 +70,27 @@ public data class JobInfo(
  * calibration rules, and deal-breaker penalties.
  */
 public object RankScorer {
-  // === Scoring Weights ===
+  // === Scoring Weights & Constants ===
 
-  private val WEIGHTS =
+  private const val WEIGHT_TECHNICAL: Double = 0.30
+  private const val WEIGHT_EXPERIENCE: Double = 0.25
+  private const val WEIGHT_BEHAVIORAL: Double = 0.15
+  private const val WEIGHT_CAREER: Double = 0.30
+  private const val KEYWORD_SATURATION_RATIO: Double = 0.3
+  private const val HEADER_SCAN_LINE_LIMIT: Int = 10
+  private const val WEAK_TECH_PENALTY_PER_MATCH: Int = 10
+  private const val VERDICT_STRONG_FIT: Int = 85
+  private const val VERDICT_GOOD_FIT: Int = 70
+  private const val VERDICT_MODERATE_FIT: Int = 55
+  private const val VERDICT_WEAK_FIT: Int = 40
+  private const val DIMENSION_STRENGTH_THRESHOLD: Int = 60
+
+  private val WEIGHTS: Map<String, Double> =
     mapOf(
-      "technical" to 0.30,
-      "experience" to 0.25,
-      "behavioral" to 0.15,
-      "career" to 0.30,
+      "technical" to WEIGHT_TECHNICAL,
+      "experience" to WEIGHT_EXPERIENCE,
+      "behavioral" to WEIGHT_BEHAVIORAL,
+      "career" to WEIGHT_CAREER,
     )
 
   // === Keyword Lists ===
@@ -265,7 +280,7 @@ public object RankScorer {
     }
     val textLower = text.lowercase()
     val matches = keywords.count { kw -> kw.lowercase() in textLower }
-    val score = (matches / maxOf(keywords.size * 0.3, 1.0)).coerceAtMost(1.0)
+    val score = (matches / maxOf(keywords.size * KEYWORD_SATURATION_RATIO, 1.0)).coerceAtMost(1.0)
     return (score * 100).toInt()
   }
 
@@ -292,27 +307,23 @@ public object RankScorer {
    * Looks for "Role at Company" or "Company - Role" patterns in the first 10 lines.
    */
   public fun extractJobInfo(text: String): JobInfo {
-    var company = ""
-    var role = ""
-    val lines = text.trim().split("\n").take(10)
+    val lines =
+      text.trim().split("\n")
+        .take(HEADER_SCAN_LINE_LIMIT)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
 
-    for (line in lines) {
-      val stripped = line.trim()
-      if (stripped.isEmpty()) continue
-
+    for (stripped in lines) {
       if (" at " in stripped) {
         val parts = stripped.split(" at ", limit = 2)
-        role = parts[0].trim()
-        company = parts[1].trim()
-        break
-      } else if (" - " in stripped) {
+        return JobInfo(company = parts[1].trim(), role = parts[0].trim())
+      }
+      if (" - " in stripped) {
         val parts = stripped.split(" - ", limit = 2)
-        company = parts[0].trim()
-        role = parts[1].trim()
-        break
+        return JobInfo(company = parts[0].trim(), role = parts[1].trim())
       }
     }
-    return JobInfo(company, role)
+    return JobInfo("", "")
   }
 
   // === Full Evaluation ===
@@ -329,12 +340,10 @@ public object RankScorer {
     val behavioralScore = scoreDimension(text, BEHAVIORAL_KEYWORDS)
     val careerScore = scoreDimension(text, CAREER_KEYWORDS)
 
-    // Check for weak-match keywords that reduce the score
     val weakMatches = WEAK_TECH_KEYWORDS.filter { kw -> kw.lowercase() in text.lowercase() }
-    val adjustedTechnical = maxOf(0, technicalScore - weakMatches.size * 10)
+    val adjustedTechnical = maxOf(0, technicalScore - weakMatches.size * WEAK_TECH_PENALTY_PER_MATCH)
 
-    // Weighted overall score
-    var overall =
+    val overall =
       (
         adjustedTechnical * WEIGHTS["technical"]!! +
           experienceScore * WEIGHTS["experience"]!! +
@@ -342,42 +351,72 @@ public object RankScorer {
           careerScore * WEIGHTS["career"]!!
       ).toInt()
 
-    // Verdict band
-    val verdict =
-      when {
-        overall >= 85 -> "Strong Fit"
-        overall >= 70 -> "Good Fit"
-        overall >= 55 -> "Moderate Fit"
-        overall >= 40 -> "Weak Fit"
-        else -> "Poor Fit"
-      }
-
     val dealBreakers = checkDealBreakers(text)
     val jobInfo = extractJobInfo(text)
+    val (strengths, gaps) =
+      collectStrengthsAndGaps(
+        adjustedTechnical = adjustedTechnical,
+        experienceScore = experienceScore,
+        behavioralScore = behavioralScore,
+        careerScore = careerScore,
+        weakMatches = weakMatches,
+        dealBreakers = dealBreakers,
+      )
 
-    // Strengths and gaps
+    return RankResult(
+      overall = overall,
+      verdict = resolveVerdict(overall),
+      technical = adjustedTechnical,
+      experience = experienceScore,
+      behavioral = behavioralScore,
+      career = careerScore,
+      dealBreakers = dealBreakers,
+      strengths = strengths,
+      gaps = gaps,
+      company = jobInfo.company,
+      role = jobInfo.role,
+    )
+  }
+
+  private fun resolveVerdict(overall: Int): String =
+    when {
+      overall >= VERDICT_STRONG_FIT -> "Strong Fit"
+      overall >= VERDICT_GOOD_FIT -> "Good Fit"
+      overall >= VERDICT_MODERATE_FIT -> "Moderate Fit"
+      overall >= VERDICT_WEAK_FIT -> "Weak Fit"
+      else -> "Poor Fit"
+    }
+
+  private fun collectStrengthsAndGaps(
+    adjustedTechnical: Int,
+    experienceScore: Int,
+    behavioralScore: Int,
+    careerScore: Int,
+    weakMatches: List<String>,
+    dealBreakers: List<String>,
+  ): Pair<List<String>, List<String>> {
     val strengths = mutableListOf<String>()
     val gaps = mutableListOf<String>()
 
-    if (adjustedTechnical >= 60) {
+    if (adjustedTechnical >= DIMENSION_STRENGTH_THRESHOLD) {
       strengths.add("Strong technical alignment with Android/Kotlin expertise")
     } else {
       gaps.add("Limited technical keyword match — may not be Android-focused")
     }
 
-    if (experienceScore >= 60) {
+    if (experienceScore >= DIMENSION_STRENGTH_THRESHOLD) {
       strengths.add("Experience requirements align with enterprise/mobile background")
     } else {
       gaps.add("Experience requirements may not match enterprise/mobile focus")
     }
 
-    if (behavioralScore >= 60) {
+    if (behavioralScore >= DIMENSION_STRENGTH_THRESHOLD) {
       strengths.add("Cultural fit — aligns with process-driven, autonomous work style")
     } else {
       gaps.add("Behavioral fit unclear — may not emphasize autonomy or process improvement")
     }
 
-    if (careerScore >= 60) {
+    if (careerScore >= DIMENSION_STRENGTH_THRESHOLD) {
       strengths.add("Career alignment — matches target role level and sector")
     } else {
       gaps.add("Career alignment weak — role level or sector may not match targets")
@@ -395,19 +434,7 @@ public object RankScorer {
       }
     }
 
-    return RankResult(
-      overall = overall,
-      verdict = verdict,
-      technical = adjustedTechnical,
-      experience = experienceScore,
-      behavioral = behavioralScore,
-      career = careerScore,
-      deal_breakers = dealBreakers,
-      strengths = strengths,
-      gaps = gaps,
-      company = jobInfo.company,
-      role = jobInfo.role,
-    )
+    return strengths to gaps
   }
 
   // === Output Formatting ===

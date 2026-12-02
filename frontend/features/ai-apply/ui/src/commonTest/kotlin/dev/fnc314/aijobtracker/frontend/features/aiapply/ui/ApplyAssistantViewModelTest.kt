@@ -60,9 +60,23 @@ internal class ApplyAssistantViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(): ApplyAssistantViewModel {
-        val observeSession = ObserveApplySessionUseCase { sessionFlow }
-        val evaluate = EvaluateJobPostingUseCase { params ->
+    private fun createViewModel(): ApplyAssistantViewModel =
+        ApplyAssistantViewModel(
+            observeApplySession = ObserveApplySessionUseCase { sessionFlow },
+            evaluateJobPosting = fakeEvaluateUseCase(),
+            refineJobEvaluationWithAi = fakeRefineWithAiUseCase(),
+            generateApplicationArtifacts = fakeGenerateArtifactsUseCase(),
+            observeArtifactJob = fakeObserveArtifactJobUseCase(),
+            syncDraftedArtifacts = fakeSyncDraftedArtifactsUseCase(),
+            confirmApplicationSubmission = fakeConfirmSubmissionUseCase(),
+            resetApplySession = ResetApplySessionUseCase {
+                sessionFlow.value = null
+                artifactJobFlow.value = null
+            },
+        )
+
+    private fun fakeEvaluateUseCase(): EvaluateJobPostingUseCase =
+        EvaluateJobPostingUseCase { params ->
             lastEvaluateParams = params
             val initialSession = ApplySessionState(
                 id = "sess-1",
@@ -87,15 +101,15 @@ internal class ApplyAssistantViewModelTest {
             sessionFlow.value = initialSession
             initialSession
         }
-        val refineWithAi = RefineJobEvaluationWithAiUseCase { _ ->
+
+    private fun fakeRefineWithAiUseCase(): RefineJobEvaluationWithAiUseCase =
+        RefineJobEvaluationWithAiUseCase { _ ->
             val pending = aiDeferred
-            if (pending != null) {
-                val refined = pending.await()
-                sessionFlow.value = refined
-                refined
+            val updated = if (pending != null) {
+                pending.await()
             } else {
                 val current = requireNotNull(sessionFlow.value)
-                val updated = current.copy(
+                current.copy(
                     evaluation = current.evaluation?.copy(
                         score = 88,
                         aiScore = 88,
@@ -103,11 +117,13 @@ internal class ApplyAssistantViewModelTest {
                         verdict = "STRONG_MATCH",
                     ),
                 )
-                sessionFlow.value = updated
-                updated
             }
+            sessionFlow.value = updated
+            updated
         }
-        val generateArtifacts = GenerateApplicationArtifactsUseCase { params ->
+
+    private fun fakeGenerateArtifactsUseCase(): GenerateApplicationArtifactsUseCase =
+        GenerateApplicationArtifactsUseCase { params ->
             val current = requireNotNull(sessionFlow.value)
             val eval = requireNotNull(current.evaluation)
             val updated = if (params.generate) {
@@ -130,15 +146,15 @@ internal class ApplyAssistantViewModelTest {
             sessionFlow.value = updated
             updated
         }
-        val observeArtifactJob = ObserveArtifactJobUseCase { _ ->
+
+    private fun fakeObserveArtifactJobUseCase(): ObserveArtifactJobUseCase =
+        ObserveArtifactJobUseCase { _ ->
             val err = artifactObserverError
-            if (err != null) {
-                flow { throw err }
-            } else {
-                artifactJobFlow
-            }
+            if (err != null) flow { throw err } else artifactJobFlow
         }
-        val syncDrafted = SyncDraftedArtifactsUseCase { params ->
+
+    private fun fakeSyncDraftedArtifactsUseCase(): SyncDraftedArtifactsUseCase =
+        SyncDraftedArtifactsUseCase { params ->
             val current = requireNotNull(sessionFlow.value)
             val eval = requireNotNull(current.evaluation)
             val isSuccess = params.jobState.status == "SUCCESS"
@@ -156,7 +172,9 @@ internal class ApplyAssistantViewModelTest {
             sessionFlow.value = updated
             updated
         }
-        val confirmSubmission = ConfirmApplicationSubmissionUseCase { params ->
+
+    private fun fakeConfirmSubmissionUseCase(): ConfirmApplicationSubmissionUseCase =
+        ConfirmApplicationSubmissionUseCase { params ->
             val current = requireNotNull(sessionFlow.value)
             val eval = requireNotNull(current.evaluation)
             val updated = current.copy(
@@ -172,21 +190,6 @@ internal class ApplyAssistantViewModelTest {
             sessionFlow.value = updated
             updated
         }
-        val resetSession = ResetApplySessionUseCase {
-            sessionFlow.value = null
-            artifactJobFlow.value = null
-        }
-        return ApplyAssistantViewModel(
-            observeApplySession = observeSession,
-            evaluateJobPosting = evaluate,
-            refineJobEvaluationWithAi = refineWithAi,
-            generateApplicationArtifacts = generateArtifacts,
-            observeArtifactJob = observeArtifactJob,
-            syncDraftedArtifacts = syncDrafted,
-            confirmApplicationSubmission = confirmSubmission,
-            resetApplySession = resetSession,
-        )
-    }
 
     @Test
     fun inputModeSwitchAndSubmit_TransitionsDeterministicToAiScore(): Unit = runTest(testDispatcher) {

@@ -13,9 +13,9 @@ for top_level in "${TOP_LEVEL_DIRS[@]}"; do
   case "$top_level" in
     core)
       for mod_dir in frontend/core/*/; do
-        [ -d "$mod_dir" ] || continue
+        [ -f "${mod_dir}build.gradle.kts" ] || continue
         mod_name=$(basename "$mod_dir")
-        TASKS+=(":frontend:core-${mod_name}:detekt")
+        TASKS+=(":frontend:core:${mod_name}:detekt")
       done
       ;;
     features)
@@ -23,8 +23,8 @@ for top_level in "${TOP_LEVEL_DIRS[@]}"; do
         [ -d "$feat_dir" ] || continue
         feat_name=$(basename "$feat_dir")
         for sub in "${FEATURE_SUB_MODULES[@]}"; do
-          if [ -d "${feat_dir}${sub}" ]; then
-            TASKS+=(":frontend:features-${feat_name}-${sub}:detekt")
+          if [ -f "${feat_dir}${sub}/build.gradle.kts" ]; then
+            TASKS+=(":frontend:features:${feat_name}:${sub}:detekt")
           fi
         done
       done
@@ -34,7 +34,7 @@ for top_level in "${TOP_LEVEL_DIRS[@]}"; do
         [ -d "$app_dir" ] || continue
         app_name=$(basename "$app_dir")
         if [ -f "${app_dir}build.gradle.kts" ] && grep -q -E "local\.kotlin\.multiplatform|local\.multiplatform\.library|local\.kotlin\.jvm|local\.android\.application|detekt" "${app_dir}build.gradle.kts"; then
-          TASKS+=(":frontend:apps-${app_name}:detekt")
+          TASKS+=(":frontend:apps:${app_name}:detekt")
         fi
       done
       ;;

@@ -14,6 +14,7 @@ import dev.fnc314.aijobtracker.records.TrackerEventType
 import dev.fnc314.aijobtracker.records.TrackerStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -155,11 +156,8 @@ class EventBuilderTest {
 
   @Test
   fun testNormalizeActorRejectsUnknown() {
-    try {
+    assertFailsWith<EventError> {
       EventBuilder.normalizeActor("unknown_actor")
-      assertTrue(false, "should have thrown EventError")
-    } catch (e: EventError) {
-      // expected
     }
   }
 
@@ -179,11 +177,8 @@ class EventBuilderTest {
 
   @Test
   fun testNormalizeDerivedFromRejectsUnknown() {
-    try {
+    assertFailsWith<EventError> {
       EventBuilder.normalizeDerivedFrom("unknown_source")
-      assertTrue(false, "should have thrown EventError")
-    } catch (e: EventError) {
-      // expected
     }
   }
 
@@ -200,11 +195,8 @@ class EventBuilderTest {
 
   @Test
   fun testNormalizeConfidenceRejectsUnknown() {
-    try {
+    assertFailsWith<EventError> {
       EventBuilder.normalizeConfidence("unknown_level")
-      assertTrue(false, "should have thrown EventError")
-    } catch (e: EventError) {
-      // expected
     }
   }
 
@@ -330,21 +322,15 @@ class EventBuilderTest {
 
   @Test
   fun testNormalizeDateRejectsInvalid() {
-    try {
+    assertFailsWith<EventError> {
       EventBuilder.normalizeDate("not-a-date")
-      assertTrue(false, "should have thrown EventError")
-    } catch (e: EventError) {
-      // expected
     }
   }
 
   @Test
   fun testNormalizeDateRejectsEmpty() {
-    try {
+    assertFailsWith<EventError> {
       EventBuilder.normalizeDate("")
-      assertTrue(false, "should have thrown EventError")
-    } catch (e: EventError) {
-      // expected
     }
   }
 

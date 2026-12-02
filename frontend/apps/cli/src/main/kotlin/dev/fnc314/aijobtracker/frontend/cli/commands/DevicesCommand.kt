@@ -68,13 +68,17 @@ internal class ListDevicesCommand : CliktCommand(name = "list") {
                         val instId = (dev["installationId"] as? String)?.take(24) ?: "-"
                         val plat = (dev["platform"] as? String) ?: "-"
                         val status = (dev["status"] as? String) ?: "-"
-                        val updated = (dev["updatedAt"] ?: dev["createdAt"])?.toString()?.take(19) ?: "-"
+                        val updated = (dev["updatedAt"] ?: dev["createdAt"])?.toString()?.take(UPDATED_AT_DISPLAY_LENGTH) ?: "-"
                         val tok = (dev["token"] as? String)?.take(16)?.plus("...") ?: "-"
                         row(cyan(instId), plat, status, updated, gray(tok))
                     }
                 }
             }
         )
+    }
+
+    private companion object {
+        private const val UPDATED_AT_DISPLAY_LENGTH = 19
     }
 }
 

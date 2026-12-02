@@ -11,6 +11,8 @@ import io.github.osipxd.security.crypto.encryptedPreferencesDataStore
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
+import java.security.GeneralSecurityException
 
 /**
  * Creates the platform-native [SettingsStorage] instance.
@@ -44,31 +46,26 @@ private class AndroidEncryptedDataStoreSettingsStorage(private val context: Cont
 
     override fun getString(key: String): String? {
         val prefKey = stringPreferencesKey(key)
-        return try {
+        return runEncryptedStoreOp(operation = "reading key $key from", fallback = null) {
             runBlocking {
                 context.encryptedDataStore.data.map { preferences -> preferences[prefKey] }.firstOrNull()
             }
-        } catch (t: Throwable) {
-            AppLogger.e("EncryptedDataStore") { "Error reading key $key from EncryptedDataStore: ${t.message}" }
-            null
         }
     }
 
     override fun putString(key: String, value: String) {
         val prefKey = stringPreferencesKey(key)
-        try {
+        runEncryptedStoreOp(operation = "writing key $key to", fallback = Unit) {
             runBlocking {
                 context.encryptedDataStore.edit { preferences ->
                     preferences[prefKey] = value
                 }
             }
-        } catch (t: Throwable) {
-            AppLogger.e("EncryptedDataStore") { "Error writing key $key to EncryptedDataStore: ${t.message}" }
         }
     }
 
     private fun migrateLegacySharedPreferencesIfPresent() {
-        try {
+        runEncryptedStoreOp(operation = "migrating legacy preferences into", fallback = Unit) {
             val legacyPrefs = context.getSharedPreferences("job_tracker_prefs", Context.MODE_PRIVATE)
             val allEntries = legacyPrefs.all
             if (allEntries.isNotEmpty()) {
@@ -87,9 +84,31 @@ private class AndroidEncryptedDataStoreSettingsStorage(private val context: Cont
                 legacyPrefs.edit().clear().apply()
                 AppLogger.i("EncryptedDataStore") { "Migration completed and legacy preferences cleared." }
             }
-        } catch (t: Throwable) {
-            AppLogger.w("EncryptedDataStore") { "Legacy preference migration skipped/failed: ${t.message}" }
         }
+    }
+
+    private inline fun <T> runEncryptedStoreOp(
+        operation: String,
+        fallback: T,
+        block: () -> T,
+    ): T = try {
+        block()
+    } catch (e: IOException) {
+        AppLogger.e("EncryptedDataStore") { "I/O error $operation EncryptedDataStore: ${e.message}" }
+        fallback
+    } catch (e: GeneralSecurityException) {
+        AppLogger.e("EncryptedDataStore") { "Security error $operation EncryptedDataStore: ${e.message}" }
+        fallback
+    } catch (e: IllegalStateException) {
+        AppLogger.e("EncryptedDataStore") { "State error $operation EncryptedDataStore: ${e.message}" }
+        fallback
+    } catch (e: ClassCastException) {
+        AppLogger.e("EncryptedDataStore") { "Type error $operation EncryptedDataStore: ${e.message}" }
+        fallback
+    } catch (e: InterruptedException) {
+        Thread.currentThread().interrupt()
+        AppLogger.w("EncryptedDataStore") { "Interrupted while $operation EncryptedDataStore: ${e.message}" }
+        fallback
     }
 }
 

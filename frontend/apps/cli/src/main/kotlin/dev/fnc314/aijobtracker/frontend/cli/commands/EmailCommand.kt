@@ -9,16 +9,17 @@ import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
-import com.google.cloud.Timestamp
 import com.google.cloud.firestore.FieldValue
+import com.google.cloud.firestore.Firestore
+import com.google.cloud.firestore.FirestoreException
 import com.google.cloud.firestore.SetOptions
 import dev.fnc314.aijobtracker.backend.BackendService
-import dev.fnc314.aijobtracker.backend.classification.EmailClassificationResult
 import dev.fnc314.aijobtracker.backend.classification.EmailClassifier
 import dev.fnc314.aijobtracker.backend.classification.SourceEmail
 import dev.fnc314.aijobtracker.backend.classification.StagedEmailChange
 import dev.fnc314.aijobtracker.backend.classification.UnmatchedEmail
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -30,8 +31,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import java.io.IOException
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.ExecutionException
 
 /**
  * CLI command group for email ingestion, inbox reading, label syncing, and proposal staging.
@@ -58,69 +61,80 @@ internal class EmailSyncLabelsCommand : CliktCommand(name = "sync-labels") {
     override fun run() {
         val t = Terminal()
         t.println(cyan("Syncing email labels via mail provider..."))
-
-        val composioBin = findComposioBin()
-        if (composioBin == null) {
+        val composioBin = findComposioBin() ?: run {
             t.println(red("Error: composio binary not found in PATH (~/.local/bin/composio)"))
             return
         }
 
         try {
-            val process = ProcessBuilder(
-                composioBin, "execute", "GMAIL_LIST_LABELS", "-d", "{}"
-            ).redirectErrorStream(true).start()
-
-            val output = process.inputStream.bufferedReader().use { it.readText() }
-            val exitCode = process.waitFor()
-
-            if (exitCode != 0) {
-                t.println(yellow("Provider list labels output: $output"))
-                t.println(red("Failed to list labels (exit code $exitCode)"))
-                return
-            }
-
+            val output = runComposioListLabels(composioBin, t) ?: return
             val labelsJson = extractJsonFromOutput(output)
             val generatedDir = getGeneratedDir()
-            if (!generatedDir.exists()) generatedDir.mkdirs()
-
             File(generatedDir, "gmail-labels.json").writeText(labelsJson)
 
-            val parsed = Json.parseToJsonElement(labelsJson)
-            val rawLabels = when (parsed) {
-                is JsonObject -> parsed["labels"]?.jsonArray ?: parsed["data"]?.jsonObject?.get("labels")?.jsonArray
-                is JsonArray -> parsed
-                else -> null
-            } ?: JsonArray(emptyList())
-
+            val rawLabels = extractLabelsArray(Json.parseToJsonElement(labelsJson))
             val jobLabels = rawLabels.filter { elem ->
-                val name = elem.jsonObject["name"]?.jsonPrimitive?.contentOrNull ?: ""
+                val name = elem.jsonObject["name"]?.jsonPrimitive?.contentOrNull.orEmpty()
                 name.equals("JOB", ignoreCase = true) || name.startsWith("JOB/", ignoreCase = true)
             }
+            File(generatedDir, "gmail-job-labels.json").writeText(Json.encodeToString(JsonArray(jobLabels)))
 
-            File(generatedDir, "gmail-job-labels.json").writeText(
-                Json.encodeToString(JsonArray(jobLabels))
-            )
-
-            // Update meta/sync in Firestore
-            try {
-                val db = RemoteDataSourceProvider.remote
-                val labelNames = jobLabels.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
-                db.collection("meta").document("sync").set(
-                    mapOf(
-                        "gmail" to mapOf(
-                            "labels" to labelNames,
-                            "labelsSeenAt" to Instant.now().toString()
-                        )
-                    ),
-                    SetOptions.merge()
-                ).get()
-            } catch (e: Exception) {
-                t.println(yellow("Warning: could not update Firestore meta/sync: ${e.message}"))
-            }
-
+            updateSyncLabelMetadata(jobLabels, t)
             t.println(green("✓ Successfully synced ${rawLabels.size} labels (${jobLabels.size} JOB labels cached)"))
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             t.println(red("Error executing sync-labels: ${e.message}"))
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            t.println(red("Interrupted executing sync-labels: ${e.message}"))
+        } catch (e: SerializationException) {
+            t.println(red("Error parsing sync-labels response: ${e.message}"))
+        } catch (e: IllegalArgumentException) {
+            t.println(red("Error executing sync-labels: ${e.message}"))
+        }
+    }
+
+    private fun runComposioListLabels(composioBin: String, t: Terminal): String? {
+        val process = ProcessBuilder(composioBin, "execute", "GMAIL_LIST_LABELS", "-d", "{}")
+            .redirectErrorStream(true)
+            .start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            t.println(yellow("Provider list labels output: $output"))
+            t.println(red("Failed to list labels (exit code $exitCode)"))
+            return null
+        }
+        return output
+    }
+
+    private fun extractLabelsArray(parsed: JsonElement): JsonArray = when (parsed) {
+        is JsonObject -> parsed["labels"]?.jsonArray ?: parsed["data"]?.jsonObject?.get("labels")?.jsonArray
+        is JsonArray -> parsed
+        else -> null
+    } ?: JsonArray(emptyList())
+
+    private fun updateSyncLabelMetadata(jobLabels: List<JsonElement>, t: Terminal) {
+        try {
+            val db = RemoteDataSourceProvider.remote
+            val labelNames = jobLabels.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
+            db.collection("meta").document("sync").set(
+                mapOf(
+                    "gmail" to mapOf(
+                        "labels" to labelNames,
+                        "labelsSeenAt" to Instant.now().toString(),
+                    ),
+                ),
+                SetOptions.merge(),
+            ).get()
+        } catch (e: ExecutionException) {
+            t.println(yellow("Warning: could not update Firestore meta/sync: ${e.message}"))
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            t.println(yellow("Warning: interrupted updating Firestore meta/sync: ${e.message}"))
+        } catch (e: FirestoreException) {
+            t.println(yellow("Warning: could not update Firestore meta/sync: ${e.message}"))
+        } catch (e: IllegalStateException) {
+            t.println(yellow("Warning: could not update Firestore meta/sync: ${e.message}"))
         }
     }
 }
@@ -136,139 +150,167 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
     override fun run() {
         val t = Terminal()
         t.println(cyan("Reading job emails from inbox..."))
-
-        val composioBin = findComposioBin()
-        if (composioBin == null) {
+        val composioBin = findComposioBin() ?: run {
             t.println(red("Error: composio binary not found in PATH"))
             return
         }
 
-        // Determine query: use JOB label hierarchy or default query
         val generatedDir = getGeneratedDir()
-        if (!generatedDir.exists()) generatedDir.mkdirs()
-
-        val jobLabelsFile = File(generatedDir, "gmail-job-labels.json")
-        val labelQuery = if (label != null) {
-            "label:$label"
-        } else if (jobLabelsFile.exists()) {
-            try {
-                val parsed = Json.parseToJsonElement(jobLabelsFile.readText()).jsonArray
-                val names = parsed.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
-                if (names.isNotEmpty()) {
-                    names.joinToString(" OR ") { "label:\"$it\"" }
-                } else {
-                    "label:JOB"
-                }
-            } catch (_: Exception) {
-                "label:JOB"
-            }
-        } else {
-            "label:JOB"
-        }
-
-        val recipientQuery = "(to:fnc314@fnc314.com OR to:fnc314@fnc314.dev OR to:fnc314@gmail.com)"
-        val sinceQuery = if (!since.isNullOrBlank()) " after:$since" else ""
-        val fullQuery = "($labelQuery OR $recipientQuery)$sinceQuery"
-
+        val fullQuery = buildSearchQuery(generatedDir, t)
         if (verbose) {
             t.println("Executing query: $fullQuery")
         }
 
-        val maxResults = max?.toIntOrNull() ?: 50
-        val requestBody = Json.encodeToString(
-            JsonObject(
-                mapOf(
-                    "user_id" to JsonPrimitive("me"),
-                    "query" to JsonPrimitive(fullQuery),
-                    "max_results" to JsonPrimitive(maxResults),
-                    "verbose" to JsonPrimitive(true),
-                    "include_payload" to JsonPrimitive(true)
-                )
-            )
-        )
-        val args = listOf(
-            composioBin, "execute", "GMAIL_FETCH_EMAILS", "-d", requestBody
-        )
+        val maxResults = max?.toIntOrNull() ?: DEFAULT_MAX_RESULTS
+        val requestBody = buildFetchRequestBody(fullQuery, maxResults)
+        fetchAndStoreInbox(composioBin, requestBody, fullQuery, generatedDir, t)
+    }
 
+    private fun buildSearchQuery(generatedDir: File, t: Terminal): String {
+        val jobLabelsFile = File(generatedDir, "gmail-job-labels.json")
+        val labelQuery = when {
+            label != null -> "label:$label"
+            jobLabelsFile.exists() -> readLabelQueryFromCache(jobLabelsFile, t)
+            else -> "label:JOB"
+        }
+        val recipientQuery = "(to:fnc314@fnc314.com OR to:fnc314@fnc314.dev OR to:fnc314@gmail.com)"
+        val sinceQuery = if (!since.isNullOrBlank()) " after:$since" else ""
+        return "($labelQuery OR $recipientQuery)$sinceQuery"
+    }
+
+    private fun readLabelQueryFromCache(jobLabelsFile: File, t: Terminal): String = try {
+        val parsed = Json.parseToJsonElement(jobLabelsFile.readText()).jsonArray
+        val names = parsed.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
+        if (names.isNotEmpty()) names.joinToString(" OR ") { "label:\"$it\"" } else "label:JOB"
+    } catch (e: IOException) {
+        t.println(yellow("Warning: could not read cached labels (${e.message}); falling back to label:JOB"))
+        "label:JOB"
+    } catch (e: SerializationException) {
+        t.println(yellow("Warning: could not parse cached labels (${e.message}); falling back to label:JOB"))
+        "label:JOB"
+    } catch (e: IllegalArgumentException) {
+        t.println(yellow("Warning: invalid cached labels format (${e.message}); falling back to label:JOB"))
+        "label:JOB"
+    }
+
+    private fun buildFetchRequestBody(fullQuery: String, maxResults: Int): String = Json.encodeToString(
+        JsonObject(
+            mapOf(
+                "user_id" to JsonPrimitive("me"),
+                "query" to JsonPrimitive(fullQuery),
+                "max_results" to JsonPrimitive(maxResults),
+                "verbose" to JsonPrimitive(true),
+                "include_payload" to JsonPrimitive(true),
+            ),
+        ),
+    )
+
+    private fun fetchAndStoreInbox(
+        composioBin: String,
+        requestBody: String,
+        fullQuery: String,
+        generatedDir: File,
+        t: Terminal,
+    ) {
+        val args = listOf(composioBin, "execute", "GMAIL_FETCH_EMAILS", "-d", requestBody)
         try {
             val process = ProcessBuilder(args).redirectErrorStream(true).start()
             val output = process.inputStream.bufferedReader().use { it.readText() }
             val exitCode = process.waitFor()
-
             if (exitCode != 0) {
                 t.println(yellow("Provider fetch messages output: $output"))
                 t.println(red("Failed to read inbox (exit code $exitCode)"))
                 return
             }
 
-                        // Strip HTML utility to extract real body text before building snippets
-            fun stripHtml(raw: String): String {
-                if (raw.isBlank()) return ""
-                val withoutStyles = raw.replace(Regex("<style[\\s\\S]*?</style>", RegexOption.IGNORE_CASE), "")
-                    .replace(Regex("<script[\\s\\S]*?</script>", RegexOption.IGNORE_CASE), "")
-                val textOnly = withoutStyles.replace(Regex("<[^>]+>"), " ")
-                return textOnly.replace(Regex("&nbsp;"), " ")
-                    .replace(Regex("&amp;"), "&")
-                    .replace(Regex("&lt;"), "<")
-                    .replace(Regex("&gt;"), ">")
-                    .replace(Regex("&quot;"), "\"")
-                    .replace(Regex("\\s+"), " ")
-                    .trim()
-            }
-
-            val inboxJson = extractJsonFromOutput(output)
-            val parsed = Json.parseToJsonElement(inboxJson)
-            val rawMessages = when (parsed) {
-                is JsonObject -> parsed["messages"]?.jsonArray ?: parsed["data"]?.jsonObject?.get("messages")?.jsonArray
-                is JsonArray -> parsed
-                else -> null
-            } ?: JsonArray(emptyList())
-
-            // Normalize message attributes to standard schema
-            val normalizedMessages = rawMessages.mapNotNull { elem ->
-                val obj = elem.jsonObject
-                val id = obj["messageId"]?.jsonPrimitive?.contentOrNull
-                    ?: obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-                val subj = obj["subject"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val sender = obj["sender"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val rawBody = obj["messageText"]?.jsonPrimitive?.contentOrNull
-                    ?: obj["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val cleanBody = stripHtml(rawBody)
-                val snippet = if (cleanBody.isNotBlank()) "$subj\n\n$cleanBody".take(800) else subj.take(800)
-                val received = obj["messageTimestamp"]?.jsonPrimitive?.contentOrNull
-                    ?: obj["receivedAt"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                val labels = obj["labels"]?.jsonArray ?: obj["labelIds"]?.jsonArray ?: JsonArray(emptyList())
-
-                JsonObject(
-                    mapOf(
-                        "messageId" to JsonPrimitive(id),
-                        "subject" to JsonPrimitive(subj),
-                        "sender" to JsonPrimitive(sender),
-                        "snippet" to JsonPrimitive(snippet),
-                        "receivedAt" to JsonPrimitive(received),
-                        "labels" to labels,
-                        "body" to JsonPrimitive(cleanBody)
-                    )
-                )
-            }
-
+            val parsed = Json.parseToJsonElement(extractJsonFromOutput(output))
+            val rawMessages = extractMessagesArray(parsed)
+            val normalizedMessages = rawMessages.mapNotNull(::normalizeMessageElement)
             val payload = JsonObject(
                 mapOf(
                     "lookbackFrom" to JsonPrimitive(since ?: ""),
                     "query" to JsonPrimitive(fullQuery),
-                    "messages" to JsonArray(normalizedMessages)
-                )
+                    "messages" to JsonArray(normalizedMessages),
+                ),
             )
 
-            if (!dryRun) {
+            if (dryRun) {
+                t.println(green("✓ [dry-run] Found ${normalizedMessages.size} messages"))
+            } else {
                 File(generatedDir, "gmail-inbox.json").writeText(Json.encodeToString(payload))
                 t.println(green("✓ Successfully fetched ${normalizedMessages.size} messages to generated/gmail-inbox.json"))
-            } else {
-                t.println(green("✓ [dry-run] Found ${normalizedMessages.size} messages"))
             }
-        } catch (e: Exception) {
+        } catch (e: IOException) {
+            t.println(red("Error reading inbox: ${e.message}"))
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            t.println(red("Interrupted reading inbox: ${e.message}"))
+        } catch (e: SerializationException) {
+            t.println(red("Error parsing inbox JSON: ${e.message}"))
+        } catch (e: IllegalArgumentException) {
             t.println(red("Error reading inbox: ${e.message}"))
         }
+    }
+
+    private fun extractMessagesArray(parsed: JsonElement): JsonArray = when (parsed) {
+        is JsonObject -> parsed["messages"]?.jsonArray ?: parsed["data"]?.jsonObject?.get("messages")?.jsonArray
+        is JsonArray -> parsed
+        else -> null
+    } ?: JsonArray(emptyList())
+
+    private fun normalizeMessageElement(elem: JsonElement): JsonObject? {
+        val obj = elem.jsonObject
+        val id = obj["messageId"]?.jsonPrimitive?.contentOrNull
+            ?: obj["id"]?.jsonPrimitive?.contentOrNull
+            ?: return null
+        val subj = obj["subject"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val sender = obj["sender"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val rawBody = obj["messageText"]?.jsonPrimitive?.contentOrNull
+            ?: obj["body"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val cleanBody = stripHtml(rawBody)
+        val snippet = if (cleanBody.isNotBlank()) {
+            "$subj\n\n$cleanBody".take(SNIPPET_MAX_CHARS)
+        } else {
+            subj.take(SNIPPET_MAX_CHARS)
+        }
+        val received = obj["messageTimestamp"]?.jsonPrimitive?.contentOrNull
+            ?: obj["receivedAt"]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val labels = obj["labels"]?.jsonArray ?: obj["labelIds"]?.jsonArray ?: JsonArray(emptyList())
+
+        return JsonObject(
+            mapOf(
+                "messageId" to JsonPrimitive(id),
+                "subject" to JsonPrimitive(subj),
+                "sender" to JsonPrimitive(sender),
+                "snippet" to JsonPrimitive(snippet),
+                "receivedAt" to JsonPrimitive(received),
+                "labels" to labels,
+                "body" to JsonPrimitive(cleanBody),
+            ),
+        )
+    }
+
+    private fun stripHtml(raw: String): String {
+        if (raw.isBlank()) return ""
+        val withoutStyles = raw.replace(STYLE_REGEX, "")
+            .replace(SCRIPT_REGEX, "")
+        val textOnly = withoutStyles.replace(TAG_REGEX, " ")
+        return textOnly.replace("&nbsp;", " ")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace(WHITESPACE_REGEX, " ")
+            .trim()
+    }
+
+    private companion object {
+        private const val DEFAULT_MAX_RESULTS = 50
+        private const val SNIPPET_MAX_CHARS = 800
+        private val STYLE_REGEX = Regex("<style[\\s\\S]*?</style>", RegexOption.IGNORE_CASE)
+        private val SCRIPT_REGEX = Regex("<script[\\s\\S]*?</script>", RegexOption.IGNORE_CASE)
+        private val TAG_REGEX = Regex("<[^>]+>")
+        private val WHITESPACE_REGEX = Regex("\\s+")
     }
 }
 
@@ -281,7 +323,6 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
     override fun run() {
         val t = Terminal()
         t.println(cyan("Collecting and staging email proposals..."))
-
         if (!dryRun) {
             RemoteDataSourceProvider.assertWritesAllowed("email proposal collection")
         }
@@ -294,130 +335,16 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
         }
 
         val db = RemoteDataSourceProvider.remote
-        val syncSnap = db.collection("meta").document("sync").get().get()
-        val syncData = syncSnap.data ?: emptyMap<String, Any>()
-        val gmailMeta = syncData["gmail"] as? Map<*, *> ?: emptyMap<String, Any>()
-        val processedIds = (gmailMeta["processedMessageIds"] as? List<*>)?.mapNotNull { it?.toString() }?.toSet() ?: emptySet()
-
-        val parsed = Json.parseToJsonElement(file.readText())
-        val messagesArray = when (parsed) {
-            is JsonObject -> parsed["messages"]?.jsonArray
-            is JsonArray -> parsed
-            else -> null
-        } ?: JsonArray(emptyList())
-
-        // Load applications from Firestore to match against
-        val appsSnap = db.collection("applications").get().get()
-        val applications = appsSnap.documents.associate { doc ->
-            doc.id to (doc.data ?: emptyMap<String, Any?>())
-        }
-
-        val newMessages = mutableListOf<Map<String, Any?>>()
-        var alreadyProcessed = 0
-
-        for (elem in messagesArray) {
-            val obj = elem.jsonObject
-            val msgId = obj["id"]?.jsonPrimitive?.contentOrNull ?: obj["messageId"]?.jsonPrimitive?.contentOrNull ?: ""
-            if (msgId in processedIds) {
-                alreadyProcessed++
-            } else {
-                val map = mutableMapOf<String, Any?>()
-                obj.forEach { (k, v) ->
-                    map[k] = when (v) {
-                        is JsonPrimitive -> v.contentOrNull
-                        is JsonArray -> v.mapNotNull { it.jsonPrimitive.contentOrNull }
-                        else -> v.toString()
-                    }
-                }
-                newMessages.add(map)
-            }
-        }
-
-        t.println("Found ${messagesArray.size} total message(s) ($alreadyProcessed already processed, ${newMessages.size} new)")
-
+        val processedIds = loadProcessedMessageIds(db)
+        val messagesArray = extractMessagesArray(Json.parseToJsonElement(file.readText()))
+        val newMessages = filterUnprocessedMessages(messagesArray, processedIds, t)
         if (newMessages.isEmpty()) {
             t.println(green("No new messages to process."))
             return
         }
 
-        val changes = mutableListOf<StagedEmailChange>()
-        val unmatched = mutableListOf<UnmatchedEmail>()
-
-        for (msg in newMessages) {
-            val msgId = msg["id"]?.toString() ?: msg["messageId"]?.toString() ?: ""
-            val sender = msg["sender"]?.toString() ?: msg["from"]?.toString()
-            val subject = msg["subject"]?.toString()
-            val snippet = msg["snippet"]?.toString()
-            val receivedAt = msg["receivedAt"]?.toString()
-
-            val sourceEmail = SourceEmail(
-                messageId = msgId,
-                subject = subject,
-                sender = sender,
-                receivedAt = receivedAt,
-                snippet = snippet
-            )
-
-            // Filter out 2FA / OTP verification noise from generating proposals
-            val isVerificationNoise = Regex(
-                "(?i)(?:verification\\s+code|confirm\\s+your\\s+identity|one-time\\s+passcode|\\botp\\b|security\\s+code|password\\s+reset)"
-            ).containsMatchIn("${subject.orEmpty()} ${snippet.orEmpty()}")
-            if (isVerificationNoise) {
-                continue
-            }
-
-            // Match against tracked applications
-            val matchResult = EmailClassifier.match(msg, applications)
-            if (matchResult.applicationId != null) {
-                val appId = matchResult.applicationId!!
-                val app = applications[appId] ?: emptyMap()
-                val currentStatus = app["status"]?.toString() ?: "UNKNOWN"
-
-                val classified = EmailClassifier.classify(subject, msg["body"]?.toString() ?: snippet)
-                val eventType = classified?.eventType ?: "RECEIVED"
-                val statusTo = classified?.statusTo
-                val confidence = classified?.confidence ?: "LOW_CONFIDENCE"
-
-                changes.add(
-                    StagedEmailChange(
-                        applicationId = appId,
-                        eventType = eventType,
-                        statusFrom = currentStatus,
-                        statusTo = statusTo,
-                        confidence = confidence,
-                        sourceEmail = sourceEmail
-                    )
-                )
-            } else {
-                // Check if it's an outreach lead from a company
-                val leadCompany = EmailClassifier.extractCompany(msg)
-                if (leadCompany != null) {
-                    changes.add(
-                        StagedEmailChange(
-                            applicationId = null,
-                            eventType = "LEAD",
-                            statusFrom = null,
-                            statusTo = "CONSIDERING",
-                            confidence = "MEDIUM_CONFIDENCE",
-                            sourceEmail = sourceEmail,
-                            leadCompany = leadCompany,
-                            leadChannel = "EMAIL"
-                        )
-                    )
-                } else {
-                    unmatched.add(
-                        UnmatchedEmail(
-                            sender = sender,
-                            subject = subject,
-                            receivedAt = receivedAt,
-                            reason = matchResult.reason ?: "Unmatched company and non-lead",
-                            snippet = snippet
-                        )
-                    )
-                }
-            }
-        }
-
+        val applications = loadApplicationsMap(db)
+        val (changes, unmatched) = classifyMessages(newMessages, applications)
         t.println("Classified: ${changes.size} staged change(s), ${unmatched.size} unmatched message(s)")
 
         if (dryRun) {
@@ -425,6 +352,146 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
             return
         }
 
+        persistStagedProposal(db, newMessages, changes, unmatched, t)
+    }
+
+    private fun loadProcessedMessageIds(db: Firestore): Set<String> {
+        val syncSnap = db.collection("meta").document("sync").get().get()
+        val syncData = syncSnap.data ?: emptyMap<String, Any>()
+        val gmailMeta = syncData["gmail"] as? Map<*, *> ?: emptyMap<String, Any>()
+        return (gmailMeta["processedMessageIds"] as? List<*>)
+            ?.mapNotNull { it?.toString() }
+            ?.toSet()
+            ?: emptySet()
+    }
+
+    private fun extractMessagesArray(parsed: JsonElement): JsonArray = when (parsed) {
+        is JsonObject -> parsed["messages"]?.jsonArray
+        is JsonArray -> parsed
+        else -> null
+    } ?: JsonArray(emptyList())
+
+    private fun filterUnprocessedMessages(
+        messagesArray: JsonArray,
+        processedIds: Set<String>,
+        t: Terminal,
+    ): List<Map<String, Any?>> {
+        val newMessages = mutableListOf<Map<String, Any?>>()
+        var alreadyProcessed = 0
+        for (elem in messagesArray) {
+            val obj = elem.jsonObject
+            val msgId = obj["id"]?.jsonPrimitive?.contentOrNull
+                ?: obj["messageId"]?.jsonPrimitive?.contentOrNull
+                ?: ""
+            if (msgId in processedIds) {
+                alreadyProcessed++
+            } else {
+                newMessages.add(jsonObjectToFlatMap(obj))
+            }
+        }
+        t.println("Found ${messagesArray.size} total message(s) ($alreadyProcessed already processed, ${newMessages.size} new)")
+        return newMessages
+    }
+
+    private fun jsonObjectToFlatMap(obj: JsonObject): Map<String, Any?> = obj.mapValues { (_, v) ->
+        when (v) {
+            is JsonPrimitive -> v.contentOrNull
+            is JsonArray -> v.mapNotNull { it.jsonPrimitive.contentOrNull }
+            else -> v.toString()
+        }
+    }
+
+    private fun loadApplicationsMap(db: Firestore): Map<String, Map<String, Any?>> =
+        db.collection("applications").get().get().documents.associate { doc ->
+            doc.id to (doc.data ?: emptyMap())
+        }
+
+    private fun classifyMessages(
+        newMessages: List<Map<String, Any?>>,
+        applications: Map<String, Map<String, Any?>>,
+    ): Pair<List<StagedEmailChange>, List<UnmatchedEmail>> {
+        val changes = mutableListOf<StagedEmailChange>()
+        val unmatched = mutableListOf<UnmatchedEmail>()
+        for (msg in newMessages) {
+            classifySingleMessage(msg, applications, changes, unmatched)
+        }
+        return changes to unmatched
+    }
+
+    private fun classifySingleMessage(
+        msg: Map<String, Any?>,
+        applications: Map<String, Map<String, Any?>>,
+        changes: MutableList<StagedEmailChange>,
+        unmatched: MutableList<UnmatchedEmail>,
+    ) {
+        val msgId = msg["id"]?.toString() ?: msg["messageId"]?.toString() ?: ""
+        val sender = msg["sender"]?.toString() ?: msg["from"]?.toString()
+        val subject = msg["subject"]?.toString()
+        val snippet = msg["snippet"]?.toString()
+        val receivedAt = msg["receivedAt"]?.toString()
+        if (VERIFICATION_NOISE_REGEX.containsMatchIn("${subject.orEmpty()} ${snippet.orEmpty()}")) {
+            return
+        }
+
+        val sourceEmail = SourceEmail(
+            messageId = msgId,
+            subject = subject,
+            sender = sender,
+            receivedAt = receivedAt,
+            snippet = snippet,
+        )
+        val matchResult = EmailClassifier.match(msg, applications)
+        val appId = matchResult.applicationId
+        if (appId != null) {
+            val currentStatus = applications[appId]?.get("status")?.toString() ?: "UNKNOWN"
+            val classified = EmailClassifier.classify(subject, msg["body"]?.toString() ?: snippet)
+            changes.add(
+                StagedEmailChange(
+                    applicationId = appId,
+                    eventType = classified?.eventType ?: "RECEIVED",
+                    statusFrom = currentStatus,
+                    statusTo = classified?.statusTo,
+                    confidence = classified?.confidence ?: "LOW_CONFIDENCE",
+                    sourceEmail = sourceEmail,
+                ),
+            )
+            return
+        }
+
+        val leadCompany = EmailClassifier.extractCompany(msg)
+        if (leadCompany != null) {
+            changes.add(
+                StagedEmailChange(
+                    applicationId = null,
+                    eventType = "LEAD",
+                    statusFrom = null,
+                    statusTo = "CONSIDERING",
+                    confidence = "MEDIUM_CONFIDENCE",
+                    sourceEmail = sourceEmail,
+                    leadCompany = leadCompany,
+                    leadChannel = "EMAIL",
+                ),
+            )
+        } else {
+            unmatched.add(
+                UnmatchedEmail(
+                    sender = sender,
+                    subject = subject,
+                    receivedAt = receivedAt,
+                    reason = matchResult.reason ?: "Unmatched company and non-lead",
+                    snippet = snippet,
+                ),
+            )
+        }
+    }
+
+    private fun persistStagedProposal(
+        db: Firestore,
+        newMessages: List<Map<String, Any?>>,
+        changes: List<StagedEmailChange>,
+        unmatched: List<UnmatchedEmail>,
+        t: Terminal,
+    ) {
         val proposalId = UUID.randomUUID().toString()
         val nowIso = Instant.now().toString()
         val proposalDoc = mapOf(
@@ -433,50 +500,53 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
             "trigger" to (trigger ?: "manual"),
             "createdAt" to nowIso,
             "collectedAt" to nowIso,
-            "changes" to changes.map { c ->
-                mapOf(
-                    "applicationId" to c.applicationId,
-                    "eventType" to c.eventType,
-                    "statusFrom" to c.statusFrom,
-                    "statusTo" to c.statusTo,
-                    "confidence" to c.confidence,
-                    "leadCompany" to c.leadCompany,
-                    "leadChannel" to c.leadChannel,
-                    "sourceEmail" to mapOf(
-                        "messageId" to c.sourceEmail.messageId,
-                        "subject" to c.sourceEmail.subject,
-                        "sender" to c.sourceEmail.sender,
-                        "receivedAt" to c.sourceEmail.receivedAt,
-                        "snippet" to c.sourceEmail.snippet
-                    )
-                )
-            },
-            "unmatched" to unmatched.map { u ->
-                mapOf(
-                    "sender" to u.sender,
-                    "subject" to u.subject,
-                    "receivedAt" to u.receivedAt,
-                    "reason" to u.reason,
-                    "snippet" to u.snippet
-                )
-            }
+            "changes" to changes.map(::serializeChange),
+            "unmatched" to unmatched.map(::serializeUnmatched),
         )
-
         db.collection("pending-proposals").document(proposalId).set(proposalDoc).get()
 
-        // Update processed message IDs in meta/sync
         val newIds = newMessages.mapNotNull { it["id"]?.toString() ?: it["messageId"]?.toString() }
         db.collection("meta").document("sync").set(
             mapOf(
                 "gmail" to mapOf(
                     "processedMessageIds" to FieldValue.arrayUnion(*newIds.toTypedArray()),
-                    "lastCollectedAt" to nowIso
-                )
+                    "lastCollectedAt" to nowIso,
+                ),
             ),
-            SetOptions.merge()
+            SetOptions.merge(),
         ).get()
-
         t.println(green("✓ Staged proposal $proposalId (${changes.size} changes, ${unmatched.size} unmatched)"))
+    }
+
+    private fun serializeChange(change: StagedEmailChange): Map<String, Any?> = mapOf(
+        "applicationId" to change.applicationId,
+        "eventType" to change.eventType,
+        "statusFrom" to change.statusFrom,
+        "statusTo" to change.statusTo,
+        "confidence" to change.confidence,
+        "leadCompany" to change.leadCompany,
+        "leadChannel" to change.leadChannel,
+        "sourceEmail" to mapOf(
+            "messageId" to change.sourceEmail.messageId,
+            "subject" to change.sourceEmail.subject,
+            "sender" to change.sourceEmail.sender,
+            "receivedAt" to change.sourceEmail.receivedAt,
+            "snippet" to change.sourceEmail.snippet,
+        ),
+    )
+
+    private fun serializeUnmatched(item: UnmatchedEmail): Map<String, Any?> = mapOf(
+        "sender" to item.sender,
+        "subject" to item.subject,
+        "receivedAt" to item.receivedAt,
+        "reason" to item.reason,
+        "snippet" to item.snippet,
+    )
+
+    private companion object {
+        private val VERIFICATION_NOISE_REGEX = Regex(
+            "(?i)(?:verification\\s+code|confirm\\s+your\\s+identity|one-time\\s+passcode|\\botp\\b|security\\s+code|password\\s+reset)",
+        )
     }
 }
 
@@ -574,7 +644,13 @@ private fun extractJsonFromOutput(output: String): String {
                 }
             }
         }
-    } catch (_: Exception) {}
+    } catch (e: SerializationException) {
+        System.err.println("Warning: could not parse provider output wrapper JSON: ${e.message}")
+    } catch (e: IOException) {
+        System.err.println("Warning: could not read stored provider output file: ${e.message}")
+    } catch (e: IllegalArgumentException) {
+        System.err.println("Warning: unexpected provider output JSON structure: ${e.message}")
+    }
 
     return jsonText
 }

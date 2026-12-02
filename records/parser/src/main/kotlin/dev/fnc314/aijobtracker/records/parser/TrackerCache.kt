@@ -1,15 +1,21 @@
 package dev.fnc314.aijobtracker.records.parser
 
 import java.io.File
-import java.time.Instant
+import java.io.IOException
 import java.time.Duration
+import java.time.Instant
+import java.time.format.DateTimeParseException
 
 /**
  * Exception thrown when cache operations fail.
+ *
+ * @param message Description of the cache failure.
+ * @param cause Optional underlying exception that caused the failure.
  */
 public class CacheError(
   message: String,
-) : RuntimeException(message)
+  cause: Throwable? = null,
+) : RuntimeException(message, cause)
 
 /**
  * Local read cache utilities mirroring Python `cache.py`.
@@ -26,8 +32,8 @@ public object CacheUtils {
     if (!path.exists()) return null
     try {
       return path.readText()
-    } catch (e: Exception) {
-      throw CacheError("${path.absolutePath} cannot be read: ${e.message}")
+    } catch (e: IOException) {
+      throw CacheError("${path.absolutePath} cannot be read: ${e.message}", e)
     }
   }
 
@@ -57,7 +63,8 @@ public object CacheUtils {
     val moment =
       try {
         Instant.parse(generatedAt.replace("Z", "+00:00"))
-      } catch (e: Exception) {
+      } catch (e: DateTimeParseException) {
+        System.err.println("Invalid cache generatedAt timestamp '$generatedAt': ${e.message}")
         return null
       }
     val reference = now ?: Instant.now()

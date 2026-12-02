@@ -107,16 +107,16 @@ private const val DESCRIPTION_MAX_LINES = 12
  * 3. Asynchronous Tier 2 AI semantic calibration smoothly animating the fit score counter.
  * 4. Interactive asset drafting (`DRAFTING` -> `DRAFTED`) and submission confirmation (`SUBMITTED`).
  *
+ * @param modifier Composable layout modifier.
  * @param onOpenApplication Callback accepting an application ID to open its detail view.
  * @param onPreviewArtifact Callback accepting `(applicationId, artifactId)` to review an artifact in-app.
- * @param modifier Composable layout modifier.
  * @param applyViewModel Backing [ApplyAssistantViewModel] provided via Koin.
  */
 @Composable
 public fun AiApplyScreen(
+    modifier: Modifier = Modifier,
     onOpenApplication: (String) -> Unit = {},
     onPreviewArtifact: (String, String) -> Unit = { _, _ -> },
-    modifier: Modifier = Modifier,
     applyViewModel: ApplyAssistantViewModel = koinViewModel(),
 ) {
     val state by applyViewModel.uiState.collectAsState()

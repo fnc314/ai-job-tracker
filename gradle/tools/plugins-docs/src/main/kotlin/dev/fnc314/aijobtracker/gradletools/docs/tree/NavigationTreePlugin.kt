@@ -18,6 +18,7 @@ public class NavigationTreePlugin : DokkaPlugin() {
   override fun pluginApiPreviewAcknowledgement(): PluginApiPreviewAcknowledgement =
     PluginApiPreviewAcknowledgement
 
+  /** Dokka post-action extension rewriting generated HTML indices into a collapsible tree. */
   public val treeTransformer: Extension<org.jetbrains.dokka.renderers.PostAction, *, *> by extending {
     CoreExtensions.postActions providing ::NavigationTreePostAction
   }

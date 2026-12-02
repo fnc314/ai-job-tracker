@@ -23,7 +23,7 @@ internal class SeedCommand : CliktCommand(name = "seed") {
         }
 
         val parsed = Json.parseToJsonElement(schemaFile.readText()).jsonObject
-        val version = parsed["schemaVersion"]?.jsonPrimitive?.content?.toIntOrNull() ?: 9
+        val version = parsed["schemaVersion"]?.jsonPrimitive?.content?.toIntOrNull() ?: DEFAULT_SCHEMA_VERSION
 
         val db = RemoteDataSourceProvider.remote
         val metaSchema = db.collection("meta").document("schema")
@@ -35,5 +35,9 @@ internal class SeedCommand : CliktCommand(name = "seed") {
         metaSchema.set(data).get()
 
         t.println(green("✓ Successfully seeded meta/schema with schemaVersion = $version"))
+    }
+
+    private companion object {
+        private const val DEFAULT_SCHEMA_VERSION = 9
     }
 }

@@ -80,7 +80,9 @@ public class AppSettingsRepository(
 
     /** Storage keys for settings and device registrations. */
     public companion object {
+        /** Persistence key under which serialized [AppSettings] JSON is stored. */
         public const val KEY_SETTINGS: String = "job_tracker_app_settings"
+        /** Persistence key under which the last registered FCM/push token is cached. */
         public const val KEY_LAST_REGISTERED_PUSH_TOKEN: String = "last_registered_push_token"
     }
 }

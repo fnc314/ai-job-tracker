@@ -7,7 +7,6 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.options.required
 import com.github.ajalt.mordant.rendering.TextColors.cyan
 import com.github.ajalt.mordant.rendering.TextColors.green
-import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
 import com.google.cloud.Timestamp
@@ -35,16 +34,29 @@ public class LeadCommand : CliktCommand(name = "lead") {
         }
 
         val companyId = DocumentIdGenerator.slug(company, fallback = "unknown-company")
-        val applicationId = companyId // leads default to companyId
         val chosenChannel = channel?.uppercase() ?: "OUTREACH_LINKEDIN"
         val allTags = (listOf("process:recruiter:outreach") + tags).distinct()
-
         val now = Timestamp.now()
-        val nowIso = Instant.now().toString()
-        val today = nowIso.substringBefore("T")
+        val today = Instant.now().toString().substringBefore("T")
+        val docData = buildLeadDocData(companyId, chosenChannel, allTags, now, today)
 
+        if (dryRun) {
+            printDryRun(companyId, chosenChannel, allTags, t)
+            return
+        }
+
+        persistLead(companyId, docData, now, today, t)
+    }
+
+    private fun buildLeadDocData(
+        companyId: String,
+        chosenChannel: String,
+        allTags: List<String>,
+        now: Timestamp,
+        today: String,
+    ): Map<String, Any?> {
         val docData = mutableMapOf<String, Any?>(
-            "id" to applicationId,
+            "id" to companyId,
             "date" to today,
             "company" to company,
             "companyId" to companyId,
@@ -55,64 +67,67 @@ public class LeadCommand : CliktCommand(name = "lead") {
             "isOpen" to true,
             "tags" to allTags,
             "uuid" to Uuid7.generate().toString(),
-            "schemaVersion" to 13,
+            "schemaVersion" to LEAD_SCHEMA_VERSION,
             "createdAt" to now,
             "updatedAt" to now,
             "metadata" to emptyMap<String, Any>(),
             "contactIds" to emptyList<String>(),
-            "notesRendered" to notes.joinToString("\n\n")
+            "notesRendered" to notes.joinToString("\n\n"),
         )
-        if (contact != null) {
-            docData["contactPerson"] = contact!!
-        }
+        contact?.let { docData["contactPerson"] = it }
+        return docData
+    }
 
-        if (dryRun) {
-            t.println(cyan("DRY RUN: would write lead application for '$company' ($applicationId):"))
-            t.println(yellow("  Company: $company (ID: $companyId)"))
-            t.println(yellow("  Channel: $chosenChannel"))
-            if (contact != null) t.println(yellow("  Contact: $contact"))
-            t.println(yellow("  Tags: ${allTags.joinToString(", ")}"))
-            t.println(yellow("  Notes: ${notes.size} attached"))
+    private fun printDryRun(
+        companyId: String,
+        chosenChannel: String,
+        allTags: List<String>,
+        t: Terminal,
+    ) {
+        t.println(cyan("DRY RUN: would write lead application for '$company' ($companyId):"))
+        t.println(yellow("  Company: $company (ID: $companyId)"))
+        t.println(yellow("  Channel: $chosenChannel"))
+        contact?.let { t.println(yellow("  Contact: $it")) }
+        t.println(yellow("  Tags: ${allTags.joinToString(", ")}"))
+        t.println(yellow("  Notes: ${notes.size} attached"))
+    }
+
+    private fun persistLead(
+        companyId: String,
+        docData: Map<String, Any?>,
+        now: Timestamp,
+        today: String,
+        t: Terminal,
+    ) {
+        val db = RemoteDataSourceProvider.remote
+        val docRef = db.collection("applications").document(companyId)
+        val snap = docRef.get().get()
+        if (snap.exists() && snap.data?.get("status") == "LEAD") {
+            t.println(yellow("Lead for $company already exists at $companyId."))
             return
         }
 
-        val db = RemoteDataSourceProvider.remote
-        val docRef = db.collection("applications").document(applicationId)
-        val snap = docRef.get().get()
-
-        if (snap.exists()) {
-            val existing = snap.data
-            if (existing?.get("status") == "LEAD") {
-                t.println(yellow("Lead for $company already exists at $applicationId."))
-                return
-            }
-        }
-
         docRef.set(docData, SetOptions.merge()).get()
-
-        // Upsert canonical company record
         db.collection("companies").document(companyId).set(
-            mapOf(
-                "companyId" to companyId,
-                "name" to company,
-                "updatedAt" to now
-            ),
-            SetOptions.merge()
+            mapOf("companyId" to companyId, "name" to company, "updatedAt" to now),
+            SetOptions.merge(),
         ).get()
 
-        // Append initial outreach event
         val eventDoc = docRef.collection("events").document()
-        val eventData = mutableMapOf<String, Any?>(
+        val eventData = mapOf<String, Any?>(
             "eventId" to eventDoc.id,
             "ts" to now,
             "date" to today,
             "eventType" to "RECRUITER_OUTREACH",
             "actor" to "USER",
             "statusTo" to "LEAD",
-            "note" to (notes.firstOrNull() ?: "Initial recruiter outreach recorded")
+            "note" to (notes.firstOrNull() ?: "Initial recruiter outreach recorded"),
         )
         eventDoc.set(eventData).get()
+        t.println(green("✓ Successfully recorded recruiter outreach lead: $companyId ($company)"))
+    }
 
-        t.println(green("✓ Successfully recorded recruiter outreach lead: $applicationId ($company)"))
+    private companion object {
+        private const val LEAD_SCHEMA_VERSION = 13
     }
 }

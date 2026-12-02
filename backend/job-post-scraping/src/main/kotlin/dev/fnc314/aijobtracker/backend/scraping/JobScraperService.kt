@@ -27,6 +27,7 @@ public fun interface JobScraperService {
         sources: Set<String>?
     ): Flow<ScrapedJobPosting>
 
+    /** Factory methods for creating configured [JobScraperService] instances. */
     public companion object {
         /**
          * Creates a default [JobScraperService] instance backed by all registered portal scrapers.

@@ -41,16 +41,24 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_rejected
 import org.jetbrains.compose.resources.stringResource
 
+private object ApplicationSectionOrder {
+  const val INTERVIEWING: Int = 1
+  const val DRAFTING: Int = 2
+  const val APPLIED: Int = 3
+  const val REJECTED: Int = 4
+  const val PULLED: Int = 5
+}
+
 /**
  * Resolves the localized display title for a section order (1..5).
  */
 @Composable
 public fun resolveSectionTitle(sectionOrder: Int): String = when (sectionOrder) {
-  1 -> stringResource(Res.string.list_section_interviewing)
-  2 -> stringResource(Res.string.list_section_drafting)
-  3 -> stringResource(Res.string.list_section_applied)
-  4 -> stringResource(Res.string.list_section_rejected)
-  5 -> stringResource(Res.string.list_section_pulled)
+  ApplicationSectionOrder.INTERVIEWING -> stringResource(Res.string.list_section_interviewing)
+  ApplicationSectionOrder.DRAFTING -> stringResource(Res.string.list_section_drafting)
+  ApplicationSectionOrder.APPLIED -> stringResource(Res.string.list_section_applied)
+  ApplicationSectionOrder.REJECTED -> stringResource(Res.string.list_section_rejected)
+  ApplicationSectionOrder.PULLED -> stringResource(Res.string.list_section_pulled)
   else -> stringResource(Res.string.list_section_applied)
 }
 
@@ -58,11 +66,11 @@ public fun resolveSectionTitle(sectionOrder: Int): String = when (sectionOrder) 
  * Resolves the category icon for a section order.
  */
 public fun resolveSectionIcon(sectionOrder: Int): ImageVector = when (sectionOrder) {
-  1 -> Icons.Default.Star
-  2 -> Icons.Default.Edit
-  3 -> Icons.Default.CheckCircle
-  4 -> Icons.Default.Cancel
-  5 -> Icons.Default.Bookmark
+  ApplicationSectionOrder.INTERVIEWING -> Icons.Default.Star
+  ApplicationSectionOrder.DRAFTING -> Icons.Default.Edit
+  ApplicationSectionOrder.APPLIED -> Icons.Default.CheckCircle
+  ApplicationSectionOrder.REJECTED -> Icons.Default.Cancel
+  ApplicationSectionOrder.PULLED -> Icons.Default.Bookmark
   else -> Icons.Default.Bookmark
 }
 
@@ -91,27 +99,27 @@ public fun JobApplicationsSectionHeader(
   val chevronRotation by animateFloatAsState(targetValue = if (isExpanded) 90f else 0f)
 
   val containerColor = when (sectionOrder) {
-    1 -> MaterialTheme.colorScheme.primaryContainer
-    2 -> MaterialTheme.colorScheme.tertiaryContainer
-    3 -> MaterialTheme.colorScheme.surfaceContainerHigh
-    4 -> MaterialTheme.colorScheme.surfaceContainerLow
-    5 -> MaterialTheme.colorScheme.surfaceContainerLowest
+    ApplicationSectionOrder.INTERVIEWING -> MaterialTheme.colorScheme.primaryContainer
+    ApplicationSectionOrder.DRAFTING -> MaterialTheme.colorScheme.tertiaryContainer
+    ApplicationSectionOrder.APPLIED -> MaterialTheme.colorScheme.surfaceContainerHigh
+    ApplicationSectionOrder.REJECTED -> MaterialTheme.colorScheme.surfaceContainerLow
+    ApplicationSectionOrder.PULLED -> MaterialTheme.colorScheme.surfaceContainerLowest
     else -> MaterialTheme.colorScheme.surfaceContainer
   }
 
   val contentColor = when (sectionOrder) {
-    1 -> MaterialTheme.colorScheme.onPrimaryContainer
-    2 -> MaterialTheme.colorScheme.onTertiaryContainer
-    3 -> MaterialTheme.colorScheme.onSurface
-    4 -> MaterialTheme.colorScheme.onSurfaceVariant
-    5 -> MaterialTheme.colorScheme.outline
+    ApplicationSectionOrder.INTERVIEWING -> MaterialTheme.colorScheme.onPrimaryContainer
+    ApplicationSectionOrder.DRAFTING -> MaterialTheme.colorScheme.onTertiaryContainer
+    ApplicationSectionOrder.APPLIED -> MaterialTheme.colorScheme.onSurface
+    ApplicationSectionOrder.REJECTED -> MaterialTheme.colorScheme.onSurfaceVariant
+    ApplicationSectionOrder.PULLED -> MaterialTheme.colorScheme.outline
     else -> MaterialTheme.colorScheme.onSurface
   }
 
   Surface(
     color = containerColor,
     contentColor = contentColor,
-    tonalElevation = if (sectionOrder == 1) {
+    tonalElevation = if (sectionOrder == ApplicationSectionOrder.INTERVIEWING) {
       MaterialTheme.spacing.extraSmall
     } else {
       MaterialTheme.spacing.micro

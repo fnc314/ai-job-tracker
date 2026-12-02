@@ -27,6 +27,11 @@ public fun interface HunterClient {
  */
 public class HunterHttpClient(private val apiKey: String) : HunterClient {
 
+    private companion object {
+        private const val CONNECT_TIMEOUT_MS: Int = 5000
+        private const val READ_TIMEOUT_MS: Int = 10_000
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
 
     override operator fun invoke(domain: String): HunterCompanyInfo? {
@@ -38,11 +43,11 @@ public class HunterHttpClient(private val apiKey: String) : HunterClient {
         val apiUrl = "https://api.hunter.io/v2/companies/find?domain=$cleanDomain&api_key=$apiKey"
         val connection = URL(apiUrl).openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
-        connection.connectTimeout = 5000
-        connection.readTimeout = 10000
+        connection.connectTimeout = CONNECT_TIMEOUT_MS
+        connection.readTimeout = READ_TIMEOUT_MS
 
         return try {
-            if (connection.responseCode == 200) {
+            if (connection.responseCode == HttpURLConnection.HTTP_OK) {
                 val response = connection.inputStream.bufferedReader().readText()
                 parseHunterResponse(response)
             } else {

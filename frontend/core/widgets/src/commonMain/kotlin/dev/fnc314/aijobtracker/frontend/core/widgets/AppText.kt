@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 
 private val URL_REGEX = Regex("(https?://[^\\s]+|mailto:[^\\s]+)")
+private val TRAILING_URL_PUNCTUATION: Set<Char> = setOf('.', ',', ')', ']')
 
 /**
  * Universal text composable providing selectable, copiable text rendering with automatic
@@ -218,7 +219,7 @@ internal fun buildLinkedAnnotatedString(
             // Strip trailing punctuation like '.', ',', ')', ']' that often follows URLs in sentences
             var trimmedUrl = rawUrl
             var trailingPunctuation = ""
-            while (trimmedUrl.isNotEmpty() && (trimmedUrl.endsWith(".") || trimmedUrl.endsWith(",") || trimmedUrl.endsWith(")") || trimmedUrl.endsWith("]"))) {
+            while (trimmedUrl.isNotEmpty() && trimmedUrl.last() in TRAILING_URL_PUNCTUATION) {
                 trailingPunctuation = trimmedUrl.last() + trailingPunctuation
                 trimmedUrl = trimmedUrl.dropLast(1)
             }

@@ -22,15 +22,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.CompanyCardUiModel
+import kotlinx.collections.immutable.ImmutableList
 
 /**
  * Summary dropdown popup content for the Companies list screen.
  *
  * Displays total companies listed along with a breakdown by industry.
+ *
+ * @param companies Immutable company items included in the summary counts.
+ * @param onDismiss Callback invoked when the summary menu is dismissed.
  */
 @Composable
 public fun CompaniesListSummaryMenu(
-    companies: List<CompanyCardUiModel>,
+    companies: ImmutableList<CompanyCardUiModel>,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

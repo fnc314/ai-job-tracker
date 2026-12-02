@@ -8,6 +8,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
+/** Koin UI module providing [JobApplicationsListViewModel] and [JobApplicationsEntryRegistry]. */
 public val jobApplicationsListUiModule: Module = module {
     viewModelOf(::JobApplicationsListViewModel)
     singleOf(::JobApplicationsEntryRegistry)

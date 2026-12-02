@@ -12,13 +12,18 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import java.time.format.DateTimeParseException
 
 /**
  * Thrown when an event cannot be recorded as requested.
+ *
+ * @param message Description of the event validation or parsing error.
+ * @param cause Optional underlying exception that triggered this error.
  */
 public class EventError(
   message: String,
-) : IllegalArgumentException(message)
+  cause: Throwable? = null,
+) : IllegalArgumentException(message, cause)
 
 /**
  * Pure domain logic for constructing and validating [TrackerEvent] instances.
@@ -201,8 +206,8 @@ public object JobApplicationEventBuilder {
           .setNanos(0)
           .build()
       }
-    } catch (e: Exception) {
-      throw EventError("date is not ISO 8601: $value")
+    } catch (e: DateTimeParseException) {
+      throw EventError("date is not ISO 8601: $value", e)
     }
   }
 

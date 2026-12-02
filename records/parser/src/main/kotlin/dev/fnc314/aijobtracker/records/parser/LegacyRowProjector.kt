@@ -120,7 +120,6 @@ public object LegacyRowProjector {
     row["tags"] = app.tagsList.joinToString(",")
     row["contact_ids"] = app.contactIdsList.joinToString(",")
 
-    // Compensation
     if (app.hasCompensation()) {
       row["compensation_min"] =
         app.compensation.min
@@ -133,7 +132,6 @@ public object LegacyRowProjector {
       row["compensation_currency"] = app.compensation.currency
     }
 
-    // Location
     if (app.hasLocationDetail()) {
       val loc = app.locationDetail
       val roleLoc =
@@ -145,12 +143,19 @@ public object LegacyRowProjector {
       row["relocation"] = loc.relocation.toString()
     }
 
-    // Fit
+    appendTimelineAndArtifacts(row, app, artifacts)
+    return row
+  }
+
+  private fun appendTimelineAndArtifacts(
+    row: MutableMap<String, String>,
+    app: JobApplication,
+    artifacts: List<TrackerArtifact>,
+  ) {
     if (app.hasFitEvaluation()) {
       row["fit_gaps"] = app.fitEvaluation.gapsList.joinToString(",")
     }
 
-    // Counters
     if (app.hasCounters()) {
       row["events"] = app.counters.events.toString()
       row["follow_ups_sent"] = app.counters.followUpsSent.toString()
@@ -158,7 +163,6 @@ public object LegacyRowProjector {
       row["rejections"] = app.counters.rejections.toString()
     }
 
-    // Timeline
     if (app.hasTimeline()) {
       val tl = app.timeline
       if (tl.hasFirstActivityAt()) {
@@ -181,10 +185,7 @@ public object LegacyRowProjector {
       row["updated_at"] = TimestampConverter.timestampToIso(app.updatedAt)
     }
 
-    // Artifacts
     row["cv_file"] = artifactValue(artifacts, "CV") ?: ""
     row["cover_letter_file"] = artifactValue(artifacts, "COVER_LETTER") ?: ""
-
-    return row
   }
 }

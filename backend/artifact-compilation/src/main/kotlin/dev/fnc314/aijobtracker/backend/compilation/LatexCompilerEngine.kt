@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -19,12 +20,19 @@ public class LatexCompilerEngine(
         sourceContent: String,
         targetFilename: String
     ): Flow<CompilationResult> = flow {
+        emit(compileInSandbox(sourceContent, targetFilename))
+    }.flowOn(Dispatchers.IO)
+
+    private fun compileInSandbox(
+        sourceContent: String,
+        targetFilename: String
+    ): CompilationResult {
         val tempDir = File.createTempFile("latex_build_", "").apply {
             delete()
             mkdirs()
         }
 
-        try {
+        return try {
             val texFile = File(tempDir, "document.tex")
             texFile.writeText(sourceContent)
 
@@ -43,48 +51,53 @@ public class LatexCompilerEngine(
 
             if (!completed) {
                 process.destroyForcibly()
-                emit(
-                    CompilationResult(
-                        success = false,
-                        artifactName = targetFilename,
-                        log = "Compilation timed out after $timeoutSeconds seconds.\n$logOutput"
-                    )
-                )
-                return@flow
-            }
-
-            val exitCode = process.exitValue()
-            val pdfFile = File(tempDir, "document.pdf")
-
-            if (exitCode == 0 && pdfFile.exists()) {
-                emit(
-                    CompilationResult(
-                        success = true,
-                        artifactName = targetFilename,
-                        artifactUrl = pdfFile.absolutePath,
-                        log = logOutput
-                    )
-                )
-            } else {
-                emit(
-                    CompilationResult(
-                        success = false,
-                        artifactName = targetFilename,
-                        log = "Compilation failed with exit code $exitCode.\n$logOutput"
-                    )
-                )
-            }
-        } catch (e: Exception) {
-            emit(
                 CompilationResult(
                     success = false,
                     artifactName = targetFilename,
-                    log = "Error launching $compilerExecutable: ${e.message}"
+                    log = "Compilation timed out after $timeoutSeconds seconds.\n$logOutput"
                 )
+            } else {
+                buildExitResult(tempDir, targetFilename, process.exitValue(), logOutput)
+            }
+        } catch (e: IOException) {
+            CompilationResult(
+                success = false,
+                artifactName = targetFilename,
+                log = "Error launching $compilerExecutable: ${e.message}"
+            )
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            CompilationResult(
+                success = false,
+                artifactName = targetFilename,
+                log = "Compilation interrupted for $compilerExecutable: ${e.message}"
             )
         } finally {
             // Keep cleanup safe
             tempDir.deleteOnExit()
         }
-    }.flowOn(Dispatchers.IO)
+    }
+
+    private fun buildExitResult(
+        tempDir: File,
+        targetFilename: String,
+        exitCode: Int,
+        logOutput: String
+    ): CompilationResult {
+        val pdfFile = File(tempDir, "document.pdf")
+        return if (exitCode == 0 && pdfFile.exists()) {
+            CompilationResult(
+                success = true,
+                artifactName = targetFilename,
+                artifactUrl = pdfFile.absolutePath,
+                log = logOutput
+            )
+        } else {
+            CompilationResult(
+                success = false,
+                artifactName = targetFilename,
+                log = "Compilation failed with exit code $exitCode.\n$logOutput"
+            )
+        }
+    }
 }

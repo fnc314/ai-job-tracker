@@ -55,6 +55,7 @@ import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.res
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.companies_refresh_tooltip
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.companies_search_placeholder
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.companies_sort_menu_tooltip
+import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -75,7 +76,7 @@ internal fun CompaniesListScreen(
     if (companies != null) {
       titleSummarySlot.summary.value = { onDismiss ->
         CompaniesListSummaryMenu(
-          companies = companies,
+          companies = companies.toImmutableList(),
           onDismiss = onDismiss,
         )
       }

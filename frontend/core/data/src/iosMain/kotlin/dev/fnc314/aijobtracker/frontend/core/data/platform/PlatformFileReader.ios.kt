@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.core.data.platform
 
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
@@ -16,6 +17,7 @@ public actual object PlatformFileReader {
                 error = null,
             )
         } catch (e: Exception) {
+            AppLogger.w("PlatformFileReader") { "Failed to read file at $path: ${e.message}" }
             null
         }
     }

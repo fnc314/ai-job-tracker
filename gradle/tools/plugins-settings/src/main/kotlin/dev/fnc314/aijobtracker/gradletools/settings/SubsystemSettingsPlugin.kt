@@ -25,7 +25,7 @@ public class SubsystemSettingsPlugin : Plugin<Settings> {
    *
    * @param settings The Gradle [Settings] instance being configured.
    */
-  public override fun apply(settings: Settings) {
+  public override fun apply(settings: Settings): Unit {
     settings.plugins.apply(VersionCatalogsBuilderGradleSettingsPlugin::class.java)
     val catalogsBuilder = settings.versionCatalogsBuilder
     catalogsBuilder.catalog("libs")

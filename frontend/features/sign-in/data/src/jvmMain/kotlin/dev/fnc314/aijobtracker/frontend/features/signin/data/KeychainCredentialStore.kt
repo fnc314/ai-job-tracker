@@ -2,13 +2,16 @@ package dev.fnc314.aijobtracker.frontend.features.signin.data
 
 import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
 import java.io.File
+import java.io.IOException
 import java.nio.charset.StandardCharsets
-import java.security.KeyStore
+import java.security.GeneralSecurityException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -84,7 +87,11 @@ internal class KeychainCredentialStore : CredentialStore {
 
         return try {
             Json.decodeFromString<StoredSession>(output)
-        } catch (e: Exception) {
+        } catch (e: SerializationException) {
+            System.err.println("KeychainCredentialStore decode warning: ${e.message}. Falling back to encrypted file store.")
+            fallbackStore.loadSession()
+        } catch (e: IllegalArgumentException) {
+            System.err.println("KeychainCredentialStore payload warning: ${e.message}. Falling back to encrypted file store.")
             fallbackStore.loadSession()
         }
     }
@@ -113,12 +120,12 @@ internal class EncryptedFileCredentialStore : CredentialStore {
     private fun getOrCreateKey(): SecretKey {
         val keyFile = File(System.getProperty("user.home"), ".config/ai-job-tracker/.auth.key")
         keyFile.parentFile.mkdirs()
-        if (keyFile.exists() && keyFile.length() == 32L) {
+        if (keyFile.exists() && keyFile.length() == AES_KEY_FILE_BYTES) {
             val keyBytes = keyFile.readBytes()
-            return javax.crypto.spec.SecretKeySpec(keyBytes, "AES")
+            return SecretKeySpec(keyBytes, "AES")
         }
         val keyGen = KeyGenerator.getInstance("AES")
-        keyGen.init(256)
+        keyGen.init(AES_KEY_SIZE_BITS)
         val key = keyGen.generateKey()
         keyFile.writeBytes(key.encoded)
         try {
@@ -126,7 +133,7 @@ internal class EncryptedFileCredentialStore : CredentialStore {
             keyFile.setReadable(true, true)
             keyFile.setWritable(false, false)
             keyFile.setWritable(true, true)
-        } catch (_: Exception) {}
+        } catch (_: SecurityException) {}
         return key
     }
 
@@ -150,16 +157,28 @@ internal class EncryptedFileCredentialStore : CredentialStore {
         if (!vaultFile.exists() || vaultFile.length() == 0L) return null
         return try {
             val bytes = vaultFile.readBytes()
-            val ivSize = bytes[0].toInt()
+            if (bytes.isEmpty()) return null
+            val ivSize = bytes[0].toInt() and UNSIGNED_BYTE_MASK
+            if (ivSize <= 0 || 1 + ivSize >= bytes.size) return null
             val iv = bytes.copyOfRange(1, 1 + ivSize)
             val cipherText = bytes.copyOfRange(1 + ivSize, bytes.size)
 
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(128, iv))
+            cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
             val plainBytes = cipher.doFinal(cipherText)
             val jsonString = String(plainBytes, StandardCharsets.UTF_8)
             Json.decodeFromString<StoredSession>(jsonString)
-        } catch (e: Exception) {
+        } catch (e: IOException) {
+            System.err.println("EncryptedFileCredentialStore I/O warning: ${e.message}")
+            null
+        } catch (e: GeneralSecurityException) {
+            System.err.println("EncryptedFileCredentialStore decryption warning: ${e.message}")
+            null
+        } catch (e: SerializationException) {
+            System.err.println("EncryptedFileCredentialStore decode warning: ${e.message}")
+            null
+        } catch (e: IllegalArgumentException) {
+            System.err.println("EncryptedFileCredentialStore payload warning: ${e.message}")
             null
         }
     }
@@ -168,5 +187,12 @@ internal class EncryptedFileCredentialStore : CredentialStore {
         if (vaultFile.exists()) {
             vaultFile.delete()
         }
+    }
+
+    private companion object {
+        const val AES_KEY_FILE_BYTES: Long = 32L
+        const val AES_KEY_SIZE_BITS: Int = 256
+        const val GCM_TAG_LENGTH_BITS: Int = 128
+        const val UNSIGNED_BYTE_MASK: Int = 0xFF
     }
 }

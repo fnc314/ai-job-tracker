@@ -6,10 +6,13 @@ import java.security.SecureRandom
 import java.util.Base64
 
 internal object PkceUtil {
+    private const val CODE_VERIFIER_BYTE_LENGTH: Int = 64
+    private const val STATE_BYTE_LENGTH: Int = 32
+
     private val secureRandom = SecureRandom()
 
     fun generateCodeVerifier(): String {
-        val bytes = ByteArray(64)
+        val bytes = ByteArray(CODE_VERIFIER_BYTE_LENGTH)
         secureRandom.nextBytes(bytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }
@@ -21,7 +24,7 @@ internal object PkceUtil {
     }
 
     fun generateState(): String {
-        val bytes = ByteArray(32)
+        val bytes = ByteArray(STATE_BYTE_LENGTH)
         secureRandom.nextBytes(bytes)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
     }

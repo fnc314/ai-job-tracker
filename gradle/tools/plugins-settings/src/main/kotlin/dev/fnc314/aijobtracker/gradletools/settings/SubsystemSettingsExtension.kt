@@ -29,7 +29,7 @@ public open class SubsystemSettingsExtension @Inject constructor(
    *
    * @param action Configuration block applied to [CatalogsDsl].
    */
-  public fun catalogs(action: Action<CatalogsDsl>) {
+  public fun catalogs(action: Action<CatalogsDsl>): Unit {
     val dsl = CatalogsDsl(catalogsList)
     action.execute(dsl)
   }
@@ -39,7 +39,7 @@ public open class SubsystemSettingsExtension @Inject constructor(
    *
    * @param action Configuration block applied to [ToolBuildsDsl].
    */
-  public fun toolBuilds(action: Action<ToolBuildsDsl>) {
+  public fun toolBuilds(action: Action<ToolBuildsDsl>): Unit {
     val dsl = ToolBuildsDsl(toolBuildsList)
     action.execute(dsl)
   }
@@ -51,7 +51,7 @@ public open class SubsystemSettingsExtension @Inject constructor(
      *
      * @param name Catalog accessor name.
      */
-    public fun register(name: String) {
+    public fun register(name: String): Unit {
       map[name] = null
     }
 
@@ -61,7 +61,7 @@ public open class SubsystemSettingsExtension @Inject constructor(
      * @param name Catalog accessor name.
      * @param path Relative path to the `.versions.toml` file.
      */
-    public fun register(name: String, path: String) {
+    public fun register(name: String, path: String): Unit {
       map[name] = path
     }
   }
@@ -73,7 +73,7 @@ public open class SubsystemSettingsExtension @Inject constructor(
      *
      * @param relativePath Relative path to the tool build directory.
      */
-    public fun include(relativePath: String) {
+    public fun include(relativePath: String): Unit {
       list.add(relativePath)
     }
   }

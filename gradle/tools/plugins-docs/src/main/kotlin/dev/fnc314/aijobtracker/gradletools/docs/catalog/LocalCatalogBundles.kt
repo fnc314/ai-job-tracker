@@ -20,12 +20,23 @@ public enum class LocalCatalogBundles(public val bundleKey: String) {
   TOOLS("tools"),
   ;
 
+  /**
+   * Resolves the version catalog bundle provider from [project]'s `local` catalog.
+   *
+   * @param project Target Gradle project.
+   * @return Lazy provider for the bundle's dependencies.
+   */
   public fun find(project: Project): Provider<ExternalModuleDependencyBundle> =
     project.localCatalog.findBundle(bundleKey).orElseThrow {
       IllegalArgumentException("Missing bundle '$bundleKey' in local catalog")
     }
 
-  public fun applyToDocs(project: Project) {
+  /**
+   * Registers this catalog bundle into the `dokka` configuration on [project].
+   *
+   * @param project Target Gradle project whose Dokka configuration consumes this bundle.
+   */
+  public fun applyToDocs(project: Project): Unit {
     project.dependencies.addProvider("dokka", find(project))
   }
 }

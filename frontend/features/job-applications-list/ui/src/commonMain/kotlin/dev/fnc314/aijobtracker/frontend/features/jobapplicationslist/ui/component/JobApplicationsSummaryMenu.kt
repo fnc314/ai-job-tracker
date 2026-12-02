@@ -27,15 +27,19 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.core.designsystem.BrandPalette
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationItemUiModel
+import kotlinx.collections.immutable.ImmutableList
 
 /**
  * Summary dropdown popup content for the Job Applications list screen.
  *
  * Displays total counts broken down by Applied, Interviewing, Rejected, and Draft.
+ *
+ * @param applications Immutable application items included in the summary counts.
+ * @param onDismiss Callback invoked when the summary menu is dismissed.
  */
 @Composable
 public fun JobApplicationsSummaryMenu(
-    applications: List<JobApplicationItemUiModel>,
+    applications: ImmutableList<JobApplicationItemUiModel>,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

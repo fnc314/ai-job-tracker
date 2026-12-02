@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.records.parser.ContractError
 import dev.fnc314.aijobtracker.records.parser.UuidGenerator
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -35,11 +36,8 @@ class UuidGeneratorTest {
   @Test
   fun testUuidTimestampThrowsOnInvalid() {
     for (bad in listOf("", "not-a-uuid", "018f3c1a-4b2e-4d3f-9a41-2c6b8e5d0f17")) {
-      try {
+      assertFailsWith<ContractError> {
         UuidGenerator.uuidTimestamp(bad)
-        assertTrue(false, "should have thrown ContractError for: $bad")
-      } catch (e: ContractError) {
-        // expected
       }
     }
   }

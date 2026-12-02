@@ -80,21 +80,22 @@ import org.koin.compose.koinInject
  * generated artifacts, and interactive actions (status transition, fit-score calibration, event creation).
  *
  * @param applicationId Unique identifier of the application record to display.
- * @param viewModel [JobApplicationDetailViewModel] managing state and business operations.
  * @param onNavigateBack Callback invoked when the user selects back navigation.
+ * @param modifier Composable layout modifier.
+ * @param viewModel [JobApplicationDetailViewModel] managing state and business operations.
+ * @param onShowEvents Callback invoked to navigate to the event timeline.
  * @param onArtifactClick Callback invoked when an artifact item is clicked.
  * @param settings Application configuration controlling formatting and density.
- * @param modifier Composable layout modifier.
  */
 @Composable
 public fun JobApplicationDetailsScreen(
   applicationId: String,
-  viewModel: JobApplicationDetailViewModel = koinInject(),
   onNavigateBack: () -> Unit,
+  modifier: Modifier = Modifier,
+  viewModel: JobApplicationDetailViewModel = koinInject(),
   onShowEvents: () -> Unit = {},
   onArtifactClick: (TrackerArtifact) -> Unit = {},
   settings: AppSettings = AppSettings(),
-  modifier: Modifier = Modifier,
 ) {
   val uiState by viewModel.uiState.collectAsState()
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current
@@ -260,8 +261,8 @@ private fun JobApplicationDetailContent(
 @Composable
 internal fun ApplicationSummarySection(
   model: JobApplicationDetailUiModel,
-  onShowEvents: () -> Unit = {},
   modifier: Modifier = Modifier,
+  onShowEvents: () -> Unit = {},
 ) {
   OutlinedCard(
     shape = MaterialTheme.shapes.medium,

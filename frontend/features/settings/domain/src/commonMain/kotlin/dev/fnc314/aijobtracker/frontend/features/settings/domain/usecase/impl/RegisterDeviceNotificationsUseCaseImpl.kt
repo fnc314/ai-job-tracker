@@ -18,7 +18,7 @@ internal class RegisterDeviceNotificationsUseCaseImpl(
         AppLogger.d("RegisterNotifications") { "Fetching push token..." }
         val token = platformPushTokenProvider.getPushToken()
         AppLogger.d("RegisterNotifications") {
-            "Push token result: ${if (token.isNullOrBlank()) "NULL/EMPTY" else "OBTAINED (${token.take(10)}...)"}"
+            "Push token result: ${if (token.isNullOrBlank()) "NULL/EMPTY" else "OBTAINED (${token.take(TOKEN_LOG_PREFIX_LENGTH)}...)"}"
         }
         if (token.isNullOrBlank()) return false
 
@@ -44,5 +44,9 @@ internal class RegisterDeviceNotificationsUseCaseImpl(
             settingsStorage.putString(AppSettingsRepository.KEY_LAST_REGISTERED_PUSH_TOKEN, token)
         }
         return result
+    }
+
+    private companion object {
+        const val TOKEN_LOG_PREFIX_LENGTH: Int = 10
     }
 }

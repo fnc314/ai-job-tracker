@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.backend.classification
 
 import dev.fnc314.aijobtracker.backend.conventions.DocumentIdGenerator
 import kotlinx.serialization.Serializable
+import java.util.regex.PatternSyntaxException
 
 /**
  * Result of classifying an email message.
@@ -126,6 +127,11 @@ public data class EmailClassifierRule(
  */
 public object EmailClassifier {
 
+    private const val MIN_COMPANY_SLUG_WORD_LENGTH: Int = 5
+    private const val MIN_ROLE_TOKEN_LENGTH: Int = 3
+    private const val MAX_AMBIGUOUS_IDS_SHOWN: Int = 4
+    private const val MIN_SINGLE_WORD_COMPANY_LENGTH: Int = 3
+
     /**
      * Ordered cascade of email classification rules evaluated against email subject and body content.
      */
@@ -222,7 +228,8 @@ public object EmailClassifier {
             for (pattern in rule.patterns) {
                 val regex = try {
                     Regex(pattern, RegexOption.IGNORE_CASE)
-                } catch (e: Exception) {
+                } catch (e: PatternSyntaxException) {
+                    System.err.println("Invalid email classifier regex '$pattern': ${e.message}")
                     continue
                 }
                 if (regex.containsMatchIn(haystack)) {
@@ -253,7 +260,7 @@ public object EmailClassifier {
 
         val slugWords = DocumentIdGenerator.slug(company)
             .split("-")
-            .filter { it.length >= 5 }
+            .filter { it.length >= MIN_COMPANY_SLUG_WORD_LENGTH }
         if (slugWords.isEmpty()) return false
 
         val textLower = text.lowercase()
@@ -303,7 +310,8 @@ public object EmailClassifier {
                     if (role.isEmpty()) return@filter false
                     // Look for distinctive tokens from the role name (excluding generic words)
                     val stopWords = setOf("senior", "staff", "principal", "lead", "engineer", "software", "developer", "mobile", "android", "ios", "at", "the", "and", "or", "in", "to", "for")
-                    val tokens = role.split(Regex("[^a-z0-9]+")).filter { it.length >= 3 && it !in stopWords }
+                    val tokens = role.split(Regex("[^a-z0-9]+"))
+                        .filter { it.length >= MIN_ROLE_TOKEN_LENGTH && it !in stopWords }
                     if (tokens.isNotEmpty()) {
                         tokens.all { token -> haystack.contains(token) }
                     } else {
@@ -314,7 +322,8 @@ public object EmailClassifier {
                 if (roleMatches.size == 1) {
                     MatchResult(applicationId = roleMatches[0])
                 } else {
-                    MatchResult(reason = "ambiguous: matched ${matches.size} applications (${matches.sorted().take(4).joinToString(", ")})")
+                    val previewIds = matches.sorted().take(MAX_AMBIGUOUS_IDS_SHOWN).joinToString(", ")
+                    MatchResult(reason = "ambiguous: matched ${matches.size} applications ($previewIds)")
                 }
             }
         }
@@ -409,7 +418,7 @@ public object EmailClassifier {
 
         // Reject single-word results shorter than 3 characters
         val words = nameLower.split(Regex("\\s+"))
-        if (words.size == 1 && words[0].length < 3) return false
+        if (words.size == 1 && words[0].length < MIN_SINGLE_WORD_COMPANY_LENGTH) return false
 
         return true
     }

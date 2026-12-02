@@ -71,10 +71,10 @@ import org.koin.compose.viewmodel.koinViewModel
  * Automatically adapts between single-column lists on [WindowWidthSizeClass.Compact] viewports and multi-column
  * responsive grids on [WindowWidthSizeClass.Medium] and [WindowWidthSizeClass.Expanded] displays.
  *
- * @param viewModel Backing [JobApplicationsListViewModel] instance resolved via Koin.
- * @param modifier Layout modifier applied to the screen root.
- * @param settings Active user preferences [AppSettings].
  * @param onApplicationClick Callback invoked when user selects an application card, passing its slug/UUID.
+ * @param modifier Layout modifier applied to the screen root.
+ * @param viewModel Backing [JobApplicationsListViewModel] instance resolved via Koin.
+ * @param settings Active user preferences [AppSettings].
  * @param onAddApplicationClick Callback invoked to navigate to the Add Application screen.
  * @param onAddLeadClick Callback invoked to navigate to the Add Lead screen.
  * @param onEditsClick Callback invoked to navigate to the Pending Edits screen.
@@ -83,10 +83,10 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 public fun JobApplicationsListScreen(
-  viewModel: JobApplicationsListViewModel = koinViewModel(),
-  modifier: Modifier = Modifier,
-  settings: AppSettings = AppSettings(),
   onApplicationClick: (String) -> Unit,
+  modifier: Modifier = Modifier,
+  viewModel: JobApplicationsListViewModel = koinViewModel(),
+  settings: AppSettings = AppSettings(),
   onAddApplicationClick: () -> Unit = {},
   onAddLeadClick: () -> Unit = {},
   onEditsClick: () -> Unit = {},

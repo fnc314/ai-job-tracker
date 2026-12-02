@@ -25,27 +25,8 @@ internal class ListApplicationsCommand : CliktCommand(name = "list") {
     private val jsonOutput: Boolean by option("--json", help = "Output as JSON").flag(default = false)
 
     override fun run() {
-        val t = Terminal(nonInteractiveWidth = 200)
-        val db = RemoteDataSourceProvider.remote
-        var query = db.collection("applications") as Query
-
-        if (status != null) {
-            query = query.whereEqualTo("status", status)
-        }
-        if (openOnly) {
-            query = query.whereEqualTo("isOpen", true)
-        }
-        if (limit != null && limit!! > 0) {
-            query = query.limit(limit!!)
-        }
-
-        val snapshot = query.get().get()
-        val docs = snapshot.documents.map { doc ->
-            val data = doc.data
-            data["id"] = doc.id
-            data
-        }
-
+        val t = Terminal(nonInteractiveWidth = TERMINAL_WIDTH)
+        val docs = fetchApplications()
         if (jsonOutput) {
             val jsonList = docs.map { doc ->
                 JsonObject(doc.mapValues { (_, v) -> JsonPrimitive(v?.toString()) })
@@ -53,50 +34,62 @@ internal class ListApplicationsCommand : CliktCommand(name = "list") {
             t.println(Json.encodeToString(jsonList))
             return
         }
-
         if (docs.isEmpty()) {
             t.println(gray("No applications found matching criteria."))
             return
         }
+        renderApplicationsTable(docs, t)
+    }
 
+    private fun fetchApplications(): List<Map<String, Any?>> {
+        val db = RemoteDataSourceProvider.remote
+        var query = db.collection("applications") as Query
+        status?.let { query = query.whereEqualTo("status", it) }
+        if (openOnly) {
+            query = query.whereEqualTo("isOpen", true)
+        }
+        limit?.takeIf { it > 0 }?.let { query = query.limit(it) }
+
+        return query.get().get().documents.map { doc ->
+            doc.data.toMutableMap().apply { put("id", doc.id) }
+        }
+    }
+
+    private fun renderApplicationsTable(docs: List<Map<String, Any?>>, t: Terminal) {
         t.updateSize()
         val tbl = table {
-            column(0) {
-                width = ColumnWidth.Fixed(40)
-            }
-            column(1) {
-                width = ColumnWidth.Expand(1f)
-            }
-            column(2) {
-                width = ColumnWidth.Expand(1f)
-            }
+            column(0) { width = ColumnWidth.Fixed(ID_COLUMN_WIDTH) }
+            column(1) { width = ColumnWidth.Expand(1f) }
+            column(2) { width = ColumnWidth.Expand(1f) }
             header {
                 row(cyan("ID"), cyan("Company"), cyan("Role"), cyan("Status"), cyan("Fit"), cyan("Emails"))
             }
             body {
                 docs.forEach { doc ->
-                    val id = doc["id"]?.toString() ?: ""
-                    val company = doc["company"]?.toString() ?: ""
-                    val role = doc["role"]?.toString() ?: ""
-                    val docStatus = doc["status"]?.toString() ?: ""
-                    val fit = doc["fitRating"]?.toString() ?: "-"
                     val emailList = (doc["emailMessageIds"] as? List<*>) ?: emptyList<Any>()
-                    val emailsBadge = if (emailList.isNotEmpty()) {
-                        green("${emailList.size} linked")
-                    } else {
-                        gray("-")
-                    }
-
-                    val statusFormatted = when (docStatus.uppercase()) {
-                        "APPLIED", "OFFER", "HIRED" -> green(docStatus)
-                        "INTERVIEW" -> yellow(docStatus)
-                        else -> docStatus
-                    }
-
-                    row(id, company, role, statusFormatted, fit, emailsBadge)
+                    val emailsBadge = if (emailList.isNotEmpty()) green("${emailList.size} linked") else gray("-")
+                    row(
+                        doc["id"]?.toString() ?: "",
+                        doc["company"]?.toString() ?: "",
+                        doc["role"]?.toString() ?: "",
+                        formatStatus(doc["status"]?.toString() ?: ""),
+                        doc["fitRating"]?.toString() ?: "-",
+                        emailsBadge,
+                    )
                 }
             }
         }
         t.println(tbl)
+    }
+
+    private fun formatStatus(docStatus: String): String = when (docStatus.uppercase()) {
+        "APPLIED", "OFFER", "HIRED" -> green(docStatus)
+        "INTERVIEW" -> yellow(docStatus)
+        else -> docStatus
+    }
+
+    private companion object {
+        private const val TERMINAL_WIDTH = 200
+        private const val ID_COLUMN_WIDTH = 40
     }
 }

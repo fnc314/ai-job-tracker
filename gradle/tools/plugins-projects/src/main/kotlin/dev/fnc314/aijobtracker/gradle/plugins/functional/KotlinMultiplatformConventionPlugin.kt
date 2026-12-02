@@ -72,7 +72,7 @@ public class KotlinMultiplatformConventionPlugin :
     plugins.apply(TestingConventionPlugin::class.java)
 
     // 4. Dokka documentation conventions
-    plugins.apply("dev.fnc314.aijobtracker.gradletools.docs.leaf")
+    plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
 
     // 5. Detekt static analysis and formatting conventions
     plugins.apply(DetektConventionPlugin::class.java)

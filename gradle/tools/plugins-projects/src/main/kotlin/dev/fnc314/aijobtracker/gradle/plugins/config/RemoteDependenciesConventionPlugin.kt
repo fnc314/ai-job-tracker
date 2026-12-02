@@ -19,7 +19,7 @@ public class RemoteDependenciesConventionPlugin :
    *
    * @param target The Gradle project being configured.
    */
-  public override fun apply(target: Project) {
+  public override fun apply(target: Project): Unit {
     target.configurePlugin()
   }
 

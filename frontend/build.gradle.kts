@@ -28,11 +28,12 @@ plugins {
 
 
 val frontendVersion = local.versions.version.get()
+val docsLeafPluginId = tools.plugins.docs.leaf.get().pluginId
 
 subprojects {
   val subprojectPath = path.removePrefix(":").replace(":", ".")
   group = "dev.fnc314.aijobtracker.$subprojectPath"
   version = frontendVersion
 
-  apply(plugin = "dev.fnc314.aijobtracker.gradletools.docs.leaf")
+  apply(plugin = docsLeafPluginId)
 }

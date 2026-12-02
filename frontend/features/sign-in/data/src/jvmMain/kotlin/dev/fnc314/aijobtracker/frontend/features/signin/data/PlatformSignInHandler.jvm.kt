@@ -48,11 +48,32 @@ internal actual class PlatformSignInHandler {
         val server = DesktopOAuthServer()
         val port = server.start()
         val redirectUri = "http://127.0.0.1:$port/callback"
+        val authUrl = buildGoogleAuthUrl(redirectUri = redirectUri, codeChallenge = codeChallenge, state = state)
 
+        try {
+            openSystemBrowser(authUrl)
+            val code = awaitOAuthCallback(server = server, expectedState = state)
+            val (user, customToken) = exchangeCodeForUser(
+                code = code,
+                codeVerifier = codeVerifier,
+                redirectUri = redirectUri,
+            )
+            credentialStore.saveSession(StoredSession(user = user, customToken = customToken))
+            user
+        } finally {
+            server.stop()
+        }
+    }
+
+    private fun buildGoogleAuthUrl(
+        redirectUri: String,
+        codeChallenge: String,
+        state: String,
+    ): String {
         val clientId = System.getenv("GOOGLE_OAUTH_DESKTOP_CLIENT_ID")
             ?: System.getenv("GOOGLE_OAUTH_CLIENT_ID")
             ?: error("Missing GOOGLE_OAUTH_DESKTOP_CLIENT_ID or GOOGLE_OAUTH_CLIENT_ID environment variable")
-        val authUrl = StringBuilder("https://accounts.google.com/o/oauth2/v2/auth")
+        return StringBuilder("https://accounts.google.com/o/oauth2/v2/auth")
             .append("?client_id=").append(URLEncoder.encode(clientId, StandardCharsets.UTF_8))
             .append("&redirect_uri=").append(URLEncoder.encode(redirectUri, StandardCharsets.UTF_8))
             .append("&response_type=code")
@@ -63,80 +84,77 @@ internal actual class PlatformSignInHandler {
             .append("&access_type=offline")
             .append("&prompt=consent")
             .toString()
+    }
 
-        try {
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(URI(authUrl))
-            } else {
-                val os = System.getProperty("os.name")?.lowercase() ?: ""
-                when {
-                    os.contains("mac") -> ProcessBuilder("open", authUrl).start()
-                    os.contains("linux") -> ProcessBuilder("xdg-open", authUrl).start()
-                    os.contains("windows") -> ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", authUrl).start()
-                    else -> throw UnsupportedOperationException("Unable to open browser on this platform")
-                }
-            }
-
-            // Await loopback callback with 2 minute timeout
-            val callbackResult = withTimeout(120_000L) {
-                server.callbackDeferred.await()
-            }
-
-            if (callbackResult.error != null) {
-                throw IllegalStateException("Google OAuth authentication error: ${callbackResult.error}")
-            }
-
-            val code = callbackResult.code ?: throw IllegalStateException("Authorization code missing in OAuth callback")
-            if (callbackResult.state != state) {
-                throw IllegalStateException("Invalid OAuth state parameter returned")
-            }
-
-            // Exchange with backend service
-            val backendBaseUrl = RemoteNetworkConfig.baseUrl
-            val endpoint = "$backendBaseUrl/api/auth/sign-in"
-            val requestPayload = AuthExchangePayload(
-                provider = "google",
-                code = code,
-                codeVerifier = codeVerifier,
-                redirectUri = redirectUri,
-            )
-
-            val httpResponse = httpClient.post(endpoint) {
-                contentType(ContentType.Application.Json)
-                RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let { key ->
-                    header(RemoteNetworkConfig.API_KEY_HEADER, key)
-                }
-                setBody(json.encodeToString(requestPayload))
-            }
-
-            val responseBody = httpResponse.bodyAsText()
-            if (!httpResponse.status.isSuccess()) {
-                throw IllegalStateException("Backend auth exchange failed (${httpResponse.status.value}): $responseBody")
-            }
-
-            val responseJson = json.parseToJsonElement(responseBody).jsonObject
-            val status = responseJson["status"]?.jsonPrimitive?.content ?: "SUCCESS"
-            if (status != "SUCCESS") {
-                val msg = responseJson["message"]?.jsonPrimitive?.content ?: "Authentication failed"
-                throw IllegalStateException(msg)
-            }
-
-            val userJson = responseJson["user"]?.jsonObject
-                ?: throw IllegalStateException("Backend response missing user object")
-            val customToken = responseJson["customToken"]?.jsonPrimitive?.content
-
-            val user = UserAccount(
-                uid = userJson["uid"]?.jsonPrimitive?.content ?: "",
-                email = userJson["email"]?.jsonPrimitive?.content,
-                displayName = userJson["displayName"]?.jsonPrimitive?.content,
-                photoUrl = userJson["photoUrl"]?.jsonPrimitive?.content,
-            )
-
-            credentialStore.saveSession(StoredSession(user = user, customToken = customToken))
-            return@runCatching user
-        } finally {
-            server.stop()
+    private fun openSystemBrowser(authUrl: String) {
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            Desktop.getDesktop().browse(URI(authUrl))
+            return
         }
+        val os = System.getProperty("os.name")?.lowercase() ?: ""
+        when {
+            os.contains("mac") -> ProcessBuilder("open", authUrl).start()
+            os.contains("linux") -> ProcessBuilder("xdg-open", authUrl).start()
+            os.contains("windows") -> ProcessBuilder("rundll32", "url.dll,FileProtocolHandler", authUrl).start()
+            else -> throw UnsupportedOperationException("Unable to open browser on this platform")
+        }
+    }
+
+    private suspend fun awaitOAuthCallback(
+        server: DesktopOAuthServer,
+        expectedState: String,
+    ): String {
+        val callbackResult = withTimeout(OAUTH_CALLBACK_TIMEOUT_MS) {
+            server.callbackDeferred.await()
+        }
+        callbackResult.error?.let { error("Google OAuth authentication error: $it") }
+        val code = checkNotNull(callbackResult.code) { "Authorization code missing in OAuth callback" }
+        check(callbackResult.state == expectedState) { "Invalid OAuth state parameter returned" }
+        return code
+    }
+
+    private suspend fun exchangeCodeForUser(
+        code: String,
+        codeVerifier: String,
+        redirectUri: String,
+    ): Pair<UserAccount, String?> {
+        val endpoint = "${RemoteNetworkConfig.baseUrl}/api/auth/sign-in"
+        val requestPayload = AuthExchangePayload(
+            provider = "google",
+            code = code,
+            codeVerifier = codeVerifier,
+            redirectUri = redirectUri,
+        )
+
+        val httpResponse = httpClient.post(endpoint) {
+            contentType(ContentType.Application.Json)
+            RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let { key ->
+                header(RemoteNetworkConfig.API_KEY_HEADER, key)
+            }
+            setBody(json.encodeToString(requestPayload))
+        }
+
+        val responseBody = httpResponse.bodyAsText()
+        check(httpResponse.status.isSuccess()) {
+            "Backend auth exchange failed (${httpResponse.status.value}): $responseBody"
+        }
+
+        val responseJson = json.parseToJsonElement(responseBody).jsonObject
+        val status = responseJson["status"]?.jsonPrimitive?.content ?: "SUCCESS"
+        check(status == "SUCCESS") {
+            responseJson["message"]?.jsonPrimitive?.content ?: "Authentication failed"
+        }
+
+        val userJson = checkNotNull(responseJson["user"]?.jsonObject) { "Backend response missing user object" }
+        val customToken = responseJson["customToken"]?.jsonPrimitive?.content
+
+        val user = UserAccount(
+            uid = userJson["uid"]?.jsonPrimitive?.content ?: "",
+            email = userJson["email"]?.jsonPrimitive?.content,
+            displayName = userJson["displayName"]?.jsonPrimitive?.content,
+            photoUrl = userJson["photoUrl"]?.jsonPrimitive?.content,
+        )
+        return user to customToken
     }
 
     actual suspend fun getCurrentUser(): UserAccount? {
@@ -145,6 +163,10 @@ internal actual class PlatformSignInHandler {
 
     actual suspend fun signOut(): Result<Unit> = runCatching {
         credentialStore.clearSession()
+    }
+
+    private companion object {
+        const val OAUTH_CALLBACK_TIMEOUT_MS: Long = 120_000L
     }
 }
 

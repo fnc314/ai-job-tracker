@@ -28,7 +28,7 @@ public class KotlinJvmConventionPlugin :
    *
    * @param target The Gradle [Project] being configured.
    */
-  public override fun apply(target: Project) {
+  public override fun apply(target: Project): Unit {
     target.configurePlugin()
   }
 
@@ -61,7 +61,7 @@ public class KotlinJvmConventionPlugin :
     plugins.apply(DetektConventionPlugin::class.java)
 
     if (rootProject.name != "ai-job-tracker_tests") {
-      plugins.apply("dev.fnc314.aijobtracker.gradletools.docs.leaf")
+      plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
     }
   }
 }

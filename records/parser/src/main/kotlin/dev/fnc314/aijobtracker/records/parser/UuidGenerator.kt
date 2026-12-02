@@ -11,6 +11,13 @@ import java.security.SecureRandom
  * service, because an identifier must never require a network round trip.
  */
 public object UuidGenerator {
+  private const val TIMESTAMP_SHIFT_BITS: Int = 16
+  private const val VERSION_7: Long = 7L
+  private const val VERSION_SHIFT_BITS: Int = 12
+  private const val RANDOM_12_BIT_BOUND: Int = 4096
+  private const val VARIANT_SHIFT_BITS: Int = 2
+  private const val MILLIS_48_BIT_MASK: Long = 0x0000FFFFFFFFFFFFL
+
   /**
    * Canonical lowercase UUIDv7 pattern.
    * The version nibble is 7 and the variant nibble is RFC 4122.
@@ -38,14 +45,14 @@ public object UuidGenerator {
     // - timestamp (48 bits) at the top
     // - version 7 (4 bits) at bits 48-51
     // - random (12 bits) at the bottom
-    val timestampPart = millis shl 16
-    val versionPart = 7L shl 12
-    val randomPart = rand.nextInt(4096).toLong()
+    val timestampPart = millis shl TIMESTAMP_SHIFT_BITS
+    val versionPart = VERSION_7 shl VERSION_SHIFT_BITS
+    val randomPart = rand.nextInt(RANDOM_12_BIT_BOUND).toLong()
     val msb = timestampPart or versionPart or randomPart
 
     // Build LSB: variant 10 (2 bits) at top, random (62 bits) at bottom
     val variantPart = Long.MIN_VALUE
-    val lsbRandom = (rand.nextLong() shl 2) ushr 2
+    val lsbRandom = (rand.nextLong() shl VARIANT_SHIFT_BITS) ushr VARIANT_SHIFT_BITS
     val lsb = variantPart or lsbRandom
 
     return UUID(msb, lsb).toString()
@@ -71,7 +78,6 @@ public object UuidGenerator {
     val uuid = UUID.fromString(value)
     // UUIDv7 stores the 48-bit millisecond timestamp in the top 48 bits of MSB
     // Mask to 48 bits after shifting right by 16
-    val millisMask = 281474976710655L // 0x0000FFFFFFFFFFFF
-    return (uuid.mostSignificantBits ushr 16) and millisMask
+    return (uuid.mostSignificantBits ushr TIMESTAMP_SHIFT_BITS) and MILLIS_48_BIT_MASK
   }
 }

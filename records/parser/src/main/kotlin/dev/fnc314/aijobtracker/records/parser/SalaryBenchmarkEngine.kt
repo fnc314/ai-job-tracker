@@ -1,8 +1,10 @@
 package dev.fnc314.aijobtracker.records.parser
 
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
 import java.text.Normalizer
 
 /**
@@ -109,7 +111,11 @@ public object SalaryBenchmarkEngine {
         return try {
             val content = file.readText()
             Result.success(json.decodeFromString<SalaryDataset>(content))
-        } catch (e: Exception) {
+        } catch (e: IOException) {
+            Result.failure(e)
+        } catch (e: SerializationException) {
+            Result.failure(e)
+        } catch (e: IllegalArgumentException) {
             Result.failure(e)
         }
     }

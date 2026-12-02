@@ -12,5 +12,6 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
     }
 
     public actual fun close() {
+        // No-op stub on JS target.
     }
 }

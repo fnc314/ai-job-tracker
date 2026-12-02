@@ -27,14 +27,14 @@ import org.koin.compose.koinInject
  * Exposes a fullscreen, scroll-optimized vertical timeline view backed by Pushpal Roy's JetLime library.
  *
  * @param applicationId Unique identifier of the job application.
- * @param viewModel [JobApplicationDetailViewModel] supplying the application data.
  * @param modifier Composable layout modifier.
+ * @param viewModel [JobApplicationDetailViewModel] supplying the application data.
  */
 @Composable
 public fun JobApplicationEventsScreen(
     applicationId: String,
-    viewModel: JobApplicationDetailViewModel = koinInject(),
     modifier: Modifier = Modifier,
+    viewModel: JobApplicationDetailViewModel = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
 

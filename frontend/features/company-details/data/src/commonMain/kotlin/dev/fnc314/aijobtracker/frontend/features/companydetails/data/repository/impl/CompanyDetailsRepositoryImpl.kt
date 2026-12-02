@@ -46,55 +46,84 @@ internal class CompanyDetailsRepositoryImpl(
     }
 
     private fun mapRecordToCompany(record: RemoteRecord): Company {
-        val aliases = (record.fields["aliases"] as? List<*>)
-            ?.mapNotNull { it?.toString()?.trim() }
-            ?.filter { it.isNotEmpty() }
-            ?: emptyList()
-
-        val logoMap = record.fields["logo"] as? Map<*, *>
-        val logoUrl = (logoMap?.get("url") as? String) ?: record.getString("logoUrl")
-        val logoFormatStr = ((logoMap?.get("format") as? String)
-            ?: record.getString("logoFormat")
-            ?: record.getString("logo_format")).orEmpty().uppercase()
-        val logoShapeStr = ((logoMap?.get("shape") as? String)
-            ?: record.getString("logoShape")
-            ?: record.getString("logo_shape")).orEmpty().uppercase()
-
-        val logoFormat = runCatching { LogoFormat.valueOf(logoFormatStr) }.getOrDefault(LogoFormat.UNKNOWN)
-        val logoShape = runCatching { LogoShape.valueOf(logoShapeStr) }.getOrDefault(LogoShape.UNKNOWN)
-        val logoWidth = ((logoMap?.get("width") as? Number)?.toInt()
-            ?: (record.getLong("logoWidth") ?: record.getLong("logo_width"))?.toInt()) ?: 0
-        val logoHeight = ((logoMap?.get("height") as? Number)?.toInt()
-            ?: (record.getLong("logoHeight") ?: record.getLong("logo_height"))?.toInt()) ?: 0
-        val logoFetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"])
-
-        val metricsMap = record.fields["metrics"] as? Map<*, *>
-        val metrics = CompanyMetrics.fromMap(metricsMap)
+        val logo = parseLogoMetadata(record)
+        val metrics = CompanyMetrics.fromMap(record.fields["metrics"] as? Map<*, *>)
 
         return Factory.createCompany(
             id = record.id,
             name = record.nonBlankString("name")
                 ?: record.nonBlankString("company")
                 ?: record.id,
-            aliases = aliases,
+            aliases = parseAliases(record),
             website = record.getString("website"),
             industry = record.getString("sector") ?: record.getString("industry"),
-            createdAt = InstantParser.parse(
-                record.fields["createdAt"] ?: record.fields["created_at"],
-            ),
-            updatedAt = InstantParser.parse(
-                record.fields["updatedAt"] ?: record.fields["updated_at"],
-            ),
-            logoUrl = logoUrl,
-            logoFormat = logoFormat,
-            logoWidth = logoWidth,
-            logoHeight = logoHeight,
-            logoShape = logoShape,
-            logoFetchedAt = logoFetchedAt,
+            createdAt = parseRecordInstant(record, "createdAt", "created_at"),
+            updatedAt = parseRecordInstant(record, "updatedAt", "updated_at"),
+            logoUrl = logo.url,
+            logoFormat = logo.format,
+            logoWidth = logo.width,
+            logoHeight = logo.height,
+            logoShape = logo.shape,
+            logoFetchedAt = logo.fetchedAt ?: Instant.DISTANT_PAST,
             metrics = metrics,
             linkedinUrl = record.getString("linkedinUrl"),
         )
     }
+
+    private fun parseAliases(record: RemoteRecord): List<String> {
+        val rawAliases = record.fields["aliases"] as? List<*> ?: return emptyList()
+        return rawAliases
+            .mapNotNull { it?.toString()?.trim() }
+            .filter { it.isNotEmpty() }
+    }
+
+    private fun parseLogoMetadata(record: RemoteRecord): LogoMetadata {
+        val logoMap = record.fields["logo"] as? Map<*, *>
+        val formatName = firstString(record, logoMap, "format", "logoFormat", "logo_format").orEmpty().uppercase()
+        val shapeName = firstString(record, logoMap, "shape", "logoShape", "logo_shape").orEmpty().uppercase()
+        return LogoMetadata(
+            url = firstString(record, logoMap, "url", "logoUrl"),
+            format = runCatching { LogoFormat.valueOf(formatName) }.getOrDefault(LogoFormat.UNKNOWN),
+            width = firstInt(record, logoMap, "width", "logoWidth", "logo_width"),
+            height = firstInt(record, logoMap, "height", "logoHeight", "logo_height"),
+            shape = runCatching { LogoShape.valueOf(shapeName) }.getOrDefault(LogoShape.UNKNOWN),
+            fetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"]),
+        )
+    }
+
+    private fun firstString(
+        record: RemoteRecord,
+        nestedMap: Map<*, *>?,
+        nestedKey: String,
+        vararg recordKeys: String,
+    ): String? {
+        val fromMap = nestedMap?.get(nestedKey) as? String
+        if (fromMap != null) return fromMap
+        return recordKeys.firstNotNullOfOrNull { record.getString(it) }
+    }
+
+    private fun firstInt(
+        record: RemoteRecord,
+        nestedMap: Map<*, *>?,
+        nestedKey: String,
+        vararg recordKeys: String,
+    ): Int {
+        val fromMap = (nestedMap?.get(nestedKey) as? Number)?.toInt()
+        if (fromMap != null) return fromMap
+        return recordKeys.firstNotNullOfOrNull { record.getLong(it)?.toInt() } ?: 0
+    }
+
+    private fun parseRecordInstant(record: RemoteRecord, primaryKey: String, fallbackKey: String): Instant =
+        InstantParser.parse(record.fields[primaryKey] ?: record.fields[fallbackKey])
+
+    private data class LogoMetadata(
+        val url: String?,
+        val format: LogoFormat,
+        val width: Int,
+        val height: Int,
+        val shape: LogoShape,
+        val fetchedAt: Instant?,
+    )
 
     private fun mapRecordToJobApplication(record: RemoteRecord): JobApplication {
         val timeline = parseTimeline(record.fields["timeline"] as? Map<*, *>)
