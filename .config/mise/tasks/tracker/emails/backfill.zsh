@@ -13,7 +13,7 @@ fi
 if [ "${1:-}" = "--local" ] || [ -n "${TRACKER_LOCAL_BACKEND:-}" ]; then
   shift || true
   if [ ! -f "${BACKEND_BIN}" ]; then
-    "${MISE_PROJECT_ROOT}/gradlew" -p "${MISE_PROJECT_ROOT}/backend" installDist
+    "${MISE_PROJECT_ROOT}/gradlew" :backend:installDist
   fi
   exec "${BACKEND_BIN}" --emails-backfill "$@"
 fi
@@ -40,7 +40,7 @@ if [ -n "${SERVICE_URL}" ]; then
 else
   echo "Cloud Run service not detected. Falling back to local backend runner..."
   if [ ! -f "${BACKEND_BIN}" ]; then
-    "${MISE_PROJECT_ROOT}/gradlew" -p "${MISE_PROJECT_ROOT}/backend" installDist
+    "${MISE_PROJECT_ROOT}/gradlew" :backend:installDist
   fi
   exec "${BACKEND_BIN}" --emails-backfill "$@"
 fi

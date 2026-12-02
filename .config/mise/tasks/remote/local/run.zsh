@@ -4,4 +4,4 @@
 
 set -eu
 PORT="${usage_port:-8080}"
-PORT="${PORT}" exec "${MISE_PROJECT_ROOT}/gradlew" -p "${MISE_PROJECT_ROOT}/backend" run
+PORT="${PORT}" exec "${MISE_PROJECT_ROOT}/gradlew" :backend:run

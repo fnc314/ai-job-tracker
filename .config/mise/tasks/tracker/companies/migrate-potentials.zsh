@@ -28,4 +28,4 @@ else
   echo "  - Keep motorola and motorola-solutions in companies"
 fi
 
-./gradlew -p backend :service:run --args="--migrate-potentials ${DRY_RUN_FLAG}"
+"${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--migrate-potentials ${DRY_RUN_FLAG}"

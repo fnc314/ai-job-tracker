@@ -1,6 +1,6 @@
 # Implementation Plan: Detekt 2.0.0-alpha.7 Upgrade & Unified Java 21 Migration
 
-**Status:** Draft / Proposed  
+**Status:** In Progress  
 **Date:** 2026-12-01  
 **Target:** repository-wide  
 **Harness:** Antigravity  
@@ -357,8 +357,8 @@ Audit of [gradle/init.d/root.init.gradle.kts](file:///Users/fnc314/Code/ai/ai-jo
 
 - [x] Plan persisted at `.agents/plans/2026-12-01/192000_detekt-2-and-unified-java-21-migration.md` (kebab-case title)
 - [x] Registry `README.md` row added / status synchronized
-- [ ] **Pre-Execution Commit 0:** Commit and push existing `.github/workflows/*.yml` changes + plan docs to `main`
-- [ ] **Phase 1 Commit 1:** Commit version unification (`libs.versions.toml`, `mise.toml`, `gradle-daemon-jvm.properties`, `.config/mise/tasks/` `-p` removal)
+- [x] **Pre-Execution Commit 0:** Commit and push existing `.github/workflows/*.yml` changes + plan docs to `main`
+- [x] **Phase 1 Commit 1:** Commit version unification (`libs.versions.toml`, `mise.toml`, `gradle-daemon-jvm.properties`, `.config/mise/tasks/` `-p` removal)
 - [ ] **Phase 2 Commit 2:** Commit Detekt `2.0.0-alpha.7` `config/detekt/` alignment & cleanup
 - [ ] **Phase 3 Commit 3:** Commit repo-wide convention & settings plugins (`CatalogTypes.kt`, `KotlinJvmConventionPlugin`, `DetektConventionPlugin`, `BackendServiceConventionPlugin`, `version-catalogs-builder:3.1.2` + `SubsystemSettingsPlugin`/`init.d` cleanup, and included-build adoption)
 - [ ] **Phase 4 Commit 4:** Commit repo-wide violation fixes, `@RequiresApi` gating, KDoc/Dokka fixes, mark plan `Completed`, and push `git push origin main`

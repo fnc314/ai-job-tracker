@@ -26,9 +26,9 @@
   compose-material-icons = "1.7.3"
   compose-material3-adaptive = "1.3.0"
   compose-multiplatform = "1.12.2"
-  compose-rules = "0.6.8"
+  compose-rules = "0.6.10"
   desugar = "2.1.5"
-  detekt = "1.23.8"
+  detekt = "2.0.0-alpha.7"
   dokka = "2.3.0"
   firebase-admin = "9.5.0"
   firebase-auth = "25.0.0"
@@ -39,7 +39,7 @@
   google-play-services = "4.6.0"
   jetlime = "4.3.0"
   junit = "4.13.2"
-  jvm-toolchain = "17"
+  jvm-toolchain = "21"
   kermit = "2.2.0"
   kmp-inspector = "1.0.2"
   koin = "4.2.2"
@@ -66,6 +66,7 @@
   pdfjs-dist = "4.10.38"
   protobuf = "4.36.2"
   protobuf-gradle-plugin = "0.10.1"
+  version-catalogs-builder = "3.1.2"
 
 [libraries]
   android-gradle-plugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
@@ -110,8 +111,8 @@
   compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
   compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
   desugaring = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
-  detekt-formatting = { module = "io.gitlab.arturbosch.detekt:detekt-formatting", version.ref = "detekt" }
-  detekt-gradle-plugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+  detekt-rules-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
+  detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
   dokka-gradle-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
   firebase-admin = { module = "com.google.firebase:firebase-admin", version.ref = "firebase-admin" }
   firebase-auth = { module = "com.google.firebase:firebase-auth", version.ref = "firebase-auth" }
@@ -167,6 +168,7 @@
   pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
   protobuf-bom = { module = "com.google.protobuf:protobuf-bom", version.ref = "protobuf" }
   protobuf-kotlin = { module = "com.google.protobuf:protobuf-kotlin", version.ref = "protobuf" }
+  version-catalogs-builder-gradle-plugin = { module = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin:dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin.gradle.plugin", version.ref = "version-catalogs-builder" }
   wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }
 
 [bundles]
@@ -282,7 +284,7 @@
   androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
   composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
   composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
-  detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
+  detekt = { id = "dev.detekt", version.ref = "detekt" }
   dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
   google-play-services = { id = "com.google.gms.google-services", version.ref = "google-play-services" }
   koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-compiler" }
@@ -298,9 +300,11 @@
   # Local Functional Cause Plugins
   local-android-application = { id = "dev.fnc314.aijobtracker.android-application" }
   local-android-kmp-library = { id = "dev.fnc314.aijobtracker.android-kmp-library" }
+  local-backend-service = { id = "dev.fnc314.aijobtracker.backend-service" }
   local-compose = { id = "dev.fnc314.aijobtracker.compose" }
   local-kotlin-jvm = { id = "dev.fnc314.aijobtracker.kotlin-jvm" }
   local-kotlin-multiplatform = { id = "dev.fnc314.aijobtracker.kotlin-multiplatform" }
+  version-catalogs-builder = { id = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", version.ref = "version-catalogs-builder" }
 
   # Local Configuration Concern Plugins
   local-dependencies-compose = { id = "dev.fnc314.aijobtracker.dependencies.compose" }
