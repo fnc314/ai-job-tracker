@@ -9,6 +9,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.network.RemoteNetworkConfig
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.repository.ScoringWeightsRepository
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.put
@@ -19,7 +20,10 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.io.IOException
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -60,23 +64,15 @@ internal class ScoringWeightsRepositoryImpl(
   private val _errorMessage = MutableStateFlow<String?>(null)
   override val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-  override suspend fun refresh(): Result<ScoringWeights> {
-    _isLoading.value = true
-    _errorMessage.value = null
-    return try {
+  override suspend fun refresh(): Result<ScoringWeights> =
+    runWithErrorState(flag = _isLoading, defaultErrorMessage = "Failed to load scoring weights") {
       val loaded =
         fetchFromRemoteDocument()
           ?: fetchFromBackendHttp()
           ?: ScoringWeights.DEFAULT
       _scoringWeights.value = loaded
-      Result.success(loaded)
-    } catch (t: Throwable) {
-      _errorMessage.value = t.message ?: "Failed to load scoring weights"
-      Result.failure(t)
-    } finally {
-      _isLoading.value = false
+      loaded
     }
-  }
 
   override suspend fun updateWeights(weights: ScoringWeights): Result<ScoringWeights> {
     val validationErrors = weights.validate()
@@ -86,9 +82,7 @@ internal class ScoringWeightsRepositoryImpl(
       return Result.failure(IllegalArgumentException(message))
     }
 
-    _isSaving.value = true
-    _errorMessage.value = null
-    return try {
+    return runWithErrorState(flag = _isSaving, defaultErrorMessage = "Failed to save scoring weights") {
       val persisted =
         saveViaRemoteDocument(weights) ||
           saveViaBackendHttp(weights) ||
@@ -99,13 +93,42 @@ internal class ScoringWeightsRepositoryImpl(
       }
 
       _scoringWeights.value = weights
-      Result.success(weights)
-    } catch (t: Throwable) {
-      _errorMessage.value = t.message ?: "Failed to save scoring weights"
-      Result.failure(t)
-    } finally {
-      _isSaving.value = false
+      weights
     }
+  }
+
+  private suspend fun runWithErrorState(
+    flag: MutableStateFlow<Boolean>,
+    defaultErrorMessage: String,
+    block: suspend () -> ScoringWeights,
+  ): Result<ScoringWeights> {
+    flag.value = true
+    _errorMessage.value = null
+    return try {
+      Result.success(block())
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: IOException) {
+      recordFailure(e, defaultErrorMessage)
+    } catch (e: ResponseException) {
+      recordFailure(e, defaultErrorMessage)
+    } catch (e: SerializationException) {
+      recordFailure(e, defaultErrorMessage)
+    } catch (e: IllegalStateException) {
+      recordFailure(e, defaultErrorMessage)
+    } catch (e: IllegalArgumentException) {
+      recordFailure(e, defaultErrorMessage)
+    } finally {
+      flag.value = false
+    }
+  }
+
+  private fun recordFailure(
+    error: Throwable,
+    fallbackMessage: String,
+  ): Result<ScoringWeights> {
+    _errorMessage.value = error.message ?: fallbackMessage
+    return Result.failure(error)
   }
 
   override suspend fun resetToDefaults(): Result<ScoringWeights> = updateWeights(ScoringWeights.DEFAULT)

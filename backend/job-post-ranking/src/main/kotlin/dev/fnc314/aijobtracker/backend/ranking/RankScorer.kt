@@ -20,6 +20,24 @@ import kotlinx.serialization.json.Json
  */
 public object RankScorer {
 
+    private const val KEYWORD_SATURATION_RATIO: Double = 0.3
+    private const val HEADER_SCAN_LINE_LIMIT: Int = 10
+    private const val ROLE_BONUS_PRINCIPAL_ANDROID: Int = 15
+    private const val ROLE_BONUS_SENIOR_ANDROID: Int = 10
+    private const val ROLE_BONUS_MOBILE: Int = 5
+    private const val SECTOR_FINSERV_BONUS: Int = 5
+    private const val CALIBRATION_CAPITAL_ONE_OVERRIDE: Int = 95
+    private const val CALIBRATION_LOW_CONVERSION_CAP: Int = 75
+    private const val PENALTY_HYBRID_ONLY: Int = 30
+    private const val PENALTY_CONSULTING: Int = 25
+    private const val PENALTY_PEOPLE_MANAGEMENT: Int = 20
+    private const val WEAK_TECH_PENALTY_PER_MATCH: Int = 10
+    private const val VERDICT_STRONG_FIT: Int = 85
+    private const val VERDICT_GOOD_FIT: Int = 70
+    private const val VERDICT_MODERATE_FIT: Int = 55
+    private const val VERDICT_WEAK_FIT: Int = 40
+    private const val DIMENSION_STRENGTH_THRESHOLD: Int = 60
+
     // === Keyword Lists ===
 
     /**
@@ -135,7 +153,7 @@ public object RankScorer {
         }
         val textLower = text.lowercase()
         val matches = keywords.count { kw -> kw.lowercase() in textLower }
-        val score = (matches / maxOf(keywords.size * 0.3, 1.0)).coerceAtMost(1.0)
+        val score = (matches / maxOf(keywords.size * KEYWORD_SATURATION_RATIO, 1.0)).coerceAtMost(1.0)
         return (score * 100).toInt()
     }
 
@@ -166,43 +184,42 @@ public object RankScorer {
         var company = ""
         var role = ""
         var location = ""
-        val lines = text.trim().split("\n").take(10)
+        val lines = text.trim().split("\n")
+            .take(HEADER_SCAN_LINE_LIMIT)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
 
-        for (line in lines) {
-            val stripped = line.trim()
-            if (stripped.isEmpty()) continue
-
-            if (stripped.startsWith("Company:", ignoreCase = true) && company.isEmpty()) {
-                company = stripped.substringAfter(":").trim()
-                continue
-            }
-            if (stripped.startsWith("Location:", ignoreCase = true) && location.isEmpty()) {
-                location = stripped.substringAfter(":").trim()
-                continue
-            }
-
-            if (role.isEmpty()) {
-                if (" at " in stripped) {
-                    val parts = stripped.split(" at ", limit = 2)
-                    role = parts[0].trim()
-                    if (company.isEmpty()) company = parts[1].trim()
-                } else if (" - " in stripped) {
-                    val parts = stripped.split(" - ", limit = 2)
-                    if (company.isEmpty()) company = parts[0].trim()
-                    role = parts[1].trim()
-                }
-            }
+        for (stripped in lines) {
+            val parsed = parseJobInfoLine(stripped)
+            company = company.ifEmpty { parsed.company }
+            role = role.ifEmpty { parsed.role }
+            location = location.ifEmpty { parsed.location }
             if (company.isNotEmpty() && role.isNotEmpty() && location.isNotEmpty()) break
         }
         if (role.isEmpty() && company.isNotEmpty()) {
             role = lines.firstOrNull {
-                val t = it.trim()
-                t.isNotEmpty() &&
-                    !t.startsWith("Company:", ignoreCase = true) &&
-                    !t.startsWith("Location:", ignoreCase = true)
-            }?.trim().orEmpty()
+                !it.startsWith("Company:", ignoreCase = true) && !it.startsWith("Location:", ignoreCase = true)
+            }.orEmpty()
         }
         return JobInfo(company, role, location)
+    }
+
+    private fun parseJobInfoLine(line: String): JobInfo = when {
+        line.startsWith("Company:", ignoreCase = true) -> JobInfo(company = line.substringAfter(":").trim())
+        line.startsWith("Location:", ignoreCase = true) -> JobInfo(location = line.substringAfter(":").trim())
+        else -> parseRoleCompanyLine(line)?.let { (role, company) -> JobInfo(company = company, role = role) } ?: JobInfo()
+    }
+
+    private fun parseRoleCompanyLine(stripped: String): Pair<String, String>? = when {
+        " at " in stripped -> {
+            val parts = stripped.split(" at ", limit = 2)
+            parts[0].trim() to parts[1].trim()
+        }
+        " - " in stripped -> {
+            val parts = stripped.split(" - ", limit = 2)
+            parts[1].trim() to parts[0].trim()
+        }
+        else -> null
     }
 
     // === Role-Level Detection (from FitEvaluator) ===
@@ -220,9 +237,9 @@ public object RankScorer {
         val isMobile = "mobile" in roleLower || isAndroid
 
         return when {
-            isPrincipalStaff && isAndroid -> 15
-            isSenior && isAndroid -> 10
-            isMobile -> 5
+            isPrincipalStaff && isAndroid -> ROLE_BONUS_PRINCIPAL_ANDROID
+            isSenior && isAndroid -> ROLE_BONUS_SENIOR_ANDROID
+            isMobile -> ROLE_BONUS_MOBILE
             else -> 0
         }
     }
@@ -237,7 +254,7 @@ public object RankScorer {
         val companyLower = company.lowercase()
         val descLower = description.lowercase()
         return if (FINSERV_KEYWORDS.any { it in companyLower || it in descLower }) {
-            5
+            SECTOR_FINSERV_BONUS
         } else {
             0
         }
@@ -272,7 +289,7 @@ public object RankScorer {
 
         // Capital One Mobile Engineer 4 override
         if ("capital one" in companyLower && "mobile engineer 4" in roleLower) {
-            return 95
+            return CALIBRATION_CAPITAL_ONE_OVERRIDE
         }
 
         // Check calibration rules by company slug
@@ -292,12 +309,12 @@ public object RankScorer {
 
         // Reddit and known low-conversion companies cap
         if ("reddit" in companyLower) {
-            return minOf(score, 75)
+            return minOf(score, CALIBRATION_LOW_CONVERSION_CAP)
         }
         if (listOf("playlist", "instacart", "sentilink", "ulta beauty", "thomson reuters", "eight sleep")
             .any { it in companyLower }
         ) {
-            return minOf(score, 75)
+            return minOf(score, CALIBRATION_LOW_CONVERSION_CAP)
         }
 
         return score
@@ -318,17 +335,17 @@ public object RankScorer {
         val isAndroid = "android" in roleLower || "android" in descLower
         val isHybridOnly = ("react native" in roleLower || "flutter" in roleLower) && !isAndroid
         if (isHybridOnly) {
-            penalty -= 30
+            penalty -= PENALTY_HYBRID_ONLY
         }
 
         // Consulting
         if ("consulting" in roleLower || "consultant" in roleLower) {
-            penalty -= 25
+            penalty -= PENALTY_CONSULTING
         }
 
         // Pure people management
         if ("engineering manager" in roleLower && "ic" !in roleLower && "technical" !in roleLower) {
-            penalty -= 20
+            penalty -= PENALTY_PEOPLE_MANAGEMENT
         }
 
         return penalty
@@ -346,86 +363,104 @@ public object RankScorer {
     public fun evaluate(text: String, weights: ScoringWeights = ScoringWeights.DEFAULT): RankResult {
         weights.validate()
 
-        // 1. Keyword dimension scoring
         val technicalScore = scoreDimension(text, STRONG_TECH_KEYWORDS)
         val experienceScore = scoreDimension(text, EXPERIENCE_KEYWORDS)
         val behavioralScore = scoreDimension(text, BEHAVIORAL_KEYWORDS)
         val careerScore = scoreDimension(text, CAREER_KEYWORDS)
 
-        // Weak-match keywords reduce the technical score
         val weakMatches = WEAK_TECH_KEYWORDS.filter { kw -> kw.lowercase() in text.lowercase() }
-        val adjustedTechnical = maxOf(0, technicalScore - weakMatches.size * 10)
+        val adjustedTechnical = maxOf(0, technicalScore - weakMatches.size * WEAK_TECH_PENALTY_PER_MATCH)
 
-        // 2. Weighted overall score using dynamic bucketed weights
         var overall = (
-            adjustedTechnical * weights.dimensions.technical
-            + experienceScore * weights.dimensions.experience
-            + behavioralScore * weights.dimensions.behavioral
-            + careerScore * weights.dimensions.career
-        ).toInt()
+            adjustedTechnical * weights.dimensions.technical +
+                experienceScore * weights.dimensions.experience +
+                behavioralScore * weights.dimensions.behavioral +
+                careerScore * weights.dimensions.career
+            ).toInt()
 
-        // 3. Role-level detection bonus
         val jobInfo = extractJobInfo(text)
-        val roleBonus = detectRoleLevelBonus(jobInfo.role, text)
-        overall += (roleBonus * weights.multipliers.roleLevel).toInt()
+        overall += (detectRoleLevelBonus(jobInfo.role, text) * weights.multipliers.roleLevel).toInt()
+        overall += (detectSectorBonus(jobInfo.company, text) * weights.multipliers.sector).toInt()
 
-        // 4. Sector alignment bonus
-        val sectorBonus = detectSectorBonus(jobInfo.company, text)
-        overall += (sectorBonus * weights.multipliers.sector).toInt()
-
-        // 5. Location scoring adjustment (multi-factor, capped at -location.maxPenalty, overridable)
         val locationEval = LocationScorer.evaluate(
             locationHeader = jobInfo.location.takeIf { it.isNotBlank() },
             fullText = text,
             weights = weights,
         )
-        val locationAdjustment = locationEval.points
-        val locationVerdict = locationEval.status
-        overall += locationAdjustment
-
-        // 6. Calibration caps and overrides
+        overall += locationEval.points
         overall = applyCalibration(overall, jobInfo.company, jobInfo.role)
 
-        // 7. Deal-breaker penalties
         val dealBreakers = checkDealBreakers(text)
-        val dealBreakerPenalty = calculateDealBreakerPenalties(jobInfo.role, text)
-        overall += dealBreakerPenalty
+        overall = (overall + calculateDealBreakerPenalties(jobInfo.role, text)).coerceIn(0, 100)
 
-        // Clamp to 0-100
-        overall = overall.coerceIn(0, 100)
+        val (strengths, gaps) = collectStrengthsAndGaps(
+            adjustedTechnical = adjustedTechnical,
+            experienceScore = experienceScore,
+            behavioralScore = behavioralScore,
+            careerScore = careerScore,
+            weakMatches = weakMatches,
+            locationEval = locationEval,
+            jobInfo = jobInfo,
+            dealBreakers = dealBreakers,
+        )
 
-        // Verdict band
-        val verdict = when {
-            overall >= 85 -> "Strong Fit"
-            overall >= 70 -> "Good Fit"
-            overall >= 55 -> "Moderate Fit"
-            overall >= 40 -> "Weak Fit"
-            else -> "Poor Fit"
-        }
+        return RankResult(
+            overall = overall,
+            verdict = resolveVerdict(overall),
+            technical = adjustedTechnical,
+            experience = experienceScore,
+            behavioral = behavioralScore,
+            career = careerScore,
+            dealBreakers = dealBreakers,
+            strengths = strengths,
+            gaps = gaps,
+            company = jobInfo.company,
+            role = jobInfo.role,
+            locationVerdict = locationEval.status,
+            location = locationEval,
+        )
+    }
 
-        // Strengths and gaps
+    private fun resolveVerdict(overall: Int): String = when {
+        overall >= VERDICT_STRONG_FIT -> "Strong Fit"
+        overall >= VERDICT_GOOD_FIT -> "Good Fit"
+        overall >= VERDICT_MODERATE_FIT -> "Moderate Fit"
+        overall >= VERDICT_WEAK_FIT -> "Weak Fit"
+        else -> "Poor Fit"
+    }
+
+    private fun collectStrengthsAndGaps(
+        adjustedTechnical: Int,
+        experienceScore: Int,
+        behavioralScore: Int,
+        careerScore: Int,
+        weakMatches: List<String>,
+        locationEval: LocationEvaluationResult,
+        jobInfo: JobInfo,
+        dealBreakers: List<String>,
+    ): Pair<List<String>, List<String>> {
         val strengths = mutableListOf<String>()
         val gaps = mutableListOf<String>()
 
-        if (adjustedTechnical >= 60) {
+        if (adjustedTechnical >= DIMENSION_STRENGTH_THRESHOLD) {
             strengths.add("Strong technical alignment with Android/Kotlin expertise")
         } else {
             gaps.add("Limited technical keyword match — may not be Android-focused")
         }
 
-        if (experienceScore >= 60) {
+        if (experienceScore >= DIMENSION_STRENGTH_THRESHOLD) {
             strengths.add("Experience requirements align with enterprise/mobile background")
         } else {
             gaps.add("Experience requirements may not match enterprise/mobile focus")
         }
 
-        if (behavioralScore >= 60) {
+        if (behavioralScore >= DIMENSION_STRENGTH_THRESHOLD) {
             strengths.add("Cultural fit — aligns with process-driven, autonomous work style")
         } else {
             gaps.add("Behavioral fit unclear — may not emphasize autonomy or process improvement")
         }
 
-        if (careerScore >= 60) {
+        if (careerScore >= DIMENSION_STRENGTH_THRESHOLD) {
             strengths.add("Career alignment — matches target role level and sector")
         } else {
             gaps.add("Career alignment weak — role level or sector may not match targets")
@@ -435,10 +470,9 @@ public object RankScorer {
             gaps.add("Weak-match technologies detected: ${weakMatches.joinToString(", ")}")
         }
 
-        if (locationAdjustment < 0) {
-            gaps.add(
-                "${locationEval.reason} (overridable via --ignore-location): ${jobInfo.location.ifBlank { locationEval.matchedDestination ?: locationEval.matchedState ?: "unspecified" }}"
-            )
+        if (locationEval.points < 0) {
+            val locTarget = jobInfo.location.ifBlank { locationEval.matchedDestination ?: locationEval.matchedState ?: "unspecified" }
+            gaps.add("${locationEval.reason} (overridable via --ignore-location): $locTarget")
         }
 
         for (db in dealBreakers) {
@@ -449,21 +483,7 @@ public object RankScorer {
             }
         }
 
-        return RankResult(
-            overall = overall,
-            verdict = verdict,
-            technical = adjustedTechnical,
-            experience = experienceScore,
-            behavioral = behavioralScore,
-            career = careerScore,
-            deal_breakers = dealBreakers,
-            strengths = strengths,
-            gaps = gaps,
-            company = jobInfo.company,
-            role = jobInfo.role,
-            locationVerdict = locationVerdict,
-            location = locationEval,
-        )
+        return strengths to gaps
     }
 
     // === Output Formatting ===

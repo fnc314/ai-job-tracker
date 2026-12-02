@@ -9,6 +9,9 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
+private const val MIN_WEIGHT_SUM: Double = 0.99
+private const val MAX_WEIGHT_SUM: Double = 1.01
+
 /**
  * Bucketed keyword matching dimension weights (must sum to `1.0`).
  *
@@ -29,9 +32,9 @@ public data class DimensionWeights(
    *
    * @throws IllegalArgumentException if weights are negative or do not sum to `1.0`.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     val sum = technical + experience + behavioral + career
-    if (sum < 0.99 || sum > 1.01) {
+    if (sum < MIN_WEIGHT_SUM || sum > MAX_WEIGHT_SUM) {
       throw IllegalArgumentException(
         "Dimension weights must sum to 1.0, got $sum " +
           "(technical=$technical, experience=$experience, behavioral=$behavioral, career=$career)",
@@ -61,7 +64,7 @@ public data class BonusMultipliers(
    *
    * @throws IllegalArgumentException if any multiplier is negative.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     if (roleLevel < 0 || sector < 0 || location < 0) {
       throw IllegalArgumentException("Multipliers must be non-negative")
     }
@@ -181,7 +184,7 @@ public data class ScoringWeights(
    *
    * @throws IllegalArgumentException if any weight, multiplier, or location rule is invalid.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     dimensions.validate()
     multipliers.validate()
     location.validate()

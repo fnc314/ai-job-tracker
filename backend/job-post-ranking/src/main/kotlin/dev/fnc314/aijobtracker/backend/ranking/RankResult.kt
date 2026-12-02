@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.ranking
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -14,7 +15,7 @@ import kotlinx.serialization.Serializable
  * @property experience The experience dimension match score (0-100).
  * @property behavioral The behavioral and leadership dimension match score (0-100).
  * @property career The career goals and domain alignment match score (0-100).
- * @property deal_breakers List of identified disqualifiers or target mismatches.
+ * @property dealBreakers List of identified disqualifiers or target mismatches.
  * @property strengths List of identified candidate strengths relevant to the posting.
  * @property gaps List of identified candidate skill or experience gaps.
  * @property company The normalized company name.
@@ -37,7 +38,8 @@ public data class RankResult(
   /** The career goals and domain alignment match score (0-100). */
   public val career: Int,
   /** List of identified disqualifiers or target mismatches. */
-  public val deal_breakers: List<String>,
+  @SerialName("deal_breakers")
+  public val dealBreakers: List<String>,
   /** List of identified candidate strengths relevant to the posting. */
   public val strengths: List<String>,
   /** List of identified candidate skill or experience gaps. */

@@ -249,7 +249,7 @@ class RankScorerTest {
         """.trimIndent()
 
         val result = RankScorer.evaluate(text)
-        assertTrue(result.deal_breakers.isNotEmpty(), "Should detect deal-breakers")
+        assertTrue(result.dealBreakers.isNotEmpty(), "Should detect deal-breakers")
         assertTrue(result.overall < 70, "Deal-breaker role should score below 70")
     }
 

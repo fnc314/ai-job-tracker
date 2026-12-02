@@ -1,7 +1,5 @@
 package dev.fnc314.aijobtracker.frontend.features.settings.ui
 
-import dev.fnc314.aijobtracker.frontend.core.auth.model.AuthState
-import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
 import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
@@ -15,7 +13,6 @@ import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.Registe
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.ResetScoringWeightsUseCase
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.UpdateScoringWeightsUseCase
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.UpdateSettingsUseCase
-import dev.fnc314.aijobtracker.frontend.features.signin.domain.usecase.SignOutUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +44,33 @@ internal class SettingsViewModelTest {
     }
   }
 
+  private fun createViewModel(
+    repo: FakeSettingsRepository = FakeSettingsRepository(),
+    persistedFlow: MutableStateFlow<ScoringWeights> = MutableStateFlow(ScoringWeights.DEFAULT),
+  ): SettingsViewModel =
+    SettingsViewModel(
+      observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
+      updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
+      signOutUseCase = { Result.success(Unit) },
+      deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
+      registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
+      observeScoringWeightsUseCase = ObserveScoringWeightsUseCase { persistedFlow },
+      updateScoringWeightsUseCase =
+        UpdateScoringWeightsUseCase { weights ->
+          persistedFlow.value = weights
+          Result.success(weights)
+        },
+      resetScoringWeightsUseCase =
+        ResetScoringWeightsUseCase {
+          persistedFlow.value = ScoringWeights.DEFAULT
+          Result.success(ScoringWeights.DEFAULT)
+        },
+      refreshScoringWeightsUseCase =
+        RefreshScoringWeightsUseCase {
+          Result.success(persistedFlow.value)
+        },
+    )
+
   @BeforeTest
   fun setUp() {
     Dispatchers.setMain(testDispatcher)
@@ -61,14 +85,7 @@ internal class SettingsViewModelTest {
   fun testInitialUiState_EmitsContentMatchingRepository() =
     runTest(testDispatcher) {
       val repo = FakeSettingsRepository(AppSettings(uiMode = UiMode.SYSTEM, seedColorHex = "#2F5597"))
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel(repo = repo)
 
       val state = viewModel.uiState.first { it is SettingsUiState.Content }
       assertIs<SettingsUiState.Content>(state)
@@ -80,15 +97,7 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_ChangeUiModeUpdatesRepositoryAndState() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel()
 
       viewModel.onIntent(SettingsUiIntent.ChangeUiMode(UiMode.DARK))
       testDispatcher.scheduler.advanceUntilIdle()
@@ -102,15 +111,7 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_ChangeSeedColorUpdatesRepositoryAndState() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel()
 
       viewModel.onIntent(SettingsUiIntent.ChangeSeedColor(hex = "#FF5722"))
       testDispatcher.scheduler.advanceUntilIdle()
@@ -123,15 +124,7 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_ClickBackEmitsNavigateBack() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel()
 
       viewModel.onIntent(SettingsUiIntent.ClickBack)
       testDispatcher.scheduler.advanceUntilIdle()
@@ -143,15 +136,7 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_RegisterNotificationsUpdatesState() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel()
 
       viewModel.onIntent(SettingsUiIntent.RegisterNotifications)
       testDispatcher.scheduler.advanceUntilIdle()
@@ -172,15 +157,7 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_DeregisterNotificationsUpdatesState() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-        )
+      val viewModel = createViewModel()
 
       viewModel.onIntent(SettingsUiIntent.DeregisterNotifications)
       testDispatcher.scheduler.advanceUntilIdle()
@@ -201,31 +178,8 @@ internal class SettingsViewModelTest {
   @Test
   fun testIntent_ScoringWeightsAutoBalanceDestinationEditsSaveAndReset() =
     runTest(testDispatcher) {
-      val repo = FakeSettingsRepository()
       val persistedFlow = MutableStateFlow(ScoringWeights.DEFAULT)
-      val viewModel =
-        SettingsViewModel(
-          observeSettingsUseCase = ObserveSettingsUseCase { repo.settings },
-          updateSettingsUseCase = UpdateSettingsUseCase { repo.updateSettings(it) },
-          signOutUseCase = { Result.success(Unit) },
-          deregisterDeviceNotificationsUseCase = DeregisterDeviceNotificationsUseCase { true },
-          registerDeviceNotificationsUseCase = RegisterDeviceNotificationsUseCase { true },
-          observeScoringWeightsUseCase = ObserveScoringWeightsUseCase { persistedFlow },
-          updateScoringWeightsUseCase =
-            UpdateScoringWeightsUseCase { weights ->
-              persistedFlow.value = weights
-              Result.success(weights)
-            },
-          resetScoringWeightsUseCase =
-            ResetScoringWeightsUseCase {
-              persistedFlow.value = ScoringWeights.DEFAULT
-              Result.success(ScoringWeights.DEFAULT)
-            },
-          refreshScoringWeightsUseCase =
-            RefreshScoringWeightsUseCase {
-              Result.success(persistedFlow.value)
-            },
-        )
+      val viewModel = createViewModel(persistedFlow = persistedFlow)
 
       // Update dimensions off-sum, then auto-balance
       viewModel.onIntent(SettingsUiIntent.UpdateDimensionWeights(0.60, 0.20, 0.20, 0.20))

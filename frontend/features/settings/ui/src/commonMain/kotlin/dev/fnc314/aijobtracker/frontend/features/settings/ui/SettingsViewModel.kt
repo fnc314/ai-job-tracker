@@ -2,12 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.settings.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.fnc314.aijobtracker.frontend.core.data.model.BonusMultipliers
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
-import dev.fnc314.aijobtracker.frontend.core.data.model.DimensionWeights
-import dev.fnc314.aijobtracker.frontend.core.data.model.LocationBonuses
-import dev.fnc314.aijobtracker.frontend.core.data.model.LocationPenalties
-import dev.fnc314.aijobtracker.frontend.core.data.model.LocationScoringConfig
 import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
@@ -26,7 +21,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 private data class ScoringDraftStatus(
   val draft: ScoringWeights? = null,
@@ -62,6 +56,7 @@ public class SettingsViewModel(
       Result.success(ScoringWeights.DEFAULT)
     },
 ) : ViewModel() {
+  private val draftDelegate = ScoringWeightsDraftDelegate()
   private val _isNavigatingBack: MutableStateFlow<Boolean> = MutableStateFlow(false)
   private val _isSigningOut: MutableStateFlow<Boolean> = MutableStateFlow(false)
   private val _notificationStatus: MutableStateFlow<DeviceNotificationUiState> =
@@ -151,233 +146,62 @@ public class SettingsViewModel(
    * @param intent The [SettingsUiIntent] to process.
    */
   public fun onIntent(intent: SettingsUiIntent) {
+    val updatedDraft = draftDelegate.applyDraftIntent(currentDraft(), intent)
+    if (updatedDraft != null) {
+      _scoringDraftStatus.value =
+        _scoringDraftStatus.value.copy(
+          draft = updatedDraft,
+          error = null,
+          savedBanner = false,
+        )
+      return
+    }
+
     when (intent) {
-      is SettingsUiIntent.ChangeUiMode -> handleChangeUiMode(intent.uiMode)
+      is SettingsUiIntent.ChangeUiMode -> updateSettings { it.copy(uiMode = intent.uiMode) }
       is SettingsUiIntent.ChangeSeedColor -> handleChangeSeedColor(intent.hex)
-      is SettingsUiIntent.ToggleKmpInspector -> handleKmpInspectorToggle(intent.enabled)
-      is SettingsUiIntent.ToggleInAppTextViewer -> handleInAppTextViewerToggle(intent.enabled)
-      SettingsUiIntent.DeregisterNotifications -> handleDeregisterNotifications()
-      SettingsUiIntent.RegisterNotifications -> handleRegisterNotifications()
-      SettingsUiIntent.NotificationPermissionDenied -> handleNotificationPermissionDenied()
+      is SettingsUiIntent.ToggleKmpInspector -> updateSettings { it.copy(enableKmpInspector = intent.enabled) }
+      is SettingsUiIntent.ToggleInAppTextViewer -> {
+        updateSettings {
+          it.copy(
+            enableInAppTextViewer = intent.enabled,
+            renderMarkdownInternally = intent.enabled,
+          )
+        }
+      }
+      SettingsUiIntent.DeregisterNotifications -> {
+        updateNotificationRegistration(
+          pendingState = DeviceNotificationUiState.Deregistering,
+          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_DEREGISTERED,
+          failureMessage = "Deregistration failed",
+        ) { deregisterDeviceNotificationsUseCase() }
+      }
+      SettingsUiIntent.RegisterNotifications -> {
+        updateNotificationRegistration(
+          pendingState = DeviceNotificationUiState.Registering,
+          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_ACTIVE,
+          failureMessage = "Registration failed",
+        ) { registerDeviceNotificationsUseCase() }
+      }
+      SettingsUiIntent.NotificationPermissionDenied -> {
+        _notificationStatus.value = DeviceNotificationUiState.PermissionDenied
+      }
       SettingsUiIntent.ClickSignOut -> handleSignOut()
-      SettingsUiIntent.ClickBack -> handleClickBack()
-      is SettingsUiIntent.UpdateDimensionWeights -> handleUpdateDimensions(intent)
-      SettingsUiIntent.AutoBalanceDimensionWeights -> handleAutoBalanceDimensions()
-      is SettingsUiIntent.UpdateMultipliers -> handleUpdateMultipliers(intent)
-      is SettingsUiIntent.ToggleLocationOverride -> handleToggleLocationOverride(intent.enabled)
-      is SettingsUiIntent.UpdateMaxLocationPenalty -> handleUpdateMaxLocationPenalty(intent.maxPenalty)
-      is SettingsUiIntent.UpdateLocationBonuses -> handleUpdateLocationBonuses(intent)
-      is SettingsUiIntent.UpdateLocationPenalties -> handleUpdateLocationPenalties(intent)
-      is SettingsUiIntent.AddDestinationToTier -> handleAddDestination(intent.bucket, intent.destination)
-      is SettingsUiIntent.RemoveDestinationFromTier -> handleRemoveDestination(intent.bucket, intent.destination)
-      is SettingsUiIntent.MoveDestinationTier -> handleMoveDestination(intent.from, intent.to, intent.destination)
+      SettingsUiIntent.ClickBack -> _isNavigatingBack.value = true
       SettingsUiIntent.SaveScoringWeights -> handleSaveScoringWeights()
-      SettingsUiIntent.ResetScoringWeights -> handleResetScoringWeights()
-      SettingsUiIntent.DismissWeightsFeedback -> handleDismissWeightsFeedback()
+      SettingsUiIntent.ResetScoringWeights -> {
+        submitScoringWeights("Failed to reset scoring weights") {
+          resetScoringWeightsUseCase()
+        }
+      }
+      SettingsUiIntent.DismissWeightsFeedback -> {
+        _scoringDraftStatus.value = _scoringDraftStatus.value.copy(error = null, savedBanner = false)
+      }
+      else -> Unit
     }
   }
 
   private fun currentDraft(): ScoringWeights = _scoringDraftStatus.value.draft ?: observeScoringWeightsUseCase().value
-
-  private fun updateDraft(transform: (ScoringWeights) -> ScoringWeights) {
-    val updated = transform(currentDraft())
-    _scoringDraftStatus.value =
-      _scoringDraftStatus.value.copy(
-        draft = updated,
-        error = null,
-        savedBanner = false,
-      )
-  }
-
-  private fun handleUpdateDimensions(intent: SettingsUiIntent.UpdateDimensionWeights) {
-    updateDraft { current ->
-      current.copy(
-        dimensions =
-          DimensionWeights(
-            technical = roundTwoDecimals(intent.technical.coerceIn(0.0, 1.0)),
-            experience = roundTwoDecimals(intent.experience.coerceIn(0.0, 1.0)),
-            behavioral = roundTwoDecimals(intent.behavioral.coerceIn(0.0, 1.0)),
-            career = roundTwoDecimals(intent.career.coerceIn(0.0, 1.0)),
-          ),
-      )
-    }
-  }
-
-  private fun handleAutoBalanceDimensions() {
-    updateDraft { current ->
-      val dims = current.dimensions
-      val sum = dims.technical + dims.experience + dims.behavioral + dims.career
-      val balanced =
-        if (sum <= 0.0) {
-          DimensionWeights()
-        } else {
-          val tech = roundTwoDecimals(dims.technical / sum)
-          val exp = roundTwoDecimals(dims.experience / sum)
-          val behav = roundTwoDecimals(dims.behavioral / sum)
-          val career = roundTwoDecimals((1.0 - tech - exp - behav).coerceIn(0.0, 1.0))
-          DimensionWeights(technical = tech, experience = exp, behavioral = behav, career = career)
-        }
-      current.copy(dimensions = balanced)
-    }
-  }
-
-  private fun handleUpdateMultipliers(intent: SettingsUiIntent.UpdateMultipliers) {
-    updateDraft { current ->
-      current.copy(
-        multipliers =
-          BonusMultipliers(
-            roleLevel = roundTwoDecimals(intent.roleLevel.coerceIn(0.0, 3.0)),
-            sector = roundTwoDecimals(intent.sector.coerceIn(0.0, 3.0)),
-            location = roundTwoDecimals(intent.location.coerceIn(0.0, 3.0)),
-          ),
-      )
-    }
-  }
-
-  private fun handleToggleLocationOverride(enabled: Boolean) {
-    updateDraft { current ->
-      current.copy(location = current.location.copy(override = enabled))
-    }
-  }
-
-  private fun handleUpdateMaxLocationPenalty(maxPenalty: Int) {
-    val clamped = maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
-    updateDraft { current ->
-      current.copy(location = current.location.copy(maxPenalty = clamped))
-    }
-  }
-
-  private fun handleUpdateLocationBonuses(intent: SettingsUiIntent.UpdateLocationBonuses) {
-    updateDraft { current ->
-      current.copy(
-        location =
-          current.location.copy(
-            bonuses =
-              LocationBonuses(
-                tier1 = intent.tier1.coerceAtLeast(0),
-                tier2 = intent.tier2.coerceAtLeast(0),
-                tier3 = intent.tier3.coerceAtLeast(0),
-              ),
-          ),
-      )
-    }
-  }
-
-  private fun handleUpdateLocationPenalties(intent: SettingsUiIntent.UpdateLocationPenalties) {
-    updateDraft { current ->
-      current.copy(
-        location =
-          current.location.copy(
-            penalties =
-              LocationPenalties(
-                moderateConservative = intent.moderateConservative.coerceAtMost(0),
-                strongConservative = intent.strongConservative.coerceAtMost(0),
-                smallCityHighCol = intent.smallCityHighCol.coerceAtMost(0),
-              ),
-            hybridPenaltyFactor = roundTwoDecimals(intent.hybridPenaltyFactor.coerceIn(0.0, 1.0)),
-          ),
-      )
-    }
-  }
-
-  private fun normalizeDestination(
-    bucket: LocationDestinationBucket,
-    raw: String,
-  ): String {
-    val trimmed = raw.trim()
-    return when (bucket) {
-      LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES,
-      LocationDestinationBucket.STRONG_CONSERVATIVE_STATES,
-      -> trimmed.uppercase()
-
-      else -> trimmed.lowercase()
-    }
-  }
-
-  private fun mutateBucket(
-    weights: ScoringWeights,
-    bucket: LocationDestinationBucket,
-    transform: (List<String>) -> List<String>,
-  ): ScoringWeights {
-    val loc = weights.location
-    val updatedLocation =
-      when (bucket) {
-        LocationDestinationBucket.TIER_1 -> {
-          loc.copy(tiers = loc.tiers.copy(tier1 = transform(loc.tiers.tier1)))
-        }
-
-        LocationDestinationBucket.TIER_2 -> {
-          loc.copy(tiers = loc.tiers.copy(tier2 = transform(loc.tiers.tier2)))
-        }
-
-        LocationDestinationBucket.TIER_3 -> {
-          loc.copy(tiers = loc.tiers.copy(tier3 = transform(loc.tiers.tier3)))
-        }
-
-        LocationDestinationBucket.PROGRESSIVE_ISLANDS -> {
-          loc.copy(regions = loc.regions.copy(progressiveIslands = transform(loc.regions.progressiveIslands)))
-        }
-
-        LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES -> {
-          loc.copy(
-            regions =
-              loc.regions.copy(
-                moderateConservativeStates = transform(loc.regions.moderateConservativeStates),
-              ),
-          )
-        }
-
-        LocationDestinationBucket.STRONG_CONSERVATIVE_STATES -> {
-          loc.copy(
-            regions = loc.regions.copy(strongConservativeStates = transform(loc.regions.strongConservativeStates)),
-          )
-        }
-      }
-    return weights.copy(location = updatedLocation)
-  }
-
-  private fun handleAddDestination(
-    bucket: LocationDestinationBucket,
-    rawDestination: String,
-  ) {
-    val token = normalizeDestination(bucket, rawDestination)
-    if (token.isEmpty()) return
-    updateDraft { current ->
-      mutateBucket(current, bucket) { list ->
-        if (list.any { it.equals(token, ignoreCase = true) }) list else list + token
-      }
-    }
-  }
-
-  private fun handleRemoveDestination(
-    bucket: LocationDestinationBucket,
-    destination: String,
-  ) {
-    updateDraft { current ->
-      mutateBucket(current, bucket) { list ->
-        list.filterNot { it.equals(destination, ignoreCase = true) }
-      }
-    }
-  }
-
-  private fun handleMoveDestination(
-    from: LocationDestinationBucket,
-    to: LocationDestinationBucket,
-    destination: String,
-  ) {
-    if (from == to) return
-    val normalizedTarget = normalizeDestination(to, destination)
-    if (normalizedTarget.isEmpty()) return
-    updateDraft { current ->
-      val removed =
-        mutateBucket(current, from) { list ->
-          list.filterNot { it.equals(destination, ignoreCase = true) }
-        }
-      mutateBucket(removed, to) { list ->
-        if (list.any { it.equals(normalizedTarget, ignoreCase = true) }) list else list + normalizedTarget
-      }
-    }
-  }
 
   private fun handleSaveScoringWeights() {
     val draft = currentDraft()
@@ -386,9 +210,18 @@ public class SettingsViewModel(
       _scoringDraftStatus.value = _scoringDraftStatus.value.copy(error = errors.first())
       return
     }
+    submitScoringWeights("Failed to save scoring weights") {
+      updateScoringWeightsUseCase(draft)
+    }
+  }
+
+  private fun submitScoringWeights(
+    fallbackError: String,
+    action: suspend () -> Result<ScoringWeights>,
+  ) {
     viewModelScope.launch {
       _scoringDraftStatus.value = _scoringDraftStatus.value.copy(isSaving = true, error = null)
-      val result = updateScoringWeightsUseCase(draft)
+      val result = action()
       _scoringDraftStatus.value =
         if (result.isSuccess) {
           ScoringDraftStatus(
@@ -400,99 +233,42 @@ public class SettingsViewModel(
         } else {
           _scoringDraftStatus.value.copy(
             isSaving = false,
-            error = result.exceptionOrNull()?.message ?: "Failed to save scoring weights",
+            error = result.exceptionOrNull()?.message ?: fallbackError,
             savedBanner = false,
           )
         }
     }
   }
 
-  private fun handleResetScoringWeights() {
-    viewModelScope.launch {
-      _scoringDraftStatus.value = _scoringDraftStatus.value.copy(isSaving = true, error = null)
-      val result = resetScoringWeightsUseCase()
-      _scoringDraftStatus.value =
-        if (result.isSuccess) {
-          ScoringDraftStatus(
-            draft = null,
-            isSaving = false,
-            error = null,
-            savedBanner = true,
-          )
-        } else {
-          _scoringDraftStatus.value.copy(
-            isSaving = false,
-            error = result.exceptionOrNull()?.message ?: "Failed to reset scoring weights",
-            savedBanner = false,
-          )
-        }
-    }
-  }
-
-  private fun handleDismissWeightsFeedback() {
-    _scoringDraftStatus.value = _scoringDraftStatus.value.copy(error = null, savedBanner = false)
-  }
-
-  private fun roundTwoDecimals(value: Double): Double = (value * 100.0).roundToInt() / 100.0
-
-  private fun handleKmpInspectorToggle(enabled: Boolean) {
+  private fun updateSettings(transform: (AppSettings) -> AppSettings) {
     val currentSettings: AppSettings = observeSettingsUseCase().value
-    updateSettingsUseCase(currentSettings.copy(enableKmpInspector = enabled))
+    updateSettingsUseCase(transform(currentSettings))
   }
 
-  private fun handleInAppTextViewerToggle(enabled: Boolean) {
-    val currentSettings: AppSettings = observeSettingsUseCase().value
-    updateSettingsUseCase(
-      currentSettings.copy(
-        enableInAppTextViewer = enabled,
-        renderMarkdownInternally = enabled,
-      ),
-    )
-  }
-
-  private fun handleChangeUiMode(uiMode: UiMode) {
-    val currentSettings: AppSettings = observeSettingsUseCase().value
-    updateSettingsUseCase(currentSettings.copy(uiMode = uiMode))
-  }
-
-  @Suppress("MagicNumber")
   private fun handleChangeSeedColor(hex: String) {
     // Defense-in-depth: accept both #RRGGBB and RRGGBB, normalize to #RRGGBB
     val normalized = hex.removePrefix("#")
-    if (normalized.length == 6 && normalized.matches(Regex("[0-9a-fA-F]{6}"))) {
-      val currentSettings: AppSettings = observeSettingsUseCase().value
-      updateSettingsUseCase(currentSettings.copy(seedColorHex = "#$normalized"))
+    if (normalized.length == HEX_COLOR_LENGTH && normalized.matches(HEX_COLOR_REGEX)) {
+      updateSettings { it.copy(seedColorHex = "#$normalized") }
     }
   }
 
-  private fun handleDeregisterNotifications() {
+  private fun updateNotificationRegistration(
+    pendingState: DeviceNotificationUiState,
+    settledStatus: DeviceRegistrationStatus,
+    failureMessage: String,
+    action: suspend () -> Boolean,
+  ) {
     viewModelScope.launch {
-      _notificationStatus.value = DeviceNotificationUiState.Deregistering
-      val success = deregisterDeviceNotificationsUseCase()
+      _notificationStatus.value = pendingState
+      val success = action()
       _notificationStatus.value =
         if (success) {
-          DeviceNotificationUiState.Settled(DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_DEREGISTERED)
+          DeviceNotificationUiState.Settled(settledStatus)
         } else {
-          DeviceNotificationUiState.Failed("Deregistration failed")
+          DeviceNotificationUiState.Failed(failureMessage)
         }
     }
-  }
-
-  private fun handleRegisterNotifications() {
-    viewModelScope.launch {
-      _notificationStatus.value = DeviceNotificationUiState.Registering
-      val success = registerDeviceNotificationsUseCase()
-      _notificationStatus.value =
-        if (success) {
-          DeviceNotificationUiState.Settled(DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_ACTIVE)
-        } else {
-          DeviceNotificationUiState.Failed("Registration failed")
-        }
-    }
-  }
-
-  private fun handleNotificationPermissionDenied() {
-    _notificationStatus.value = DeviceNotificationUiState.PermissionDenied
   }
 
   private fun handleSignOut() {
@@ -502,7 +278,8 @@ public class SettingsViewModel(
     }
   }
 
-  private fun handleClickBack() {
-    _isNavigatingBack.value = true
+  private companion object {
+    const val HEX_COLOR_LENGTH: Int = 6
+    val HEX_COLOR_REGEX: Regex = Regex("[0-9a-fA-F]{6}")
   }
 }

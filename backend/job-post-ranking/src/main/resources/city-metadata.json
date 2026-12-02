@@ -1,0 +1,707 @@
+[
+  {
+    "canonicalName": "pittsburgh",
+    "aliases": [
+      "pgh"
+    ],
+    "stateCode": "PA",
+    "population": 303255,
+    "landAreaSqMi": 55.4,
+    "colIndex": 100.0
+  },
+  {
+    "canonicalName": "new york",
+    "aliases": [
+      "nyc",
+      "manhattan",
+      "brooklyn"
+    ],
+    "stateCode": "NY",
+    "population": 8258035,
+    "landAreaSqMi": 300.5,
+    "colIndex": 178.0
+  },
+  {
+    "canonicalName": "chicago",
+    "aliases": [],
+    "stateCode": "IL",
+    "population": 2664452,
+    "landAreaSqMi": 227.7,
+    "colIndex": 118.0
+  },
+  {
+    "canonicalName": "washington dc",
+    "aliases": [
+      "washington, dc",
+      "district of columbia"
+    ],
+    "stateCode": "DC",
+    "population": 678972,
+    "landAreaSqMi": 61.1,
+    "colIndex": 152.0
+  },
+  {
+    "canonicalName": "atlanta",
+    "aliases": [],
+    "stateCode": "GA",
+    "population": 510823,
+    "landAreaSqMi": 135.3,
+    "colIndex": 109.0
+  },
+  {
+    "canonicalName": "san francisco",
+    "aliases": [
+      "sf"
+    ],
+    "stateCode": "CA",
+    "population": 808988,
+    "landAreaSqMi": 46.9,
+    "colIndex": 179.0
+  },
+  {
+    "canonicalName": "los angeles",
+    "aliases": [
+      "la"
+    ],
+    "stateCode": "CA",
+    "population": 3820914,
+    "landAreaSqMi": 469.5,
+    "colIndex": 151.0
+  },
+  {
+    "canonicalName": "philadelphia",
+    "aliases": [
+      "philly"
+    ],
+    "stateCode": "PA",
+    "population": 1550542,
+    "landAreaSqMi": 134.4,
+    "colIndex": 109.0
+  },
+  {
+    "canonicalName": "denver",
+    "aliases": [],
+    "stateCode": "CO",
+    "population": 716577,
+    "landAreaSqMi": 153.1,
+    "colIndex": 116.0
+  },
+  {
+    "canonicalName": "san jose",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 969655,
+    "landAreaSqMi": 178.2,
+    "colIndex": 165.0
+  },
+  {
+    "canonicalName": "san diego",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 1388320,
+    "landAreaSqMi": 325.9,
+    "colIndex": 147.0
+  },
+  {
+    "canonicalName": "mountain view",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 82376,
+    "landAreaSqMi": 12.0,
+    "colIndex": 175.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "palo alto",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 68572,
+    "landAreaSqMi": 23.9,
+    "colIndex": 185.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "menlo park",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 33780,
+    "landAreaSqMi": 9.8,
+    "colIndex": 180.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "sunnyvale",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 155805,
+    "landAreaSqMi": 22.1,
+    "colIndex": 172.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "santa clara",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 127647,
+    "landAreaSqMi": 18.3,
+    "colIndex": 170.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "cupertino",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 60381,
+    "landAreaSqMi": 11.3,
+    "colIndex": 178.0,
+    "metroHub": "san jose"
+  },
+  {
+    "canonicalName": "redwood city",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 84292,
+    "landAreaSqMi": 19.3,
+    "colIndex": 170.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "san mateo",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 105661,
+    "landAreaSqMi": 12.1,
+    "colIndex": 172.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "fremont",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 230504,
+    "landAreaSqMi": 78.3,
+    "colIndex": 158.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "oakland",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 436504,
+    "landAreaSqMi": 55.9,
+    "colIndex": 146.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "berkeley",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 118962,
+    "landAreaSqMi": 10.4,
+    "colIndex": 155.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "south san francisco",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 66105,
+    "landAreaSqMi": 9.2,
+    "colIndex": 168.0,
+    "metroHub": "san francisco"
+  },
+  {
+    "canonicalName": "santa monica",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 93076,
+    "landAreaSqMi": 8.4,
+    "colIndex": 170.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "culver city",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 40779,
+    "landAreaSqMi": 5.1,
+    "colIndex": 162.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "burbank",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 107337,
+    "landAreaSqMi": 17.4,
+    "colIndex": 150.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "pasadena",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 138699,
+    "landAreaSqMi": 23.0,
+    "colIndex": 152.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "el segundo",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 17272,
+    "landAreaSqMi": 5.5,
+    "colIndex": 155.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "playa vista",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 12000,
+    "landAreaSqMi": 1.3,
+    "colIndex": 160.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "irvine",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 307670,
+    "landAreaSqMi": 65.6,
+    "colIndex": 156.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "glendale",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 196543,
+    "landAreaSqMi": 30.5,
+    "colIndex": 148.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "long beach",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 466742,
+    "landAreaSqMi": 50.7,
+    "colIndex": 142.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "costa mesa",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 111918,
+    "landAreaSqMi": 15.8,
+    "colIndex": 152.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "venice",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 37705,
+    "landAreaSqMi": 3.1,
+    "colIndex": 165.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "beverly hills",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 32701,
+    "landAreaSqMi": 5.7,
+    "colIndex": 185.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "west hollywood",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 35757,
+    "landAreaSqMi": 1.9,
+    "colIndex": 172.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "anaheim",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 346824,
+    "landAreaSqMi": 50.3,
+    "colIndex": 144.0,
+    "metroHub": "los angeles"
+  },
+  {
+    "canonicalName": "miami",
+    "aliases": [],
+    "stateCode": "FL",
+    "population": 455924,
+    "landAreaSqMi": 36.0,
+    "colIndex": 128.0
+  },
+  {
+    "canonicalName": "seattle",
+    "aliases": [],
+    "stateCode": "WA",
+    "population": 755078,
+    "landAreaSqMi": 83.8,
+    "colIndex": 150.0
+  },
+  {
+    "canonicalName": "bellevue",
+    "aliases": [],
+    "stateCode": "WA",
+    "population": 151854,
+    "landAreaSqMi": 33.5,
+    "colIndex": 152.0,
+    "metroHub": "seattle"
+  },
+  {
+    "canonicalName": "redmond",
+    "aliases": [],
+    "stateCode": "WA",
+    "population": 73256,
+    "landAreaSqMi": 16.5,
+    "colIndex": 150.0,
+    "metroHub": "seattle"
+  },
+  {
+    "canonicalName": "portland",
+    "aliases": [],
+    "stateCode": "OR",
+    "population": 630498,
+    "landAreaSqMi": 133.5,
+    "colIndex": 122.0
+  },
+  {
+    "canonicalName": "boston",
+    "aliases": [],
+    "stateCode": "MA",
+    "population": 653833,
+    "landAreaSqMi": 48.3,
+    "colIndex": 148.0
+  },
+  {
+    "canonicalName": "cambridge",
+    "aliases": [],
+    "stateCode": "MA",
+    "population": 118214,
+    "landAreaSqMi": 6.4,
+    "colIndex": 155.0,
+    "metroHub": "boston"
+  },
+  {
+    "canonicalName": "somerville",
+    "aliases": [],
+    "stateCode": "MA",
+    "population": 81045,
+    "landAreaSqMi": 4.1,
+    "colIndex": 148.0,
+    "metroHub": "boston"
+  },
+  {
+    "canonicalName": "minneapolis",
+    "aliases": [],
+    "stateCode": "MN",
+    "population": 425115,
+    "landAreaSqMi": 54.0,
+    "colIndex": 107.0
+  },
+  {
+    "canonicalName": "st. paul",
+    "aliases": [
+      "saint paul"
+    ],
+    "stateCode": "MN",
+    "population": 303820,
+    "landAreaSqMi": 52.0,
+    "colIndex": 104.0
+  },
+  {
+    "canonicalName": "columbus",
+    "aliases": [],
+    "stateCode": "OH",
+    "population": 913175,
+    "landAreaSqMi": 220.0,
+    "colIndex": 96.0
+  },
+  {
+    "canonicalName": "cleveland",
+    "aliases": [],
+    "stateCode": "OH",
+    "population": 362656,
+    "landAreaSqMi": 77.7,
+    "colIndex": 92.0
+  },
+  {
+    "canonicalName": "cincinnati",
+    "aliases": [],
+    "stateCode": "OH",
+    "population": 311097,
+    "landAreaSqMi": 77.8,
+    "colIndex": 95.0
+  },
+  {
+    "canonicalName": "baltimore",
+    "aliases": [],
+    "stateCode": "MD",
+    "population": 565239,
+    "landAreaSqMi": 80.9,
+    "colIndex": 108.0
+  },
+  {
+    "canonicalName": "madison",
+    "aliases": [],
+    "stateCode": "WI",
+    "population": 280305,
+    "landAreaSqMi": 79.6,
+    "colIndex": 106.0
+  },
+  {
+    "canonicalName": "ann arbor",
+    "aliases": [],
+    "stateCode": "MI",
+    "population": 119381,
+    "landAreaSqMi": 28.2,
+    "colIndex": 108.0
+  },
+  {
+    "canonicalName": "sacramento",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 526384,
+    "landAreaSqMi": 98.6,
+    "colIndex": 121.0
+  },
+  {
+    "canonicalName": "austin",
+    "aliases": [],
+    "stateCode": "TX",
+    "population": 979882,
+    "landAreaSqMi": 319.9,
+    "colIndex": 107.0
+  },
+  {
+    "canonicalName": "chapel hill",
+    "aliases": [],
+    "stateCode": "NC",
+    "population": 61960,
+    "landAreaSqMi": 21.3,
+    "colIndex": 110.0
+  },
+  {
+    "canonicalName": "durham",
+    "aliases": [],
+    "stateCode": "NC",
+    "population": 296186,
+    "landAreaSqMi": 112.9,
+    "colIndex": 104.0
+  },
+  {
+    "canonicalName": "asheville",
+    "aliases": [],
+    "stateCode": "NC",
+    "population": 95056,
+    "landAreaSqMi": 45.2,
+    "colIndex": 107.0
+  },
+  {
+    "canonicalName": "savannah",
+    "aliases": [],
+    "stateCode": "GA",
+    "population": 147780,
+    "landAreaSqMi": 106.8,
+    "colIndex": 97.0
+  },
+  {
+    "canonicalName": "st. petersburg",
+    "aliases": [
+      "saint petersburg"
+    ],
+    "stateCode": "FL",
+    "population": 263553,
+    "landAreaSqMi": 61.8,
+    "colIndex": 106.0
+  },
+  {
+    "canonicalName": "boulder",
+    "aliases": [],
+    "stateCode": "CO",
+    "population": 105485,
+    "landAreaSqMi": 26.3,
+    "colIndex": 135.0
+  },
+  {
+    "canonicalName": "bend",
+    "aliases": [],
+    "stateCode": "OR",
+    "population": 104557,
+    "landAreaSqMi": 33.3,
+    "colIndex": 126.0
+  },
+  {
+    "canonicalName": "santa barbara",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 88665,
+    "landAreaSqMi": 19.5,
+    "colIndex": 165.0
+  },
+  {
+    "canonicalName": "stamford",
+    "aliases": [],
+    "stateCode": "CT",
+    "population": 135470,
+    "landAreaSqMi": 37.6,
+    "colIndex": 132.0
+  },
+  {
+    "canonicalName": "burlington",
+    "aliases": [],
+    "stateCode": "VT",
+    "population": 44743,
+    "landAreaSqMi": 10.3,
+    "colIndex": 118.0
+  },
+  {
+    "canonicalName": "bozeman",
+    "aliases": [],
+    "stateCode": "MT",
+    "population": 56127,
+    "landAreaSqMi": 20.9,
+    "colIndex": 125.0
+  },
+  {
+    "canonicalName": "napa",
+    "aliases": [],
+    "stateCode": "CA",
+    "population": 79246,
+    "landAreaSqMi": 18.1,
+    "colIndex": 148.0
+  },
+  {
+    "canonicalName": "sarasota",
+    "aliases": [],
+    "stateCode": "FL",
+    "population": 57602,
+    "landAreaSqMi": 14.7,
+    "colIndex": 112.0
+  },
+  {
+    "canonicalName": "provo",
+    "aliases": [],
+    "stateCode": "UT",
+    "population": 115162,
+    "landAreaSqMi": 41.7,
+    "colIndex": 106.0
+  },
+  {
+    "canonicalName": "dallas",
+    "aliases": [],
+    "stateCode": "TX",
+    "population": 1302868,
+    "landAreaSqMi": 339.6,
+    "colIndex": 105.0
+  },
+  {
+    "canonicalName": "houston",
+    "aliases": [],
+    "stateCode": "TX",
+    "population": 2314157,
+    "landAreaSqMi": 640.4,
+    "colIndex": 99.0
+  },
+  {
+    "canonicalName": "san antonio",
+    "aliases": [],
+    "stateCode": "TX",
+    "population": 1495295,
+    "landAreaSqMi": 498.8,
+    "colIndex": 93.0
+  },
+  {
+    "canonicalName": "charlotte",
+    "aliases": [],
+    "stateCode": "NC",
+    "population": 911311,
+    "landAreaSqMi": 308.3,
+    "colIndex": 101.0
+  },
+  {
+    "canonicalName": "raleigh",
+    "aliases": [],
+    "stateCode": "NC",
+    "population": 482295,
+    "landAreaSqMi": 147.1,
+    "colIndex": 103.0
+  },
+  {
+    "canonicalName": "nashville",
+    "aliases": [],
+    "stateCode": "TN",
+    "population": 687788,
+    "landAreaSqMi": 475.8,
+    "colIndex": 103.0
+  },
+  {
+    "canonicalName": "salt lake city",
+    "aliases": [],
+    "stateCode": "UT",
+    "population": 209593,
+    "landAreaSqMi": 110.3,
+    "colIndex": 107.0
+  },
+  {
+    "canonicalName": "tampa",
+    "aliases": [],
+    "stateCode": "FL",
+    "population": 403364,
+    "landAreaSqMi": 114.0,
+    "colIndex": 106.0
+  },
+  {
+    "canonicalName": "orlando",
+    "aliases": [],
+    "stateCode": "FL",
+    "population": 320742,
+    "landAreaSqMi": 110.6,
+    "colIndex": 105.0
+  },
+  {
+    "canonicalName": "jacksonville",
+    "aliases": [],
+    "stateCode": "FL",
+    "population": 985843,
+    "landAreaSqMi": 747.3,
+    "colIndex": 97.0
+  },
+  {
+    "canonicalName": "new orleans",
+    "aliases": [],
+    "stateCode": "LA",
+    "population": 364136,
+    "landAreaSqMi": 169.4,
+    "colIndex": 98.0
+  },
+  {
+    "canonicalName": "indianapolis",
+    "aliases": [],
+    "stateCode": "IN",
+    "population": 879293,
+    "landAreaSqMi": 361.7,
+    "colIndex": 94.0
+  },
+  {
+    "canonicalName": "phoenix",
+    "aliases": [],
+    "stateCode": "AZ",
+    "population": 1650070,
+    "landAreaSqMi": 518.0,
+    "colIndex": 107.0
+  }
+]

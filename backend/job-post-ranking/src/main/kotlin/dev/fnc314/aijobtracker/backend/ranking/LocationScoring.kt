@@ -1,7 +1,31 @@
 package dev.fnc314.aijobtracker.backend.ranking
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlin.math.roundToInt
+
+private object LocationDefaults {
+  /** Tier 1 destination bonus, in points. */
+  public const val TIER1_BONUS: Int = 8
+  /** Tier 2 destination bonus, in points. */
+  public const val TIER2_BONUS: Int = 5
+  /** Tier 3 destination bonus, in points. */
+  public const val TIER3_BONUS: Int = 2
+  /** Penalty for moderate conservative states, in points. */
+  public const val MODERATE_CONSERVATIVE_PENALTY: Int = -5
+  /** Penalty for strong conservative states, in points. */
+  public const val STRONG_CONSERVATIVE_PENALTY: Int = -12
+  /** Penalty for small, high-cost onsite cities, in points. */
+  public const val SMALL_CITY_HIGH_COL_PENALTY: Int = -8
+  /** Pittsburgh baseline population used to classify city size. */
+  public const val BASELINE_POPULATION: Int = 303_255
+  /** Pittsburgh baseline land area in square miles. */
+  public const val BASELINE_LAND_AREA_SQ_MI: Double = 55.4
+  /** Pittsburgh baseline cost-of-living index. */
+  public const val BASELINE_COL_INDEX: Double = 100.0
+  /** Fraction of the onsite small-city penalty applied to hybrid roles. */
+  public const val HYBRID_PENALTY_FACTOR: Double = 0.5
+}
 
 /**
  * Work arrangement detected from a job posting location header and description body.
@@ -71,16 +95,16 @@ public data class CityMetadata(
  */
 @Serializable
 public data class LocationBonuses(
-  public val tier1: Int = 8,
-  public val tier2: Int = 5,
-  public val tier3: Int = 2,
+  public val tier1: Int = LocationDefaults.TIER1_BONUS,
+  public val tier2: Int = LocationDefaults.TIER2_BONUS,
+  public val tier3: Int = LocationDefaults.TIER3_BONUS,
 ) {
   /**
    * Validates that all tier bonuses are non-negative.
    *
    * @throws IllegalArgumentException if any bonus is negative.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     require(tier1 >= 0) { "bonuses.tier1 must be non-negative (got $tier1)" }
     require(tier2 >= 0) { "bonuses.tier2 must be non-negative (got $tier2)" }
     require(tier3 >= 0) { "bonuses.tier3 must be non-negative (got $tier3)" }
@@ -96,16 +120,16 @@ public data class LocationBonuses(
  */
 @Serializable
 public data class LocationPenalties(
-  public val moderateConservative: Int = -5,
-  public val strongConservative: Int = -12,
-  public val smallCityHighCol: Int = -8,
+  public val moderateConservative: Int = LocationDefaults.MODERATE_CONSERVATIVE_PENALTY,
+  public val strongConservative: Int = LocationDefaults.STRONG_CONSERVATIVE_PENALTY,
+  public val smallCityHighCol: Int = LocationDefaults.SMALL_CITY_HIGH_COL_PENALTY,
 ) {
   /**
    * Validates that all penalties are `<= 0`.
    *
    * @throws IllegalArgumentException if any penalty is positive.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     require(moderateConservative <= 0) {
       "penalties.moderateConservative must be <= 0 (got $moderateConservative)"
     }
@@ -127,16 +151,16 @@ public data class LocationPenalties(
  */
 @Serializable
 public data class LocationBaseline(
-  public val population: Int = 303_255,
-  public val landAreaSqMi: Double = 55.4,
-  public val colIndex: Double = 100.0,
+  public val population: Int = LocationDefaults.BASELINE_POPULATION,
+  public val landAreaSqMi: Double = LocationDefaults.BASELINE_LAND_AREA_SQ_MI,
+  public val colIndex: Double = LocationDefaults.BASELINE_COL_INDEX,
 ) {
   /**
    * Validates that all baseline anchor metrics are strictly positive.
    *
    * @throws IllegalArgumentException if any anchor metric is not positive.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     require(population > 0) { "baseline.population must be positive (got $population)" }
     require(landAreaSqMi > 0.0) { "baseline.landAreaSqMi must be positive (got $landAreaSqMi)" }
     require(colIndex > 0.0) { "baseline.colIndex must be positive (got $colIndex)" }
@@ -190,7 +214,7 @@ public data class LocationRegions(
 public data class LocationScoringConfig(
   public val override: Boolean = false,
   public val maxPenalty: Int = MAX_PENALTY_CAP,
-  public val hybridPenaltyFactor: Double = 0.5,
+  public val hybridPenaltyFactor: Double = LocationDefaults.HYBRID_PENALTY_FACTOR,
   public val bonuses: LocationBonuses = LocationBonuses(),
   public val penalties: LocationPenalties = LocationPenalties(),
   public val baseline: LocationBaseline = LocationBaseline(),
@@ -203,7 +227,7 @@ public data class LocationScoringConfig(
    *
    * @throws IllegalArgumentException if any field violates domain bounds.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     require(maxPenalty in 0..MAX_PENALTY_CAP) {
       "location.maxPenalty must be in 0..$MAX_PENALTY_CAP (got $maxPenalty)"
     }
@@ -385,100 +409,18 @@ public data class LocationEvaluationResult(
  * and anytime 0% location override.
  */
 public object LocationScorer {
+  private val catalogJson: Json = Json { ignoreUnknownKeys = true }
+
   /** Curated US city metadata catalog anchored against the Pittsburgh baseline. */
-  public val US_CITY_CATALOG: List<CityMetadata> =
-    listOf(
-      // Baseline anchor
-      CityMetadata("pittsburgh", listOf("pgh"), "PA", 303_255, 55.4, 100.0),
-      // Tier 2 primary metros & corridors
-      CityMetadata("new york", listOf("nyc", "manhattan", "brooklyn"), "NY", 8_258_035, 300.5, 178.0),
-      CityMetadata("chicago", emptyList(), "IL", 2_664_452, 227.7, 118.0),
-      CityMetadata("washington dc", listOf("washington, dc", "district of columbia"), "DC", 678_972, 61.1, 152.0),
-      CityMetadata("atlanta", emptyList(), "GA", 510_823, 135.3, 109.0),
-      CityMetadata("san francisco", listOf("sf"), "CA", 808_988, 46.9, 179.0),
-      CityMetadata("los angeles", listOf("la"), "CA", 3_820_914, 469.5, 151.0),
-      CityMetadata("philadelphia", listOf("philly"), "PA", 1_550_542, 134.4, 109.0),
-      CityMetadata("denver", emptyList(), "CO", 716_577, 153.1, 116.0),
-      CityMetadata("san jose", emptyList(), "CA", 969_655, 178.2, 165.0),
-      CityMetadata("san diego", emptyList(), "CA", 1_388_320, 325.9, 147.0),
-      // Silicon Valley & Bay Area corridor (never penalized as standalone small cities)
-      CityMetadata("mountain view", emptyList(), "CA", 82_376, 12.0, 175.0, metroHub = "san jose"),
-      CityMetadata("palo alto", emptyList(), "CA", 68_572, 23.9, 185.0, metroHub = "san jose"),
-      CityMetadata("menlo park", emptyList(), "CA", 33_780, 9.8, 180.0, metroHub = "san jose"),
-      CityMetadata("sunnyvale", emptyList(), "CA", 155_805, 22.1, 172.0, metroHub = "san jose"),
-      CityMetadata("santa clara", emptyList(), "CA", 127_647, 18.3, 170.0, metroHub = "san jose"),
-      CityMetadata("cupertino", emptyList(), "CA", 60_381, 11.3, 178.0, metroHub = "san jose"),
-      CityMetadata("redwood city", emptyList(), "CA", 84_292, 19.3, 170.0, metroHub = "san francisco"),
-      CityMetadata("san mateo", emptyList(), "CA", 105_661, 12.1, 172.0, metroHub = "san francisco"),
-      CityMetadata("fremont", emptyList(), "CA", 230_504, 78.3, 158.0, metroHub = "san francisco"),
-      CityMetadata("oakland", emptyList(), "CA", 436_504, 55.9, 146.0, metroHub = "san francisco"),
-      CityMetadata("berkeley", emptyList(), "CA", 118_962, 10.4, 155.0, metroHub = "san francisco"),
-      CityMetadata("south san francisco", emptyList(), "CA", 66_105, 9.2, 168.0, metroHub = "san francisco"),
-      // Greater Los Angeles / Orange County corridor
-      CityMetadata("santa monica", emptyList(), "CA", 93_076, 8.4, 170.0, metroHub = "los angeles"),
-      CityMetadata("culver city", emptyList(), "CA", 40_779, 5.1, 162.0, metroHub = "los angeles"),
-      CityMetadata("burbank", emptyList(), "CA", 107_337, 17.4, 150.0, metroHub = "los angeles"),
-      CityMetadata("pasadena", emptyList(), "CA", 138_699, 23.0, 152.0, metroHub = "los angeles"),
-      CityMetadata("el segundo", emptyList(), "CA", 17_272, 5.5, 155.0, metroHub = "los angeles"),
-      CityMetadata("playa vista", emptyList(), "CA", 12_000, 1.3, 160.0, metroHub = "los angeles"),
-      CityMetadata("irvine", emptyList(), "CA", 307_670, 65.6, 156.0, metroHub = "los angeles"),
-      CityMetadata("glendale", emptyList(), "CA", 196_543, 30.5, 148.0, metroHub = "los angeles"),
-      CityMetadata("long beach", emptyList(), "CA", 466_742, 50.7, 142.0, metroHub = "los angeles"),
-      CityMetadata("costa mesa", emptyList(), "CA", 111_918, 15.8, 152.0, metroHub = "los angeles"),
-      CityMetadata("venice", emptyList(), "CA", 37_705, 3.1, 165.0, metroHub = "los angeles"),
-      CityMetadata("beverly hills", emptyList(), "CA", 32_701, 5.7, 185.0, metroHub = "los angeles"),
-      CityMetadata("west hollywood", emptyList(), "CA", 35_757, 1.9, 172.0, metroHub = "los angeles"),
-      CityMetadata("anaheim", emptyList(), "CA", 346_824, 50.3, 144.0, metroHub = "los angeles"),
-      // Tier 3 metros & Seattle/Boston corridors
-      CityMetadata("miami", emptyList(), "FL", 455_924, 36.0, 128.0),
-      CityMetadata("seattle", emptyList(), "WA", 755_078, 83.8, 150.0),
-      CityMetadata("bellevue", emptyList(), "WA", 151_854, 33.5, 152.0, metroHub = "seattle"),
-      CityMetadata("redmond", emptyList(), "WA", 73_256, 16.5, 150.0, metroHub = "seattle"),
-      CityMetadata("portland", emptyList(), "OR", 630_498, 133.5, 122.0),
-      CityMetadata("boston", emptyList(), "MA", 653_833, 48.3, 148.0),
-      CityMetadata("cambridge", emptyList(), "MA", 118_214, 6.4, 155.0, metroHub = "boston"),
-      CityMetadata("somerville", emptyList(), "MA", 81_045, 4.1, 148.0, metroHub = "boston"),
-      CityMetadata("minneapolis", emptyList(), "MN", 425_115, 54.0, 107.0),
-      CityMetadata("st. paul", listOf("saint paul"), "MN", 303_820, 52.0, 104.0),
-      CityMetadata("columbus", emptyList(), "OH", 913_175, 220.0, 96.0),
-      CityMetadata("cleveland", emptyList(), "OH", 362_656, 77.7, 92.0),
-      CityMetadata("cincinnati", emptyList(), "OH", 311_097, 77.8, 95.0),
-      CityMetadata("baltimore", emptyList(), "MD", 565_239, 80.9, 108.0),
-      CityMetadata("madison", emptyList(), "WI", 280_305, 79.6, 106.0),
-      CityMetadata("ann arbor", emptyList(), "MI", 119_381, 28.2, 108.0),
-      CityMetadata("sacramento", emptyList(), "CA", 526_384, 98.6, 121.0),
-      // Progressive islands in conservative states
-      CityMetadata("austin", emptyList(), "TX", 979_882, 319.9, 107.0),
-      CityMetadata("chapel hill", emptyList(), "NC", 61_960, 21.3, 110.0),
-      CityMetadata("durham", emptyList(), "NC", 296_186, 112.9, 104.0),
-      CityMetadata("asheville", emptyList(), "NC", 95_056, 45.2, 107.0),
-      CityMetadata("savannah", emptyList(), "GA", 147_780, 106.8, 97.0),
-      CityMetadata("st. petersburg", listOf("saint petersburg"), "FL", 263_553, 61.8, 106.0),
-      // Standalone small high-CoL cities (<= Pittsburgh pop 303,255 & <= area 55.4 sq mi & CoL > 100.0)
-      CityMetadata("boulder", emptyList(), "CO", 105_485, 26.3, 135.0),
-      CityMetadata("bend", emptyList(), "OR", 104_557, 33.3, 126.0),
-      CityMetadata("santa barbara", emptyList(), "CA", 88_665, 19.5, 165.0),
-      CityMetadata("stamford", emptyList(), "CT", 135_470, 37.6, 132.0),
-      CityMetadata("burlington", emptyList(), "VT", 44_743, 10.3, 118.0),
-      CityMetadata("bozeman", emptyList(), "MT", 56_127, 20.9, 125.0),
-      CityMetadata("napa", emptyList(), "CA", 79_246, 18.1, 148.0),
-      CityMetadata("sarasota", emptyList(), "FL", 57_602, 14.7, 112.0),
-      CityMetadata("provo", emptyList(), "UT", 115_162, 41.7, 106.0),
-      // Major conservative-state cities (not progressive islands)
-      CityMetadata("dallas", emptyList(), "TX", 1_302_868, 339.6, 105.0),
-      CityMetadata("houston", emptyList(), "TX", 2_314_157, 640.4, 99.0),
-      CityMetadata("san antonio", emptyList(), "TX", 1_495_295, 498.8, 93.0),
-      CityMetadata("charlotte", emptyList(), "NC", 911_311, 308.3, 101.0),
-      CityMetadata("raleigh", emptyList(), "NC", 482_295, 147.1, 103.0),
-      CityMetadata("nashville", emptyList(), "TN", 687_788, 475.8, 103.0),
-      CityMetadata("salt lake city", emptyList(), "UT", 209_593, 110.3, 107.0),
-      CityMetadata("tampa", emptyList(), "FL", 403_364, 114.0, 106.0),
-      CityMetadata("orlando", emptyList(), "FL", 320_742, 110.6, 105.0),
-      CityMetadata("jacksonville", emptyList(), "FL", 985_843, 747.3, 97.0),
-      CityMetadata("new orleans", emptyList(), "LA", 364_136, 169.4, 98.0),
-      CityMetadata("indianapolis", emptyList(), "IN", 879_293, 361.7, 94.0),
-      CityMetadata("phoenix", emptyList(), "AZ", 1_650_070, 518.0, 107.0),
-    )
+  public val US_CITY_CATALOG: List<CityMetadata> by lazy {
+    val stream =
+      requireNotNull(LocationScorer::class.java.getResourceAsStream("/city-metadata.json")) {
+        "Missing classpath resource /city-metadata.json"
+      }
+    stream.bufferedReader(Charsets.UTF_8).use { reader ->
+      catalogJson.decodeFromString<List<CityMetadata>>(reader.readText())
+    }
+  }
 
   private val STATE_NAMES_TO_CODES: Map<String, String> =
     mapOf(
@@ -586,20 +528,17 @@ public object LocationScorer {
     weights: ScoringWeights = ScoringWeights.DEFAULT,
   ): LocationEvaluationResult {
     val config = weights.location
+    val workMode = detectWorkMode(locationHeader, fullText)
     if (config.override || weights.multipliers.location == 0.0) {
       return LocationEvaluationResult(
         points = 0,
-        workMode = detectWorkMode(locationHeader, fullText),
+        workMode = workMode,
         tier = LocationTier.OVERRIDDEN,
         status = "OVERRIDDEN",
         reason = "Location weighting overridden to 0%",
       )
     }
 
-    val workMode = detectWorkMode(locationHeader, fullText)
-    val rawSearchText = locationHeader?.takeIf { it.isNotBlank() } ?: fullText
-
-    // Step 1: Remote full-time shortcut when "remote" is in Tier 1 destinations
     if (workMode == WorkMode.REMOTE_FULL &&
       config.tiers.tier1.any { it.equals("remote", ignoreCase = true) }
     ) {
@@ -614,158 +553,104 @@ public object LocationScorer {
       )
     }
 
-    val matchedCatalogCity =
-      matchCityMetadata(rawSearchText)
-        ?: if (locationHeader.isNullOrBlank()) null else matchCityMetadata(fullText)
+    val matchedCatalogCity = matchCityMetadata(locationHeader, fullText)
+    return evaluateCustomCityMatch(locationHeader, fullText, workMode, weights)
+      ?: evaluateTierMatch(locationHeader, fullText, workMode, matchedCatalogCity, weights)
+      ?: evaluatePenaltyOrNeutral(locationHeader, fullText, workMode, matchedCatalogCity, weights)
+  }
 
-    // Step 2: Custom per-city explicit adjustment overrides
-    val customMatch =
-      matchDestination(rawSearchText, config.customCityAdjustments.keys.toList())
-        ?: if (locationHeader.isNullOrBlank()) {
-          null
-        } else {
-          matchDestination(
-            fullText,
-            config.customCityAdjustments.keys.toList(),
-          )
-        }
-    if (customMatch != null) {
-      val rawPoints =
-        config.customCityAdjustments[customMatch]
-          ?: config.customCityAdjustments.entries
-            .firstOrNull {
-              it.key.equals(
-                customMatch,
-                ignoreCase = true,
-              )
-            }?.value
-          ?: 0
-      val pts = scaleAndClamp(rawPoints, weights)
-      val tier = if (pts >= 0) LocationTier.TIER_3_POSITIVE_MODERATE else LocationTier.TIER_4_NEUTRAL_OR_NEGATIVE
-      val status =
-        when {
-          pts > 0 -> "POSITIVE_MODERATE"
-          pts < 0 -> "PENALTY"
-          else -> "NEUTRAL"
-        }
-      return LocationEvaluationResult(
-        points = pts,
-        workMode = workMode,
-        tier = tier,
-        status = status,
-        reason = "Custom location rule '$customMatch' ($pts pts)",
-        matchedDestination = customMatch,
-      )
-    }
-
-    // Step 3: Tier 1 destinations (non-remote, e.g., Pittsburgh PA)
-    val tier1Tokens = config.tiers.tier1.filterNot { it.equals("remote", ignoreCase = true) }
-    val tier1Match =
-      matchDestination(rawSearchText, tier1Tokens)
-        ?: if (locationHeader.isNullOrBlank()) null else matchDestination(fullText, tier1Tokens)
-    if (tier1Match != null) {
-      val pts = scaleAndClamp(config.bonuses.tier1, weights)
-      return LocationEvaluationResult(
-        points = pts,
-        workMode = workMode,
-        tier = LocationTier.TIER_1_POSITIVE,
-        status = "PASS",
-        reason = "Tier 1 destination '$tier1Match' (+$pts pts)",
-        matchedDestination = tier1Match,
-        matchedState = matchedCatalogCity?.stateCode,
-      )
-    }
-
-    // Step 4: Tier 2 destinations (Major positive hubs & Bay Area / LA corridors)
-    val tier2Match =
-      matchDestination(rawSearchText, config.tiers.tier2)
-        ?: if (locationHeader.isNullOrBlank()) null else matchDestination(fullText, config.tiers.tier2)
-    if (tier2Match != null) {
-      val pts = scaleAndClamp(config.bonuses.tier2, weights)
-      return LocationEvaluationResult(
-        points = pts,
-        workMode = workMode,
-        tier = LocationTier.TIER_2_POSITIVE_MAJOR,
-        status = "POSITIVE_MAJOR",
-        reason = "Tier 2 hub '$tier2Match' (+$pts pts)",
-        matchedDestination = tier2Match,
-        matchedState = matchedCatalogCity?.stateCode,
-      )
-    }
-
-    // Step 5: Tier 3 destinations (Moderate positive progressive/major metros)
-    val tier3Match =
-      matchDestination(rawSearchText, config.tiers.tier3)
-        ?: if (locationHeader.isNullOrBlank()) null else matchDestination(fullText, config.tiers.tier3)
-    if (tier3Match != null) {
-      val pts = scaleAndClamp(config.bonuses.tier3, weights)
-      return LocationEvaluationResult(
-        points = pts,
-        workMode = workMode,
-        tier = LocationTier.TIER_3_POSITIVE_MODERATE,
-        status = "POSITIVE_MODERATE",
-        reason = "Tier 3 metro '$tier3Match' (+$pts pts)",
-        matchedDestination = tier3Match,
-        matchedState = matchedCatalogCity?.stateCode,
-      )
-    }
-
-    // Step 6: Evaluate conservative state penalty (shielded by progressive islands) & small-city high-CoL penalty
-    val islandMatch =
-      matchDestination(rawSearchText, config.regions.progressiveIslands)
-        ?: if (locationHeader.isNullOrBlank()) {
-          null
-        } else {
-          matchDestination(
-            fullText,
-            config.regions.progressiveIslands,
-          )
-        }
-    val detectedState =
-      detectStateCode(rawSearchText, matchedCatalogCity)
-        ?: if (locationHeader.isNullOrBlank()) null else detectStateCode(fullText, matchedCatalogCity)
-
-    var rawPenalty = 0
-    val reasons = mutableListOf<String>()
-
-    if (islandMatch == null && detectedState != null) {
+  private fun evaluateCustomCityMatch(
+    locationHeader: String?,
+    fullText: String,
+    workMode: WorkMode,
+    weights: ScoringWeights,
+  ): LocationEvaluationResult? {
+    val adjustments = weights.location.customCityAdjustments
+    val customMatch = matchDestination(locationHeader, fullText, adjustments.keys.toList()) ?: return null
+    val rawPoints =
+      adjustments[customMatch]
+        ?: adjustments.entries.firstOrNull { it.key.equals(customMatch, ignoreCase = true) }?.value
+        ?: 0
+    val pts = scaleAndClamp(rawPoints, weights)
+    val tier = if (pts >= 0) LocationTier.TIER_3_POSITIVE_MODERATE else LocationTier.TIER_4_NEUTRAL_OR_NEGATIVE
+    val status =
       when {
-        config.regions.strongConservativeStates.any { it.equals(detectedState, ignoreCase = true) } -> {
-          rawPenalty += config.penalties.strongConservative
-          reasons.add("strong conservative state $detectedState (${config.penalties.strongConservative} pts)")
-        }
-
-        config.regions.moderateConservativeStates.any { it.equals(detectedState, ignoreCase = true) } -> {
-          rawPenalty += config.penalties.moderateConservative
-          reasons.add(
-            "moderate conservative state $detectedState (${config.penalties.moderateConservative} pts)",
-          )
-        }
+        pts > 0 -> "POSITIVE_MODERATE"
+        pts < 0 -> "PENALTY"
+        else -> "NEUTRAL"
       }
-    } else if (islandMatch != null) {
-      reasons.add("progressive island '$islandMatch' shields state penalty")
-    }
+    return LocationEvaluationResult(
+      points = pts,
+      workMode = workMode,
+      tier = tier,
+      status = status,
+      reason = "Custom location rule '$customMatch' ($pts pts)",
+      matchedDestination = customMatch,
+    )
+  }
 
-    // Step 7: Pittsburgh baseline check (standalone small city <= PGH size AND CoL > PGH)
-    if (matchedCatalogCity != null &&
-      matchedCatalogCity.metroHub == null &&
-      matchedCatalogCity.population <= config.baseline.population &&
-      matchedCatalogCity.landAreaSqMi <= config.baseline.landAreaSqMi &&
-      matchedCatalogCity.colIndex > config.baseline.colIndex
-    ) {
-      val smallCityAdj =
-        when (workMode) {
-          WorkMode.ONSITE_FULL_TIME -> config.penalties.smallCityHighCol
-          WorkMode.HYBRID -> (config.penalties.smallCityHighCol * config.hybridPenaltyFactor).roundToInt()
-          WorkMode.REMOTE_FULL, WorkMode.UNSPECIFIED -> 0
-        }
-      if (smallCityAdj < 0) {
-        rawPenalty += smallCityAdj
-        reasons.add(
-          "small high-CoL city '${matchedCatalogCity.canonicalName}' (${workMode.name.lowercase()}, $smallCityAdj pts)",
-        )
-      }
+  private fun evaluateTierMatch(
+    locationHeader: String?,
+    fullText: String,
+    workMode: WorkMode,
+    matchedCatalogCity: CityMetadata?,
+    weights: ScoringWeights,
+  ): LocationEvaluationResult? {
+    val config = weights.location
+    val tierSpecs =
+      listOf(
+        TierRule(
+          tokens = config.tiers.tier1.filterNot { it.equals("remote", ignoreCase = true) },
+          bonus = config.bonuses.tier1,
+          tier = LocationTier.TIER_1_POSITIVE,
+          status = "PASS",
+          label = "Tier 1 destination",
+        ),
+        TierRule(
+          tokens = config.tiers.tier2,
+          bonus = config.bonuses.tier2,
+          tier = LocationTier.TIER_2_POSITIVE_MAJOR,
+          status = "POSITIVE_MAJOR",
+          label = "Tier 2 hub",
+        ),
+        TierRule(
+          tokens = config.tiers.tier3,
+          bonus = config.bonuses.tier3,
+          tier = LocationTier.TIER_3_POSITIVE_MODERATE,
+          status = "POSITIVE_MODERATE",
+          label = "Tier 3 metro",
+        ),
+      )
+
+    for (spec in tierSpecs) {
+      val matched = matchDestination(locationHeader, fullText, spec.tokens) ?: continue
+      val pts = scaleAndClamp(spec.bonus, weights)
+      return LocationEvaluationResult(
+        points = pts,
+        workMode = workMode,
+        tier = spec.tier,
+        status = spec.status,
+        reason = "${spec.label} '$matched' (+$pts pts)",
+        matchedDestination = matched,
+        matchedState = matchedCatalogCity?.stateCode,
+      )
     }
+    return null
+  }
+
+  private fun evaluatePenaltyOrNeutral(
+    locationHeader: String?,
+    fullText: String,
+    workMode: WorkMode,
+    matchedCatalogCity: CityMetadata?,
+    weights: ScoringWeights,
+  ): LocationEvaluationResult {
+    val config = weights.location
+    val islandMatch = matchDestination(locationHeader, fullText, config.regions.progressiveIslands)
+    val detectedState = detectStateCode(locationHeader, fullText, matchedCatalogCity)
+    val reasons = mutableListOf<String>()
+    val rawPenalty = statePenalty(islandMatch, detectedState, config, reasons) +
+      smallCityPenalty(matchedCatalogCity, workMode, config, reasons)
 
     if (rawPenalty < 0) {
       val clamped = scaleAndClamp(rawPenalty, weights)
@@ -785,7 +670,7 @@ public object LocationScorer {
     val neutralReason =
       when {
         islandMatch != null -> "Progressive island '$islandMatch' (neutral 0 pts)"
-        rawSearchText.isNotBlank() && locationHeader != null -> "Location '$locationHeader' (neutral 0 pts)"
+        !locationHeader.isNullOrBlank() -> "Location '$locationHeader' (neutral 0 pts)"
         else -> "No location penalty applied (neutral 0 pts)"
       }
     return LocationEvaluationResult(
@@ -799,6 +684,58 @@ public object LocationScorer {
     )
   }
 
+  private fun statePenalty(
+    islandMatch: String?,
+    detectedState: String?,
+    config: LocationScoringConfig,
+    reasons: MutableList<String>,
+  ): Int {
+    if (islandMatch != null) {
+      reasons.add("progressive island '$islandMatch' shields state penalty")
+      return 0
+    }
+
+    val state = detectedState ?: return 0
+    val (category, penalty) = when {
+      config.regions.strongConservativeStates.any { it.equals(state, ignoreCase = true) } ->
+        "strong" to config.penalties.strongConservative
+      config.regions.moderateConservativeStates.any { it.equals(state, ignoreCase = true) } ->
+        "moderate" to config.penalties.moderateConservative
+      else -> return 0
+    }
+    reasons.add("$category conservative state $state ($penalty pts)")
+    return penalty
+  }
+
+  private fun smallCityPenalty(
+    city: CityMetadata?,
+    workMode: WorkMode,
+    config: LocationScoringConfig,
+    reasons: MutableList<String>,
+  ): Int {
+    val candidate = city ?: return 0
+    if (candidate.metroHub != null ||
+      candidate.population > config.baseline.population ||
+      candidate.landAreaSqMi > config.baseline.landAreaSqMi ||
+      candidate.colIndex <= config.baseline.colIndex
+    ) {
+      return 0
+    }
+
+    val adjustment = when (workMode) {
+      WorkMode.ONSITE_FULL_TIME -> config.penalties.smallCityHighCol
+      WorkMode.HYBRID -> (config.penalties.smallCityHighCol * config.hybridPenaltyFactor).roundToInt()
+      WorkMode.REMOTE_FULL, WorkMode.UNSPECIFIED -> 0
+    }
+    if (adjustment < 0) {
+      reasons.add(
+        "small high-CoL city '${candidate.canonicalName}' (${workMode.name.lowercase()}, $adjustment pts)",
+      )
+      return adjustment
+    }
+    return 0
+  }
+
   private fun scaleAndClamp(
     rawPoints: Int,
     weights: ScoringWeights,
@@ -808,25 +745,33 @@ public object LocationScorer {
     return if (scaled < 0) maxOf(scaled, -maxPenalty) else scaled
   }
 
-  private fun matchCityMetadata(text: String): CityMetadata? {
-    if (text.isBlank()) return null
+  private fun matchCityMetadata(
+    locationHeader: String?,
+    fullText: String,
+  ): CityMetadata? {
     val candidates =
       US_CITY_CATALOG
         .flatMap { city ->
           (listOf(city.canonicalName) + city.aliases).map { alias -> alias to city }
         }.sortedByDescending { it.first.length }
 
-    for ((alias, city) in candidates) {
-      if (matchesToken(text, alias)) return city
+    val searchTexts =
+      listOfNotNull(
+        locationHeader?.takeIf { it.isNotBlank() },
+        fullText.takeIf { it.isNotBlank() },
+      )
+    for (text in searchTexts) {
+      val matched = candidates.firstOrNull { (alias, _) -> matchesToken(text, alias) }?.second
+      if (matched != null) return matched
     }
     return null
   }
 
   private fun matchDestination(
-    text: String,
+    locationHeader: String?,
+    fullText: String,
     tokens: List<String>,
   ): String? {
-    if (text.isBlank() || tokens.isEmpty()) return null
     val sorted =
       tokens
         .asSequence()
@@ -835,9 +780,16 @@ public object LocationScorer {
         .distinctBy { it.lowercase() }
         .sortedByDescending { it.length }
         .toList()
+    if (sorted.isEmpty()) return null
 
-    for (token in sorted) {
-      if (matchesToken(text, token)) return token.lowercase()
+    val searchTexts =
+      listOfNotNull(
+        locationHeader?.takeIf { it.isNotBlank() },
+        fullText.takeIf { it.isNotBlank() },
+      )
+    for (text in searchTexts) {
+      val matched = sorted.firstOrNull { token -> matchesToken(text, token) }
+      if (matched != null) return matched.lowercase()
     }
     return null
   }
@@ -867,25 +819,46 @@ public object LocationScorer {
   }
 
   private fun detectStateCode(
-    text: String,
+    locationHeader: String?,
+    fullText: String,
     matchedCity: CityMetadata?,
   ): String? {
     if (matchedCity != null) return matchedCity.stateCode
-    if (text.isBlank()) return null
+    val searchTexts =
+      listOfNotNull(
+        locationHeader?.takeIf { it.isNotBlank() },
+        fullText.takeIf { it.isNotBlank() },
+      )
+    for (text in searchTexts) {
+      val upperCode =
+        HEADER_UPPER_STATE_REGEX
+          .findAll(text)
+          .map { it.groupValues[1] }
+          .firstOrNull { it != "US" && it != "UK" }
+      if (upperCode != null) return upperCode
 
-    // Check uppercase 2-letter state codes (e.g., "Dallas, TX" or standalone header "NC")
-    val upperCode =
-      HEADER_UPPER_STATE_REGEX
-        .findAll(text)
-        .map { it.groupValues[1] }
-        .firstOrNull { it != "US" && it != "UK" }
-    if (upperCode != null) return upperCode
-
-    // Check full state names with word boundaries (case-insensitive)
-    for ((stateName, code) in STATE_NAMES_TO_CODES) {
-      val regex = Regex("""\b${Regex.escape(stateName)}\b""", RegexOption.IGNORE_CASE)
-      if (regex.containsMatchIn(text)) return code
+      for ((stateName, code) in STATE_NAMES_TO_CODES) {
+        val regex = Regex("""\b${Regex.escape(stateName)}\b""", RegexOption.IGNORE_CASE)
+        if (regex.containsMatchIn(text)) return code
+      }
     }
     return null
   }
+
+  /**
+   * Describes a location tier rule and its resulting score classification.
+   *
+   * @property tokens Location aliases that activate this rule.
+   * @property bonus Points awarded when the rule matches.
+   * @property tier Public scoring tier assigned to the match.
+   * @property status Evaluation status emitted for the match.
+   * @property label Human-readable reason label for the match.
+   */
+  private data class TierRule(
+    public val tokens: List<String>,
+    public val bonus: Int,
+    public val tier: LocationTier,
+    public val status: String,
+    public val label: String,
+  )
 }

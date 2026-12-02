@@ -6,6 +6,13 @@ import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.time.Instant
 
+private const val WEIGHT_SUM_TOLERANCE: Double = 0.01
+private const val MIN_MULTIPLIER: Double = 0.0
+private const val MAX_MULTIPLIER: Double = 3.0
+private const val DEFAULT_MODERATE_CONSERVATIVE_PENALTY: Int = -5
+private const val DEFAULT_STRONG_CONSERVATIVE_PENALTY: Int = -12
+private const val DEFAULT_SMALL_CITY_HIGH_COL_PENALTY: Int = -8
+
 /**
  * Bucketed keyword matching dimension weights (must sum to `1.0`).
  *
@@ -30,7 +37,7 @@ public data class DimensionWeights(
   public fun validate(): List<String> =
     buildList {
       val sum = technical + experience + behavioral + career
-      if (abs(sum - 1.0) > 0.01) {
+      if (abs(sum - 1.0) > WEIGHT_SUM_TOLERANCE) {
         add("Dimension weights must sum to 1.0 (currently ${(sum * 100).toInt()}%)")
       }
       if (technical < 0.0 || experience < 0.0 || behavioral < 0.0 || career < 0.0) {
@@ -60,8 +67,9 @@ public data class BonusMultipliers(
    */
   public fun validate(): List<String> =
     buildList {
-      if (roleLevel !in 0.0..3.0 || sector !in 0.0..3.0 || location !in 0.0..3.0) {
-        add("Multipliers must be between 0.0 and 3.0")
+      val validRange = MIN_MULTIPLIER..MAX_MULTIPLIER
+      if (roleLevel !in validRange || sector !in validRange || location !in validRange) {
+        add("Multipliers must be between $MIN_MULTIPLIER and $MAX_MULTIPLIER")
       }
     }
 }
@@ -103,9 +111,9 @@ public data class LocationBonuses(
 @Immutable
 @Serializable
 public data class LocationPenalties(
-  public val moderateConservative: Int = -5,
-  public val strongConservative: Int = -12,
-  public val smallCityHighCol: Int = -8,
+  public val moderateConservative: Int = DEFAULT_MODERATE_CONSERVATIVE_PENALTY,
+  public val strongConservative: Int = DEFAULT_STRONG_CONSERVATIVE_PENALTY,
+  public val smallCityHighCol: Int = DEFAULT_SMALL_CITY_HIGH_COL_PENALTY,
 ) {
   /**
    * Validates that all penalties are `<= 0`.
