@@ -6,17 +6,16 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.terminal.Terminal
-import dev.fnc314.aijobtracker.records.parser.ApplicationTimelineProjector
-import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
-import dev.fnc314.aijobtracker.records.EventActor
-import dev.fnc314.aijobtracker.records.TrackerEvent
-import dev.fnc314.aijobtracker.records.TrackerEventType
-import dev.fnc314.aijobtracker.records.TrackerStatus
-import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
-import java.time.Instant
 import com.google.cloud.Timestamp
 import com.google.cloud.firestore.SetOptions
 import com.google.protobuf.Timestamp as ProtoTimestamp
+import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.EventActor
+import dev.fnc314.aijobtracker.records.TrackerEvent
+import dev.fnc314.aijobtracker.records.TrackerEventType
+import dev.fnc314.aijobtracker.records.parser.ApplicationTimelineProjector
+import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
+import java.time.Instant
 import java.util.UUID
 
 internal class AddEventCommand : CliktCommand(name = "event") {
@@ -31,76 +30,59 @@ internal class AddEventCommand : CliktCommand(name = "event") {
 
         val db = RemoteDataSourceProvider.remote
         val docRef = db.collection("applications").document(applicationId)
-        val snap = docRef.get().get()
-
-        if (!snap.exists()) {
+        if (!docRef.get().get().exists()) {
             t.println(red("Application not found: $applicationId"))
             return
         }
 
         val eventsColl = docRef.collection("events")
-        val allEventsDocs = eventsColl.get().get().documents
-        val existingEvents = mutableListOf<TrackerEvent>()
-
-        for (d in allEventsDocs) {
-            val data = d.data
-            val b = TrackerEvent.newBuilder().setId(d.id)
-            val typeStr = (data["type"] as? String) ?: (data["eventType"] as? String) ?: "ADD_NOTE"
-            try {
-                b.setType(TrackerEventType.valueOf(typeStr.uppercase()))
-            } catch (e: Exception) {
-                b.setType(TrackerEventType.ADD_NOTE)
-            }
-            val actorStr = (data["actor"] as? String) ?: "ACTOR_USER"
-            try {
-                b.setActor(EventActor.valueOf(actorStr.uppercase()))
-            } catch (e: Exception) {
-                b.setActor(EventActor.ACTOR_USER)
-            }
-            (data["sequenceNumber"] as? Number)?.let { b.setSequenceNumber(it.toLong()) }
-            (data["eventHash"] as? String)?.let { b.setEventHash(it) }
-            (data["prevEventHash"] as? String)?.let { b.setPrevEventHash(it) }
-            // Handle ts/date as either String or Firestore Timestamp
-            val tsStr = when (val ts = data["ts"]) {
-                is String -> ts.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong()).toString()
-                else -> null
-            } ?: when (val d = data["date"]) {
-                is String -> d.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(d.seconds, d.nanos.toLong()).toString()
-                else -> null
-            }
-            if (!tsStr.isNullOrBlank()) {
-                try {
-                    val inst = Instant.parse(tsStr)
-                    b.setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(inst.epochSecond).setNanos(inst.nano).build())
-                } catch (ignored: Exception) {}
-            }
-            existingEvents.add(b.build())
+        val existingEvents = eventsColl.get().get().documents.map { doc ->
+            TrackerEventMapper.mapDocToTrackerEvent(
+                id = doc.id,
+                data = doc.data,
+                includeStatusFields = false,
+                includeNote = false,
+            )
         }
 
-        val targetEventId = UUID.randomUUID().toString()
         val nowInstant = Instant.now()
+        val chained = buildChainedEvent(existingEvents, nowInstant)
+        persistEvent(eventsColl, chained, nowInstant)
+        updateParentProjections(docRef, existingEvents + chained)
+
+        val emailSuffix = emailMessageId?.let { " (linked email: $it)" }.orEmpty()
+        t.println(green("✓ Successfully appended cryptographic event ${chained.type.name} (#${chained.sequenceNumber}) to $applicationId$emailSuffix"))
+    }
+
+    private fun buildChainedEvent(existingEvents: List<TrackerEvent>, nowInstant: Instant): TrackerEvent {
+        val resolvedType = TrackerEventType.entries.firstOrNull { it.name == eventType.uppercase() }
+            ?: TrackerEventType.ADD_NOTE
         val incomingBuilder = TrackerEvent.newBuilder()
-            .setId(targetEventId)
+            .setId(UUID.randomUUID().toString())
             .setApplicationId(applicationId)
             .setActor(EventActor.ACTOR_USER)
-            .setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(nowInstant.epochSecond).setNanos(nowInstant.nano).build())
-
-        try {
-            incomingBuilder.setType(TrackerEventType.valueOf(eventType.uppercase()))
-        } catch (e: Exception) {
-            incomingBuilder.setType(TrackerEventType.ADD_NOTE)
-        }
+            .setType(resolvedType)
+            .setCreatedAt(
+                ProtoTimestamp.newBuilder()
+                    .setSeconds(nowInstant.epochSecond)
+                    .setNanos(nowInstant.nano)
+                    .build(),
+            )
         note?.let { incomingBuilder.setNote(it) }
         emailMessageId?.let { incomingBuilder.setEmailMessageId(it) }
 
-        val chained = EventChainBuilder.computeNextLink(
+        return EventChainBuilder.computeNextLink(
             existingEvents = existingEvents,
             newEvent = incomingBuilder.build(),
-            applicationId = applicationId
+            applicationId = applicationId,
         )
+    }
 
+    private fun persistEvent(
+        eventsColl: com.google.cloud.firestore.CollectionReference,
+        chained: TrackerEvent,
+        nowInstant: Instant,
+    ) {
         val eventData = mutableMapOf<String, Any?>(
             "eventId" to chained.id,
             "ts" to nowInstant.toString(),
@@ -109,51 +91,26 @@ internal class AddEventCommand : CliktCommand(name = "event") {
             "actor" to chained.actor.name,
             "sequenceNumber" to chained.sequenceNumber,
             "prevEventHash" to chained.prevEventHash,
-            "eventHash" to chained.eventHash
+            "eventHash" to chained.eventHash,
         )
-        if (note != null) {
-            eventData["note"] = note!!
-        }
-        if (emailMessageId != null) {
-            eventData["emailMessageId"] = emailMessageId!!
-        }
-
+        note?.let { eventData["note"] = it }
+        emailMessageId?.let { eventData["emailMessageId"] = it }
         eventsColl.document(chained.id).set(eventData).get()
+    }
 
-        // Reproject parent timeline and counters
-        val updatedEvents = existingEvents + chained
+    private fun updateParentProjections(
+        docRef: com.google.cloud.firestore.DocumentReference,
+        updatedEvents: List<TrackerEvent>,
+    ) {
         val timeline = ApplicationTimelineProjector.projectTimeline(updatedEvents)
         val confirmation = ApplicationTimelineProjector.projectSubmissionConfirmation(null, updatedEvents)
         val counters = ApplicationTimelineProjector.projectCounters(updatedEvents)
-
-        val parentUpdate = mutableMapOf<String, Any?>(
+        val parentUpdate = mapOf<String, Any?>(
             "updatedAt" to Timestamp.now(),
-            "timeline" to mapOf(
-                "submittedAt" to if (timeline.hasSubmittedAt() && timeline.submittedAt.seconds > 0)
-                    Instant.ofEpochSecond(timeline.submittedAt.seconds).toString() else null,
-                "submissionConfirmedAt" to if (timeline.hasSubmissionConfirmedAt() && timeline.submissionConfirmedAt.seconds > 0)
-                    Instant.ofEpochSecond(timeline.submissionConfirmedAt.seconds).toString() else null,
-                "firstActivityAt" to if (timeline.hasFirstActivityAt() && timeline.firstActivityAt.seconds > 0)
-                    Instant.ofEpochSecond(timeline.firstActivityAt.seconds).toString() else null,
-                "lastActivityAt" to if (timeline.hasLastActivityAt() && timeline.lastActivityAt.seconds > 0)
-                    Instant.ofEpochSecond(timeline.lastActivityAt.seconds).toString() else null,
-                "daysSinceActivity" to timeline.daysSinceActivity
-            ),
-            "submissionConfirmation" to mapOf(
-                "isConfirmed" to confirmation.isConfirmed,
-                "confidence" to confirmation.confidence.name,
-                "submittedAt" to if (confirmation.hasSubmittedAt() && confirmation.submittedAt.seconds > 0)
-                    Instant.ofEpochSecond(confirmation.submittedAt.seconds).toString() else null,
-                "confirmedAt" to if (confirmation.hasConfirmedAt() && confirmation.confirmedAt.seconds > 0)
-                    Instant.ofEpochSecond(confirmation.confirmedAt.seconds).toString() else null,
-                "confirmationEmailMessageId" to confirmation.confirmationEmailMessageId.takeIf { it.isNotBlank() },
-                "sourceSubject" to confirmation.sourceSubject.takeIf { it.isNotBlank() }
-            ),
-            "counters" to counters
+            "timeline" to TrackerEventMapper.buildTimelineMap(timeline),
+            "submissionConfirmation" to TrackerEventMapper.buildSubmissionConfirmationMap(confirmation),
+            "counters" to counters,
         )
-
         docRef.set(parentUpdate, SetOptions.merge()).get()
-
-        t.println(green("✓ Successfully appended cryptographic event ${chained.type.name} (#${chained.sequenceNumber}) to $applicationId${if (emailMessageId != null) " (linked email: $emailMessageId)" else ""}"))
     }
 }

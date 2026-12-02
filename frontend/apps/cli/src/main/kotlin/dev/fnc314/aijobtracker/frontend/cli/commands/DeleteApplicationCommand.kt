@@ -11,9 +11,8 @@ import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
 import com.google.cloud.firestore.DocumentSnapshot
 import com.google.cloud.firestore.Firestore
-import dev.fnc314.aijobtracker.backend.BackendService
-import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 
 internal class DeleteApplicationCommand : CliktCommand(name = "delete") {
     private val ids: List<String> by argument(
@@ -112,11 +111,7 @@ internal class DeleteApplicationCommand : CliktCommand(name = "delete") {
             else -> null
         }
         if (!targetCompanyId.isNullOrBlank() && targetCompanyId != "unknown") {
-            try {
-                BackendService.recalculateCompanyMetrics(targetCompanyId)
-            } catch (e: Exception) {
-                terminal.println(yellow("Warning: could not recalculate company metrics for $targetCompanyId: ${e.message}"))
-            }
+            TrackerEventMapper.recalculateCompanyMetricsSafely(targetCompanyId, terminal)
         }
 
         terminal.println(

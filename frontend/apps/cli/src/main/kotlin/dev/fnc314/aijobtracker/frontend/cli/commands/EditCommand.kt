@@ -7,16 +7,16 @@ import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
-import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
+import com.google.cloud.Timestamp
+import com.google.cloud.firestore.SetOptions
+import com.google.protobuf.Timestamp as ProtoTimestamp
+import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 import dev.fnc314.aijobtracker.records.EventActor
 import dev.fnc314.aijobtracker.records.TrackerEvent
 import dev.fnc314.aijobtracker.records.TrackerEventType
 import dev.fnc314.aijobtracker.records.TrackerStatus
-import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
 import java.time.Instant
-import com.google.cloud.Timestamp
-import com.google.cloud.firestore.SetOptions
-import com.google.protobuf.Timestamp as ProtoTimestamp
 import java.util.UUID
 
 internal class EditCommand : CliktCommand(name = "edit") {
@@ -35,119 +35,83 @@ internal class EditCommand : CliktCommand(name = "edit") {
         val db = RemoteDataSourceProvider.remote
         val docRef = db.collection("applications").document(applicationId)
         val snap = docRef.get().get()
-
         if (!snap.exists()) {
             t.println(red("Application not found: $applicationId"))
             return
         }
 
-        val updates = mutableMapOf<String, Any>()
-
-        if (company != null) {
-            updates["company"] = company!!
-        }
-        if (role != null) {
-            updates["role"] = role!!
-        }
-        if (channel != null) {
-            updates["channel"] = channel!!
-        }
-        if (jobUrl != null) {
-            updates["jobUrl"] = jobUrl!!
-        }
-        val s = status
-        if (s != null) {
-            val isTerminal = when (s.uppercase()) {
-                "OFFER_DECLINED", "HIRED", "REJECTED", "WITHDRAWN", "NO_RESPONSE" -> true
-                else -> false
-            }
-            updates["status"] = s
-            updates["isOpen"] = !isTerminal
-        }
-
+        val updates = buildUpdatesMap()
         if (updates.isEmpty()) {
             t.println(yellow("No changes specified. Use --company, --role, --status, --channel, or --job-url."))
             return
         }
-
         updates["updatedAt"] = Timestamp.now()
 
-        // Load existing events for hash chain
         val eventsColl = docRef.collection("events")
-        val allEventsDocs = eventsColl.get().get().documents
-        val existingEvents = mutableListOf<TrackerEvent>()
-        for (d in allEventsDocs) {
-            val data = d.data
-            val b = TrackerEvent.newBuilder().setId(d.id)
-            val typeStr = (data["type"] as? String) ?: (data["eventType"] as? String) ?: "ADD_NOTE"
-            try {
-                b.setType(TrackerEventType.valueOf(typeStr.uppercase()))
-            } catch (e: Exception) {
-                b.setType(TrackerEventType.ADD_NOTE)
-            }
-            val actorStr = (data["actor"] as? String) ?: "ACTOR_USER"
-            try {
-                b.setActor(EventActor.valueOf(actorStr.uppercase()))
-            } catch (e: Exception) {
-                b.setActor(EventActor.ACTOR_USER)
-            }
-            (data["sequenceNumber"] as? Number)?.let { b.setSequenceNumber(it.toLong()) }
-            (data["eventHash"] as? String)?.let { b.setEventHash(it) }
-            (data["prevEventHash"] as? String)?.let { b.setPrevEventHash(it) }
-            // Handle ts/date as either String or Firestore Timestamp
-            val tsStr = when (val ts = data["ts"]) {
-                is String -> ts.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong()).toString()
-                else -> null
-            } ?: when (val d2 = data["date"]) {
-                is String -> d2.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(d2.seconds, d2.nanos.toLong()).toString()
-                else -> null
-            }
-            if (!tsStr.isNullOrBlank()) {
-                try {
-                    val inst = Instant.parse(tsStr)
-                    b.setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(inst.epochSecond).setNanos(inst.nano).build())
-                } catch (ignored: Exception) {}
-            }
-            // Preserve statusFrom/statusTo for CORRECT_STATUS events
-            val statusFromStr = (data["statusFrom"] as? String)
-            if (!statusFromStr.isNullOrBlank()) {
-                try { b.setStatusFrom(TrackerStatus.valueOf(statusFromStr.uppercase())) } catch (e: Exception) {}
-            }
-            val statusToStr = (data["statusTo"] as? String)
-            if (!statusToStr.isNullOrBlank()) {
-                try { b.setStatusTo(TrackerStatus.valueOf(statusToStr.uppercase())) } catch (e: Exception) {}
-            }
-            existingEvents.add(b.build())
+        val existingEvents = eventsColl.get().get().documents.map { doc ->
+            TrackerEventMapper.mapDocToTrackerEvent(doc.id, doc.data, includeNote = false)
         }
+        val previousStatus = snap.getString("status") ?: "UNKNOWN"
+        val nowInstant = Timestamp.now().let { Instant.ofEpochSecond(it.seconds, it.nanos.toLong()) }
+        val chained = buildChainedEvent(existingEvents, previousStatus, nowInstant)
 
-        // Build the new event with proper hash chain
-        val now = Timestamp.now()
-        val nowInstant = Instant.ofEpochSecond(now.seconds, now.nanos.toLong())
-        val targetEventId = UUID.randomUUID().toString()
+        persistEditEvent(eventsColl, chained, previousStatus, nowInstant)
+        docRef.set(updates, SetOptions.merge()).get()
 
-        val eventType = if (s != null) TrackerEventType.CORRECT_STATUS else TrackerEventType.ADD_NOTE
+        val updatedKeys = updates.keys.filter { it != "updatedAt" }.joinToString(", ")
+        t.println(green("✓ Successfully updated $applicationId: $updatedKeys"))
+    }
+
+    private fun buildUpdatesMap(): MutableMap<String, Any> {
+        val updates = mutableMapOf<String, Any>()
+        company?.let { updates["company"] = it }
+        role?.let { updates["role"] = it }
+        channel?.let { updates["channel"] = it }
+        jobUrl?.let { updates["jobUrl"] = it }
+        status?.let { targetStatus ->
+            updates["status"] = targetStatus
+            updates["isOpen"] = !TrackerEventMapper.isTerminalStatus(targetStatus)
+        }
+        return updates
+    }
+
+    private fun buildChainedEvent(
+        existingEvents: List<TrackerEvent>,
+        previousStatus: String,
+        nowInstant: Instant,
+    ): TrackerEvent {
+        val eventType = if (status != null) TrackerEventType.CORRECT_STATUS else TrackerEventType.ADD_NOTE
         val incomingBuilder = TrackerEvent.newBuilder()
-            .setId(targetEventId)
+            .setId(UUID.randomUUID().toString())
             .setApplicationId(applicationId)
             .setActor(EventActor.ACTOR_USER)
             .setType(eventType)
-            .setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(nowInstant.epochSecond).setNanos(nowInstant.nano).build())
+            .setCreatedAt(
+                ProtoTimestamp.newBuilder()
+                    .setSeconds(nowInstant.epochSecond)
+                    .setNanos(nowInstant.nano)
+                    .build(),
+            )
         note?.let { incomingBuilder.setNote(it) }
-        if (s != null) {
-            val previousStatus = snap.getString("status") ?: "UNKNOWN"
-            incomingBuilder.setStatusFrom(TrackerStatus.valueOf(previousStatus.uppercase()))
-            incomingBuilder.setStatusTo(TrackerStatus.valueOf(s.uppercase()))
+        status?.let { targetStatus ->
+            val resolvedFrom = TrackerStatus.entries.firstOrNull { it.name == previousStatus.uppercase() }
+                ?: TrackerStatus.TRACKER_STATUS_UNSPECIFIED
+            incomingBuilder.setStatusFrom(resolvedFrom)
+            incomingBuilder.setStatusTo(TrackerStatus.valueOf(targetStatus.uppercase()))
         }
-
-        val chained = EventChainBuilder.computeNextLink(
+        return EventChainBuilder.computeNextLink(
             existingEvents = existingEvents,
             newEvent = incomingBuilder.build(),
-            applicationId = applicationId
+            applicationId = applicationId,
         )
+    }
 
-        // Write the chained event
+    private fun persistEditEvent(
+        eventsColl: com.google.cloud.firestore.CollectionReference,
+        chained: TrackerEvent,
+        previousStatus: String,
+        nowInstant: Instant,
+    ) {
         val eventData = mutableMapOf<String, Any?>(
             "eventId" to chained.id,
             "ts" to nowInstant.toString(),
@@ -155,21 +119,13 @@ internal class EditCommand : CliktCommand(name = "edit") {
             "actor" to chained.actor.name,
             "sequenceNumber" to chained.sequenceNumber,
             "prevEventHash" to chained.prevEventHash,
-            "eventHash" to chained.eventHash
+            "eventHash" to chained.eventHash,
         )
-        val n = note
-        if (n != null) {
-            eventData["note"] = n
-        }
-        if (s != null) {
-            eventData["statusFrom"] = snap.getString("status") ?: "UNKNOWN"
-            eventData["statusTo"] = s
+        note?.let { eventData["note"] = it }
+        status?.let { targetStatus ->
+            eventData["statusFrom"] = previousStatus
+            eventData["statusTo"] = targetStatus
         }
         eventsColl.document(chained.id).set(eventData).get()
-
-        // Update the application document
-        docRef.set(updates, SetOptions.merge()).get()
-
-        t.println(green("✓ Successfully updated $applicationId: ${updates.keys.filter { it != "updatedAt" }.joinToString(", ")}"))
     }
 }

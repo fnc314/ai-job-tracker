@@ -7,18 +7,18 @@ import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.terminal.Terminal
-import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
-import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
+import com.google.cloud.Timestamp
+import com.google.cloud.firestore.DocumentSnapshot
+import com.google.protobuf.Timestamp as ProtoTimestamp
+import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 import dev.fnc314.aijobtracker.records.EventActor
 import dev.fnc314.aijobtracker.records.TrackerEvent
 import dev.fnc314.aijobtracker.records.TrackerEventType
 import dev.fnc314.aijobtracker.records.TrackerStatus
-import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
-import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
+import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
+import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import java.time.Instant
-import com.google.cloud.Timestamp
-import com.google.protobuf.Timestamp as ProtoTimestamp
 import java.util.UUID
 
 internal class UpdateStatusCommand : CliktCommand(name = "status") {
@@ -33,107 +33,81 @@ internal class UpdateStatusCommand : CliktCommand(name = "status") {
         val db = RemoteDataSourceProvider.remote
         val docRef = db.collection("applications").document(applicationId)
         val snap = docRef.get().get()
-
         if (!snap.exists()) {
             t.println(red("Application not found: $applicationId"))
             return
         }
 
-        val previousStatus = snap.getString("status") ?: "UNKNOWN"
-        val now = Timestamp.now()
-        val nowInstant = Instant.ofEpochSecond(now.seconds, now.nanos.toLong())
-
-        // Load existing events for hash chain
-        val eventsColl = docRef.collection("events")
-        val allEventsDocs = eventsColl.get().get().documents
-        val existingEvents = mutableListOf<TrackerEvent>()
-        for (d in allEventsDocs) {
-            val data = d.data
-            val b = TrackerEvent.newBuilder().setId(d.id)
-            val typeStr = (data["type"] as? String) ?: (data["eventType"] as? String) ?: "ADD_NOTE"
-            try {
-                b.setType(TrackerEventType.valueOf(typeStr.uppercase()))
-            } catch (e: Exception) {
-                b.setType(TrackerEventType.ADD_NOTE)
-            }
-            val actorStr = (data["actor"] as? String) ?: "ACTOR_USER"
-            try {
-                b.setActor(EventActor.valueOf(actorStr.uppercase()))
-            } catch (e: Exception) {
-                b.setActor(EventActor.ACTOR_USER)
-            }
-            (data["sequenceNumber"] as? Number)?.let { b.setSequenceNumber(it.toLong()) }
-            (data["eventHash"] as? String)?.let { b.setEventHash(it) }
-            (data["prevEventHash"] as? String)?.let { b.setPrevEventHash(it) }
-            // Handle ts/date as either String or Firestore Timestamp
-            val tsStr = when (val ts = data["ts"]) {
-                is String -> ts.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong()).toString()
-                else -> null
-            } ?: when (val d2 = data["date"]) {
-                is String -> d2.takeIf { it.isNotBlank() }
-                is Timestamp -> Instant.ofEpochSecond(d2.seconds, d2.nanos.toLong()).toString()
-                else -> null
-            }
-            if (!tsStr.isNullOrBlank()) {
-                try {
-                    val inst = Instant.parse(tsStr)
-                    b.setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(inst.epochSecond).setNanos(inst.nano).build())
-                } catch (ignored: Exception) {}
-            }
-            // Preserve statusFrom/statusTo for CORRECT_STATUS events
-            val statusFromStr = (data["statusFrom"] as? String)
-            if (!statusFromStr.isNullOrBlank()) {
-                try { b.setStatusFrom(TrackerStatus.valueOf(statusFromStr.uppercase())) } catch (e: Exception) {}
-            }
-            val statusToStr = (data["statusTo"] as? String)
-            if (!statusToStr.isNullOrBlank()) {
-                try { b.setStatusTo(TrackerStatus.valueOf(statusToStr.uppercase())) } catch (e: Exception) {}
-            }
-            existingEvents.add(b.build())
-        }
-
-        // Build the new CORRECT_STATUS event with proper hash chain
-        val targetEventId = UUID.randomUUID().toString()
-        val incomingBuilder = TrackerEvent.newBuilder()
-            .setId(targetEventId)
-            .setApplicationId(applicationId)
-            .setActor(EventActor.ACTOR_USER)
-            .setType(TrackerEventType.CORRECT_STATUS)
-            .setCreatedAt(ProtoTimestamp.newBuilder().setSeconds(nowInstant.epochSecond).setNanos(nowInstant.nano).build())
-        note?.let { incomingBuilder.setNote(it) }
-
-        // Parse status enums gracefully — handle legacy/invalid status values
-        try {
-            incomingBuilder.setStatusFrom(TrackerStatus.valueOf(previousStatus.uppercase()))
-        } catch (e: Exception) {
-            // Legacy status value (e.g. "INTERVIEW" instead of "INTERVIEWING")
-            incomingBuilder.setStatusFrom(TrackerStatus.TRACKER_STATUS_UNSPECIFIED)
-        }
-        try {
-            incomingBuilder.setStatusTo(TrackerStatus.valueOf(newStatus.uppercase()))
-        } catch (e: Exception) {
+        val targetStatus = TrackerStatus.entries.firstOrNull { it.name == newStatus.uppercase() } ?: run {
             t.println(red("Invalid target status: $newStatus (must be a valid TrackerStatus enum value)"))
             return
         }
 
+        val previousStatus = snap.getString("status") ?: "UNKNOWN"
+        validateStatusTransition(previousStatus, t)
+
+        val now = Timestamp.now()
+        val nowInstant = Instant.ofEpochSecond(now.seconds, now.nanos.toLong())
+        val eventsColl = docRef.collection("events")
+        val existingEvents = eventsColl.get().get().documents.map { doc ->
+            TrackerEventMapper.mapDocToTrackerEvent(doc.id, doc.data, includeNote = false)
+        }
+
+        val chained = buildStatusEvent(existingEvents, previousStatus, targetStatus, nowInstant)
+        persistStatusEvent(eventsColl, chained, previousStatus, nowInstant)
+        updateParentStatus(docRef, now)
+        recalculateCompanyMetricsIfApplicable(snap, t)
+
+        t.println(green("✓ Successfully updated $applicationId status: $previousStatus -> $newStatus"))
+    }
+
+    private fun validateStatusTransition(previousStatus: String, t: Terminal) {
         if (!StatusNormalizer.canTransitionStatus(previousStatus, newStatus)) {
             t.println(
                 red(
                     "Error: cannot regress '$applicationId' from post-submission status '$previousStatus' " +
-                        "back to pre-submission status '$newStatus'. Submitted application packets are immutable."
-                )
+                        "back to pre-submission status '$newStatus'. Submitted application packets are immutable.",
+                ),
             )
             throw ProgramResult(1)
         }
+    }
 
-        val chained = EventChainBuilder.computeNextLink(
+    private fun buildStatusEvent(
+        existingEvents: List<TrackerEvent>,
+        previousStatus: String,
+        targetStatus: TrackerStatus,
+        nowInstant: Instant,
+    ): TrackerEvent {
+        val resolvedFrom = TrackerStatus.entries.firstOrNull { it.name == previousStatus.uppercase() }
+            ?: TrackerStatus.TRACKER_STATUS_UNSPECIFIED
+        val incomingBuilder = TrackerEvent.newBuilder()
+            .setId(UUID.randomUUID().toString())
+            .setApplicationId(applicationId)
+            .setActor(EventActor.ACTOR_USER)
+            .setType(TrackerEventType.CORRECT_STATUS)
+            .setStatusFrom(resolvedFrom)
+            .setStatusTo(targetStatus)
+            .setCreatedAt(
+                ProtoTimestamp.newBuilder()
+                    .setSeconds(nowInstant.epochSecond)
+                    .setNanos(nowInstant.nano)
+                    .build(),
+            )
+        note?.let { incomingBuilder.setNote(it) }
+        return EventChainBuilder.computeNextLink(
             existingEvents = existingEvents,
             newEvent = incomingBuilder.build(),
-            applicationId = applicationId
+            applicationId = applicationId,
         )
+    }
 
-        // 1. Write the chained event
+    private fun persistStatusEvent(
+        eventsColl: com.google.cloud.firestore.CollectionReference,
+        chained: TrackerEvent,
+        previousStatus: String,
+        nowInstant: Instant,
+    ) {
         val eventData = mutableMapOf<String, Any?>(
             "eventId" to chained.id,
             "ts" to nowInstant.toString(),
@@ -146,26 +120,21 @@ internal class UpdateStatusCommand : CliktCommand(name = "status") {
             "statusFrom" to previousStatus,
             "statusTo" to newStatus,
         )
-        if (note != null) {
-            eventData["note"] = note
-        }
+        note?.let { eventData["note"] = it }
         eventsColl.document(chained.id).set(eventData).get()
+    }
 
-        // 2. Update parent doc
-        val isTerminal = when (newStatus.uppercase()) {
-            "OFFER_DECLINED", "HIRED", "REJECTED", "WITHDRAWN", "NO_RESPONSE" -> true
-            else -> false
-        }
-
+    private fun updateParentStatus(docRef: com.google.cloud.firestore.DocumentReference, now: Timestamp) {
         docRef.update(
             mapOf(
                 "status" to newStatus,
-                "isOpen" to !isTerminal,
-                "updatedAt" to now
-            )
+                "isOpen" to !TrackerEventMapper.isTerminalStatus(newStatus),
+                "updatedAt" to now,
+            ),
         ).get()
+    }
 
-        // 3. Recalculate company metrics if status changed
+    private fun recalculateCompanyMetricsIfApplicable(snap: DocumentSnapshot, t: Terminal) {
         val rawCompanyId = snap.getString("companyId")?.takeIf { it.isNotBlank() }
         val rawCompanyName = snap.getString("company")?.takeIf { it.isNotBlank() }
         val targetCompanyId = when {
@@ -174,13 +143,7 @@ internal class UpdateStatusCommand : CliktCommand(name = "status") {
             else -> null
         }
         if (!targetCompanyId.isNullOrBlank() && targetCompanyId != "unknown") {
-            try {
-                BackendService.recalculateCompanyMetrics(targetCompanyId)
-            } catch (e: Exception) {
-                t.println(red("Warning: Failed to recalculate company metrics for $targetCompanyId: ${e.message}"))
-            }
+            TrackerEventMapper.recalculateCompanyMetricsSafely(targetCompanyId, t)
         }
-
-        t.println(green("✓ Successfully updated $applicationId status: $previousStatus -> $newStatus"))
     }
 }
