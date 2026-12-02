@@ -2,6 +2,20 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.2.0 (2026-12-01)
+
+- chore: complete Detekt 2 and Java 21 migration phase 4
+- refactor(cli): centralize tracker event mapping
+- feat(scoring): add configurable weights and location tiers
+- refactor(backend): modularize service routes and workflows
+- refactor(roadmap): split terminal editor and view layers
+- refactor(terminal): split tracker workflow screens
+- refactor: reorganize multiplatform sources and navigation
+- feat(gradle): adopt KotlinJvmConventionPlugin, Detekt 2.0, and version-catalogs-builder 3.1.3 repo-wide
+- chore(detekt): migrate config/detekt YAML rulesets to Detekt 2.0.0-alpha.7
+- chore(deps): unify JVM toolchain and Gradle daemon on Temurin 21 and bump Detekt/settings catalog
+- ci(workflows): upgrade GitHub Actions to Node.js 24 and persist Java 21 / Detekt 2 plan
+
 ## version/5.1.1 (2026-12-01)
 
 - ci(release): run backend Cloud Run deploy in parallel on version tags
