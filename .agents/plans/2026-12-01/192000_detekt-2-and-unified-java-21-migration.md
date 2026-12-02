@@ -362,4 +362,4 @@ Audit of [gradle/init.d/root.init.gradle.kts](file:///Users/fnc314/Code/ai/ai-jo
 - [x] **Phase 2 Commit 2:** Commit Detekt `2.0.0-alpha.7` `config/detekt/` alignment & cleanup (`c0ea9828`)
 - [x] **Phase 3 Commit 3:** Commit repo-wide convention & settings plugins (`CatalogTypes.kt`, `KotlinJvmConventionPlugin`, `DetektConventionPlugin`, `BackendServiceConventionPlugin`, `version-catalogs-builder:3.1.3` targeting JVM 17 + `SubsystemSettingsPlugin`/`init.d` cleanup, and included-build adoption)
 - [x] **Phase 4 Commit 4:** Commit repo-wide violation fixes, `@RequiresApi` gating, KDoc/Dokka fixes, mark plan `Completed`, and push `git push origin main`
-- [ ] **Final Release:** Run `mise run release 5.2.0` and verify `version/5.2.0` parallel release (Pages + Cloud Run backend)
+- [x] **Final Release:** Run `mise run release 5.2.0` and verify `version/5.2.0` parallel release (Pages + Cloud Run backend)
