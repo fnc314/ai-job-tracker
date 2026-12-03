@@ -20,6 +20,29 @@ public interface AppNavigator {
     /** Navigate to the settings screen. */
     public fun navigateToSettings()
 
+    /** Navigate to the scrape session history screen. */
+    public fun navigateToScrapeHistory()
+
+    /** Navigate to the investigation screen for a scraped posting. */
+    public fun navigateToScrapeResult(postingId: ScrapePostingId)
+
+    /**
+     * Opens the Apply assistant for a scraped posting.
+     *
+     * Prefill values are carried in the navigation contract for the Phase 1 Apply-route integration.
+     *
+     * @param initialUrl Original posting URL.
+     * @param initialCompany Employer name.
+     * @param initialRole Posting title.
+     * @param initialDescription Posting description.
+     */
+    public fun navigateToApply(
+        initialUrl: String = "",
+        initialCompany: String = "",
+        initialRole: String = "",
+        initialDescription: String = "",
+    )
+
     /** Navigate to an arbitrary [JobApplicationsTrackerNavKey] destination. */
     public fun navigate(key: JobApplicationsTrackerNavKey)
 

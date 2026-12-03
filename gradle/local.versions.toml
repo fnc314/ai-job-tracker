@@ -59,6 +59,12 @@
   frontend-features-ai-apply-data = { group = "dev.fnc314.aijobtracker.features.ai-apply.data", name = "data", version.ref = "version" }
   frontend-features-ai-apply-domain = { group = "dev.fnc314.aijobtracker.features.ai-apply.domain", name = "domain", version.ref = "version" }
   frontend-features-ai-apply-ui = { group = "dev.fnc314.aijobtracker.features.ai-apply.ui", name = "ui", version.ref = "version" }
+  frontend-features-scrape-data = { group = "dev.fnc314.aijobtracker.features.scrape.data", name = "data", version.ref = "version" }
+  frontend-features-scrape-domain = { group = "dev.fnc314.aijobtracker.features.scrape.domain", name = "domain", version.ref = "version" }
+  frontend-features-scrape-ui = { group = "dev.fnc314.aijobtracker.features.scrape.ui", name = "ui", version.ref = "version" }
+  frontend-features-scrape-result-data = { group = "dev.fnc314.aijobtracker.features.scrape-result.data", name = "data", version.ref = "version" }
+  frontend-features-scrape-result-domain = { group = "dev.fnc314.aijobtracker.features.scrape-result.domain", name = "domain", version.ref = "version" }
+  frontend-features-scrape-result-ui = { group = "dev.fnc314.aijobtracker.features.scrape-result.ui", name = "ui", version.ref = "version" }
   frontend-features-documents-viewer-data = { group = "dev.fnc314.aijobtracker.features.documents-viewer.data", name = "data", version.ref = "version" }
   frontend-features-documents-viewer-domain = { group = "dev.fnc314.aijobtracker.features.documents-viewer.domain", name = "domain", version.ref = "version" }
   frontend-features-documents-viewer-ui = { group = "dev.fnc314.aijobtracker.features.documents-viewer.ui", name = "ui", version.ref = "version" }
@@ -87,6 +93,8 @@
   # Frontend Subsystem — Feature Assembly Modules
   frontend-features-add-job-application-module = { group = "dev.fnc314.aijobtracker.features.add-job-application.module", name = "module", version.ref = "version" }
   frontend-features-ai-apply-module = { group = "dev.fnc314.aijobtracker.features.ai-apply.module", name = "module", version.ref = "version" }
+  frontend-features-scrape-module = { group = "dev.fnc314.aijobtracker.features.scrape.module", name = "module", version.ref = "version" }
+  frontend-features-scrape-result-module = { group = "dev.fnc314.aijobtracker.features.scrape-result.module", name = "module", version.ref = "version" }
   frontend-features-documents-viewer-module = { group = "dev.fnc314.aijobtracker.features.documents-viewer.module", name = "module", version.ref = "version" }
   frontend-features-companies-list-module = { group = "dev.fnc314.aijobtracker.features.companies-list.module", name = "module", version.ref = "version" }
   frontend-features-company-details-module = { group = "dev.fnc314.aijobtracker.features.company-details.module", name = "module", version.ref = "version" }
@@ -148,6 +156,12 @@
     "frontend-features-ai-apply-data",
     "frontend-features-ai-apply-domain",
     "frontend-features-ai-apply-ui",
+    "frontend-features-scrape-data",
+    "frontend-features-scrape-domain",
+    "frontend-features-scrape-ui",
+    "frontend-features-scrape-result-data",
+    "frontend-features-scrape-result-domain",
+    "frontend-features-scrape-result-ui",
     "frontend-features-documents-viewer-data",
     "frontend-features-documents-viewer-domain",
     "frontend-features-documents-viewer-ui",
@@ -182,6 +196,8 @@
     "frontend-features-settings-module",
     "frontend-features-sign-in-module",
     "frontend-features-tracker-edits-module",
+    "frontend-features-scrape-module",
+    "frontend-features-scrape-result-module",
   ]
   frontend-apps = [
     "frontend-apps-core",
@@ -208,6 +224,12 @@
     "frontend-features-ai-apply-data",
     "frontend-features-ai-apply-domain",
     "frontend-features-ai-apply-ui",
+    "frontend-features-scrape-data",
+    "frontend-features-scrape-domain",
+    "frontend-features-scrape-ui",
+    "frontend-features-scrape-result-data",
+    "frontend-features-scrape-result-domain",
+    "frontend-features-scrape-result-ui",
     "frontend-features-documents-viewer-data",
     "frontend-features-documents-viewer-domain",
     "frontend-features-documents-viewer-ui",
@@ -242,6 +264,8 @@
     "frontend-features-settings-module",
     "frontend-features-sign-in-module",
     "frontend-features-tracker-edits-module",
+    "frontend-features-scrape-module",
+    "frontend-features-scrape-result-module",
   ]
   tools = [
     "tools-plugins-projects",

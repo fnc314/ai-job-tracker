@@ -40,6 +40,7 @@ public fun AppNavPreviewTheme(content: @Composable () -> Unit) {
 @NavEdge(to = AddJobApplicationKey::class, label = "Add Lead / Job")
 @NavEdge(to = AiApplyKey::class, label = "AI Fast Apply")
 @NavEdge(to = CompaniesListKey::class, label = "Companies")
+@NavEdge(to = ScrapeKey::class, label = "Scrape")
 @NavEdge(to = SettingsKey::class, label = "Settings")
 @NavDestination(route = JobApplicationListKey::class)
 @Composable

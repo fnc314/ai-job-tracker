@@ -1,0 +1,65 @@
+package dev.fnc314.aijobtracker.frontend.features.scrape.ui
+
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey as PlatformNavKey
+import dev.fnc314.aijobtracker.frontend.core.navigation.FeatureEntryRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
+import dev.fnc314.aijobtracker.frontend.core.navigation.ScrapePostingId
+import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarActions
+import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.Res
+import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.scrape_history_title
+import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.scrape_route_title
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
+import org.jetbrains.compose.resources.StringResource
+import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+
+/** Navigation destination for the top-level scrape feed. */
+@Serializable
+public data object ScrapeRoute : JobApplicationsTrackerNavKey {
+  /** Localized title displayed by the application scaffold. */
+  @Transient
+  override val titleRes: StringResource = Res.string.scrape_route_title
+
+  /** Toolbar configuration for the Scrape top-level destination. */
+  @Transient
+  override val topBarActions: TopBarActions = TopBarActions.TopLevelWithCustomActions
+}
+
+/** Full-page history destination for prior scrape sessions. */
+@Serializable
+public data object ScrapeHistoryRoute : JobApplicationsTrackerNavKey {
+  /** Localized title displayed by the application scaffold. */
+  @Transient
+  override val titleRes: StringResource = Res.string.scrape_history_title
+
+  /** Toolbar configuration for the history destination. */
+  @Transient
+  override val topBarActions: TopBarActions = TopBarActions.DetailWithCustomActions
+}
+
+/** Registers the scrape feed and session history navigation entries. */
+public class ScrapeEntryRegistry : FeatureEntryRegistry {
+  /** Adds the scrape feed and history routes to the root entry provider. */
+  override operator fun invoke(scope: EntryProviderScope<PlatformNavKey>) {
+    scope.entry<ScrapeRoute> {
+      val navigator = LocalAppNavigator.current
+      ScrapeScreen(
+        onOpenHistory = navigator::navigateToScrapeHistory,
+        onInvestigate = { postingId -> navigator.navigateToScrapeResult(ScrapePostingId(postingId)) },
+        onApply = { posting ->
+          navigator.navigateToApply(
+            initialUrl = posting.url,
+            initialCompany = posting.employer,
+            initialRole = posting.role,
+            initialDescription = posting.description,
+          )
+        },
+      )
+    }
+    scope.entry<ScrapeHistoryRoute> {
+      ScrapeHistoryScreen()
+    }
+  }
+}

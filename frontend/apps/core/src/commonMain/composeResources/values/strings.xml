@@ -8,6 +8,8 @@
     <string name="app_nav_applications_cd">Job Applications</string>
     <string name="app_nav_companies">Companies</string>
     <string name="app_nav_companies_cd">Companies</string>
+    <string name="app_nav_scrape">Scrape</string>
+    <string name="app_nav_scrape_cd">Scrape job postings</string>
     <string name="app_nav_apply">Apply</string>
     <string name="app_nav_apply_cd">Apply</string>
     <string name="app_nav_settings">Settings</string>

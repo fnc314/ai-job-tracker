@@ -28,9 +28,12 @@ public actual fun createSettingsStorage(): SettingsStorage {
     }
 }
 
-private val Context.encryptedDataStore: DataStore<Preferences> by encryptedPreferencesDataStore(
-    name = "job_tracker_encrypted_prefs"
-)
+private val encryptedDataStoreDelegate by lazy {
+    encryptedPreferencesDataStore(name = "job_tracker_encrypted_prefs")
+}
+
+private val Context.encryptedDataStore: DataStore<Preferences>
+    get() = encryptedDataStoreDelegate.getValue(this, Context::encryptedDataStore)
 
 /**
  * Android implementation of [SettingsStorage] utilizing Jetpack DataStore backed by

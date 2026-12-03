@@ -16,9 +16,11 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Business
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -63,12 +65,15 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApp
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_action_back
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_applications
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_applications_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_companies
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_companies_cd
+import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_scrape
+import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_scrape_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_settings_cd
@@ -94,6 +99,7 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
     when {
         currentDestination == JobApplicationListRoute -> TopLevelDestination.Applications
         currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
+        currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
         currentDestination == AiApplyRoute -> TopLevelDestination.Apply
         currentDestination == dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute -> TopLevelDestination.Edits
         currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
@@ -106,6 +112,7 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
 private fun isTopLevelDestination(key: JobApplicationsTrackerNavKey?): Boolean =
     key == JobApplicationListRoute ||
         key == JobApplicationCompaniesRoute ||
+        key == ScrapeRoute ||
         key == AiApplyRoute
 
 
@@ -168,6 +175,14 @@ public fun AppScaffold(
         selectedIcon = Icons.Filled.Business,
         unselectedIcon = Icons.Outlined.Business,
         contentDescriptionRes = Res.string.app_nav_companies_cd,
+      ),
+      TopLevelDestinationInfo(
+        enumValue = TopLevelDestination.Scrape,
+        route = ScrapeRoute,
+        labelRes = Res.string.app_nav_scrape,
+        selectedIcon = Icons.Filled.Explore,
+        unselectedIcon = Icons.Outlined.Explore,
+        contentDescriptionRes = Res.string.app_nav_scrape_cd,
       ),
       TopLevelDestinationInfo(
         enumValue = TopLevelDestination.Apply,

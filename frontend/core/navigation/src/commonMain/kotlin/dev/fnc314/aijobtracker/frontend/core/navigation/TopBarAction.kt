@@ -30,6 +30,10 @@ public data class TopBarActions(
         /** Default for top-level destinations: show settings icon, no back button. */
         public val TopLevel: TopBarActions = TopBarActions(showSettingsIcon = true, showBackButton = false)
 
+        /** Top-level toolbar with settings and screen-provided actions. */
+        public val TopLevelWithCustomActions: TopBarActions =
+            TopBarActions(showSettingsIcon = true, showBackButton = false, hasCustomActions = true)
+
         /** Default for detail destinations: show back button, no settings icon. */
         public val Detail: TopBarActions = TopBarActions(showBackButton = true)
 

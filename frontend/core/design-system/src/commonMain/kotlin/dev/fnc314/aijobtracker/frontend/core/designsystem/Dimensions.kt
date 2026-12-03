@@ -40,6 +40,7 @@ public data class IconSizes(
  * @property badgePaddingVertical Vertical padding for status and fit badges (`3.dp`).
  * @property iconButtonSize Standard icon button dimension (`36.dp`).
  * @property actionTargetSize Minimum touch target size for interactive elements (`44.dp`).
+ * @property scrapeActionButtonWidth Consistent width for scrape triage actions (`128.dp`).
  * @property timelineNodeSize Node circle size on event timelines (`32.dp`).
  * @property elevationDraggingTonal Tonal elevation applied during card drag operations (`6.dp`).
  * @property elevationDraggingShadow Shadow elevation applied during card drag operations (`8.dp`).
@@ -64,6 +65,7 @@ public data class ComponentSizes(
     public val badgePaddingVertical: Dp = 3.dp,
     public val iconButtonSize: Dp = 36.dp,
     public val actionTargetSize: Dp = 44.dp,
+    public val scrapeActionButtonWidth: Dp = 128.dp,
     public val timelineNodeSize: Dp = 32.dp,
     public val elevationDraggingTonal: Dp = 6.dp,
     public val elevationDraggingShadow: Dp = 8.dp,

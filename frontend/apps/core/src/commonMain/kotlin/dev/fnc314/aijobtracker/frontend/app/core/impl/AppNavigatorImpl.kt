@@ -6,11 +6,14 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.CompanyId
 import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+import dev.fnc314.aijobtracker.frontend.core.navigation.ScrapePostingId
 import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicationCompanyDetailsRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
 import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInRoute
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeHistoryRoute
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.ui.ScrapeResultRoute
 
 /**
  * Internal implementation of [AppNavigator] that delegates to [Navigator] for back stack operations.
@@ -39,6 +42,24 @@ internal class AppNavigatorImpl(
 
     override fun navigateToSettings() {
         navigator.navigate(JobApplicationSettingsRoute)
+    }
+
+    override fun navigateToScrapeHistory() {
+        navigator.navigate(ScrapeHistoryRoute)
+    }
+
+    override fun navigateToScrapeResult(postingId: ScrapePostingId) {
+        navigator.navigate(ScrapeResultRoute(postingId.value))
+    }
+
+    @Suppress("UNUSED_PARAMETER")
+    override fun navigateToApply(
+        initialUrl: String,
+        initialCompany: String,
+        initialRole: String,
+        initialDescription: String,
+    ) {
+        navigateTo(TopLevelDestination.Apply)
     }
 
     override fun navigate(key: JobApplicationsTrackerNavKey) {

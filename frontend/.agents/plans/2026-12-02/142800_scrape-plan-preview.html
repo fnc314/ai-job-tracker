@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scrape TopLevelDestination &amp; Mobile UI — Concept Review</title>
+  <style>
+    :root {
+      --primary: #2F5597;
+      --on-primary: #FFFFFF;
+      --secondary-container: #DCE2F1;
+      --on-secondary-container: #182032;
+      --tertiary-container: #EFE0F7;
+      --on-tertiary-container: #2B1736;
+      --error-container: #FADAD7;
+      --on-error-container: #5F1412;
+      --bg: #F6F8FC;
+      --surface: #FFFFFF;
+      --surface-variant: #EBF0F9;
+      --text: #1A1C1E;
+      --muted: #5C6270;
+      --border: #DCE2ED;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 28px 32px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; opacity: 0.9; font-size: 14px; }
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      color: var(--primary);
+      font-size: 18px;
+    }
+    .icon-svg {
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      display: block;
+      margin: 12px auto 0;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .badge-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #F8FAFD;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .fit-pill {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .fit-primary { background: var(--primary); color: var(--on-primary); }
+    .fit-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
+    .fit-tertiary { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+    .fit-error { background: var(--error-container); color: var(--on-error-container); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    figure {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    figcaption {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    figcaption strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    code {
+      background: var(--surface-variant);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Scrape TopLevelDestination &amp; Mobile Role Triage — Concept Review</h1>
+    <p>Plain-Text Source, Touch-Friendly <code>LaunchScrapeSheet</code> (≥48dp / whole-chip dismiss), Full-Page <code>ScrapeHistoryRoute</code> (Date sort + Delete + CRT removal animation), Full-Surface Swipe Reveal, Tiered <code>FitBadge</code> &amp; <code>FitBadgeText</code>, Split Modules, and Phase 0.5 → Phase 1</p>
+  </header>
+  <main>
+    <section>
+      <h2>Navigation Bar Icon Candidates (Selected Filled Pill vs Unselected Outlined)</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px;">Option A (<code>Explore</code>) is selected as default; Options B (<code>FindInPage</code>) and C (<code>Plagiarism</code>) are shown alongside for direct comparison.</p>
+      <img class="icon-svg" src="./142800_assets/scrape_icon_options.svg" alt="Comparison of Material 3 Filled and Outlined Icons: Explore, FindInPage, Plagiarism" />
+    </section>
+
+    <section>
+      <h2>Material 3 <code>FitBadge</code> &amp; <code>FitBadgeText</code> Prominence Scale</h2>
+      <p style="margin:0;color:var(--muted);font-size:14px;">Score prominence shared via <code>FitTier</code> across pill badges (<code>FitBadge</code>) and inline colored stats text (<code>FitBadgeText</code>):</p>
+      <div class="badge-row">
+        <div class="badge-item">
+          <span class="fit-pill fit-primary">Fit 91</span>
+          <div><strong>≥ 85 · Primary</strong><br/><span style="font-size:12px;color:var(--muted);"><code>primary</code> / <code>onPrimary</code></span></div>
+        </div>
+        <div class="badge-item">
+          <span class="fit-pill fit-secondary">Fit 76</span>
+          <div><strong>70 – 84 · Secondary</strong><br/><span style="font-size:12px;color:var(--muted);"><code>secondaryContainer</code></span></div>
+        </div>
+        <div class="badge-item">
+          <span class="fit-pill fit-tertiary">Fit 61</span>
+          <div><strong>55 – 69 · Tertiary</strong><br/><span style="font-size:12px;color:var(--muted);"><code>tertiaryContainer</code></span></div>
+        </div>
+        <div class="badge-item">
+          <span class="fit-pill fit-error">Fit 48</span>
+          <div><strong>≤ 54 · Error</strong><br/><span style="font-size:12px;color:var(--muted);"><code>errorContainer</code></span></div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:#F8FAFD;border:1px solid var(--border);font-size:13.5px;">
+        <span style="color:var(--muted);font-weight:500;"><code>FitBadgeText</code> inline sample (History cards): &nbsp; 248 discovered · </span>
+        <strong style="color:var(--primary);">12 High</strong>
+        <span style="color:#9AA1AE;"> | </span>
+        <strong style="color:#6B5778;">44 Medium</strong>
+        <span style="color:#9AA1AE;"> | </span>
+        <strong style="color:#BA1A1A;">192 Low</strong>
+      </div>
+    </section>
+
+    <div class="grid">
+      <figure>
+        <img src="./142800_assets/scrape_mockup_feed_plain_source.jpg" alt="Scrape Feed with Plain-Text Source, 4-Line Card Stack, History Icon &amp; Full-Surface Swipe Reveal" />
+        <figcaption>
+          <strong>1. Scrape Feed (Plain-Text Source) &amp; Swipe Reveal</strong>
+          Resting cards stack <code>Role</code> (2-line max) → <code>Employer</code> + <code>NEW</code> → smaller <code>Location</code> → one-line <code>FitBadge</code> (start) + plain-text <code>Source</code> (end, zero pill/border). Top-right toolbar actions: <code>History</code> icon (via <code>LocalTopBarActionsSlot</code> → opens full-page <code>ScrapeHistoryRoute</code>) and <code>Settings</code> gear (app-wide settings). <em>(Note: the stray "SELECTED" speck at the bottom edge of Card 4 is an image-gen artifact and won't appear in Compose.)</em>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="./142800_assets/scrape_mockup_launch_sheet.jpg" alt="Launch New Scrape Sheet with ≥48dp touch targets and whole-chip tap-to-dismiss" />
+        <figcaption>
+          <strong>2. Launch New Scrape Sheet (≥48dp Touch Targets)</strong>
+          Every chip, slider, and switch enforces ≥48dp touch targets; role keyword chips are tappable anywhere to remove (broader keyword UX tracked for follow-up iteration). <em>(Note: Compose <code>FlowRow</code> wraps <code>Workable</code> and chips cleanly inside margins.)</em>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="./142800_assets/scrape_mockup_history_screen.svg" alt="Full-Page ScrapeHistoryRoute with Date Sort Toggle, Delete Action &amp; CRT Removal Sequence" />
+        <figcaption>
+          <strong>3. Scrape History Screen (Full-Page <code>ScrapeHistoryRoute</code>)</strong>
+          Full-page destination (<code>TopBarActions.DetailWithCustomActions</code>) with back arrow and a top-right <strong>Date-only sort toggle</strong> (<code>Date ↓</code> / <code>Date ↑</code>). Airy 3-row cards replace the refresh button with a 48dp <strong>Delete</strong> icon: confirmation triggers an <code>AlertDialog</code> speed bump, plays the 3-beat <strong>CRT collapse → slide-right → reflow</strong> animation, and archives the session to Firestore <code>scrapes/trash/sessions/{sessionId}</code> (30-day retention).
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="./142800_assets/scrape_mockup_detail_screen.jpg" alt="Scrape Result Investigation Destination" />
+        <figcaption>
+          <strong>4. Scrape Result Screen (<code>features/scrape-result</code>)</strong>
+          Dedicated detail destination with FitBadge, clickable <code>Open Posting ↗</code> / <code>Recruiters ↗</code> / <code>Team Peers ↗</code>, AI Fit Assessment, skills, JD, and <code>Ignore</code> / <code>Rank</code> / <code>Apply</code> (launches into existing <code>AiApplyRoute</code>).
+        </figcaption>
+      </figure>
+    </div>
+
+    <section>
+      <h2>Architecture &amp; Phased Delivery</h2>
+      <ul>
+        <li><strong>4-Line Stacked Card &amp; Plain-Text Source:</strong> Stacks Role (<code>titleLarge</code>, max 2 lines) → Employer + <code>NEW</code> (<code>FlowRow</code>) → Location (<code>bodySmall</code>) → <code>FitBadge</code> (start) + plain-text <code>Source</code> (end, zero pill/border) via <code>SpaceBetween</code> <code>FlowRow</code>, verified at <code>1.5×</code> and <code>2.0×</code> font scales.</li>
+        <li><strong>Shared <code>FitTier</code> + <code>FitBadgeText</code>:</strong> Extracts M3 prominence logic into <code>FitTier</code> inside <code>core/widgets/FitBadge.kt</code> so <code>FitBadge</code> pills and inline <code>FitBadgeText</code> breakdowns (e.g. <code>12 High | 44 Medium | 192 Low</code>) stay semantically color-synchronized.</li>
+        <li><strong>Full-Surface Swipe-to-Reveal (No Text Compression):</strong> Symmetric 3-detent <code>AnchoredDraggableState</code> (left OR right reveal, no full-dismiss) keeps title/company formatting consistent and lets the 4 centered M3 action buttons wrap cleanly across screen widths.</li>
+        <li><strong>Full-Page <code>ScrapeHistoryRoute</code>, Date Sort &amp; Soft-Delete:</strong> Top-right <code>History</code> icon opens <code>ScrapeHistoryRoute</code> with a top-right Date-only sort toggle, airy 3-line cards, Delete icon + <code>AlertDialog</code> speed bump, CRT vertical-collapse + slide-right + reflow animation, and soft-delete archival to Firestore <code>scrapes/trash/sessions/{sessionId}</code> (30-day purge metadata). <code>LaunchScrapeSheet</code> enforces ≥48dp touch targets &amp; whole-chip tap-to-dismiss.</li>
+        <li><strong>Split Modules:</strong> <code>frontend/features/scrape/*</code> (<code>ScrapeRoute</code> + <code>ScrapeHistoryRoute</code>) + <code>frontend/features/scrape-result/*</code> (<code>ScrapeResultRoute(postingId)</code>), plus <code>core/widgets/FitBadge.kt</code> upgrade.</li>
+        <li><strong>Apply Handoff:</strong> Tapping <code>Apply</code> navigates directly into existing <code>AiApplyRoute</code> pre-filled with the scraped posting's URL, company, role, and description.</li>
+        <li><strong>Phase 0.5 → Phase 1:</strong> Build UI, navigation, and deterministic <code>@Preview</code> renders first for visual sign-off, then wire Ktor Cloud Run MVP endpoints and commit with plan-derived message <code>feat(frontend,backend,records): scrape top-level destination and mobile ui</code>.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

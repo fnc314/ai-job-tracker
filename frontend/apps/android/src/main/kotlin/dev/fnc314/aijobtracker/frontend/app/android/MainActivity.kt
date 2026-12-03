@@ -6,8 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.lifecycleScope
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import com.google.firebase.FirebaseApp
 import dev.fnc314.aijobtracker.frontend.app.core.App
 import dev.fnc314.aijobtracker.frontend.core.data.ApplicationContextHolder
@@ -61,5 +64,10 @@ class MainActivity : ComponentActivity() {
 @Preview
 @Composable
 fun AppAndroidPreview() {
-  App()
+  val dispatcherOwner = rememberNavigationEventDispatcherOwner(parent = null)
+  CompositionLocalProvider(
+    LocalNavigationEventDispatcherOwner provides dispatcherOwner,
+  ) {
+    App()
+  }
 }

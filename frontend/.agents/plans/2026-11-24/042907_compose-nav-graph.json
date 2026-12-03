@@ -3,44 +3,44 @@
   "schemaVersion": 1,
   "nodes": [
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.AddJobApplicationKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AddJobApplicationKey",
       "route": "AddJobApplicationKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AddJobApplicationNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 202,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AddJobApplicationNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 39,
       "previews": [
         {
           "previewName": "AddJobApplicationPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AddJobApplicationPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.AddJobApplicationPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AddJobApplicationPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.AddJobApplicationPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.AiApplyKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AiApplyKey",
       "route": "AiApplyKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AiApplyNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 174,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AiApplyNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 15,
       "previews": [
         {
           "previewName": "AiApplyPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AiApplyPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.AiApplyPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AiApplyPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.AiApplyPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.ArtifactPreviewKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ArtifactPreviewKey",
       "route": "ArtifactPreviewKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.ArtifactPreviewNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 229,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ArtifactPreviewNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 59,
       "args": [
         {
           "name": "applicationId",
@@ -54,35 +54,35 @@
       "previews": [
         {
           "previewName": "ArtifactPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.ArtifactPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.ArtifactPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ArtifactPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.ArtifactPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.CompaniesListKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompaniesListKey",
       "route": "CompaniesListKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.CompaniesListNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 119,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompaniesListNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 97,
       "previews": [
         {
           "previewName": "CompaniesListPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.CompaniesListPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.CompaniesListPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompaniesListPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.CompaniesListPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.CompanyDetailsKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompanyDetailsKey",
       "route": "CompanyDetailsKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.CompanyDetailsNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 147,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompanyDetailsNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 165,
       "args": [
         {
           "name": "companyName",
@@ -92,19 +92,19 @@
       "previews": [
         {
           "previewName": "CompanyDetailsPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.CompanyDetailsPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.CompanyDetailsPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompanyDetailsPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.CompanyDetailsPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsKey",
       "route": "JobApplicationDetailsKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 91,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 73,
       "args": [
         {
           "name": "id",
@@ -114,73 +114,127 @@
       "previews": [
         {
           "previewName": "JobApplicationDetailsPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.JobApplicationDetailsPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.JobApplicationDetailsPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
       "route": "JobApplicationListKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 62,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 51,
       "previews": [
         {
           "previewName": "JobApplicationListPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.JobApplicationListPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.JobApplicationListPreview",
           "primary": true
         }
       ],
       "start": true
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.SettingsKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeHistoryKey",
+      "route": "ScrapeHistoryKey",
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeHistoryNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 134,
+      "previews": [
+        {
+          "previewName": "ScrapeHistoryNavPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeHistoryNavPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.ScrapeHistoryNavPreview",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeKey",
+      "route": "ScrapeKey",
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 120,
+      "previews": [
+        {
+          "previewName": "ScrapeNavPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeNavPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.ScrapeNavPreview",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeResultKey",
+      "route": "ScrapeResultKey",
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeResultNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavScreens.kt",
+      "sourceLine": 148,
+      "args": [
+        {
+          "name": "postingId",
+          "type": "kotlin.String"
+        }
+      ],
+      "previews": [
+        {
+          "previewName": "ScrapeResultNavPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeResultNavPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavScreensKt.ScrapeResultNavPreview",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SettingsKey",
       "route": "SettingsKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.SettingsNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 283,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SettingsNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 99,
       "previews": [
         {
           "previewName": "SettingsPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.SettingsPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.SettingsPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SettingsPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.SettingsPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.SignInKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SignInKey",
       "route": "SignInKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.SignInNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 311,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SignInNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 120,
       "previews": [
         {
           "previewName": "SignInPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.SignInPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.SignInPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SignInPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.SignInPreview",
           "primary": true
         }
       ]
     },
     {
-      "id": "dev.fnc314.aijobtracker.app.android.navgraph.TrackerEditsKey",
+      "id": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.TrackerEditsKey",
       "route": "TrackerEditsKey",
-      "module": ":apps-android",
-      "clickTargetFqn": "dev.fnc314.aijobtracker.app.android.navgraph.TrackerEditsNavScreen",
-      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/app/android/navgraph/AppNavScreens.kt",
-      "sourceLine": 256,
+      "module": ":apps:android",
+      "clickTargetFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.TrackerEditsNavScreen",
+      "sourceFile": "/Users/fnc314/Code/ai/ai-job-tracker/frontend/apps/android/src/main/kotlin/dev/fnc314/aijobtracker/frontend/app/android/navgraph/AppNavDetailScreens.kt",
+      "sourceLine": 79,
       "previews": [
         {
           "previewName": "TrackerEditsPreview",
-          "previewFqn": "dev.fnc314.aijobtracker.app.android.navgraph.TrackerEditsPreview",
-          "previewMethodFqn": "dev.fnc314.aijobtracker.app.android.navgraph.AppNavScreensKt.TrackerEditsPreview",
+          "previewFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.TrackerEditsPreview",
+          "previewMethodFqn": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AppNavDetailScreensKt.TrackerEditsPreview",
           "primary": true
         }
       ]
@@ -188,73 +242,88 @@
   ],
   "edges": [
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.AddJobApplicationKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AddJobApplicationKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
       "label": "Saved"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.AiApplyKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AiApplyKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
       "label": "Save & Return"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.CompaniesListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.CompanyDetailsKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompaniesListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompanyDetailsKey",
       "label": "Company Profile"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.CompanyDetailsKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompanyDetailsKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsKey",
       "label": "Application"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.ArtifactPreviewKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ArtifactPreviewKey",
       "label": "Preview CV / Letter"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.TrackerEditsKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.TrackerEditsKey",
       "label": "Edit Application"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.AddJobApplicationKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AddJobApplicationKey",
       "label": "Add Lead / Job"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.AiApplyKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.AiApplyKey",
       "label": "AI Fast Apply"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.CompaniesListKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.CompaniesListKey",
       "label": "Companies"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationDetailsKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationDetailsKey",
       "label": "View Details"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.SettingsKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeKey",
+      "label": "Scrape"
+    },
+    {
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SettingsKey",
       "label": "Settings"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.SettingsKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.SignInKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeHistoryKey",
+      "label": "History"
+    },
+    {
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.ScrapeResultKey",
+      "label": "Investigate role"
+    },
+    {
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SettingsKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SignInKey",
       "label": "Sign Out"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.SignInKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.SignInKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
       "label": "Authenticated"
     },
     {
-      "from": "dev.fnc314.aijobtracker.app.android.navgraph.TrackerEditsKey",
-      "to": "dev.fnc314.aijobtracker.app.android.navgraph.JobApplicationListKey",
+      "from": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.TrackerEditsKey",
+      "to": "dev.fnc314.aijobtracker.frontend.app.android.navgraph.JobApplicationListKey",
       "label": "Approved / Dismissed"
     }
   ]

@@ -25,6 +25,22 @@ public data class JobApplicationDetailsKey(public val id: String) : AppNavKey
 @Serializable
 public data object CompaniesListKey : AppNavKey
 
+/** Scrape feed navigation destination. */
+@Serializable
+public data object ScrapeKey : AppNavKey
+
+/** Scrape session history navigation destination. */
+@Serializable
+public data object ScrapeHistoryKey : AppNavKey
+
+/**
+ * Scraped posting investigation destination.
+ *
+ * @property postingId Identifier of the posting opened for investigation.
+ */
+@Serializable
+public data class ScrapeResultKey(public val postingId: String) : AppNavKey
+
 /** Company detail view. */
 @Serializable
 public data class CompanyDetailsKey(public val companyName: String) : AppNavKey

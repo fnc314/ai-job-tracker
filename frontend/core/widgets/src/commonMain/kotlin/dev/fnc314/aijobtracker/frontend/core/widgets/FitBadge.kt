@@ -11,13 +11,15 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 
+
 /**
  * Material 3 pill badge displaying a numerical candidate-to-role fit rating score (0 to 100).
  *
- * Automatically applies tiered semantic container colors:
- * - Score >= 80: Strong fit (Primary container)
- * - Score >= 60: Moderate fit (Secondary container)
- * - Score < 60: Stretch or lower alignment (Surface variant)
+ * Automatically applies the semantic color pair associated with [FitTier.fromScore]:
+ * - Scores 85–100 use the primary surface and content colors.
+ * - Scores 70–84 use the secondary container and content colors.
+ * - Scores 55–69 use the tertiary container and content colors.
+ * - Scores 0–54 use the error container and content colors.
  *
  * @param score Calculated fit rating (0..100).
  * @param modifier Layout modifier applied to the outer badge [Surface].
@@ -31,23 +33,11 @@ public fun FitBadge(
     textAlign: TextAlign = TextAlign.Start,
     maxLines: Int = 1,
 ): Unit {
-    val (containerColor, contentColor) = when {
-        score >= 90 -> Pair(
-            MaterialTheme.colorScheme.primaryFixed,
-            MaterialTheme.colorScheme.onPrimaryFixed,
-        )
-        score >= 75 -> Pair(
-          MaterialTheme.colorScheme.secondaryFixed,
-          MaterialTheme.colorScheme.onSecondaryFixed,
-        )
-        score >= 60 -> Pair(
-          MaterialTheme.colorScheme.tertiaryFixed,
-          MaterialTheme.colorScheme.onTertiaryFixed,
-        )
-        else -> Pair(
-            MaterialTheme.colorScheme.surfaceContainerLow,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val (containerColor, contentColor) = when (FitTier.fromScore(score)) {
+        FitTier.Primary -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+        FitTier.Secondary -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        FitTier.Tertiary -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+        FitTier.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
 
     Surface(
@@ -73,3 +63,48 @@ public fun FitBadge(
         )
     }
 }
+
+/**
+ * Displays borderless, color-coded fit text for compact summaries.
+ *
+ * @param tier Semantic fit category used to select the text color.
+ * @param text Text to render beside other inline summary values.
+ * @param modifier Layout modifier applied to the text.
+ */
+@Composable
+public fun FitBadgeText(
+    tier: FitTier,
+    text: String,
+    modifier: Modifier = Modifier,
+): Unit {
+    val color = when (tier) {
+        FitTier.Primary -> MaterialTheme.colorScheme.primary
+        FitTier.Secondary -> MaterialTheme.colorScheme.secondary
+        FitTier.Tertiary -> MaterialTheme.colorScheme.tertiary
+        FitTier.Error -> MaterialTheme.colorScheme.error
+    }
+    Text(
+        text = text,
+        color = color,
+        style = MaterialTheme.typography.bodySmall,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Displays a score followed by its semantic tier color without a surrounding badge.
+ *
+ * @param score Candidate-to-role fit score.
+ * @param text Text label to display with the score.
+ * @param modifier Layout modifier applied to the text.
+ */
+@Composable
+public fun FitBadgeText(
+    score: Int,
+    text: String,
+    modifier: Modifier = Modifier,
+): Unit = FitBadgeText(
+    tier = FitTier.fromScore(score),
+    text = text,
+    modifier = modifier,
+)

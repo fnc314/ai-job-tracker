@@ -38,6 +38,8 @@ kotlin {
       implementation(projects.features.aiApply.module)
       implementation(projects.features.documentsViewer.module)
       implementation(projects.features.trackerEdits.module)
+      implementation(projects.features.scrape.module)
+      implementation(projects.features.scrapeResult.module)
 
       // Lifecycle
       implementation(libs.bundles.androidx.lifecycle.compose)

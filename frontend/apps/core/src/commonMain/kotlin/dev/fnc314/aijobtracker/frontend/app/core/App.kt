@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
@@ -62,6 +63,13 @@ import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInEntryRegistry
 import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInRoute
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyEntryRegistry
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
+import dev.fnc314.aijobtracker.frontend.features.scrape.module.scrapeModule
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeEntryRegistry
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeHistoryRoute
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.ui.ScrapeResultEntryRegistry
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.ui.ScrapeResultRoute
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.module.scrapeResultModule
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
@@ -82,6 +90,9 @@ private val navigationSavedStateConfig = SavedStateConfiguration {
       subclass(JobApplicationAddLeadRoute::class, JobApplicationAddLeadRoute.serializer())
       subclass(JobApplicationSettingsRoute::class, JobApplicationSettingsRoute.serializer())
       subclass(AiApplyRoute::class, AiApplyRoute.serializer())
+      subclass(ScrapeRoute::class, ScrapeRoute.serializer())
+      subclass(ScrapeHistoryRoute::class, ScrapeHistoryRoute.serializer())
+      subclass(ScrapeResultRoute::class, ScrapeResultRoute.serializer())
       subclass(DocumentViewerRoute::class, DocumentViewerRoute.serializer())
     }
   }
@@ -114,12 +125,15 @@ public fun App() {
 
     // Observe auth state from the AuthRepository singleton
     val authRepository = koinInject<AuthRepository>()
+    val isInspectionMode = LocalInspectionMode.current
 
     // Initialize auth state on app start (restores Firebase auth session)
     // Use rememberSaveable so auth init is skipped on config-change recompositions
-    var authInitialized by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-      authRepository.initAuthState()
+    var authInitialized by rememberSaveable { mutableStateOf(isInspectionMode) }
+    LaunchedEffect(isInspectionMode) {
+      if (!isInspectionMode) {
+        authRepository.initAuthState()
+      }
       authInitialized = true
     }
     if (!authInitialized) return@KoinApplication
@@ -140,6 +154,7 @@ public fun App() {
       when (dest) {
         TopLevelDestination.Applications -> JobApplicationListRoute
         TopLevelDestination.Companies -> JobApplicationCompaniesRoute
+        TopLevelDestination.Scrape -> ScrapeRoute
         TopLevelDestination.Apply -> AiApplyRoute
         TopLevelDestination.Edits -> JobApplicationEditsRoute
         TopLevelDestination.Settings -> JobApplicationSettingsRoute
@@ -163,6 +178,8 @@ public fun App() {
       koinInject<AiApplyEntryRegistry>(),
       koinInject<DocumentsViewerEntryRegistry>(),
       koinInject<TrackerEditsEntryRegistry>(),
+      koinInject<ScrapeEntryRegistry>(),
+      koinInject<ScrapeResultEntryRegistry>(),
     )
 
     // React to authentication changes

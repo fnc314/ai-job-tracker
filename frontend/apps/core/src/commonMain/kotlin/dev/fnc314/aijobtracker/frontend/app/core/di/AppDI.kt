@@ -16,6 +16,8 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.module.jobA
 import dev.fnc314.aijobtracker.frontend.features.settings.module.settingsModule
 import dev.fnc314.aijobtracker.frontend.features.signin.module.signInModule
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.module.trackerEditsModule
+import dev.fnc314.aijobtracker.frontend.features.scrape.module.scrapeModule
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.module.scrapeResultModule
 import org.koin.core.annotation.KoinApplication
 import org.koin.core.annotation.Module
 import org.koin.core.module.Module as KoinModule
@@ -56,5 +58,7 @@ public val appModule: KoinModule = module {
     jobApplicationDetailsModule,
     companiesListModule,
     companyDetailsModule,
+    scrapeModule,
+    scrapeResultModule,
   )
 }

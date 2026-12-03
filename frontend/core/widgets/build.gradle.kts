@@ -14,6 +14,9 @@ kotlin {
             implementation(projects.core.logging)
             implementation(libs.bundles.coil)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }
 

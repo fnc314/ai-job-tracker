@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="Full-Page ScrapeHistoryRoute with Date Sort Toggle, Delete Action &amp; CRT Removal Sequence">
+  <defs>
+    <style>
+      .font { font-family: -apple-system, BlinkMacSystemFont, "Roboto", "Segoe UI", sans-serif; }
+      .card-title { font-size: 16px; font-weight: 600; fill: #1A1C1E; }
+      .meta-mid { font-size: 13.5px; font-weight: 500; fill: #5C6270; }
+      .stats-row { font-size: 13px; }
+      .stats-muted { fill: #5C6270; font-weight: 500; }
+      .stats-sep { fill: #9AA1AE; font-weight: 400; }
+      .fit-high { fill: #2F5597; font-weight: 700; }
+      .fit-med { fill: #6B5778; font-weight: 700; }
+      .fit-low { fill: #BA1A1A; font-weight: 700; }
+      .crt-label { font-size: 10.5px; font-weight: 600; fill: #5C6270; }
+    </style>
+    <g id="delete-btn">
+      <circle cx="0" cy="0" r="22" fill="#FADAD7" fill-opacity="0.55"/>
+      <path d="M-5 8C-5 9.1 -4.1 10 -3 10H3C4.1 10 5 9.1 5 8V-2H-5V8ZM-3 0H3V8H-3V0ZM2.5 -5L1.5 -6H-1.5L-2.5 -5H-6V-3H6V-5H2.5Z" fill="#BA1A1A"/>
+    </g>
+  </defs>
+
+  <!-- Full-bleed App Background -->
+  <rect x="0" y="0" width="390" height="844" fill="#F6F8FC"/>
+
+  <!-- Android Status Bar -->
+  <text x="22" y="21" class="font" font-size="13" font-weight="600" fill="#1A1C1E">4:24</text>
+  <path d="M332 13 L336 13 L336 21 L332 21 Z M326 16 L330 16 L330 21 L326 21 Z M320 18 L324 18 L324 21 L320 21 Z" fill="#1A1C1E"/>
+  <rect x="346" y="12" width="18" height="10" rx="2" fill="none" stroke="#1A1C1E" stroke-width="1.5"/>
+  <rect x="348" y="14" width="13" height="6" rx="1" fill="#1A1C1E"/>
+  <rect x="365" y="15" width="2" height="4" rx="1" fill="#1A1C1E"/>
+
+  <!-- Material 3 CenterAlignedTopAppBar with Back Arrow + Top-Right Date Sort Toggle -->
+  <rect x="0" y="32" width="390" height="64" fill="#F6F8FC"/>
+  <g transform="translate(32, 64)">
+    <path d="M8 -1H-4.17L1.42 -6.59L0 -8L-8 0L0 8L1.41 6.59L-4.17 1H8V-1Z" fill="#1A1C1E"/>
+  </g>
+  <text x="195" y="71" class="font" font-size="20.5" font-weight="500" fill="#1A1C1E" text-anchor="middle">Scrape History</text>
+
+  <!-- Date-Only Sort Toggle Chip (48dp touch region) -->
+  <g transform="translate(298, 46)">
+    <rect x="0" y="0" width="76" height="36" rx="18" fill="#EBF0F9" stroke="#DCE2ED" stroke-width="1"/>
+    <text x="38" y="22.5" class="font" font-size="13" font-weight="600" fill="#2F5597" text-anchor="middle">Date ↓</text>
+  </g>
+
+  <!-- Card 1: Active Viewing Session -->
+  <g>
+    <rect x="16" y="108" width="358" height="114" rx="16" fill="#EBF0F9" stroke="#2F5597" stroke-width="1.5"/>
+    <text x="34" y="139" class="font card-title">Dec 2, 2026 · 2:15 PM</text>
+    <rect x="208" y="122" width="60" height="22" rx="11" fill="#2F5597"/>
+    <text x="238" y="137" class="font" font-size="11.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Viewing</text>
+    <use href="#delete-btn" x="340" y="143"/>
+    <text x="34" y="171" class="font meta-mid">8 portals</text>
+    <text x="34" y="201" class="font stats-row">
+      <tspan class="stats-muted">248 discovered  ·  </tspan>
+      <tspan class="fit-high">12 High</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-med">44 Medium</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-low">192 Low</tspan>
+    </text>
+  </g>
+
+  <!-- Card 2: Imported Cached Session -->
+  <g>
+    <rect x="16" y="234" width="358" height="114" rx="16" fill="#FFFFFF" stroke="#DCE2ED" stroke-width="1"/>
+    <text x="34" y="265" class="font card-title">Dec 1, 2026 · 9:40 AM</text>
+    <text x="208" y="265" class="font" font-size="12.5" font-weight="500" fill="#5C6270">Imported</text>
+    <use href="#delete-btn" x="340" y="269"/>
+    <text x="34" y="297" class="font meta-mid">6 portals</text>
+    <text x="34" y="327" class="font stats-row">
+      <tspan class="stats-muted">135 discovered  ·  </tspan>
+      <tspan class="fit-high">7 High</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-med">29 Medium</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-low">99 Low</tspan>
+    </text>
+  </g>
+
+  <!-- Card 3: Past Session -->
+  <g>
+    <rect x="16" y="360" width="358" height="114" rx="16" fill="#FFFFFF" stroke="#DCE2ED" stroke-width="1"/>
+    <text x="34" y="391" class="font card-title">Nov 28, 2026 · 6:05 PM</text>
+    <use href="#delete-btn" x="340" y="395"/>
+    <text x="34" y="423" class="font meta-mid">5 portals</text>
+    <text x="34" y="453" class="font stats-row">
+      <tspan class="stats-muted">92 discovered  ·  </tspan>
+      <tspan class="fit-high">5 High</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-med">21 Medium</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-low">66 Low</tspan>
+    </text>
+  </g>
+
+  <!-- Card 4: Past Session -->
+  <g>
+    <rect x="16" y="486" width="358" height="114" rx="16" fill="#FFFFFF" stroke="#DCE2ED" stroke-width="1"/>
+    <text x="34" y="517" class="font card-title">Nov 24, 2026 · 11:20 AM</text>
+    <use href="#delete-btn" x="340" y="521"/>
+    <text x="34" y="549" class="font meta-mid">7 portals</text>
+    <text x="34" y="579" class="font stats-row">
+      <tspan class="stats-muted">110 discovered  ·  </tspan>
+      <tspan class="fit-high">9 High</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-med">28 Medium</tspan>
+      <tspan class="stats-sep">  |  </tspan>
+      <tspan class="fit-low">73 Low</tspan>
+    </text>
+  </g>
+
+  <!-- 3-Beat CRT Removal Choreography Legend (Dialog Confirmed -> Archive scrapes/trash/sessions) -->
+  <g transform="translate(16, 618)">
+    <rect x="0" y="0" width="358" height="114" rx="14" fill="#FFFFFF" stroke="#DCE2ED" stroke-dasharray="4 3"/>
+    <text x="14" y="21" class="font" font-size="11.5" font-weight="700" fill="#2F5597">Confirmed Delete Choreography (Speed-Bump Dialog → scrapes/trash)</text>
+
+    <!-- Beat 1 -->
+    <rect x="14" y="34" width="96" height="46" rx="8" fill="#FADAD7" fill-opacity="0.35" stroke="#DCE2ED"/>
+    <path d="M62 39 L62 50 M59 47 L62 50 L65 47" stroke="#BA1A1A" stroke-width="1.5" fill="none"/>
+    <rect x="24" y="55" width="76" height="4" rx="2" fill="#2F5597"/>
+    <path d="M62 75 L62 64 M59 67 L62 64 L65 67" stroke="#BA1A1A" stroke-width="1.5" fill="none"/>
+    <text x="62" y="98" class="font crt-label" text-anchor="middle">1. CRT Collapse</text>
+
+    <!-- Beat 2 -->
+    <rect x="131" y="34" width="96" height="46" rx="8" fill="#F6F8FC" stroke="#DCE2ED"/>
+    <rect x="168" y="55" width="54" height="4" rx="2" fill="#2F5597" fill-opacity="0.7"/>
+    <path d="M142 57 L218 57 M212 53 L218 57 L212 61" stroke="#2F5597" stroke-width="1.6" fill="none"/>
+    <text x="179" y="98" class="font crt-label" text-anchor="middle">2. Slide Right</text>
+
+    <!-- Beat 3 -->
+    <rect x="248" y="34" width="96" height="46" rx="8" fill="#F6F8FC" stroke="#DCE2ED"/>
+    <rect x="258" y="42" width="76" height="10" rx="4" fill="#EBF0F9" stroke="#2F5597" stroke-width="0.8"/>
+    <rect x="258" y="62" width="76" height="10" rx="4" fill="#FFFFFF" stroke="#DCE2ED"/>
+    <path d="M296 71 L296 55 M293 58 L296 55 L299 58" stroke="#2F5597" stroke-width="1.4" fill="none"/>
+    <text x="296" y="98" class="font crt-label" text-anchor="middle">3. Reflow Together</text>
+  </g>
+
+  <!-- Bottom Pinned CTA + System Bar -->
+  <rect x="0" y="744" width="390" height="100" fill="#F6F8FC"/>
+  <rect x="16" y="756" width="358" height="52" rx="26" fill="#2F5597"/>
+  <text x="195" y="788" class="font" font-size="15.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">+  Run New Scrape</text>
+  <rect x="145" y="828" width="100" height="4" rx="2" fill="#9AA1AE"/>
+</svg>

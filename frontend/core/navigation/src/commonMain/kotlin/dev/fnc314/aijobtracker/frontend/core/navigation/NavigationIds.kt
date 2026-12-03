@@ -17,3 +17,11 @@ public value class ApplicationId(public val value: String)
  */
 @JvmInline
 public value class CompanyId(public val value: String)
+
+/**
+ * Type-safe wrapper for a scraped job posting identifier used in navigation routes.
+ *
+ * @property value Stable identifier assigned to the scraped posting.
+ */
+@JvmInline
+public value class ScrapePostingId(public val value: String)
