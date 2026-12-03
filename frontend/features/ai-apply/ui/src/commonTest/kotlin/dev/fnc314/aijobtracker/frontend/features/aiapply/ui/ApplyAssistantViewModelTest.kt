@@ -239,6 +239,27 @@ internal class ApplyAssistantViewModelTest {
     }
 
     @Test
+    fun `given a scraped posting when prefilled then the Apply session resets and fields are populated`(): Unit = runTest(testDispatcher) {
+        val viewModel = createViewModel()
+        viewModel.onIntent(
+            ApplyAssistantUiIntent.PrefillFromScrape(
+                initialUrl = "https://jobs.example.com/scraped-role",
+                initialCompany = "Acme FinTech",
+                initialRole = "Staff Android Engineer",
+                initialDescription = "Build Kotlin and Compose experiences.",
+            ),
+        )
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.session)
+        assertEquals(ApplyInputMode.URL, viewModel.uiState.value.inputMode)
+        assertEquals("https://jobs.example.com/scraped-role", viewModel.uiState.value.urlInput)
+        assertEquals("Acme FinTech", viewModel.uiState.value.companyInput)
+        assertEquals("Staff Android Engineer", viewModel.uiState.value.roleInput)
+        assertEquals("Build Kotlin and Compose experiences.", viewModel.uiState.value.descriptionInput)
+    }
+
+    @Test
     fun descriptionModeBlankInput_SetsValidationErrorWithoutSubmitting(): Unit = runTest(testDispatcher) {
         val viewModel = createViewModel()
         runCurrent()

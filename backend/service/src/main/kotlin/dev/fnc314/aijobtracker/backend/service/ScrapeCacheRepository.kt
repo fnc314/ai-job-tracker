@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.service
 
+import com.google.cloud.Timestamp
 import com.google.cloud.firestore.DocumentSnapshot
 import com.google.cloud.firestore.FieldValue
 import com.google.cloud.firestore.Firestore
@@ -100,6 +101,14 @@ public interface ScrapeCacheRepository {
   public fun getSession(sessionId: String): ScrapeSessionRecord?
 
   /**
+   * Atomically archives [sessionId] into the retained trash collection and removes it from active history.
+   *
+   * @param sessionId Session identifier to archive.
+   * @return `true` when the active session was moved, or `false` when it does not exist.
+   */
+  public fun archiveSessionToTrash(sessionId: String): Boolean
+
+  /**
    * Queries cached postings belonging to [sessionId] with optional status, portal, fit band, and
    * `onlyNew` filters.
    *
@@ -117,6 +126,24 @@ public interface ScrapeCacheRepository {
     fitBand: String? = null,
     onlyNew: Boolean = false,
   ): List<ScrapedPostingRecord>
+
+  /**
+   * Lists cached posting entries for [sessionId], including their current status and application link.
+   *
+   * @param sessionId Target session identifier.
+   * @param status Optional lifecycle status filter.
+   * @param portal Optional portal slug filter.
+   * @param fitBand Optional quick-fit band filter (`high`, `medium`, `low`).
+   * @param onlyNew When `true`, returns only postings currently in `NEW` state.
+   * @return Filtered posting entries ordered by descending fit score.
+   */
+  public fun listSessionPostingEntries(
+    sessionId: String,
+    status: String? = null,
+    portal: String? = null,
+    fitBand: String? = null,
+    onlyNew: Boolean = false,
+  ): List<CachedPostingEntry>
 
   /**
    * Loads a single cached posting by document ID or UUID.
@@ -274,13 +301,56 @@ public class FirestoreScrapeCacheRepository(
     return if (doc.exists()) snapshotToSession(doc) else null
   }
 
+  public override fun archiveSessionToTrash(sessionId: String): Boolean {
+    val db = databaseProvider() ?: return false
+    val sessionRef = db.collection(SESSIONS_COLLECTION).document(sessionId)
+    val trashRef = db.collection(TRASH_ROOT_COLLECTION)
+      .document(TRASH_ROOT_DOCUMENT)
+      .collection(TRASH_SESSIONS_COLLECTION)
+      .document(sessionId)
+
+    return db.runTransaction { transaction ->
+      val session = transaction.get(sessionRef).get()
+      if (!session.exists()) {
+        return@runTransaction false
+      }
+
+      val deletedAt = Timestamp.now()
+      val purgeAfter = Timestamp.ofTimeSecondsAndNanos(
+        deletedAt.seconds + TRASH_RETENTION_SECONDS,
+        deletedAt.nanos,
+      )
+      val archivedData = session.data.orEmpty().toMutableMap().apply {
+        put("deletedAt", deletedAt)
+        put("purgeAfter", purgeAfter)
+      }
+      transaction.set(trashRef, archivedData)
+      transaction.delete(sessionRef)
+      true
+    }.get()
+  }
+
   public override fun listSessionPostings(
     sessionId: String,
     status: String?,
     portal: String?,
     fitBand: String?,
     onlyNew: Boolean,
-  ): List<ScrapedPostingRecord> {
+  ): List<ScrapedPostingRecord> = listSessionPostingEntries(
+    sessionId = sessionId,
+    status = status,
+    portal = portal,
+    fitBand = fitBand,
+    onlyNew = onlyNew,
+  ).map { it.posting }
+
+  public override fun listSessionPostingEntries(
+    sessionId: String,
+    status: String?,
+    portal: String?,
+    fitBand: String?,
+    onlyNew: Boolean,
+  ): List<CachedPostingEntry> {
     val db = databaseProvider() ?: return emptyList()
     val docs = db.collection(POSTINGS_COLLECTION)
       .whereArrayContains("sessionIds", sessionId)
@@ -290,7 +360,6 @@ public class FirestoreScrapeCacheRepository(
     return docs.mapNotNull { snapshotToCachedPosting(it) }
       .filter { entry -> matchesPostingFilters(entry, status, portal, fitBand, onlyNew) }
       .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
-      .map { it.posting }
   }
 
   public override fun getPosting(postingId: String): CachedPostingEntry? {
@@ -409,6 +478,10 @@ public class FirestoreScrapeCacheRepository(
   private companion object {
     private const val SESSIONS_COLLECTION: String = "scrape-sessions"
     private const val POSTINGS_COLLECTION: String = "scraped-postings"
+    private const val TRASH_ROOT_COLLECTION: String = "scrapes"
+    private const val TRASH_ROOT_DOCUMENT: String = "trash"
+    private const val TRASH_SESSIONS_COLLECTION: String = "sessions"
+    private const val TRASH_RETENTION_SECONDS: Long = 30L * 24L * 60L * 60L
     private const val APPLICATIONS_COLLECTION: String = "applications"
     private const val DEDUP_SCAN_LIMIT: Int = 500
   }
@@ -586,18 +659,33 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
 
   public override fun getSession(sessionId: String): ScrapeSessionRecord? = sessions[sessionId]
 
+  public override fun archiveSessionToTrash(sessionId: String): Boolean = sessions.remove(sessionId) != null
+
   public override fun listSessionPostings(
     sessionId: String,
     status: String?,
     portal: String?,
     fitBand: String?,
     onlyNew: Boolean,
-  ): List<ScrapedPostingRecord> =
+  ): List<ScrapedPostingRecord> = listSessionPostingEntries(
+    sessionId = sessionId,
+    status = status,
+    portal = portal,
+    fitBand = fitBand,
+    onlyNew = onlyNew,
+  ).map { it.posting }
+
+  public override fun listSessionPostingEntries(
+    sessionId: String,
+    status: String?,
+    portal: String?,
+    fitBand: String?,
+    onlyNew: Boolean,
+  ): List<CachedPostingEntry> =
     postings.values
       .filter { sessionId in it.posting.sessionIds }
       .filter { matchesPostingFilters(it, status, portal, fitBand, onlyNew) }
       .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
-      .map { it.posting }
 
   public override fun getPosting(postingId: String): CachedPostingEntry? = postings[postingId]
 

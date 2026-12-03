@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.Scrap
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.GetScrapePostingDetailUseCase
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.RankScrapePostingUseCase
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.UpdateScrapePostingStatusUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,39 +37,53 @@ internal class ScrapeResultViewModel(
     viewModelScope.launch {
       val current = _uiState.value as? ScrapeResultUiState.Content ?: return@launch
       _uiState.value = current.copy(isRanking = true)
-      runCatching { rankPosting(postingId) }
-        .onSuccess { detail ->
-          _uiState.value = detail?.let(ScrapeResultUiState::Content)
-            ?: ScrapeResultUiState.Error("Posting details are unavailable")
-        }
-        .onFailure { error ->
-          _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to rank posting")
-        }
+      try {
+        val detail = rankPosting(postingId)
+        _uiState.value = detail?.let(ScrapeResultUiState::Content)
+          ?: ScrapeResultUiState.Error("Posting details are unavailable")
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to rank posting")
+      }
     }
   }
 
   fun markToApply() {
     viewModelScope.launch {
-      updateStatus(postingId, ScrapedPostingStatus.ToApply)
+      try {
+        updateStatus(postingId, ScrapedPostingStatus.ToApply)
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
+      }
     }
   }
 
   fun ignore() {
     viewModelScope.launch {
-      updateStatus(postingId, ScrapedPostingStatus.Ignored)
+      try {
+        updateStatus(postingId, ScrapedPostingStatus.Ignored)
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
+      }
     }
   }
 
   private fun refresh() {
     viewModelScope.launch {
-      runCatching { getDetail(postingId) }
-        .onSuccess { detail ->
-          _uiState.value = detail?.let(ScrapeResultUiState::Content)
-            ?: ScrapeResultUiState.Error("Posting details are unavailable")
-        }
-        .onFailure { error ->
-          _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to load posting details")
-        }
+      try {
+        val detail = getDetail(postingId)
+        _uiState.value = detail?.let(ScrapeResultUiState::Content)
+          ?: ScrapeResultUiState.Error("Posting details are unavailable")
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to load posting details")
+      }
     }
   }
 }

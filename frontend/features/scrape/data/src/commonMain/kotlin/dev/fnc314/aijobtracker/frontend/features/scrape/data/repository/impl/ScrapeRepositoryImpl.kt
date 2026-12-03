@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.scrape.data.repository.impl
 
 import dev.fnc314.aijobtracker.frontend.features.scrape.data.source.ScrapeDataSource
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
@@ -10,6 +11,7 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.repository.Scrape
 internal class ScrapeRepositoryImpl(
   private val dataSource: ScrapeDataSource,
 ) : ScrapeRepository {
+  override suspend fun getPortalOptions(): List<ScrapePortalOption> = dataSource.getPortalOptions()
   override suspend fun getSessions(): List<ScrapeSessionSummary> = dataSource.getSessions()
   override suspend fun getPostings(sessionId: String): List<ScrapedPostingCard> = dataSource.getPostings(sessionId)
   override suspend fun launch(config: ScrapeLaunchConfig): String = dataSource.launch(config)

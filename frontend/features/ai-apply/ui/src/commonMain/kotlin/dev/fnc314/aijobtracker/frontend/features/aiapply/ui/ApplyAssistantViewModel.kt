@@ -82,6 +82,18 @@ public sealed interface ApplyAssistantUiIntent {
         public val value: String,
     ) : ApplyAssistantUiIntent
 
+    /** Prefills the Apply form with a scraped posting. */
+    public data class PrefillFromScrape(
+        /** Original posting URL. */
+        public val initialUrl: String,
+        /** Employer display name. */
+        public val initialCompany: String,
+        /** Posting title. */
+        public val initialRole: String,
+        /** Plain-text posting description. */
+        public val initialDescription: String,
+    ) : ApplyAssistantUiIntent
+
     /** Submits URL or job description for instant deterministic ranking followed by async AI calibration. */
     public data object SubmitEvaluation : ApplyAssistantUiIntent
 
@@ -160,6 +172,8 @@ public class ApplyAssistantViewModel(
 
             is ApplyAssistantUiIntent.ChangeRole ->
                 _uiState.update { it.copy(roleInput = intent.value) }
+
+            is ApplyAssistantUiIntent.PrefillFromScrape -> prefillFromScrape(intent)
 
             is ApplyAssistantUiIntent.SubmitEvaluation -> submitEvaluation()
             is ApplyAssistantUiIntent.RespondGenerateAssets -> respondGenerateAssets(intent.generate)
@@ -305,6 +319,27 @@ public class ApplyAssistantViewModel(
         viewModelScope.launch {
             resetApplySession()
             _uiState.value = ApplyAssistantUiState()
+        }
+    }
+
+    private fun prefillFromScrape(intent: ApplyAssistantUiIntent.PrefillFromScrape) {
+        observedJobId = null
+        artifactJobCollector?.cancel()
+        viewModelScope.launch {
+            try {
+                resetApplySession()
+                _uiState.value = ApplyAssistantUiState(
+                    inputMode = if (intent.initialUrl.isNotBlank()) ApplyInputMode.URL else ApplyInputMode.DESCRIPTION,
+                    urlInput = intent.initialUrl,
+                    descriptionInput = intent.initialDescription,
+                    companyInput = intent.initialCompany,
+                    roleInput = intent.initialRole,
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.update { it.copy(errorMessage = error.message ?: "Unable to prefill scraped posting") }
+            }
         }
     }
 }

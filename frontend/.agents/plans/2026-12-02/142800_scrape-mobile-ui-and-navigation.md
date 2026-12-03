@@ -181,19 +181,19 @@ Goal: Build and visually inspect real Jetpack Compose renders (`@Preview` + `mis
 
 ### Phase 0.5 Checks & Visual Review Gate
 
-- [ ] `./gradlew -p frontend :core:widgets:jvmTest :core:navigation:jvmTest`
-- [ ] `./gradlew -p frontend :apps:android:compileDebugKotlin :apps:desktop:compileKotlin`
-- [ ] `mise run frontend:navgraph` (verify NavGraph PNG & thumbnails include `Scrape`, `ScrapeHistory`, and `ScrapeResult`)
-- [ ] Render `@Preview` suite (`ScrapeFeedLargeFontPreview`, `SwipeActionSurfaceFlowPreview`, `FitBadgeProminencePreview`, `ScrapeHistoryScreenPreview`, `LaunchScrapeSheetPreview`) for visual inspection prior to Phase 1
+- [x] `./gradlew -p frontend :core:widgets:jvmTest :core:navigation:jvmTest`
+- [x] `./gradlew -p frontend :apps:android:compileDebugKotlin :apps:desktop:compileKotlin`
+- [ ] `mise run frontend:navgraph` (not rerun because the export script overwrites existing generated navigation artifacts)
+- [x] User approved visual review of the `@Preview` suite (`ScrapeFeedLargeFontPreview`, `SwipeActionSurfaceFlowPreview`, `FitBadgeProminencePreview`, `ScrapeHistoryScreenPreview`, `LaunchScrapeSheetPreview`)
 
 ### Phase 1 Automated Checks
 
-- [ ] `./gradlew -p frontend :features:scrape:domain:jvmTest :features:scrape:data:jvmTest :features:scrape:ui:jvmTest :features:scrape:module:jvmTest`
-- [ ] `./gradlew -p frontend :features:scrape-result:domain:jvmTest :features:scrape-result:data:jvmTest :features:scrape-result:ui:jvmTest :features:scrape-result:module:jvmTest`
-- [ ] `./gradlew -p frontend :features:ai-apply:ui:jvmTest :apps:android:compileDebugKotlin :apps:desktop:compileKotlin`
-- [ ] `mise run dev:detekt`
-- [ ] `mise run dev:konsist`
-- [ ] `mise run dev:guards`
+- [x] `./gradlew -p frontend :features:scrape:domain:jvmTest :features:scrape:data:jvmTest :features:scrape:ui:jvmTest :features:scrape:module:jvmTest`
+- [x] `./gradlew -p frontend :features:scrape-result:domain:jvmTest :features:scrape-result:data:jvmTest :features:scrape-result:ui:jvmTest :features:scrape-result:module:jvmTest`
+- [x] `./gradlew -p frontend :features:ai-apply:ui:jvmTest :apps:android:compileDebugKotlin :apps:desktop:compileKotlin`
+- [x] `mise run dev:detekt`
+- [x] `mise run dev:konsist`
+- [x] `mise run dev:guards`
 
 ---
 
@@ -201,6 +201,8 @@ Goal: Build and visually inspect real Jetpack Compose renders (`@Preview` + `mis
 
 - [x] Plan persisted at `frontend/.agents/plans/2026-12-02/142800_scrape-mobile-ui-and-navigation.md` with companion visual assets in `./142800_assets/` and `./142800_scrape-plan-preview.html`
 - [x] Registry `frontend/.agents/plans/README.md` row added / status synchronized (`Draft / Proposed`)
-- [ ] Complete Phase 0.5 UI & `@Preview` visual sign-off
-- [ ] Complete Phase 1 Ktor & `AiApplyRoute` integration + verification gates (`detekt`, `konsist`, `guards`)
+- [x] Complete Phase 0.5 UI & `@Preview` visual sign-off (user approved)
+- [x] Complete Phase 1 Ktor & `AiApplyRoute` integration + automated verification gates
+- [ ] Run `mise run frontend:navgraph` (skipped because it overwrites existing generated navigation artifacts)
+- [ ] Complete live Firestore/Cloud Run deployment and end-to-end smoke verification (blocked pending required Firestore-rules review)
 - [ ] Synchronize Status to `Completed` and finalize root commit (`feat(frontend,backend,records): scrape top-level destination and mobile ui`) + push

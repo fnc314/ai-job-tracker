@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.features.scrape.ui
 
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 
@@ -10,6 +11,7 @@ internal sealed interface ScrapeUiState {
     val sessions: List<ScrapeSessionSummary>,
     val activeSessionId: String?,
     val postings: List<ScrapedPostingCard>,
+    val portalOptions: List<ScrapePortalOption> = emptyList(),
   ) : ScrapeUiState
 }
 

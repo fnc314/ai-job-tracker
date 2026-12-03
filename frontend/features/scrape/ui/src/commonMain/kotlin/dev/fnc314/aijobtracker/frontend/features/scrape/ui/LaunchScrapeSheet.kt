@@ -24,19 +24,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun LaunchScrapeSheet(
+  portalOptions: ImmutableList<ScrapePortalOption>,
   onDismiss: () -> Unit,
   onLaunch: (keywords: List<String>, portals: List<String>, includeRemote: Boolean) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var keywords by remember { mutableStateOf(listOf("Android Engineer", "Kotlin", "Jetpack Compose")) }
   var keywordInput by remember { mutableStateOf("") }
-  var selectedPortals by remember { mutableStateOf(setOf("Greenhouse", "Lever", "Ashby")) }
+  var selectedPortals by remember(portalOptions) {
+    mutableStateOf(portalOptions.take(3).map(ScrapePortalOption::id).toSet())
+  }
   var includeRemote by remember { mutableStateOf(true) }
-  val portals = listOf("Greenhouse", "Lever", "Ashby", "Workable", "RemoteOK")
 
   ModalBottomSheet(onDismissRequest = onDismiss, modifier = modifier) {
     Column(
@@ -89,20 +94,23 @@ internal fun LaunchScrapeSheet(
           horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         ) {
-          portals.forEach { portal ->
+          portalOptions.forEach { portal ->
             FilterChip(
-              selected = portal in selectedPortals,
+              selected = portal.id in selectedPortals,
               modifier = Modifier.minimumInteractiveComponentSize(),
               onClick = {
-                selectedPortals = if (portal in selectedPortals) {
-                  selectedPortals - portal
+                selectedPortals = if (portal.id in selectedPortals) {
+                  selectedPortals - portal.id
                 } else {
-                  selectedPortals + portal
+                  selectedPortals + portal.id
                 }
               },
-              label = { Text(portal) },
+              label = { Text(portal.name) },
             )
           }
+        }
+        if (portalOptions.isEmpty()) {
+          Text("No search portals are available.", style = MaterialTheme.typography.bodySmall)
         }
       }
       Row(
@@ -142,6 +150,14 @@ internal fun LaunchScrapeSheet(
 @Composable
 public fun LaunchScrapeSheetPreviewContent(modifier: Modifier = Modifier) {
   Box(modifier = modifier.fillMaxWidth()) {
-    LaunchScrapeSheet(onDismiss = {}, onLaunch = { _, _, _ -> })
+    LaunchScrapeSheet(
+      portalOptions = listOf(
+        ScrapePortalOption("greenhouse-search", "Greenhouse"),
+        ScrapePortalOption("lever-search", "Lever"),
+        ScrapePortalOption("ashby-search", "Ashby"),
+      ).toImmutableList(),
+      onDismiss = {},
+      onLaunch = { _, _, _ -> },
+    )
   }
 }

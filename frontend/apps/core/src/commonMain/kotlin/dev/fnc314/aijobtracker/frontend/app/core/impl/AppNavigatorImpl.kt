@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.CompanyId
 import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
 import dev.fnc314.aijobtracker.frontend.core.navigation.ScrapePostingId
 import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicationCompanyDetailsRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
@@ -52,14 +53,20 @@ internal class AppNavigatorImpl(
         navigator.navigate(ScrapeResultRoute(postingId.value))
     }
 
-    @Suppress("UNUSED_PARAMETER")
     override fun navigateToApply(
         initialUrl: String,
         initialCompany: String,
         initialRole: String,
         initialDescription: String,
     ) {
-        navigateTo(TopLevelDestination.Apply)
+        navigator.navigate(
+            AiApplyRoute(
+                initialUrl = initialUrl,
+                initialCompany = initialCompany,
+                initialRole = initialRole,
+                initialDescription = initialDescription,
+            ),
+        )
     }
 
     override fun navigate(key: JobApplicationsTrackerNavKey) {

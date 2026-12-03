@@ -100,7 +100,7 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
         currentDestination == JobApplicationListRoute -> TopLevelDestination.Applications
         currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
         currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
-        currentDestination == AiApplyRoute -> TopLevelDestination.Apply
+        currentDestination is AiApplyRoute -> TopLevelDestination.Apply
         currentDestination == dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute -> TopLevelDestination.Edits
         currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
         else -> null
@@ -113,7 +113,7 @@ private fun isTopLevelDestination(key: JobApplicationsTrackerNavKey?): Boolean =
     key == JobApplicationListRoute ||
         key == JobApplicationCompaniesRoute ||
         key == ScrapeRoute ||
-        key == AiApplyRoute
+        key is AiApplyRoute
 
 
 /**
@@ -186,7 +186,7 @@ public fun AppScaffold(
       ),
       TopLevelDestinationInfo(
         enumValue = TopLevelDestination.Apply,
-        route = AiApplyRoute,
+        route = AiApplyRoute(),
         labelRes = Res.string.app_nav_apply,
         selectedIcon = Icons.AutoMirrored.Filled.Send,
         unselectedIcon = Icons.AutoMirrored.Outlined.Send,

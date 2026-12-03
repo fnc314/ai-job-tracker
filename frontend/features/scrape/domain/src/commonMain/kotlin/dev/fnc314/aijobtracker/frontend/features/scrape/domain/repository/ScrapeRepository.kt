@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.features.scrape.domain.repository
 
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
@@ -8,9 +9,11 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPost
 /**
  * Repository contract for scrape sessions and posting triage.
  *
- * Phase 0.5 implementations provide deterministic fixture data; live transport is added later.
+ * Implementations provide live sessions, portal choices, and posting triage operations.
  */
 public interface ScrapeRepository {
+    /** Returns the registered portal choices available for a scrape run. */
+    public suspend fun getPortalOptions(): List<ScrapePortalOption>
     /** Returns the available session summaries in date order. */
     public suspend fun getSessions(): List<ScrapeSessionSummary>
 

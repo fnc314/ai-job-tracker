@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.ArchiveScrapeSessionUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.GetScrapeSessionsUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,22 +31,27 @@ internal class ScrapeHistoryViewModel(
 
   fun archive(sessionId: String) {
     viewModelScope.launch {
-      runCatching { archiveSession(sessionId) }
-        .onSuccess { refresh() }
-        .onFailure { error ->
-          _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to archive scrape session")
-        }
+      try {
+        archiveSession(sessionId)
+        refresh()
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to archive scrape session")
+      }
     }
   }
 
   private fun refresh() {
     viewModelScope.launch {
       _uiState.value = ScrapeHistoryUiState.Loading
-      runCatching { getSessions() }
-        .onSuccess { sessions -> _uiState.value = ScrapeHistoryUiState.Content(sessions) }
-        .onFailure { error ->
-          _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to load scrape history")
-        }
+      try {
+        _uiState.value = ScrapeHistoryUiState.Content(getSessions())
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to load scrape history")
+      }
     }
   }
 }

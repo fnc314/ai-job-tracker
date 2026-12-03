@@ -16,9 +16,19 @@ import org.jetbrains.compose.resources.StringResource
 
 /**
  * Navigation destination route for the AI Apply assistant feature.
+ *
+ * @property initialUrl Posting URL used to prefill a scrape-to-apply handoff.
+ * @property initialCompany Employer name used to prefill the Apply form.
+ * @property initialRole Posting title used to prefill the Apply form.
+ * @property initialDescription Posting description used to prefill the Apply form.
  */
 @Serializable
-public data object AiApplyRoute : JobApplicationsTrackerNavKey {
+public data class AiApplyRoute(
+    public val initialUrl: String = "",
+    public val initialCompany: String = "",
+    public val initialRole: String = "",
+    public val initialDescription: String = "",
+) : JobApplicationsTrackerNavKey {
     @Transient
     override val titleRes: StringResource = Res.string.apply_assistant_title
 
@@ -31,9 +41,13 @@ public data object AiApplyRoute : JobApplicationsTrackerNavKey {
  */
 public class AiApplyEntryRegistry : FeatureEntryRegistry {
     override operator fun invoke(scope: EntryProviderScope<PlatformNavKey>) {
-        scope.entry<AiApplyRoute> {
+        scope.entry<AiApplyRoute> { route ->
             val navigator = LocalAppNavigator.current
             AiApplyScreen(
+                initialUrl = route.initialUrl,
+                initialCompany = route.initialCompany,
+                initialRole = route.initialRole,
+                initialDescription = route.initialDescription,
                 onOpenApplication = { id ->
                     navigator.navigateToApplicationDetails(ApplicationId(id))
                 },

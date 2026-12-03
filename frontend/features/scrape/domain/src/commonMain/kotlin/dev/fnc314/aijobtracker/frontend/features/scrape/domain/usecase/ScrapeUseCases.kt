@@ -1,9 +1,16 @@
 package dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase
 
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
+
+/** Loads portal choices accepted by the scrape service. */
+public fun interface GetScrapePortalOptionsUseCase {
+    /** @return Search portals available for a new scrape run. */
+    public suspend operator fun invoke(): List<ScrapePortalOption>
+}
 
 /** Loads session summaries for the scrape feed and history. */
 public fun interface GetScrapeSessionsUseCase {

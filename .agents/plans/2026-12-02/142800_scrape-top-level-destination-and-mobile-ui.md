@@ -120,20 +120,19 @@ flowchart LR
 
 ### Automated Verification
 
-- [ ] `./gradlew -p records :proto:jar :parser:test`
-- [ ] `./gradlew -p backend :service:test` (including `DELETE /scrape/sessions/{sessionId}` and `scrapes/trash/sessions/{sessionId}` archival tests)
-- [ ] `./gradlew -p frontend :core:widgets:jvmTest :core:navigation:jvmTest`
-- [ ] `./gradlew -p frontend :features:scrape:domain:jvmTest :features:scrape:data:jvmTest :features:scrape:ui:jvmTest :features:scrape:module:jvmTest`
-- [ ] `./gradlew -p frontend :features:scrape-result:domain:jvmTest :features:scrape-result:data:jvmTest :features:scrape-result:ui:jvmTest :features:scrape-result:module:jvmTest`
-- [ ] `./gradlew -p frontend :features:ai-apply:ui:jvmTest :apps:android:compileDebugKotlin :apps:desktop:compileKotlin`
-- [ ] `mise run dev:detekt`
-- [ ] `mise run dev:konsist`
-- [ ] `mise run dev:guards`
+- [x] `./gradlew -p records :proto:jar :parser:test`
+- [x] `./gradlew -p backend :service:test` (including remote-role filtering, session delete/archive, and status-map route coverage)
+- [x] `./gradlew -p frontend :core:widgets:jvmTest :core:navigation:jvmTest`
+- [x] Scrape and Scrape Result domain/data/UI/module JVM test tasks
+- [x] Apply UI JVM tests, Android debug Kotlin compilation, and desktop Kotlin compilation
+- [x] `mise run dev:detekt`
+- [x] `mise run dev:konsist`
+- [x] `mise run dev:guards`
 
 ### Visual & End-to-End Verification
 
-- [ ] **Phase 0.5 Gate:** Render Compose `@Preview` suite (`ScrapeFeedLightPreview`, `ScrapeFeedDarkPreview`, `ScrapeFeedLargeFontPreview` at `1.5f`/`2.0f`, `SwipeActionSurfaceFlowPreview`, `FitBadgeProminencePreview`, `ScrapeHistoryScreenPreview`, `ScrapeHistoryDeleteDialogPreview`, `LaunchScrapeSheetPreview`) + `mise run frontend:navgraph` for visual sign-off before Phase 1.
-- [ ] **Phase 1 Gate:** Deploy Firestore rules + Cloud Run service and smoke-test cached session browsing, Date sort toggle, soft-delete CRT animation -> `scrapes/trash/sessions/{id}`, detail loading, AI ranking, and pre-filled `AiApplyRoute` handoff.
+- [x] **Phase 0.5 Gate:** User granted visual approval for the Compose `@Preview` suite. `mise run frontend:navgraph` was not rerun because its export script overwrites existing generated navigation artifacts.
+- [ ] **Phase 1 Gate:** Deploy Firestore rules + Cloud Run service and smoke-test cached session browsing, Date sort toggle, soft-delete CRT animation -> `scrapes/trash/sessions/{id}`, detail loading, AI ranking, and pre-filled `AiApplyRoute` handoff (blocked pending required Firestore-rules review).
 
 ---
 
@@ -142,9 +141,10 @@ flowchart LR
 - [x] Plan persisted at `.agents/plans/2026-12-02/142800_scrape-top-level-destination-and-mobile-ui.md` (and frontend plan at `frontend/.agents/plans/2026-12-02/142800_scrape-mobile-ui-and-navigation.md`)
 - [x] Registry `README.md` row added / status synchronized (`Draft / Proposed`)
 - [x] Phase 0.5 UI implementation completed; targeted JVM tests, Android debug Kotlin compilation, desktop Kotlin compilation, navigation inference, and Detekt passed
-- [ ] Android Studio visual review of the Phase 0.5 Compose `@Preview` suite and sign-off (pending user investigation)
-- [ ] Run remaining records/proto tests, Konsist, and guards (not yet verified)
-- [ ] Phase 1 implementation + Cloud Run / Firestore rules deployment (not started)
+- [x] Android Studio visual review of the Phase 0.5 Compose `@Preview` suite and sign-off (approved by user)
+- [x] Phase 1 implementation: Firestore archive API, remote-only launch filtering, Ktor data sources, and Apply prefill handoff
+- [x] Records/proto, backend route, frontend JVM, Android/desktop compile, Detekt, Konsist, and guard checks
+- [ ] Firestore rules authoring/deployment and Cloud Run live smoke test (blocked: mandatory `firestore-rules-author` subagent unavailable)
 - [ ] Synchronize Status to `Completed` across both plans and `README.md` registries
 - [ ] Craft a single commit of all changed files with a message derived from the plan filename: `feat(frontend,backend,records): scrape top-level destination and mobile ui`
 - [ ] Push `git push origin main`

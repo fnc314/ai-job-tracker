@@ -155,7 +155,7 @@ public fun App() {
         TopLevelDestination.Applications -> JobApplicationListRoute
         TopLevelDestination.Companies -> JobApplicationCompaniesRoute
         TopLevelDestination.Scrape -> ScrapeRoute
-        TopLevelDestination.Apply -> AiApplyRoute
+        TopLevelDestination.Apply -> AiApplyRoute()
         TopLevelDestination.Edits -> JobApplicationEditsRoute
         TopLevelDestination.Settings -> JobApplicationSettingsRoute
       }

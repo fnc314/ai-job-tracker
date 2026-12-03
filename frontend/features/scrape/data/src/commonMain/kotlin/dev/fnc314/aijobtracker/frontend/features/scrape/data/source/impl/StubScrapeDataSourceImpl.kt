@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.scrape.data.source.impl
 
 import dev.fnc314.aijobtracker.frontend.features.scrape.data.source.ScrapeDataSource
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
@@ -13,6 +14,11 @@ private const val LOW_FIT_FIXTURE_SCORE = 48
 private const val IMPORTED_FIT_FIXTURE_SCORE = 88
 
 internal class StubScrapeDataSourceImpl : ScrapeDataSource {
+  override suspend fun getPortalOptions(): List<ScrapePortalOption> = listOf(
+    ScrapePortalOption("greenhouse-search", "Greenhouse"),
+    ScrapePortalOption("lever-search", "Lever"),
+    ScrapePortalOption("ashby-search", "Ashby"),
+  )
   private val sessions = mutableListOf(
     ScrapeSessionSummary(
       sessionId = "fixture-current",

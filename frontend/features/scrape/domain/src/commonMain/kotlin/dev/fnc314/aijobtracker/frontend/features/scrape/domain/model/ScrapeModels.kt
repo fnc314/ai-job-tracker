@@ -35,6 +35,17 @@ public data class ScrapePortalInfo(
 )
 
 /**
+ * Search portal available for a new scrape session.
+ *
+ * @property id Backend portal identifier accepted by the scrape endpoint.
+ * @property name Human-readable portal name shown in the launch sheet.
+ */
+public data class ScrapePortalOption(
+    public val id: String,
+    public val name: String,
+)
+
+/**
  * Compact job-posting record used by the scrape feed and action surface.
  *
  * @property postingId Stable posting identifier.

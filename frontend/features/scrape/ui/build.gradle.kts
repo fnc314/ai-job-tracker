@@ -15,6 +15,7 @@ kotlin {
       implementation(projects.core.widgets)
       implementation(projects.features.scrape.domain)
       implementation(libs.bundles.androidx.lifecycle.compose)
+      implementation(libs.kotlinx.collections.immutable)
       implementation(libs.kotlinx.coroutines.core)
     }
     commonTest.dependencies {

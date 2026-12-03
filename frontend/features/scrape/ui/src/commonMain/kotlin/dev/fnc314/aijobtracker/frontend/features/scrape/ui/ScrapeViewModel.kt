@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.GetScrapePortalOptionsUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.GetScrapeSessionsUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.GetSessionPostingsUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.LaunchScrapeUseCase
@@ -12,9 +13,13 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.UpdatePos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 internal class ScrapeViewModel(
+  private val getPortalOptions: GetScrapePortalOptionsUseCase,
   private val getSessions: GetScrapeSessionsUseCase,
   private val getPostings: GetSessionPostingsUseCase,
   private val launchScrape: LaunchScrapeUseCase,
@@ -32,23 +37,35 @@ internal class ScrapeViewModel(
     when (intent) {
       ScrapeUiIntent.Refresh -> refresh()
       is ScrapeUiIntent.Launch -> viewModelScope.launch {
-        launchScrape(
-          ScrapeLaunchConfig(
-            roleKeywords = intent.keywords,
-            selectedPortals = intent.portals,
-            includeRemote = intent.includeRemote,
-          ),
-        )
-        refresh()
+        try {
+          launchScrape(
+            ScrapeLaunchConfig(
+              roleKeywords = intent.keywords,
+              selectedPortals = intent.portals,
+              includeRemote = intent.includeRemote,
+            ),
+          )
+          refresh()
+        } catch (cancelled: CancellationException) {
+          throw cancelled
+        } catch (error: Exception) {
+          _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to launch scrape")
+        }
       }
       is ScrapeUiIntent.ApplyPostingAction -> viewModelScope.launch {
-        when (intent.action) {
-          PostingAction.Apply -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.ToApply)
-          PostingAction.Investigate -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Investigating)
-          PostingAction.Rank -> rankPosting(intent.postingId)
-          PostingAction.Ignore -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Ignored)
+        try {
+          when (intent.action) {
+            PostingAction.Apply -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.ToApply)
+            PostingAction.Investigate -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Investigating)
+            PostingAction.Rank -> rankPosting(intent.postingId)
+            PostingAction.Ignore -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Ignored)
+          }
+          refresh()
+        } catch (cancelled: CancellationException) {
+          throw cancelled
+        } catch (error: Exception) {
+          _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to update scraped posting")
         }
-        refresh()
       }
     }
   }
@@ -56,15 +73,20 @@ internal class ScrapeViewModel(
   private fun refresh() {
     viewModelScope.launch {
       _uiState.value = ScrapeUiState.Loading
-      runCatching { getSessions() }
-        .onSuccess { sessions ->
-          val activeSessionId = sessions.firstOrNull()?.sessionId
-          val postings = activeSessionId?.let { getPostings(it) }.orEmpty()
-          _uiState.value = ScrapeUiState.Content(sessions, activeSessionId, postings)
+      try {
+        val (sessions, portals) = coroutineScope {
+          val sessionsResult = async { getSessions() }
+          val portalsResult = async { getPortalOptions() }
+          sessionsResult.await() to portalsResult.await()
         }
-        .onFailure { error ->
-          _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to load scrape sessions")
-        }
+        val activeSessionId = sessions.firstOrNull()?.sessionId
+        val postings = activeSessionId?.let { getPostings(it) }.orEmpty()
+        _uiState.value = ScrapeUiState.Content(sessions, activeSessionId, postings, portals)
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to load scrape sessions")
+      }
     }
   }
 }

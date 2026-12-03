@@ -108,6 +108,10 @@ private const val DESCRIPTION_MAX_LINES = 12
  * 4. Interactive asset drafting (`DRAFTING` -> `DRAFTED`) and submission confirmation (`SUBMITTED`).
  *
  * @param modifier Composable layout modifier.
+ * @param initialUrl Posting URL to prefill when opened from a scraped posting.
+ * @param initialCompany Employer name to prefill when opened from a scraped posting.
+ * @param initialRole Posting title to prefill when opened from a scraped posting.
+ * @param initialDescription Posting description to prefill when opened from a scraped posting.
  * @param onOpenApplication Callback accepting an application ID to open its detail view.
  * @param onPreviewArtifact Callback accepting `(applicationId, artifactId)` to review an artifact in-app.
  * @param applyViewModel Backing [ApplyAssistantViewModel] provided via Koin.
@@ -115,6 +119,10 @@ private const val DESCRIPTION_MAX_LINES = 12
 @Composable
 public fun AiApplyScreen(
     modifier: Modifier = Modifier,
+    initialUrl: String = "",
+    initialCompany: String = "",
+    initialRole: String = "",
+    initialDescription: String = "",
     onOpenApplication: (String) -> Unit = {},
     onPreviewArtifact: (String, String) -> Unit = { _, _ -> },
     applyViewModel: ApplyAssistantViewModel = koinViewModel(),
@@ -125,6 +133,19 @@ public fun AiApplyScreen(
     val koin = getKoin()
     val artifactsRepository = remember(koin) { koin.getOrNull<ArtifactsRepository>() }
     val fileOpener = remember { PlatformFileOpener() }
+
+    LaunchedEffect(initialUrl, initialCompany, initialRole, initialDescription) {
+        if (initialUrl.isNotBlank() || initialCompany.isNotBlank() || initialRole.isNotBlank() || initialDescription.isNotBlank()) {
+            applyViewModel.onIntent(
+                ApplyAssistantUiIntent.PrefillFromScrape(
+                    initialUrl = initialUrl,
+                    initialCompany = initialCompany,
+                    initialRole = initialRole,
+                    initialDescription = initialDescription,
+                ),
+            )
+        }
+    }
 
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) {

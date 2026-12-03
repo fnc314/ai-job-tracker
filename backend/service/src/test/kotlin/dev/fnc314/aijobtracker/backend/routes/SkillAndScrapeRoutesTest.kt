@@ -23,6 +23,7 @@ import dev.fnc314.aijobtracker.records.parser.SkillId
 import dev.fnc314.aijobtracker.records.parser.SkillToolJson
 import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.delete
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -39,6 +40,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class SkillAndScrapeRoutesTest {
@@ -159,6 +161,57 @@ class SkillAndScrapeRoutesTest {
       setBody("""{"status":"REVIEWED"}""")
     }
     assertEquals(HttpStatusCode.OK, patchResp.status)
+
+    val updatedSessionResp = client.get("/scrape/sessions/$sessionId")
+    val postingStatuses = SkillToolJson.parseToJsonElement(updatedSessionResp.bodyAsText())
+      .jsonObject["postingStatuses"]
+      ?.jsonObject
+    assertEquals("SCRAPED_POSTING_STATUS_REVIEWED", postingStatuses?.get(postingUuid)?.jsonPrimitive?.content)
+  }
+
+  @Test
+  fun `given includeRemote false when launching a scrape then remote postings are excluded`() = testApplication {
+    val scraper = mockScraperService()
+    application {
+      routing {
+        scrapingRoutes(scraper, cacheRepository = InMemoryScrapeCacheRepository())
+      }
+    }
+
+    val response = client.post("/jobs/scrape") {
+      contentType(ContentType.Application.Json)
+      setBody("""{"query":"Android","searches":["ashby-search"],"includeRemote":false,"saveSeen":false}""")
+    }
+    val payload = SkillToolJson.decodeFromString<ScrapeRunResponse>(response.bodyAsText())
+
+    assertEquals(HttpStatusCode.OK, response.status)
+    assertTrue(payload.postings.isEmpty())
+    assertEquals(0, payload.session.counts.discovered)
+  }
+
+  @Test
+  fun `given an active session when deleting it then it is archived and removed from active history`() = testApplication {
+    val scraper = mockScraperService()
+    val cache = InMemoryScrapeCacheRepository()
+    application {
+      routing {
+        scrapingRoutes(scraper, cacheRepository = cache)
+      }
+    }
+
+    val runResp = client.post("/jobs/scrape") {
+      contentType(ContentType.Application.Json)
+      setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
+    }
+    val sessionId = SkillToolJson.decodeFromString<ScrapeRunResponse>(runResp.bodyAsText()).session.sessionId
+
+    val deleteResp = client.delete("/scrape/sessions/$sessionId")
+    assertEquals(HttpStatusCode.OK, deleteResp.status)
+    assertTrue(deleteResp.bodyAsText().contains(sessionId))
+
+    val listResp = client.get("/scrape/sessions")
+    assertFalse(listResp.bodyAsText().contains(sessionId))
+    assertEquals(HttpStatusCode.NotFound, client.delete("/scrape/sessions/$sessionId").status)
   }
 
   private fun mockScraperService(): JobScraperService {
@@ -167,7 +220,7 @@ class SkillAndScrapeRoutesTest {
       source = PostingSourceRecord(portal = "ashby-search", channel = "ASHBY", board = "openai"),
       company = PostingCompanyRecord(name = "OpenAI"),
       role = PostingRoleRecord(title = "Principal Android Engineer"),
-      location = PostingLocationRecord(raw = "Remote - US"),
+      location = PostingLocationRecord(raw = "Remote - US", workMode = "REMOTE"),
       links = PostingLinksRecord(
         source = "https://jobs.ashbyhq.com/openai/job-1",
         canonicalApply = "https://jobs.ashbyhq.com/openai/job-1",

@@ -35,6 +35,8 @@ public data class ScrapeRequest(
   public val location: String = "",
   /** Optional portal subset; when null/empty executes all registered portals. */
   public val portals: Set<SkillId.Search>? = null,
+  /** Whether remote-only postings should be included in the resulting session. */
+  public val includeRemote: Boolean = true,
   /** Optional board/tenant target list forwarded to portals. */
   public val targets: List<String> = emptyList(),
   /** Result cap per portal query. */
@@ -88,8 +90,13 @@ public class ScrapeOrchestrator(
       rawPostings = batchSummary.postings,
       weights = request.weights,
     )
+    val includedPostings = if (request.includeRemote) {
+      enriched
+    } else {
+      enriched.filterNot { it.location.workMode.equals("REMOTE", ignoreCase = true) }
+    }
     val classification = classifyDuplicates(
-      postings = enriched,
+      postings = includedPostings,
       existingUrls = request.existingUrls,
       existingDedupKeys = request.existingDedupKeys,
       existingApplications = request.existingApplications,
@@ -97,7 +104,7 @@ public class ScrapeOrchestrator(
 
     val completedAt = Instant.now().toString()
     val sessionStatus = resolveSessionStatus(batchSummary.succeeded, batchSummary.failed)
-    val groupCount = enriched.mapNotNull { it.massPosting?.groupId }.distinct().size
+    val groupCount = includedPostings.mapNotNull { it.massPosting?.groupId }.distinct().size
     val session = ScrapeSessionRecord(
       sessionId = sessionId,
       triggeredBy = request.triggeredBy,
@@ -109,19 +116,19 @@ public class ScrapeOrchestrator(
         failed = batchSummary.failed.mapKeys { (id, _) -> id.slug },
       ),
       counts = ScrapeSessionCountsRecord(
-        discovered = enriched.size,
+        discovered = includedPostings.size,
         newPostings = classification.newPostings.size,
         duplicates = classification.duplicates.size,
         massPostingGroups = groupCount,
       ),
-      postingUuids = enriched.map { it.uuid },
+      postingUuids = includedPostings.map { it.uuid },
       createdAt = startedAt,
       completedAt = completedAt,
     )
 
     return ScrapeExecutionResult(
       session = session,
-      postings = enriched,
+      postings = includedPostings,
       newPostings = classification.newPostings,
       duplicatePostings = classification.duplicates,
     )

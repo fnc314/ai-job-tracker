@@ -36,6 +36,7 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
+import kotlinx.collections.immutable.toImmutableList
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -132,6 +133,7 @@ internal fun ScrapeScreen(
       }
       if (showLaunchSheet) {
         LaunchScrapeSheet(
+          portalOptions = current.portalOptions.toImmutableList(),
           onDismiss = { showLaunchSheet = false },
           onLaunch = { keywords, portals, includeRemote ->
             viewModel.onIntent(ScrapeUiIntent.Launch(keywords, portals, includeRemote))

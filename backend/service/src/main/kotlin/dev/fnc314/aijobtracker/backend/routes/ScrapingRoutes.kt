@@ -28,6 +28,7 @@ import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
@@ -49,6 +50,8 @@ public data class ScrapeRunRequest(
   public val searches: List<String> = emptyList(),
   /** Alias for [searches] preserving existing API callers. */
   public val sources: List<String> = emptyList(),
+  /** Whether remote-only postings should be included in the results. */
+  public val includeRemote: Boolean = true,
   /** Optional company board or tenant targets. */
   public val targets: List<String> = emptyList(),
   /** Maximum results per portal query. */
@@ -92,6 +95,15 @@ public data class ScrapeSessionDetailResponse(
   public val session: ScrapeSessionRecord,
   /** Cached postings filtered by optional query parameters. */
   public val postings: List<ScrapedPostingRecord>,
+  /** Current posting lifecycle statuses keyed by posting UUID or document identifier. */
+  public val postingStatuses: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+private data class ScrapeSessionArchiveResponse(
+  val sessionId: String,
+  val archived: Boolean = true,
+  val retentionDays: Int = 30,
 )
 
 /**
@@ -188,6 +200,9 @@ public fun Route.scrapingRoutes(
   get("/scrape/sessions/{sessionId}") {
     handleGetSession(call, cacheRepository)
   }
+  delete("/scrape/sessions/{sessionId}") {
+    handleArchiveSession(call, cacheRepository)
+  }
   get("/scrape/postings/{postingId}") {
     handleGetPosting(call, cacheRepository)
   }
@@ -234,6 +249,7 @@ private suspend fun handleRunScrape(
         terms = terms,
         location = request.location,
         portals = resolvedPortals,
+        includeRemote = request.includeRemote,
         targets = request.targets,
         limit = request.limit,
         weights = weights,
@@ -286,7 +302,7 @@ private suspend fun handleGetSession(
       return@executeRoute
     }
     val params = call.request.queryParameters
-    val postings = cacheRepository.listSessionPostings(
+    val postingEntries = cacheRepository.listSessionPostingEntries(
       sessionId = sessionId,
       status = params["status"],
       portal = params["portal"],
@@ -294,7 +310,32 @@ private suspend fun handleGetSession(
       onlyNew = params["onlyNew"].equals("true", ignoreCase = true),
     )
     call.respondText(
-      SkillToolJson.encodeToString(ScrapeSessionDetailResponse(session = session, postings = postings)),
+      SkillToolJson.encodeToString(
+        ScrapeSessionDetailResponse(
+          session = session,
+          postings = postingEntries.map { it.posting },
+          postingStatuses = postingEntries.associate { entry ->
+            (entry.posting.uuid.ifBlank { entry.posting.id }) to entry.status.name
+          },
+        ),
+      ),
+      ContentType.Application.Json,
+    )
+  }
+}
+
+private suspend fun handleArchiveSession(
+  call: ApplicationCall,
+  cacheRepository: ScrapeCacheRepository,
+) {
+  BackendRouteErrors.executeRoute(call) {
+    val sessionId = call.parameters["sessionId"].orEmpty()
+    if (!cacheRepository.archiveSessionToTrash(sessionId)) {
+      call.respondNotFound("Scrape session '$sessionId' not found.")
+      return@executeRoute
+    }
+    call.respondText(
+      SkillToolJson.encodeToString(ScrapeSessionArchiveResponse(sessionId = sessionId)),
       ContentType.Application.Json,
     )
   }

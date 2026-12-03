@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.features.scraperesult.data.source.impl
 
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePortalOption
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
@@ -53,6 +54,8 @@ class StubScrapeResultDataSourceImplTest {
       url = "https://jobs.example.com/posting-android",
       description = "Build an Android product.",
     )
+
+    override suspend fun getPortalOptions(): List<ScrapePortalOption> = emptyList()
 
     override suspend fun getSessions(): List<ScrapeSessionSummary> = listOf(
       ScrapeSessionSummary("fixture", "2026-12-02T10:00:00Z", false, 1, 1, 1, 0, 0),
