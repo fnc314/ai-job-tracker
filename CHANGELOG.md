@@ -2,6 +2,19 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.3.0 (2026-12-05)
+
+- feat(scrape): wire live APIs and session archival
+- feat(frontend,backend,records): scrape top-level destination and mobile ui
+- feat(skills,backend,records): migrate search skills to Kotlin, add cached scrape APIs, and retire bun
+- fix(backend): remove redundant null-safety compiler warnings
+- docs(plan): close release checklist
+- docs(plan): mark migration reconciliation complete
+- fix(docs): remove stale frontend module check
+- test(linkedin): isolate CLI validation from network
+- fix(ci): allow full docs generation to finish
+- fix(ci): align smoke checks with repository structure
+
 ## version/5.2.0 (2026-12-01)
 
 - chore: complete Detekt 2 and Java 21 migration phase 4
