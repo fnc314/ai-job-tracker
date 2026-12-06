@@ -2,6 +2,11 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.3.1 (2026-12-05)
+
+- fix(frontend): resolve Compose 1.13 build compatibility
+- chore(deps): refresh version catalog
+
 ## version/5.3.0 (2026-12-05)
 
 - feat(scrape): wire live APIs and session archival
