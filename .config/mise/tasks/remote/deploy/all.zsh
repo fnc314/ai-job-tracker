@@ -5,16 +5,16 @@
 
 set -euo pipefail
 
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if [ "${usage_local:-false}" = "true" ]; then
-  "${DIR}/service.sh" --local
+  "${DIR}/service.zsh" --local
 elif [ "${usage_cloud:-false}" = "true" ]; then
-  "${DIR}/service.sh" --cloud
+  "${DIR}/service.zsh" --cloud
 else
-  "${DIR}/service.sh"
+  "${DIR}/service.zsh"
 fi
 
-"${DIR}/scheduler.sh"
+"${DIR}/scheduler.zsh"
 
 echo "Complete remote pipeline deployed."
