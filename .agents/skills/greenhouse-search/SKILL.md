@@ -4,6 +4,9 @@ description: Search job postings across company career boards hosted on Greenhou
 version: 2.0.0
 enabled: true
 allowed-tools: Bash(.agents/skills/_bin/run-skill.zsh greenhouse-search *)
+recommended_model: gemini-4-hydrogen-low
+subagent_model: flash_lite
+recommended_effort: low
 ---
 
 # greenhouse-search

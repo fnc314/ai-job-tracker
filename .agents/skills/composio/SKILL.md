@@ -1,6 +1,9 @@
 ---
 name: composio
 description: Route and complete Composio work across Composio For You and Composio Platform. Use when the user mentions Composio; wants an agent to use apps such as Gmail, Slack, GitHub, Notion, Calendar, or Linear; needs first-time setup, an SDK or MCP integration, CLI operation, migration guidance, current documentation, or help diagnosing a connection or tool call.
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
 ---
 
 # Composio
@@ -12,7 +15,7 @@ Use this skill as a router. Identify the product and the job, load only the rele
 Do not blend the products. They use different credentials and setup paths.
 
 | | Composio For You | Composio Platform |
-|---|---|---|
+| --- | --- | --- |
 | Use when | Someone wants their own agent to use their own apps | A developer is building a product whose users connect accounts |
 | Primary surface | MCP or the Composio CLI | SDK sessions inside an application |
 | Credential | `ck_...` consumer key when the client requires a header | `COMPOSIO_API_KEY` project key |

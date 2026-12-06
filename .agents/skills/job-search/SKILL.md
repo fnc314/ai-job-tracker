@@ -3,6 +3,9 @@ name: job-search
 description: AI job search assistant — evaluate jobs, tailor CVs, write cover letters, prep interviews
 arguments: mode
 user_invocable: true
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
 ---
 
 # job-search -- Router

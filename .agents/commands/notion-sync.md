@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
+model_rationale: "Syncing tracked jobs and applications to Notion"
+---
+
 # /notion-sync - Push Ranked Jobs and Applications to a Notion Database
 
 You are publishing a **read-only view** of the job search into the user's Notion workspace: one database row per job, with a detailed page per shortlisted match. The repo files stay the system of record - `job-scraper/seen_jobs.json` owns scraped/ranked jobs and the tracker store (Firestore) owns applications. Notion is a disposable presentation layer on top of them; nothing ever syncs back.
@@ -50,14 +57,16 @@ Validate the cheap, local precondition before creating anything external. A run 
 ## Step 3: Load Sync State and Locate the Database *(Notion binding)*
 
 1. Read `job-scraper/notion_sync.json`. Structure:
+
    ```json
    { "database_id": "...", "database_url": "...", "last_sync": "YYYY-MM-DD" }
    ```
+
 2. If it exists, verify the database id still resolves in Notion. If the database was deleted, treat this as a first run.
 3. **First run:** search the workspace for a database named "Job Search Pipeline". If none exists, ask the user where to create it (top-level page or an existing page they name), then create it with exactly these properties:
 
    | Property | Type | Values / notes |
-   |----------|------|----------------|
+   | ---------- | ------ | ---------------- |
    | Name | title | `<Role> — <Company>` |
    | Company | rich text | |
    | Score | number | 0-100 from `rank_score` |

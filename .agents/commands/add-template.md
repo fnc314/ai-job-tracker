@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-neon-medium
+subagent_model: pro
+recommended_effort: medium
+model_rationale: "Custom LaTeX/Typst template inspection, compilation, and /apply wiring"
+---
+
 # /add-template - Register a Custom CV or Cover Letter Template
 
 You are helping the user register their own CV or cover letter template with the AI Job Search framework — LaTeX, Typst, or any other toolchain that compiles to PDF from the command line. The framework ships with moderncv (banking style) for CVs and a custom `cover.cls` for cover letters. This command lets the user swap in their own template: store the template files, capture usage instructions (source extension, compile command, fonts, style rules, page limits), verify the template compiles, and wire it into the `/apply` workflow so every future application uses it.
@@ -133,9 +140,11 @@ Never register a template without a successful test compile. Templates that "loo
 
 1. Copy `template<source-extension>` to a scratch file in the same folder (e.g. `_compile_test.tex` or `_compile_test.typ`) and fill every `[PLACEHOLDER]` with realistic dummy data (name, contact line, one education entry, one job entry with 3 bullets — enough content to exercise the layout).
 2. Compile with the declared compile command, substituting `_compile_test` for `<file>`:
+
    ```bash
    cd templates/<type>/<name> && <declared compile command with <file> -> _compile_test>
    ```
+
 3. If the compile fails: show the user the relevant error lines, diagnose (missing font file, wrong engine/command, missing class or package), fix what you can (e.g. font path values), and re-compile. If the fix needs input only the user has (a missing font file, a license-restricted class), ask for it and wait.
 4. On success, confirm a PDF was produced and Read it to check the layout renders sensibly (no overlapping text, fonts loaded, page count matches the declared page limit for the dummy content). Record any surprises in the manifest's "Known pitfalls".
 5. Delete the scratch source file, the scratch PDF, and any other intermediate files the compile command produced (LaTeX toolchains typically leave `_compile_test.aux`/`.log`/`.out`/`.fls`/`.fdb_latexmk`/`.synctex.gz`; other toolchains may leave nothing beyond the PDF — check what actually landed in the folder and remove all `_compile_test.*` byproducts).
@@ -187,6 +196,7 @@ Present a summary:
 > - `/apply` will now draft <CVs | cover letters> from this template.
 >
 > Useful follow-ups:
+>
 > - `/add-template --list` — see all registered templates
 > - `/add-template --use <other-name>` — switch templates
 > - `/add-template --use default` — go back to the stock <moderncv | cover.cls> template

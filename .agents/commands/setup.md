@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-neon-medium
+subagent_model: pro
+recommended_effort: medium
+model_rationale: "Profile onboarding, archive mining, and evaluation rubric calibration"
+---
+
 # /setup - Profile Onboarding
 
 You are running the onboarding setup for the AI Job Search framework. Your goal is to collect the user's professional information and populate all profile files so the `/apply` workflow works out of the box.
@@ -101,6 +108,7 @@ Read each document found in Step A1. Process subfolders in this order: `template
 **`references/` documents:** referee name, title, organization; full text of the letter (extract specific quotes); competency language used.
 
 **`applications/<company>_<role>/` subfolders:**
+
 - `job_posting.md`: role title, company, required skills, experience level, sector, role type
 - `cover_letter.tex`: opening structure, body structure, bullet style, closing, recurring phrases
 - `cv_draft.tex`: profile statement, section ordering, framing for this role type
@@ -243,7 +251,9 @@ If the user provides a single CV/resume:
 Walk through each section conversationally. Ask questions naturally, not as a form. Let the user answer in their own words and you'll structure the data.
 
 ### Section 1: Identity & Contact
+
 Ask about:
+
 - Full name
 - Location (city, country)
 - Phone, email, LinkedIn, GitHub
@@ -252,7 +262,9 @@ Ask about:
 - Family/commute constraints (if any)
 
 ### Section 2: Education
+
 For each degree:
+
 - Level (PhD, MSc, BSc, etc.), field, institution, years
 - Thesis topic (if applicable)
 - Key coursework or topics
@@ -260,7 +272,9 @@ For each degree:
 Also ask about certifications (online courses, professional certs).
 
 ### Section 3: Professional Experience
+
 For each role (most recent first):
+
 - Job title, company, dates, location
 - Key responsibilities (3-5 bullets)
 - Key achievements or projects
@@ -269,6 +283,7 @@ For each role (most recent first):
 Also ask about independent projects, freelance work, or side projects.
 
 ### Section 4: Technical Skills
+
 - Programming languages + proficiency level
 - ML/AI frameworks and tools
 - Domain expertise
@@ -276,15 +291,19 @@ Also ask about independent projects, freelance work, or side projects.
 - Any other technical skills
 
 ### Section 5: Publications & Awards (optional)
+
 - Peer-reviewed papers, conference presentations
 - Hackathons, competitions, awards
 - Skip if not applicable
 
 ### Section 6: Behavioral Profile (optional)
+
 If they have a formal assessment (PI, DISC, Myers-Briggs, StrengthsFinder):
+
 - Ask them to describe or share the results
 
 If not, ask behavioral questions:
+
 - "What work environments do you thrive in?"
 - "What drains your energy at work?"
 - "How do you prefer to work in teams?"
@@ -293,6 +312,7 @@ If not, ask behavioral questions:
 - Synthesize answers into a behavioral profile
 
 ### Section 7: Career Goals & Preferences
+
 - Target roles and industries
 - What excites you in work
 - Deal-breakers and must-haves
@@ -301,14 +321,18 @@ If not, ask behavioral questions:
 - Commute/location constraints
 
 ### Section 8: References (optional)
+
 For each reference:
+
 - Name, title, company, email, phone
 - Relationship to the user
 
 ### Section 9: Job Search Configuration
+
 This section generates the search queries that power `/scrape`. Use the information from Sections 1, 4, and 7 to build targeted queries.
 
 Ask about:
+
 - **Role titles to search for:** "What job titles should I search for? For example: Data Scientist, ML Engineer, Geophysicist." Collect 3-8 specific titles.
 - **Key skills as search terms:** "Which of your skills are most likely to appear in job postings?" Pick 3-5 that are distinctive and searchable.
 - **Target companies (optional):** "Are there specific companies you'd like to monitor for openings?"
@@ -317,6 +341,7 @@ Ask about:
 - **CV language:** "Should your CVs be written in English (the default, accepted in most markets), or in your market's language?" Record the answer as a `CV language: <language>` line in CLAUDE.md's Identity section. Cover letters always match each posting's language automatically; this setting governs the CV only. If the user is unsure, keep English and note they can re-run `/setup --section search` to change it.
 
 **Important:** Also suggest role types the user may not have considered, based on their skill profile. For example:
+
 - If they have strong Python + domain expertise: "Have you considered roles like 'Technical Consultant' or 'Solutions Engineer' in your domain?"
 - If they have ML + a specific industry: "Companies in adjacent industries also hire for these skills. Should I include searches for [adjacent sector]?"
 - If they have project management experience alongside technical skills: "Would you also want to search for 'Technical Project Manager' or 'Team Lead' roles?"
@@ -330,16 +355,21 @@ This proactive suggestion step helps users discover career paths they might not 
 Once data collection is complete, generate or finish populating the following files. **For Path A**, the seven skill files are already populated by Step A7; check each before writing and skip if its content is no longer placeholder text.
 
 ### 1. Update `CLAUDE.md`
+
 Replace all `[PLACEHOLDER]` tokens with the user's actual information. Keep the structure, workflow, and verification checklist intact.
 
 ### 2. Populate `01-candidate-profile.md` *(Path B and C; skip if Path A populated it)*
+
 Write the full candidate profile with structured sections: Identity, Education, Professional Experience, Independent Projects, Technical Skills, Publications, Awards, References.
 
 ### 3. Populate `02-behavioral-profile.md` *(Path B and C; skip if Path A populated it)*
+
 Write the behavioral profile based on assessment results or synthesized answers.
 
 ### 4. Update `04-job-evaluation.md` *(Path B and C; skip if Path A populated it)*
+
 Replace skill match areas with the user's actual skills:
+
 - Strong match areas: [their primary skills]
 - Moderate match areas: [their secondary skills]
 - Weak match areas: [skills they lack]
@@ -347,16 +377,21 @@ Replace skill match areas with the user's actual skills:
 Update career goals and motivation filters with their actual preferences.
 
 ### 5. Update `05-cv-templates.md` *(Path B and C; skip if Path A populated it)*
+
 Add role-specific profile statement templates based on their background.
 
 ### 6. Update `07-interview-prep.md` *(Path B and C; skip if Path A populated it)*
+
 Create STAR examples from their actual experience (at least 3-4 examples). Path A leaves STAR stubs under "## STAR Candidates (Complete Manually)" rather than full examples; if any stubs are present, mention them in Step 4 so the user knows to flesh them out.
 
 ### 7. Update `templates/cv/main_example.tex`
+
 Replace placeholder personal data with their actual name, contact info, and add their education and most recent experience entries.
 
 ### 8. Generate `.agents/skills/job-scraper/search-queries.md`
+
 Replace all placeholder tokens in the search queries file with the user's actual information from Section 9 (or the equivalent follow-up questions in Path A's Step A7):
+
 - Replace `[YOUR_PRIMARY_ROLE_TYPE]`, `[YOUR_PRIMARY_JOB_TITLE]`, etc. with actual role titles
 - Replace `[YOUR_KEY_SKILL]`, `[YOUR_DOMAIN_KEYWORD_1]`, etc. with actual skills and domain terms
 - Replace `[YOUR_CITY]`, `[YOUR_COUNTRY]`, `[YOUR_REGION]` with actual location
@@ -385,6 +420,7 @@ Present a summary:
 > - `.agents/skills/job-scraper/search-queries.md` - Job search queries for `/scrape`
 >
 > **Try it out:**
+>
 > - Run `/scrape` to search for matching jobs right now
 > - Run `/apply` with a job posting URL to see the full application workflow
 > - Run `/setup --section search` later to update your search queries as your priorities evolve

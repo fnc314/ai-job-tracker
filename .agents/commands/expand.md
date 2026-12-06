@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-neon-medium
+subagent_model: pro
+recommended_effort: medium
+model_rationale: "Expanding and refining candidate profile and evaluation criteria"
+---
+
 # /expand - Competency Expansion from Documents and Online Presence
 
 You are enriching the candidate profile by discovering competencies hidden in documents and public online presence. This command is additive only — it never modifies existing profile content, only extends it.
@@ -22,7 +29,9 @@ Hold this content in context throughout the command. Do not re-read these files 
 Scan every available source for "experience items" — anything that implies skill, knowledge, or competency. Process sources in this order.
 
 ### 1a. templates/cv/
+
 Read all files in `templates/cv/`. Extract:
+
 - Every course or module listed (including university coursework and online courses)
 - Every certification mentioned, with issuer and date
 - Every job responsibility bullet point (tools, methods, outcomes)
@@ -30,7 +39,9 @@ Read all files in `templates/cv/`. Extract:
 - Every volunteer or extracurricular role
 
 ### 1b. documents/linkedin/
+
 Read all files in `documents/linkedin/`. Extract:
+
 - Courses and certifications in the "Licenses & Certifications" section
 - Skills and endorsements list
 - Volunteer experiences
@@ -38,17 +49,22 @@ Read all files in `documents/linkedin/`. Extract:
 - Any platform-specific items not already found in the CV
 
 ### 1c. documents/diplomas/
+
 Read all files in `documents/diplomas/`. Extract:
+
 - All course/module names listed on transcripts
 - Thesis title and subject area
 - Any specialisation or track name
 
 ### 1d. documents/references/
+
 Read all files in `documents/references/`. Extract:
+
 - Competency language used by the referee (what skills or qualities they mention)
 - Any specific projects, tools, or methods named
 
 ### 1e. GitHub Profile
+
 Look up the GitHub username from `01-candidate-profile.md`. If a GitHub URL or username is present:
 
 1. Use WebFetch or WebSearch to retrieve the public profile and pinned repositories
@@ -60,7 +76,9 @@ Look up the GitHub username from `01-candidate-profile.md`. If a GitHub URL or u
 If no GitHub username or URL is found in the profile, skip this source and note it was skipped.
 
 ### 1f. Other URLs in Profile
+
 Check `01-candidate-profile.md` for any other URLs (portfolio site, personal website, Kaggle, Google Scholar, ResearchGate, publication links). For each:
+
 - Fetch the page
 - Extract any tools, methods, datasets, awards, or skills mentioned
 
@@ -71,7 +89,9 @@ Check `01-candidate-profile.md` for any other URLs (portfolio site, personal web
 For each experience item discovered in Step 1, search the web to extract the competencies it implies. Apply both approaches below — do not choose one over the other.
 
 ### Approach A: Direct lookup (explicit tools and frameworks)
+
 If the item names a specific tool, framework, library, method, or platform, search for it directly:
+
 - `"[Course name] [Provider] syllabus learning outcomes"`
 - `"[Certification name] skills covered exam guide"`
 - `"[Tool/framework name] skills what you learn"`
@@ -79,20 +99,24 @@ If the item names a specific tool, framework, library, method, or platform, sear
 Fetch the most relevant page and extract the competency list.
 
 ### Approach B: Inferred competencies (from description and context)
+
 For each item, regardless of whether Approach A found anything, also reason from the description:
+
 - What problem domain does this item address?
 - What methods, skills, or knowledge does someone need to do this work?
 - What is the standard toolchain for this kind of work?
 
 Combine both approaches into a single competency list for each item.
 
-### Prioritise web lookup for:
+### Prioritise web lookup for
+
 - Named online courses (Coursera, edX, Udemy, LinkedIn Learning, DataCamp, fast.ai, etc.)
 - Named certifications (AWS, GCP, Azure, Databricks, Tableau, etc.)
 - University courses with a standard syllabus
 - GitHub repositories with a README that names specific technologies
 
-### Infer (without web lookup) for:
+### Infer (without web lookup) for
+
 - Generic job responsibility bullets with no named tool
 - Vague project descriptions
 - Reference letter language (already phrased as competency — just record it)
@@ -110,6 +134,7 @@ After enriching all items, build a deduplicated competency map. Group findings i
 **Soft / Behavioral** (leadership, communication, collaboration signals from references and project descriptions)  
 
 For each competency, record:
+
 - The competency name
 - The source item it came from (e.g. "Coursera — Deep Learning Specialisation", "GitHub — repo-name", "Reference letter — Jens Jensen")
 - Whether it came from direct lookup (A), inference (B), or both
@@ -169,6 +194,7 @@ Wait for the user's response before writing anything.
 Apply only the confirmed items. Use the Edit tool to add to the relevant sections of each file — do not rewrite entire files.
 
 ### Additions to `01-candidate-profile.md`
+
 - Technical skills (primary and secondary) → append to the Technical Skills section
 - Domain knowledge → append to the Domain Knowledge or Technical Skills section (match the existing structure)
 - Methods and practices → append appropriately
@@ -176,6 +202,7 @@ Apply only the confirmed items. Use the Edit tool to add to the relevant section
 For each addition, add a brief source annotation in a comment or parenthetical: *(Coursera — Deep Learning Specialisation)*, *(GitHub — project-name)*, etc. This makes future `/expand` runs idempotent.
 
 ### Additions to `02-behavioral-profile.md`
+
 - Soft/behavioral signals → append to the "Strongest Behavioral Traits" or "How I Work Best" section (match existing structure)
 - Always label inferred behavioral additions: *[Inferred from reference letter — Name / review before relying on this]*
 

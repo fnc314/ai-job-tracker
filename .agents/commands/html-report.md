@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
+model_rationale: "Generating HTML summary report from tracker data"
+---
+
 # /html-report - Generate Application Tracker Dashboard
 
 Generate a self-contained HTML dashboard from the tracker store and the application archives under `job-applications/`. The output is a single `.html` file — no server, no dependencies — that can be opened directly in a browser.
@@ -21,6 +28,7 @@ Read in parallel:
 2. **`job-applications/*/*/outcome.md`** — for each resolved application, read the outcome file to get the exact interview stages reached (the checkboxes) and any notes. Merge this into the matching tracker document by company+role fuzzy match (lowercase, ignore punctuation). If an archive exists for a row but there is no match, attach it as extra context anyway.
 
 Status normalisation — map tracker values to five canonical buckets before computing stats:
+
 - `applied` → **Active** (resume submitted, no further signal)
 - `interview` → **Interview**
 - `offer` → **Offer**
@@ -115,11 +123,13 @@ Then present:
 > **Dashboard generated:** `<output path>`
 >
 > Open it directly in any browser, or spin up the local preview server:
+>
 > ```bash
 > mise run dashboard
 > ```
 >
 > **Summary:**
+>
 > - Total applications: N
 > - Active: N · Interview: N · Hired: N · Rejected/Closed: N
 > - Funnel: N% progressed past resume screen

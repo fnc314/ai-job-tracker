@@ -4,6 +4,9 @@ description: Search monthly Hacker News "Who is hiring?" threads for direct engi
 version: 2.0.0
 enabled: true
 allowed-tools: Bash(.agents/skills/_bin/run-skill.zsh hn-hiring-search *)
+recommended_model: gemini-4-hydrogen-low
+subagent_model: flash_lite
+recommended_effort: low
 ---
 
 # hn-hiring-search

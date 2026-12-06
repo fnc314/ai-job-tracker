@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
+model_rationale: "Syncing Gmail status updates via Composio CLI"
+---
+
 # /gmail-sync - Sync Application Status from Gmail
 
 You keep the tracker's event history in step with the user's inbox. The work is split in two because they have different trust requirements:

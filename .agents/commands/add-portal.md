@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-neon-medium
+subagent_model: pro
+recommended_effort: medium
+model_rationale: "Portal investigation, skill scaffolding, and live query testing"
+---
+
 # /add-portal - Generate a Job-Portal Search Skill for Your Local Market
 
 You are helping the user build a job-portal search skill for a job board in their market. The repo ships worked examples of the pattern (four Danish portals plus the country-agnostic `linkedin-search` and `freehire-search`), and the README invites users elsewhere to build equivalents — this command turns that invitation into a guided workflow: investigate the portal, scaffold the skill from the canonical structure, and test-run a live query before registering anything.
@@ -96,18 +103,24 @@ These conventions are what make portal skills interchangeable for `/scrape` and 
 Never register a portal skill that has not returned real results. Markup assumptions from Step 2 routinely miss quirks that only show up live.
 
 1. Install dev types and typecheck:
+
    ```bash
    cd .agents/skills/<name>/cli && bun install && bun run typecheck
    ```
+
 2. Run the live search with the user's test query:
+
    ```bash
    bun run src/cli.ts search -q "<test query>" --limit 5 --format table
    ```
+
 3. Verify the results are real and complete: titles and companies are populated (not empty strings or HTML fragments), URLs resolve to the portal, dates parse. If fields come back null or garbled, fix the parsers in `helpers.ts` and re-run. Iterate until clean.
 4. Take one `id` from the results and run `detail`:
+
    ```bash
    bun run src/cli.ts detail <id> --format plain
    ```
+
    Verify the description is readable text (entities decoded, tags stripped, paragraph breaks preserved).
 5. Run the test suite: `bun run test`.
 6. Keep volume low during iteration - a handful of requests, not a crawl. If the portal rate-limits you mid-test, back off and tell the user.
@@ -122,9 +135,11 @@ Do not proceed to Step 5 until search, detail, and tests all pass.
    - The portal CLI itself is already picked up automatically by `/scrape` (it discovers `.agents/skills/*/SKILL.md`) — no further wiring is needed for CLI search/detail.
    - Optionally add WebSearch/`site:` placeholder queries for that board in `.agents/skills/job-scraper/search-queries.md` (use the `[YOUR_JOB_BOARD]` style placeholders already there) so the fallback path still covers the board if the CLI is unavailable.
 2. Remind the user to add the install line for their own records if they maintain a fork README:
+
    ```bash
    cd .agents/skills/<name>/cli && bun install && cd ../../../..
    ```
+
    (Skip if the skill is zero-dependency and they don't care about typecheck types.)
 3. Note that the skill auto-triggers from its `SKILL.md` description - no other wiring is needed.
 

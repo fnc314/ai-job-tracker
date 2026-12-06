@@ -7,6 +7,9 @@ description: >
   Google Sheet is a regenerated view. Use for tracking applications, recording outcomes,
   recalculating fit, syncing Gmail status, regenerating the Sheet or dashboard,
   or answering "what does the tracker know?".
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
 ---
 
 # Job Tracker

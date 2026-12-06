@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-carbon-low
+subagent_model: flash
+recommended_effort: low
+model_rationale: "Recording application outcomes via tracker CLI and drafting brief follow-ups"
+---
+
 # /outcome - Record the Result of an Application
 
 You are recording what happened to a job application: progress updates (interview invitations, stages completed, offers) and final resolutions (hired, rejected, no response). The data lands in two places the framework already reads but nothing systematically writes:

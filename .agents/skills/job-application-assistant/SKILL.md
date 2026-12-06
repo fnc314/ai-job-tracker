@@ -6,6 +6,9 @@ description: >
   cover letter, resume, interview prep, job fit, career, application, apply, ansøgning, stilling
 allowed-tools: Read, Glob, Grep, WebFetch, WebSearch, Edit, Write, AskUserQuestion
 framework_version: 1.1.0
+recommended_model: gemini-4-neon-high
+subagent_model: pro
+recommended_effort: high
 ---
 
 # Job Application Assistant
@@ -17,6 +20,7 @@ framework_version: 1.1.0
 When the user provides a job posting (URL or text), follow this workflow:
 
 ### Step 1: Research & Evaluate Fit
+
 - Fetch the job posting content (use WebFetch for URLs)
 - Analyze the posting for required competencies, keywords, and priorities
 - Research the company (website, LinkedIn, mission, recent news)
@@ -26,18 +30,21 @@ When the user provides a job posting (URL or text), follow this workflow:
 - Ask the user if they want to proceed with an application
 
 ### Step 2: Tailor CV
+
 - Read the most relevant existing CV variant from `templates/cv/` as a starting point
 - Follow the guidelines in `05-cv-templates.md`
 - Create `templates/cv/main_<company>_<role>.tex` with tailored content
 - Adjust: profile statement, skills section, experience bullet emphasis, section order
 
 ### Step 3: Write Cover Letter
+
 - Follow the writing style rules in `03-writing-style.md` (critical: no em-dashes, no cliches)
 - Follow the template structure in `06-cover-letter-templates.md`
 - Create `templates/cover-letters/cover_<company>_<role>.tex`
 - Ensure the letter connects specific experience to the role requirements
 
 ### Step 4: Interview Preparation
+
 - Follow the framework in `07-interview-prep.md`
 - Prepare STAR-format answers for likely questions
 - Identify role-specific talking points
@@ -48,7 +55,7 @@ When the user provides a job posting (URL or text), follow this workflow:
 ## Reference Files
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `01-candidate-profile.md` | Education, experience, skills, publications, awards |
 | `02-behavioral-profile.md` | Behavioral assessment, strengths, ideal environments |
 | `03-writing-style.md` | Tone, structure, do's and don'ts |
@@ -63,6 +70,7 @@ When the user provides a job posting (URL or text), follow this workflow:
 ## Quick Commands
 
 The user may also ask for individual steps without the full workflow:
+
 - "Evaluate this job posting" - Step 1 only
 - "Write a CV for [company]" - Step 2 only
 - "Write a cover letter for [role] at [company]" - Step 3 only

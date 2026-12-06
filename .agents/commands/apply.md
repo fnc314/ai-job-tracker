@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-neon-high
+subagent_model: pro
+recommended_effort: high
+model_rationale: "Multi-agent CV/cover-letter drafting, company research, and factual grounding audit"
+---
+
 # /apply - Drafter-Reviewer Job Application Workflow
 
 You are orchestrating a two-agent job application workflow. The job posting is provided below as `$ARGUMENTS` (either a URL or pasted text).

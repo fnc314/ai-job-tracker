@@ -5,6 +5,9 @@ description: >
   a prioritized learning plan with study resources. Triggers on: /upskill, upskill, skill gaps,
   what should I learn, learning plan
 allowed-tools: Read, Write, Glob, Grep, WebFetch, WebSearch
+recommended_model: gemini-4-neon-medium
+subagent_model: pro
+recommended_effort: medium
 ---
 
 # Upskill
@@ -34,12 +37,14 @@ In targeted mode, derive a slug from the job title and company for the report fi
 ## Step 2: Load Data
 
 ### Aggregate mode
+
 1. Read the tracker with `mise run tracker list` (JSON). Each document carries `date`, `company`, `sector`, `role`, `roleType`, `channel`, `status`, `contactPerson`, `fitRating`, and `notesRendered`.
 2. For each document, note the `role`, `company`, and `fitRating`. `fitRating` is a 0–100 score where 100 = perfect fit. You will use it to weight gaps — a lower fit rating means the role exposed more gaps.
 3. Read `.agents/skills/job-application-assistant/01-candidate-profile.md` to get the candidate's current skills and experience.
 4. Check `upskill/` for the most recent aggregate report file (`report-YYYY-MM-DD.md`) — if one exists, note its date and load it for the diff in Step 8.
 
 ### Targeted mode
+
 1. Use WebFetch to retrieve the job posting from the URL.
 2. Extract: job title, company, required skills, preferred skills, responsibilities, and any domain context.
 3. Read `.agents/skills/job-application-assistant/01-candidate-profile.md` for the candidate's current skills.
@@ -50,6 +55,7 @@ In targeted mode, derive a slug from the job title and company for the report fi
 Extract required and preferred technical skills from each job source:
 
 ### Aggregate mode
+
 For each job row in the tracker, you do not have the full posting — use the `role`, `sector`, and `notes` columns to infer likely required skills. If the row has a `source` URL, you may optionally WebFetch it for more detail, but skip if the URL is missing or dead.
 
 Build a **skill frequency map**: for each extracted skill, count how many jobs mention it. Then apply a **fit weight**: for each job, multiply the skill count contribution by `(100 - fit_rating) / 100` — lower fit jobs contribute more to the gap score.
@@ -57,9 +63,11 @@ Build a **skill frequency map**: for each extracted skill, count how many jobs m
 Final score for each skill: `sum of (fit_weight × occurrence)` across all jobs.
 
 ### Targeted mode
+
 Extract the explicit required and preferred skills from the fetched posting. Each skill gets equal weight (no fit weighting needed since there is only one job). List required skills before preferred skills, then sort alphabetically within each group.
 
 ### Diff against profile
+
 Remove any skill from the list that is already present in the candidate profile (`01-candidate-profile.md`). Be generous — if the profile mentions a skill in any form (e.g. "Python" covers "Python scripting"), remove it.
 
 What remains is the **hard skill gap list**. In aggregate mode, rank by score descending. In targeted mode, list required skill gaps before preferred skill gaps, then sort alphabetically within each group.
@@ -91,7 +99,7 @@ Combine Pass 1 and Pass 2 results into a single prioritised table. Assign priori
 Format:
 
 | Priority | Skill / Area | Type | Gap Source |
-|----------|-------------|------|------------|
+| ---------- | ------------- | ------ | ------------ |
 | Critical | Kubernetes | Hard | 4/5 jobs, score 3.2 |
 | High | Security domain knowledge | Domain | LLM synthesis |
 | High | CI/CD pipelines | Tooling | LLM synthesis |
@@ -106,7 +114,7 @@ In targeted mode, assign priority based on the job's own language: required skil
 
 For every **Critical** and **High** gap (and **Medium** gaps if fewer than 5 total gaps exist), produce a learning entry.
 
-### For each gap:
+### For each gap
 
 1. **Run a WebSearch** to find current, highly-rated study resources. Use queries like:
    - `"best Kubernetes course 2025 site:reddit.com OR coursera.org OR fast.ai OR missing.csail.mit.edu"`
@@ -226,6 +234,7 @@ Use the Write tool to save the file.
 ### Diff section (aggregate mode only)
 
 If a previous aggregate report was loaded in Step 2:
+
 - **Gaps closed**: Any skill in the previous report's heatmap that is now present in the candidate profile
 - **New gaps**: Any skill in the current heatmap that was not in the previous report
 

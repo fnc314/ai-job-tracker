@@ -1,3 +1,10 @@
+---
+recommended_model: gemini-4-hydrogen-low
+subagent_model: flash_lite
+recommended_effort: low
+model_rationale: "Simple confirmation-gated profile/document reset"
+---
+
 # /reset - Reset Candidate Profile Data
 
 You are resetting parts of the job search framework back to a blank state so the user can start fresh with `/setup`.
@@ -34,7 +41,7 @@ Wait for the user's response before continuing.
 
 Before doing anything, show the user precisely what will be wiped.
 
-### If scope includes `profile`:
+### If scope includes `profile`
 
 Read the current state of these files and report whether each has content or is already empty:
 
@@ -66,9 +73,9 @@ The following files are NOT touched (they contain framework rules, not candidate
   - 06-cover-letter-templates.md
 ```
 
-### If scope includes `documents`:
+### If scope includes `documents`
 
-Use Glob to list all files present in `templates/cv/`, `job-applications/`, ``, ``, and `job-applications/`. Present as:
+Use Glob to list all files present in `templates/cv/`, `job-applications/`, ``,``, and `job-applications/`. Present as:
 
 ```
 ## Documents reset will delete:
@@ -171,6 +178,7 @@ Wait for the user's response.
 Leave all other content in `05-cv-templates.md` intact.
 
 **For `07-interview-prep.md`**, locate and remove:
+
 - The entire `## Ready-Made STAR Examples` section and all numbered STAR examples under it
 - Any `## STAR Candidates (Complete Manually)` section added by `/setup` Path A
 

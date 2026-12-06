@@ -13,6 +13,9 @@ description: >
 context: fork
 enabled: true  # set to false to keep this portal installed but have /scrape skip it
 allowed-tools: Bash(.agents/skills/_bin/run-skill.zsh linkedin-search *)
+recommended_model: gemini-4-hydrogen-low
+subagent_model: flash_lite
+recommended_effort: low
 ---
 
 # LinkedIn Search Skill
