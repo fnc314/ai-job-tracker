@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalGridApi::class)
-
 package dev.fnc314.aijobtracker.frontend.core.widgets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.Row

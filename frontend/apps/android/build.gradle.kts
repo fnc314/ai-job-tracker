@@ -39,7 +39,11 @@ dependencies {
 
 android {
   namespace = "dev.fnc314.aijobtracker.app.android"
-  compileSdk = libs.versions.android.compile.sdk.asProvider().get().toInt()
+  compileSdk {
+    version = release(libs.versions.android.compile.sdk.asProvider().get().toInt()) {
+      minorApiLevel = libs.versions.android.compile.sdk.minor.get().toInt()
+    }
+  }
 
   defaultConfig {
     applicationId = "dev.fnc314.aijobtracker"

@@ -36,4 +36,12 @@ subprojects {
   version = frontendVersion
 
   apply(plugin = docsLeafPluginId)
+
+  plugins.withId("application") {
+    configurations.named("runtimeClasspath") {
+      // Compose 1.13's empty JetBrains desktop bridge jars collide with AndroidX implementation jars.
+      exclude(group = "org.jetbrains.compose.runtime", module = "runtime-desktop")
+      exclude(group = "org.jetbrains.compose.runtime", module = "runtime-saveable-desktop")
+    }
+  }
 }

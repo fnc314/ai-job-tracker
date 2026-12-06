@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalGridApi::class)
-
 package dev.fnc314.aijobtracker.frontend.core.widgets
 
 import androidx.compose.animation.AnimatedVisibility
@@ -9,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.fillMaxWidth
