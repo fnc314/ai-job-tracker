@@ -54,6 +54,7 @@ private const val FIRST_MONTH_INDEX = 0
 
 @Composable
 internal fun ScrapeHistoryScreen(
+  onSelectSession: (String) -> Unit = {},
   modifier: Modifier = Modifier,
   viewModel: ScrapeHistoryViewModel = koinViewModel(),
 ) {
@@ -99,6 +100,7 @@ internal fun ScrapeHistoryScreen(
             CrtDismissibleHistoryCard(
               session = session,
               isRemoving = session.sessionId == removingSessionId,
+              onClick = { onSelectSession(session.sessionId) },
               onDelete = { sessionPendingDelete = session },
               onAnimationFinished = { viewModel.archive(session.sessionId) },
               modifier = Modifier.animateItem(),
@@ -125,6 +127,7 @@ internal fun ScrapeHistoryScreen(
 private fun CrtDismissibleHistoryCard(
   session: ScrapeSessionSummary,
   isRemoving: Boolean,
+  onClick: () -> Unit,
   onDelete: () -> Unit,
   onAnimationFinished: () -> Unit,
   modifier: Modifier = Modifier,
@@ -145,6 +148,7 @@ private fun CrtDismissibleHistoryCard(
     }
 
     Card(
+      onClick = onClick,
       modifier = Modifier
         .fillMaxWidth()
         .graphicsLayer {

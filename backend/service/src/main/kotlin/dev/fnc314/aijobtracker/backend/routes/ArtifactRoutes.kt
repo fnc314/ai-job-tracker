@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.routes
 
+import com.google.firebase.cloud.StorageClient
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
 import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 import io.ktor.http.ContentType
@@ -7,6 +8,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -30,6 +32,39 @@ public fun Route.artifactRoutes(): Unit {
 
   get("/artifacts/jobs/{jobId}") {
     handleGetArtifactJob(call)
+  }
+
+  get("/artifacts/content") {
+    handleGetArtifactContent(call)
+  }
+}
+
+private suspend fun handleGetArtifactContent(call: ApplicationCall) {
+  BackendRouteErrors.executeRoute(call) {
+    val rawUrl = call.request.queryParameters["url"]?.trim().orEmpty()
+    if (!rawUrl.startsWith("gs://")) {
+      call.respondText("Missing or invalid gs:// url", status = HttpStatusCode.BadRequest)
+      return@executeRoute
+    }
+    val withoutScheme = rawUrl.removePrefix("gs://")
+    val slashIdx = withoutScheme.indexOf('/')
+    if (slashIdx <= 0 || slashIdx == withoutScheme.lastIndex) {
+      call.respondText("Malformed gs:// url", status = HttpStatusCode.BadRequest)
+      return@executeRoute
+    }
+    val bucketName = withoutScheme.substring(0, slashIdx)
+    val blobPath = withoutScheme.substring(slashIdx + 1)
+    val blob = runCatching { StorageClient.getInstance().bucket(bucketName).get(blobPath) }.getOrNull()
+    if (blob == null || !blob.exists()) {
+      call.respondText("Artifact not found", status = HttpStatusCode.NotFound)
+      return@executeRoute
+    }
+    val contentType = when {
+      blobPath.endsWith(".pdf", ignoreCase = true) -> ContentType.Application.Pdf
+      blobPath.endsWith(".md", ignoreCase = true) -> ContentType.Text.Plain
+      else -> ContentType.Application.OctetStream
+    }
+    call.respondBytes(blob.getContent(), contentType = contentType)
   }
 }
 

@@ -382,7 +382,7 @@ After the final clean compile, delete intermediate build files the compile comma
    - **Outcome & Evaluation (private):** `outcome.md`
    ```
 
-2. **Sync Fit Score:** Ensure the fit score is recorded in Firestore (if the application record exists) so `fitRating` is never `-1`:
+2. **Ensure `DRAFTED` Record & Sync Fit Score:** If no application record exists in Firestore yet, create a `DRAFTED` record via `TRACKER_ALLOW_WRITES=1 mise run tracker add --json '{"id":"<company>--<role>","company":"<Company>","role":"<Role>","status":"DRAFTED","fitScore":<score>,"url":"<url>","location":"<location>"}'`. Then ensure the fit score is recorded in Firestore so `fitRating` is never `-1`:
 
    ```bash
    TRACKER_ALLOW_WRITES=1 mise run tracker score <applicationId> <score>

@@ -6,6 +6,8 @@ import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.reposito
 internal class DocumentsViewerRepositoryImpl(
     private val networkDataSource: NetworkDataSource,
 ) : DocumentsViewerRepository {
-    override suspend fun invoke(url: String): String? =
-        runCatching { networkDataSource.get(url) }.getOrNull()
+    override suspend fun invoke(url: String): String? {
+        val target = if (url.startsWith("gs://")) "/artifacts/content?url=$url" else url
+        return runCatching { networkDataSource.get(target) }.getOrNull()
+    }
 }

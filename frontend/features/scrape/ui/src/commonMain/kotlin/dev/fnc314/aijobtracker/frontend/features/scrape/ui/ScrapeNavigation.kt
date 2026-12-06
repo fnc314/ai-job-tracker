@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import org.jetbrains.compose.resources.StringResource
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+import org.koin.compose.koinInject
 
 /** Navigation destination for the top-level scrape feed. */
 @Serializable
@@ -59,7 +60,14 @@ public class ScrapeEntryRegistry : FeatureEntryRegistry {
       )
     }
     scope.entry<ScrapeHistoryRoute> {
-      ScrapeHistoryScreen()
+      val navigator = LocalAppNavigator.current
+      val selector: ScrapeSessionSelector = koinInject()
+      ScrapeHistoryScreen(
+        onSelectSession = { sessionId ->
+          selector.select(sessionId)
+          navigator.popBackStack()
+        },
+      )
     }
   }
 }

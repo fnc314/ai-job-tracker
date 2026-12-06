@@ -18,6 +18,19 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+internal class ScrapeSessionSelector {
+  private val _selectedSessionId: MutableStateFlow<String?> = MutableStateFlow(null)
+  val selectedSessionId: StateFlow<String?> = _selectedSessionId.asStateFlow()
+
+  fun select(sessionId: String) {
+    _selectedSessionId.value = sessionId
+  }
+
+  fun clear() {
+    _selectedSessionId.value = null
+  }
+}
+
 internal class ScrapeViewModel(
   private val getPortalOptions: GetScrapePortalOptionsUseCase,
   private val getSessions: GetScrapeSessionsUseCase,
@@ -25,12 +38,44 @@ internal class ScrapeViewModel(
   private val launchScrape: LaunchScrapeUseCase,
   private val updatePostingStatus: UpdatePostingStatusUseCase,
   private val rankPosting: RankPostingUseCase,
+  private val sessionSelector: ScrapeSessionSelector = ScrapeSessionSelector(),
 ) : ViewModel() {
   private val _uiState: MutableStateFlow<ScrapeUiState> = MutableStateFlow(ScrapeUiState.Loading)
   val uiState: StateFlow<ScrapeUiState> = _uiState.asStateFlow()
 
   init {
     refresh()
+    viewModelScope.launch {
+      sessionSelector.selectedSessionId.collect { sessionId ->
+        if (sessionId != null) {
+          selectSession(sessionId)
+          sessionSelector.clear()
+        }
+      }
+    }
+  }
+
+  fun selectSession(sessionId: String) {
+    viewModelScope.launch {
+      try {
+        val postings = getPostings(sessionId)
+        val current = _uiState.value
+        if (current is ScrapeUiState.Content) {
+          _uiState.value = current.copy(activeSessionId = sessionId, postings = postings)
+        } else {
+          val (sessions, portals) = coroutineScope {
+            val sessionsResult = async { getSessions() }
+            val portalsResult = async { getPortalOptions() }
+            sessionsResult.await() to portalsResult.await()
+          }
+          _uiState.value = ScrapeUiState.Content(sessions, sessionId, postings, portals)
+        }
+      } catch (cancelled: CancellationException) {
+        throw cancelled
+      } catch (error: Exception) {
+        _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to load scrape session")
+      }
+    }
   }
 
   fun onIntent(intent: ScrapeUiIntent) {
