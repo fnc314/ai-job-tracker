@@ -64,17 +64,13 @@ internal object BackendRouteErrors {
     return """{"status":"ERROR","message":"$escaped"}"""
   }
 
-  internal fun escapeJson(value: String): String =
-    value
-      .replace("\\", "\\\\")
-      .replace("\"", "\\\"")
-      .replace("\n", "\\n")
-      .replace("\r", "\\r")
+  internal fun escapeJson(value: String): String = value
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
 
-  internal inline fun executeCli(
-    operationName: String,
-    block: () -> Any,
-  ) {
+  internal inline fun executeCli(operationName: String, block: () -> Any) {
     try {
       val result = block()
       println("$operationName complete: $result")
@@ -98,10 +94,7 @@ internal object BackendRouteErrors {
     }
   }
 
-  private fun reportCliFailure(
-    operationName: String,
-    error: Throwable,
-  ) {
+  private fun reportCliFailure(operationName: String, error: Throwable) {
     System.err.println("Error during $operationName (${error::class.simpleName}): ${error.message}")
     exitProcess(1)
   }

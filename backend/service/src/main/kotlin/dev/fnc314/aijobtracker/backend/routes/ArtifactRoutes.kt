@@ -2,9 +2,12 @@ package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.firebase.cloud.StorageClient
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
+import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthSettings
+import dev.fnc314.aijobtracker.backend.security.ArtifactLinkToken
 import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.encodeURLParameter
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
@@ -19,13 +22,17 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.time.Instant
 
-private val artifactJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+private val artifactJson = Json {
+  ignoreUnknownKeys = true
+  encodeDefaults = true
+}
 
 /**
  * Registers asynchronous application artifact generation and status lookup routes.
  */
-public fun Route.artifactRoutes(): Unit {
+public fun Route.artifactRoutes() {
   post("/artifacts/create") {
     handleCreateArtifact(call)
   }
@@ -37,6 +44,29 @@ public fun Route.artifactRoutes(): Unit {
   get("/artifacts/content") {
     handleGetArtifactContent(call)
   }
+
+  get("/artifacts/link") {
+    handleGetArtifactLink(call)
+  }
+}
+
+private suspend fun handleGetArtifactLink(call: ApplicationCall) {
+  val rawUrl = call.request.queryParameters["url"]?.trim().orEmpty()
+  if (!isValidGcsUrl(rawUrl)) {
+    call.respondText("Missing or invalid gs:// url", status = HttpStatusCode.BadRequest)
+    return
+  }
+
+  val secret = ApiKeyAuthSettings.keyProvider()?.trim()?.takeIf { it.isNotEmpty() }
+  if (secret == null) {
+    call.respondText("Artifact link signing is not configured", status = HttpStatusCode.ServiceUnavailable)
+    return
+  }
+
+  val expiresAt = Instant.now().epochSecond + ArtifactLinkToken.LIFETIME_SECONDS
+  val signature = ArtifactLinkToken.sign(rawUrl, expiresAt, secret)
+  val signedPath = "/artifacts/content?url=${rawUrl.encodeURLParameter()}&expires=$expiresAt&signature=$signature"
+  call.respondText(signedPath, ContentType.Text.Plain)
 }
 
 private suspend fun handleGetArtifactContent(call: ApplicationCall) {
@@ -52,6 +82,19 @@ private suspend fun handleGetArtifactContent(call: ApplicationCall) {
       call.respondText("Malformed gs:// url", status = HttpStatusCode.BadRequest)
       return@executeRoute
     }
+
+    val expiresAt = call.request.queryParameters["expires"]
+    val signature = call.request.queryParameters["signature"]
+    if (expiresAt != null || signature != null) {
+      val secret = ApiKeyAuthSettings.keyProvider()?.trim().orEmpty()
+      if (secret.isBlank() || signature.isNullOrBlank() ||
+        !ArtifactLinkToken.isValid(rawUrl, expiresAt.orEmpty(), signature, secret, Instant.now().epochSecond)
+      ) {
+        call.respondText("Invalid or expired artifact link", status = HttpStatusCode.Forbidden)
+        return@executeRoute
+      }
+    }
+
     val bucketName = withoutScheme.substring(0, slashIdx)
     val blobPath = withoutScheme.substring(slashIdx + 1)
     val blob = runCatching { StorageClient.getInstance().bucket(bucketName).get(blobPath) }.getOrNull()
@@ -66,6 +109,13 @@ private suspend fun handleGetArtifactContent(call: ApplicationCall) {
     }
     call.respondBytes(blob.getContent(), contentType = contentType)
   }
+}
+
+private fun isValidGcsUrl(url: String): Boolean {
+  if (!url.startsWith("gs://")) return false
+  val withoutScheme = url.removePrefix("gs://")
+  val slashIndex = withoutScheme.indexOf('/')
+  return slashIndex > 0 && slashIndex != withoutScheme.lastIndex
 }
 
 private suspend fun handleCreateArtifact(call: ApplicationCall) {

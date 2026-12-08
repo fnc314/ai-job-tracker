@@ -6,13 +6,13 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import java.io.File
 
 public actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>? {
-    val dbFile = File(System.getProperty("user.home"), ".job_tracker/job_tracker.db")
-    dbFile.parentFile?.mkdirs()
-    return Room.databaseBuilder<AppDatabase>(
-        name = dbFile.absolutePath,
-    ).setDriver(BundledSQLiteDriver())
+  val dbFile = File(System.getProperty("user.home"), ".job_tracker/job_tracker.db")
+  dbFile.parentFile?.mkdirs()
+  return Room.databaseBuilder<AppDatabase>(
+    name = dbFile.absolutePath,
+  ).setDriver(BundledSQLiteDriver())
 }
 
 public actual fun attachInspector(database: AppDatabase) {
-    // No-op: kmp-inspector-room does not support Room 3 (androidx.room3) yet
+  // No-op: the desktop Inspector artifact requires Java 25; this app runs on Java 21.
 }

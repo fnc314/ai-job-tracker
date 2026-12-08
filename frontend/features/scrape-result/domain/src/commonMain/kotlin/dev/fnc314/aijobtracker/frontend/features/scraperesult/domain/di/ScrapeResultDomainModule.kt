@@ -1,10 +1,10 @@
 package dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.di
 
+import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.repository.ScrapeResultRepository
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.GetScrapePostingDetailUseCase
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.RankScrapePostingUseCase
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.usecase.UpdateScrapePostingStatusUseCase
-import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

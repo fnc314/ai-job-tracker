@@ -70,9 +70,7 @@ public object LeverSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.LEVER].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.LEVER,
       description = "Search company career boards hosted on Lever ATS",
@@ -84,10 +82,7 @@ public object LeverSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val sites = query.targets.ifEmpty { DEFAULT_SITES }
       val cutoffMs = query.jobAgeDays?.takeIf { it > 0 }
@@ -209,10 +204,7 @@ public object LeverSearchSkill {
     )
   }
 
-  private fun resolveSiteAndId(
-    target: String,
-    id: String?,
-  ): Pair<String, String> {
+  private fun resolveSiteAndId(target: String, id: String?): Pair<String, String> {
     val match = leverUrlRegex.find(target.trim())
     if (match != null) {
       return match.groupValues[1] to match.groupValues[2]
@@ -222,6 +214,5 @@ public object LeverSearchSkill {
     return target.trim() to postingId
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

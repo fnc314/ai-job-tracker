@@ -6,13 +6,13 @@ import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
  * Data source contract for persisting and retrieving user [AppSettings].
  */
 internal interface LocalSettingsDataSource {
-    /**
-     * Retrieves stored [AppSettings].
-     */
-    public fun getSettings(): AppSettings
+  /**
+   * Retrieves stored [AppSettings].
+   */
+  public fun getSettings(): AppSettings
 
-    /**
-     * Saves [settings].
-     */
-    public fun saveSettings(settings: AppSettings): Unit
+  /**
+   * Saves [settings].
+   */
+  public fun saveSettings(settings: AppSettings): Unit
 }

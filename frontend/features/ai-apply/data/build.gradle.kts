@@ -9,6 +9,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.logging)
             implementation(projects.core.data)
             implementation(projects.core.network)
             implementation(projects.features.aiApply.domain)

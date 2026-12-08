@@ -10,12 +10,10 @@ import dev.fnc314.aijobtracker.frontend.core.data.database.dao.JobApplicationDao
  *
  * @property database The underlying [AppDatabase] instance, or null if database storage is unavailable.
  */
-public class DatabaseHolder(
-    public val database: AppDatabase?,
-) {
-    /**
-     * Exposes the [JobApplicationDao] if the database is initialized, or null otherwise.
-     */
-    public val dao: JobApplicationDao?
-        get() = database?.jobApplicationDao()
+public class DatabaseHolder(public val database: AppDatabase?) {
+  /**
+   * Exposes the [JobApplicationDao] if the database is initialized, or null otherwise.
+   */
+  public val dao: JobApplicationDao?
+    get() = database?.jobApplicationDao()
 }

@@ -36,31 +36,31 @@ import kotlin.time.Instant
  * @property submissionConfirmedAt Timestamp when the application submission was confirmed
  */
 @Entity(
-    tableName = "job_applications",
-    indices = [
-        Index(value = ["slugId"], unique = true)
-    ]
+  tableName = "job_applications",
+  indices = [
+    Index(value = ["slugId"], unique = true),
+  ],
 )
 public data class JobApplicationEntity(
-    @PrimaryKey public val uuid: Uuid7,
-    public val slugId: String,
-    public val schemaVersion: Int = 8,
-    public val company: String,
-    public val role: String?,
-    public val location: String?,
-    public val status: TrackerStatus,
-    public val channel: ApplicationChannel,
-    public val jobId: String?,
-    public val jobUrl: String?,
-    public val description: String?,
-    public val tags: List<String>,
-    public val contactIds: List<String>,
-    public val fitScore: Int?,
-    public val notesRendered: String?,
-    public val createdAt: Instant?,
-    public val updatedAt: Instant?,
-    public val jobApplicationUrl: String?,
-    public val emailMessageIds: List<String> = emptyList(),
-    public val submittedAt: Instant?,
-    public val submissionConfirmedAt: Instant? = null,
+  @PrimaryKey public val uuid: Uuid7,
+  public val slugId: String,
+  public val schemaVersion: Int = 8,
+  public val company: String,
+  public val role: String?,
+  public val location: String?,
+  public val status: TrackerStatus,
+  public val channel: ApplicationChannel,
+  public val jobId: String?,
+  public val jobUrl: String?,
+  public val description: String?,
+  public val tags: List<String>,
+  public val contactIds: List<String>,
+  public val fitScore: Int?,
+  public val notesRendered: String?,
+  public val createdAt: Instant?,
+  public val updatedAt: Instant?,
+  public val jobApplicationUrl: String?,
+  public val emailMessageIds: List<String> = emptyList(),
+  public val submittedAt: Instant?,
+  public val submissionConfirmedAt: Instant? = null,
 )

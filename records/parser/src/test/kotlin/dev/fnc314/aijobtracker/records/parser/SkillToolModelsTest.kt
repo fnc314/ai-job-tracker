@@ -106,28 +106,30 @@ class SkillToolModelsTest {
     assertEquals(session, SkillToolJson.decodeFromString<ScrapeSessionRecord>(sessionJson))
   }
 
-  private fun samplePosting(): ScrapedPostingRecord =
-    ScrapedPostingRecord(
-      id = "job-123",
-      source = PostingSourceRecord(
-        portal = "ashby-search",
-        channel = "ASHBY",
-        board = "openai",
-      ),
-      company = PostingCompanyRecord(name = "OpenAI", slug = "openai"),
-      role = PostingRoleRecord(title = "Staff Android Engineer", slug = "staff-android-engineer"),
-      location = PostingLocationRecord(raw = "Remote - US", tier = "REMOTE", workMode = "REMOTE"),
-      links = PostingLinksRecord(
-        source = "https://jobs.ashbyhq.com/openai/123?utm_source=feed",
-        normalized = "https://jobs.ashbyhq.com/openai/123",
-        canonicalApply = "https://jobs.ashbyhq.com/openai/123",
-      ),
-      dates = PostingDatesRecord(posted = "2026-12-01"),
-      compensation = PostingCompensationRecord(rawText = "$220k - $280k"),
-      massPosting = MassPostingClusterRecord(groupId = "openai--staff-android-engineer", locations = listOf("NYC", "SF")),
-      evaluation = PostingEvaluationRecord(quickFitBand = "STRONG", fitRating = 90, verdict = "Go"),
-      sessionIds = listOf("sess-1"),
-    )
+  private fun samplePosting(): ScrapedPostingRecord = ScrapedPostingRecord(
+    id = "job-123",
+    source = PostingSourceRecord(
+      portal = "ashby-search",
+      channel = "ASHBY",
+      board = "openai",
+    ),
+    company = PostingCompanyRecord(name = "OpenAI", slug = "openai"),
+    role = PostingRoleRecord(title = "Staff Android Engineer", slug = "staff-android-engineer"),
+    location = PostingLocationRecord(raw = "Remote - US", tier = "REMOTE", workMode = "REMOTE"),
+    links = PostingLinksRecord(
+      source = "https://jobs.ashbyhq.com/openai/123?utm_source=feed",
+      normalized = "https://jobs.ashbyhq.com/openai/123",
+      canonicalApply = "https://jobs.ashbyhq.com/openai/123",
+    ),
+    dates = PostingDatesRecord(posted = "2026-12-01"),
+    compensation = PostingCompensationRecord(rawText = "$220k - $280k"),
+    massPosting = MassPostingClusterRecord(
+      groupId = "openai--staff-android-engineer",
+      locations = listOf("NYC", "SF"),
+    ),
+    evaluation = PostingEvaluationRecord(quickFitBand = "STRONG", fitRating = 90, verdict = "Go"),
+    sessionIds = listOf("sess-1"),
+  )
 
   @Test
   fun `ScrapedPostingRecordBuilder and ScrapeSessionRecordBuilder round-trip proto and remote maps`() {

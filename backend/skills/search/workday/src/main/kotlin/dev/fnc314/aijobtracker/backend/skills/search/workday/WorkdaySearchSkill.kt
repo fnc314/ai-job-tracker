@@ -72,9 +72,7 @@ public object WorkdaySearchSkill {
    * @param httpClient Ktor [HttpClient] instance (overridable with `MockEngine` in tests).
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.WORKDAY].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.WORKDAY,
       description = "Search enterprise career sites powered by Workday CXS",
@@ -86,10 +84,7 @@ public object WorkdaySearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val tenants = resolveSearchTenants(query.targets)
       val locTerm = query.location.trim().lowercase()
@@ -245,10 +240,7 @@ public object WorkdaySearchSkill {
     )
   }
 
-  private fun resolveDetailTenantAndPath(
-    target: String,
-    id: String?,
-  ): Pair<WorkdayTenant, String> {
+  private fun resolveDetailTenantAndPath(target: String, id: String?): Pair<WorkdayTenant, String> {
     if (target.startsWith("http://", ignoreCase = true) || target.startsWith("https://", ignoreCase = true)) {
       val uri = URI.create(target)
       val host = uri.host.orEmpty()
@@ -265,8 +257,7 @@ public object WorkdaySearchSkill {
     return tenant to extPath
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
   private data class WorkdayTenant(
     val name: String,

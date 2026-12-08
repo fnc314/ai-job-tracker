@@ -10,22 +10,16 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
-internal class NetworkDataSourceImpl(
-    override val client: HttpClient,
-) : NetworkDataSource {
-    override suspend fun get(url: String): String {
-        return client.get(url).bodyAsText()
-    }
+internal class NetworkDataSourceImpl(override val client: HttpClient) : NetworkDataSource {
+  override suspend fun get(url: String): String = client.get(url).bodyAsText()
 
-    override suspend fun postJson(
-        url: String,
-        jsonBody: String,
-        headers: Map<String, String>,
-    ): String {
-        return client.post(url) {
-            contentType(ContentType.Application.Json)
-            setBody(jsonBody)
-            headers.forEach { (k, v) -> header(k, v) }
-        }.bodyAsText()
-    }
+  override suspend fun postJson(
+    url: String,
+    jsonBody: String,
+    headers: Map<String, String>,
+  ): String = client.post(url) {
+    contentType(ContentType.Application.Json)
+    setBody(jsonBody)
+    headers.forEach { (k, v) -> header(k, v) }
+  }.bodyAsText()
 }

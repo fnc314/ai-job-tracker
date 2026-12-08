@@ -7,8 +7,8 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface ExpireStaleEditsUseCase : UseCase<ExpireStaleEditsUseCase.Params, Int> {
 
-    /**
-     * Parameter carrier for triggering proposal expiration.
-     */
-    public class Params
+  /**
+   * Parameter carrier for triggering proposal expiration.
+   */
+  public class Params
 }

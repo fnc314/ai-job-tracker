@@ -225,9 +225,7 @@ public fun JobApplicationCard(
 }
 
 @Composable
-private fun ExpandedApplicationMetadataGrid(
-  model: JobApplicationCardUiModel,
-) {
+private fun ExpandedApplicationMetadataGrid(model: JobApplicationCardUiModel) {
   val gridGap = MaterialTheme.spacing.small
   val fitScoreValue = model.fitScoreOrNull()
   val appliedDateValue = model.appliedDateOrNull()

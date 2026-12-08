@@ -5,9 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
+import coil3.ImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.compose.setSingletonImageLoaderFactory
-import coil3.ImageLoader
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.ImageLoadEventListener
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.createImageLoader
 import org.koin.compose.koinInject
@@ -19,7 +19,7 @@ import org.koin.compose.koinInject
  * singleton if used outside the provider (should not happen in normal usage).
  */
 public val LocalJobTrackerImageLoader: ProvidableCompositionLocal<ImageLoader> = compositionLocalOf {
-    error("No ImageLoader provided. Wrap your app content with ProvideImageLoader.")
+  error("No ImageLoader provided. Wrap your app content with ProvideImageLoader.")
 }
 
 /**
@@ -34,19 +34,17 @@ public val LocalJobTrackerImageLoader: ProvidableCompositionLocal<ImageLoader> =
  * @param content Child composable content that uses the configured image loader.
  */
 @Composable
-public fun ProvideImageLoader(
-    content: @Composable () -> Unit,
-) {
-    val context = LocalPlatformContext.current
-    val eventListener: ImageLoadEventListener = koinInject()
+public fun ProvideImageLoader(content: @Composable () -> Unit) {
+  val context = LocalPlatformContext.current
+  val eventListener: ImageLoadEventListener = koinInject()
 
-    val imageLoader = remember(context) {
-        createImageLoader(context, eventListener)
-    }
+  val imageLoader = remember(context) {
+    createImageLoader(context, eventListener)
+  }
 
-    setSingletonImageLoaderFactory { imageLoader }
+  setSingletonImageLoaderFactory { imageLoader }
 
-    CompositionLocalProvider(LocalJobTrackerImageLoader provides imageLoader) {
-        content()
-    }
+  CompositionLocalProvider(LocalJobTrackerImageLoader provides imageLoader) {
+    content()
+  }
 }

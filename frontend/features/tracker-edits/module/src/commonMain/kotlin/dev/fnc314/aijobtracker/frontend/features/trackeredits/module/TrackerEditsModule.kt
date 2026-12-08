@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the tracker-edits feature.
  */
 public val trackerEditsModule: Module = module {
-    includes(
-        trackerEditsDataModule,
-        trackerEditsDomainModule,
-        trackerEditsUiModule,
-    )
+  includes(
+    trackerEditsDataModule,
+    trackerEditsDomainModule,
+    trackerEditsUiModule,
+  )
 }

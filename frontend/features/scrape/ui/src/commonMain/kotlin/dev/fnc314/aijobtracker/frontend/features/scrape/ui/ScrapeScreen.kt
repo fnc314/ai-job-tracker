@@ -66,11 +66,13 @@ internal fun ScrapeScreen(
   }
 
   when (val current = state) {
-    ScrapeUiState.Loading ->
+    ScrapeUiState.Loading -> {
       Text("Loading scraped roles…", modifier = modifier.padding(MaterialTheme.spacing.medium))
+    }
 
-    is ScrapeUiState.Error ->
+    is ScrapeUiState.Error -> {
       Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+    }
 
     is ScrapeUiState.Content -> {
       val postings = current.postings.filter { posting ->

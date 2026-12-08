@@ -5,8 +5,8 @@ import androidx.compose.runtime.Immutable
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.card_not_available
-import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /**
  * Decoupled UI presentation model representing a single job application card.
@@ -29,69 +29,71 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Immutable
 public data class JobApplicationCardUiModel(
-    public val id: String,
-    public val companyName: String,
-    public val roleTitle: String,
-    public val locationText: String? = null,
-    public val status: TrackerStatus = TrackerStatus.Known.UNSPECIFIED,
-    public val statusDisplayName: String = status.displayName,
-    public val fitScore: Int? = null,
-    public val fitScoreText: String? = null,
-    public val createdAt: Instant = Instant.DISTANT_PAST,
-    public val updatedAt: Instant = Instant.DISTANT_PAST,
-    public val firstActivityAt: Instant = Instant.DISTANT_PAST,
-    public val isExpanded: Boolean = false,
-    public val isAutoSynced: Boolean = false,
-    public val emailCount: Int = 0,
-    public val logoUrl: String? = null,
+  public val id: String,
+  public val companyName: String,
+  public val roleTitle: String,
+  public val locationText: String? = null,
+  public val status: TrackerStatus = TrackerStatus.Known.UNSPECIFIED,
+  public val statusDisplayName: String = status.displayName,
+  public val fitScore: Int? = null,
+  public val fitScoreText: String? = null,
+  public val createdAt: Instant = Instant.DISTANT_PAST,
+  public val updatedAt: Instant = Instant.DISTANT_PAST,
+  public val firstActivityAt: Instant = Instant.DISTANT_PAST,
+  public val isExpanded: Boolean = false,
+  public val isAutoSynced: Boolean = false,
+  public val emailCount: Int = 0,
+  public val logoUrl: String? = null,
 ) {
-    /** Single uppercase alphanumeric character representing the company monogram, or `"?"` when blank. */
-    public val companyInitial: String
-        get() = companyName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
+  /** Single uppercase alphanumeric character representing the company monogram, or `"?"` when blank. */
+  public val companyInitial: String
+    get() = companyName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "?"
 
-    /** Whether [status] indicates the application has already been submitted to the employer. */
-    public val hasBeenSubmitted: Boolean
-        get() = when (status) {
-            TrackerStatus.Known.NONE,
-            TrackerStatus.Known.UNSPECIFIED,
-            TrackerStatus.Known.LEAD,
-            TrackerStatus.Known.DRAFTING,
-            TrackerStatus.Known.DRAFTED,
-            TrackerStatus.Known.RANKED -> false
-            else -> true
-        }
+  /** Whether [status] indicates the application has already been submitted to the employer. */
+  public val hasBeenSubmitted: Boolean
+    get() = when (status) {
+      TrackerStatus.Known.NONE,
+      TrackerStatus.Known.UNSPECIFIED,
+      TrackerStatus.Known.LEAD,
+      TrackerStatus.Known.DRAFTING,
+      TrackerStatus.Known.DRAFTED,
+      TrackerStatus.Known.RANKED,
+      -> false
 
-    /** Creation date as `YYYY-MM-DD`, or `null` when unknown. */
-    public fun createdDateOrNull(): String? = createdAt.dateOrNull()
-
-    /** Creation date as `YYYY-MM-DD`, or [backup] when unknown. */
-    public fun createdDateDisplay(backup: String): String = createdDateOrNull() ?: backup
-
-    /** Application date as `YYYY-MM-DD`, or `null` when not yet applied / unknown. */
-    public fun appliedDateOrNull(): String? =
-        firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) createdAt.dateOrNull() else null
-
-    /** Application date as `YYYY-MM-DD`, or [backup] when unknown. */
-    public fun appliedDateDisplay(backup: String): String = appliedDateOrNull() ?: backup
-
-    /** Localized relative last-update text (falls back to creation), or `null` when unknown. */
-    @Composable
-    public fun updatedDateOrNull(): String? {
-        val target = if (updatedAt != Instant.DISTANT_PAST) updatedAt else createdAt
-        return formatRelativeInstant(target)
+      else -> true
     }
 
-    /** Localized relative last-update text (falls back to creation), or [backup] when unknown. */
-    @Composable
-    public fun updatedDateDisplay(backup: String = stringResource(Res.string.card_not_available)): String =
-        updatedDateOrNull() ?: backup
+  /** Creation date as `YYYY-MM-DD`, or `null` when unknown. */
+  public fun createdDateOrNull(): String? = createdAt.dateOrNull()
 
-    /** Fit score as text, or `null` when unknown. */
-    public fun fitScoreOrNull(): String? = fitScore?.toString()
+  /** Creation date as `YYYY-MM-DD`, or [backup] when unknown. */
+  public fun createdDateDisplay(backup: String): String = createdDateOrNull() ?: backup
 
-    /** Fit score as text, or [backup] when unknown. */
-    public fun fitScoreDisplay(backup: String): String = fitScoreOrNull() ?: backup
+  /** Application date as `YYYY-MM-DD`, or `null` when not yet applied / unknown. */
+  public fun appliedDateOrNull(): String? =
+    firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) createdAt.dateOrNull() else null
 
-    private fun Instant.dateOrNull(): String? =
-        takeUnless { it == Instant.DISTANT_PAST }?.toString()?.substringBefore('T')
+  /** Application date as `YYYY-MM-DD`, or [backup] when unknown. */
+  public fun appliedDateDisplay(backup: String): String = appliedDateOrNull() ?: backup
+
+  /** Localized relative last-update text (falls back to creation), or `null` when unknown. */
+  @Composable
+  public fun updatedDateOrNull(): String? {
+    val target = if (updatedAt != Instant.DISTANT_PAST) updatedAt else createdAt
+    return formatRelativeInstant(target)
+  }
+
+  /** Localized relative last-update text (falls back to creation), or [backup] when unknown. */
+  @Composable
+  public fun updatedDateDisplay(backup: String = stringResource(Res.string.card_not_available)): String =
+    updatedDateOrNull() ?: backup
+
+  /** Fit score as text, or `null` when unknown. */
+  public fun fitScoreOrNull(): String? = fitScore?.toString()
+
+  /** Fit score as text, or [backup] when unknown. */
+  public fun fitScoreDisplay(backup: String): String = fitScoreOrNull() ?: backup
+
+  private fun Instant.dateOrNull(): String? =
+    takeUnless { it == Instant.DISTANT_PAST }?.toString()?.substringBefore('T')
 }

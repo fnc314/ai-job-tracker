@@ -39,119 +39,119 @@ import kotlinx.collections.immutable.ImmutableList
  */
 @Composable
 public fun JobApplicationsSummaryMenu(
-    applications: ImmutableList<JobApplicationItemUiModel>,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
+  applications: ImmutableList<JobApplicationItemUiModel>,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-    val appliedCount = applications.count {
-        it.status == TrackerStatus.Known.SUBMITTED
-    }
-    val interviewingCount = applications.count {
-        it.status == TrackerStatus.Known.INTERVIEW ||
-            it.status == TrackerStatus.Known.OFFER_EXPECTED ||
-            it.status == TrackerStatus.Known.HIRED
-    }
-    val rejectedCount = applications.count {
-        it.status == TrackerStatus.Known.REJECTED ||
-            it.status == TrackerStatus.Known.NO_RESPONSE ||
-            it.status == TrackerStatus.Known.APPLICATION_WITHDRAWN ||
-            it.status == TrackerStatus.Known.OFFER_DECLINED
-    }
-    val draftCount = applications.count {
-        it.status == TrackerStatus.Known.DRAFTING ||
-            it.status == TrackerStatus.Known.DRAFTED ||
-            it.status == TrackerStatus.Known.RANKED ||
-            it.status == TrackerStatus.Known.LEAD
-    }
-    val pulledCount = applications.count {
-        it.status == TrackerStatus.Known.PULLED
-    }
+  val appliedCount = applications.count {
+    it.status == TrackerStatus.Known.SUBMITTED
+  }
+  val interviewingCount = applications.count {
+    it.status == TrackerStatus.Known.INTERVIEW ||
+      it.status == TrackerStatus.Known.OFFER_EXPECTED ||
+      it.status == TrackerStatus.Known.HIRED
+  }
+  val rejectedCount = applications.count {
+    it.status == TrackerStatus.Known.REJECTED ||
+      it.status == TrackerStatus.Known.NO_RESPONSE ||
+      it.status == TrackerStatus.Known.APPLICATION_WITHDRAWN ||
+      it.status == TrackerStatus.Known.OFFER_DECLINED
+  }
+  val draftCount = applications.count {
+    it.status == TrackerStatus.Known.DRAFTING ||
+      it.status == TrackerStatus.Known.DRAFTED ||
+      it.status == TrackerStatus.Known.RANKED ||
+      it.status == TrackerStatus.Known.LEAD
+  }
+  val pulledCount = applications.count {
+    it.status == TrackerStatus.Known.PULLED
+  }
 
-    Column(
-        modifier = modifier.padding(MaterialTheme.spacing.medium),
-    ) {
-        Text(
-            text = "Applications Summary",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "${applications.size} total tracked applications",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+  Column(
+    modifier = modifier.padding(MaterialTheme.spacing.medium),
+  ) {
+    Text(
+      text = "Applications Summary",
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+    )
+    Text(
+      text = "${applications.size} total tracked applications",
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = DividerDefaults.color.copy(alpha = 0.5f))
-        Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(12.dp))
+    HorizontalDivider(color = DividerDefaults.color.copy(alpha = 0.5f))
+    Spacer(modifier = Modifier.height(12.dp))
 
-        SummaryRow(
-            label = "Applied / Submitted",
-            count = appliedCount,
-            dotColor = BrandPalette.BlueApplied,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        SummaryRow(
-            label = "Interviewing",
-            count = interviewingCount,
-            dotColor = BrandPalette.GreenInterviewing,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        SummaryRow(
-            label = "Rejected / Archived",
-            count = rejectedCount,
-            dotColor = BrandPalette.RedRejected,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        SummaryRow(
-            label = "Draft / Saved",
-            count = draftCount,
-            dotColor = BrandPalette.AmberDraft,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        SummaryRow(
-            label = "Pulled",
-            count = pulledCount,
-            dotColor = BrandPalette.PurplePulled,
-        )
-    }
+    SummaryRow(
+      label = "Applied / Submitted",
+      count = appliedCount,
+      dotColor = BrandPalette.BlueApplied,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Interviewing",
+      count = interviewingCount,
+      dotColor = BrandPalette.GreenInterviewing,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Rejected / Archived",
+      count = rejectedCount,
+      dotColor = BrandPalette.RedRejected,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Draft / Saved",
+      count = draftCount,
+      dotColor = BrandPalette.AmberDraft,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Pulled",
+      count = pulledCount,
+      dotColor = BrandPalette.PurplePulled,
+    )
+  }
 }
 
 @Composable
 private fun SummaryRow(
-    label: String,
-    count: Int,
-    dotColor: Color,
-    modifier: Modifier = Modifier,
+  label: String,
+  count: Int,
+  dotColor: Color,
+  modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                modifier = Modifier.size(10.dp),
-                shape = CircleShape,
-                color = dotColor,
-            ) {}
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(12.dp),
-            color = dotColor.copy(alpha = 0.12f),
-        ) {
-            Text(
-                text = "$count",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = dotColor,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-        }
+  Row(
+    modifier = modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Surface(
+        modifier = Modifier.size(10.dp),
+        shape = CircleShape,
+        color = dotColor,
+      ) {}
+      Spacer(modifier = Modifier.width(8.dp))
+      Text(
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+      )
     }
+    Surface(
+      shape = RoundedCornerShape(12.dp),
+      color = dotColor.copy(alpha = 0.12f),
+    ) {
+      Text(
+        text = "$count",
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.Bold,
+        color = dotColor,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+      )
+    }
+  }
 }

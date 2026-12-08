@@ -68,9 +68,7 @@ public object SmartRecruitersSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.SMARTRECRUITERS].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.SMARTRECRUITERS,
       description = "Search enterprise career portals hosted on SmartRecruiters",
@@ -82,10 +80,7 @@ public object SmartRecruitersSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val companies = query.targets.ifEmpty { DEFAULT_COMPANIES }
       val groups = companies.map { company ->
@@ -204,10 +199,7 @@ public object SmartRecruitersSearchSkill {
     }.joinToString(separator = "\n\n")
   }
 
-  private fun resolveCompanyAndId(
-    target: String,
-    id: String?,
-  ): Pair<String, String> {
+  private fun resolveCompanyAndId(target: String, id: String?): Pair<String, String> {
     val match = smartUrlRegex.find(target.trim())
     if (match != null) {
       return match.groupValues[1] to match.groupValues[2].substringBefore('-')
@@ -217,16 +209,12 @@ public object SmartRecruitersSearchSkill {
     return target.trim() to jobId
   }
 
-  private fun formatLocation(
-    rawLoc: String,
-    isRemote: Boolean,
-  ): String =
+  private fun formatLocation(rawLoc: String, isRemote: Boolean): String =
     if (isRemote && "remote" !in rawLoc.lowercase()) {
       if (rawLoc.isBlank()) "Remote" else "$rawLoc (Remote)"
     } else {
       rawLoc.ifBlank { "Unspecified" }
     }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

@@ -33,11 +33,25 @@ public class AddLeadViewModel(private val createLead: CreateLeadUseCase) : ViewM
    */
   public fun onIntent(intent: AddLeadUiIntent) {
     when (intent) {
-      is AddLeadUiIntent.UpdateCompany -> updateForm { it.copy(company = intent.value) }
-      is AddLeadUiIntent.UpdateContact -> updateForm { it.copy(contact = intent.value) }
-      is AddLeadUiIntent.UpdateRole -> updateForm { it.copy(role = intent.value) }
-      is AddLeadUiIntent.UpdateChannel -> updateForm { it.copy(channel = intent.value) }
-      is AddLeadUiIntent.UpdateNotes -> updateForm { it.copy(notes = intent.notes) }
+      is AddLeadUiIntent.UpdateCompany -> {
+        updateForm { it.copy(company = intent.value) }
+      }
+
+      is AddLeadUiIntent.UpdateContact -> {
+        updateForm { it.copy(contact = intent.value) }
+      }
+
+      is AddLeadUiIntent.UpdateRole -> {
+        updateForm { it.copy(role = intent.value) }
+      }
+
+      is AddLeadUiIntent.UpdateChannel -> {
+        updateForm { it.copy(channel = intent.value) }
+      }
+
+      is AddLeadUiIntent.UpdateNotes -> {
+        updateForm { it.copy(notes = intent.notes) }
+      }
 
       is AddLeadUiIntent.UpdateTags -> {
         updateForm { it.copy(tags = intent.value) }

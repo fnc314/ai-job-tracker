@@ -15,7 +15,7 @@ import org.koin.dsl.module
  * Koin module declaring data layer dependencies for the add job application feature.
  */
 public val addJobApplicationDataModule: Module = module {
-    singleOf(::RemoteAddJobApplicationDataSourceImpl) bind RemoteAddJobApplicationDataSource::class
-    singleOf(::LocalAddJobApplicationDataSourceImpl) bind LocalAddJobApplicationDataSource::class
-    singleOf(::AddJobApplicationRepositoryImpl) bind AddJobApplicationRepository::class
+  singleOf(::RemoteAddJobApplicationDataSourceImpl) bind RemoteAddJobApplicationDataSource::class
+  singleOf(::LocalAddJobApplicationDataSourceImpl) bind LocalAddJobApplicationDataSource::class
+  singleOf(::AddJobApplicationRepositoryImpl) bind AddJobApplicationRepository::class
 }

@@ -39,9 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImagePainter
-import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.extractHttpStatusCode
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.logo_error_generic
@@ -65,14 +65,14 @@ private val ERROR_BANNER_VERTICAL_PADDING = 1.dp
  * Predefined sizing tiers for [CompanyLogoImage] across all application surfaces.
  */
 public enum class CompanyLogoSize {
-    /** Compact inline logo size (`48.dp`) used in detail sections. */
-    Small,
+  /** Compact inline logo size (`48.dp`) used in detail sections. */
+  Small,
 
-    /** Standard list card logo size (`64.dp`) used on compact cards. */
-    Medium,
+  /** Standard list card logo size (`64.dp`) used on compact cards. */
+  Medium,
 
-    /** Prominent logo size (`72.dp`) used on wide cards and company overview headers. */
-    Large,
+  /** Prominent logo size (`72.dp`) used on wide cards and company overview headers. */
+  Large,
 }
 
 /**
@@ -80,9 +80,9 @@ public enum class CompanyLogoSize {
  */
 @Composable
 public fun CompanyLogoSize.toDp(): Dp = when (this) {
-    CompanyLogoSize.Small -> MaterialTheme.componentSizes.companyLogoSmall
-    CompanyLogoSize.Medium -> MaterialTheme.componentSizes.companyLogoMedium
-    CompanyLogoSize.Large -> MaterialTheme.componentSizes.companyLogoLarge
+  CompanyLogoSize.Small -> MaterialTheme.componentSizes.companyLogoSmall
+  CompanyLogoSize.Medium -> MaterialTheme.componentSizes.companyLogoMedium
+  CompanyLogoSize.Large -> MaterialTheme.componentSizes.companyLogoLarge
 }
 
 /**
@@ -90,18 +90,19 @@ public fun CompanyLogoSize.toDp(): Dp = when (this) {
  */
 @Composable
 public fun CompanyLogoSize.toTextStyle(): TextStyle = when (this) {
-    CompanyLogoSize.Small -> MaterialTheme.typography.titleMedium
-    CompanyLogoSize.Medium -> MaterialTheme.typography.titleLarge
-    CompanyLogoSize.Large -> MaterialTheme.typography.headlineSmall
+  CompanyLogoSize.Small -> MaterialTheme.typography.titleMedium
+  CompanyLogoSize.Medium -> MaterialTheme.typography.titleLarge
+  CompanyLogoSize.Large -> MaterialTheme.typography.headlineSmall
 }
 
-
 private fun isValidLogoSize(intrinsicSize: Size): Boolean {
-    if (!intrinsicSize.isSpecified || intrinsicSize.width < MIN_LOGO_DIMENSION_PX || intrinsicSize.height < MIN_LOGO_DIMENSION_PX) {
-        AppLogger.w { "Logo rejected: dimensions too small (${intrinsicSize.width}x${intrinsicSize.height})" }
-        return false
-    }
-    return true
+  if (!intrinsicSize.isSpecified || intrinsicSize.width < MIN_LOGO_DIMENSION_PX ||
+    intrinsicSize.height < MIN_LOGO_DIMENSION_PX
+  ) {
+    AppLogger.w { "Logo rejected: dimensions too small (${intrinsicSize.width}x${intrinsicSize.height})" }
+    return false
+  }
+  return true
 }
 
 /**
@@ -126,171 +127,171 @@ private fun isValidLogoSize(intrinsicSize: Size): Boolean {
  */
 @Composable
 public fun CompanyLogoImage(
-    companyName: String,
-    modifier: Modifier = Modifier,
-    logoUrl: String? = null,
-    companyInitial: String = companyName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
-        ?: "?",
-    logoSize: CompanyLogoSize = CompanyLogoSize.Small,
-    size: Dp = logoSize.toDp(),
-    shape: Shape = RoundedCornerShape(DEFAULT_CORNER_RADIUS),
-    contentScale: ContentScale = ContentScale.Crop,
-    textStyle: TextStyle = logoSize.toTextStyle(),
-): Unit {
-    val effectiveUrl = remember(logoUrl) { logoUrl }
-    var isValidLogoLoaded by remember(effectiveUrl) { mutableStateOf(false) }
-    var isLoading by remember(effectiveUrl) { mutableStateOf(effectiveUrl != null) }
-    var isLogoRejected by remember(effectiveUrl) { mutableStateOf(effectiveUrl == null) }
-    var hasLoadError by remember(effectiveUrl) { mutableStateOf(false) }
-    var errorHttpCode by remember(effectiveUrl) { mutableStateOf<Int?>(null) }
+  companyName: String,
+  modifier: Modifier = Modifier,
+  logoUrl: String? = null,
+  companyInitial: String = companyName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
+    ?: "?",
+  logoSize: CompanyLogoSize = CompanyLogoSize.Small,
+  size: Dp = logoSize.toDp(),
+  shape: Shape = RoundedCornerShape(DEFAULT_CORNER_RADIUS),
+  contentScale: ContentScale = ContentScale.Crop,
+  textStyle: TextStyle = logoSize.toTextStyle(),
+) {
+  val effectiveUrl = remember(logoUrl) { logoUrl }
+  var isValidLogoLoaded by remember(effectiveUrl) { mutableStateOf(false) }
+  var isLoading by remember(effectiveUrl) { mutableStateOf(effectiveUrl != null) }
+  var isLogoRejected by remember(effectiveUrl) { mutableStateOf(effectiveUrl == null) }
+  var hasLoadError by remember(effectiveUrl) { mutableStateOf(false) }
+  var errorHttpCode by remember(effectiveUrl) { mutableStateOf<Int?>(null) }
 
-    val containerColor = if (isValidLogoLoaded) {
-        Color.Transparent
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
+  val containerColor = if (isValidLogoLoaded) {
+    Color.Transparent
+  } else {
+    MaterialTheme.colorScheme.surfaceVariant
+  }
+
+  val boxModifier = modifier
+    .size(size)
+    .clip(shape)
+    .background(containerColor)
+    .let { base ->
+      if (isValidLogoLoaded) {
+        base
+      } else {
+        base.border(
+          width = MaterialTheme.spacing.hairline,
+          color = if (hasLoadError) {
+            MaterialTheme.colorScheme.error
+          } else {
+            MaterialTheme.colorScheme.outlineVariant
+          },
+          shape = shape,
+        )
+      }
     }
 
-    val boxModifier = modifier
-        .size(size)
-        .clip(shape)
-        .background(containerColor)
-        .let { base ->
-            if (isValidLogoLoaded) {
-                base
-            } else {
-                base.border(
-                    width = MaterialTheme.spacing.hairline,
-                    color = if (hasLoadError) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                    shape = shape,
-                )
-            }
-        }
+  Box(
+    modifier = boxModifier,
+    contentAlignment = Alignment.Center,
+  ) {
+    if (isLoading && !isValidLogoLoaded) {
+      LogoLoadingShimmer(size = size)
+    } else if (!isValidLogoLoaded) {
+      Text(
+        text = companyInitial,
+        style = textStyle,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
 
-    Box(
-        modifier = boxModifier,
+    if (effectiveUrl != null && !isLogoRejected) {
+      JobApplicationTrackerImage(
+        model = effectiveUrl,
+        contentDescription = "$companyName logo",
+        contentScale = contentScale,
+        modifier = Modifier
+          .size(size)
+          .clip(shape)
+          .alpha(if (isValidLogoLoaded) VISIBLE_ALPHA else HIDDEN_ALPHA),
+        onState = { state ->
+          when (state) {
+            is AsyncImagePainter.State.Loading -> {
+              isLoading = true
+              isValidLogoLoaded = false
+            }
+
+            is AsyncImagePainter.State.Success -> {
+              isLoading = false
+              if (isValidLogoSize(state.painter.intrinsicSize)) {
+                isValidLogoLoaded = true
+                hasLoadError = false
+                errorHttpCode = null
+              } else {
+                isValidLogoLoaded = false
+                isLogoRejected = true
+              }
+            }
+
+            is AsyncImagePainter.State.Error -> {
+              isLoading = false
+              isValidLogoLoaded = false
+              isLogoRejected = true
+              hasLoadError = true
+              errorHttpCode = extractHttpStatusCode(state.result.throwable)
+            }
+
+            is AsyncImagePainter.State.Empty -> {
+              isLoading = false
+              isValidLogoLoaded = false
+            }
+          }
+        },
+      )
+    }
+
+    if (hasLoadError && !isValidLogoLoaded) {
+      val bannerText = errorHttpCode?.let { code ->
+        stringResource(Res.string.logo_http_error_code, code)
+      } ?: stringResource(Res.string.logo_error_generic)
+
+      Box(
+        modifier = Modifier
+          .align(Alignment.TopCenter)
+          .fillMaxWidth()
+          .background(MaterialTheme.colorScheme.error)
+          .padding(
+            horizontal = MaterialTheme.spacing.micro,
+            vertical = ERROR_BANNER_VERTICAL_PADDING,
+          ),
         contentAlignment = Alignment.Center,
-    ) {
-        if (isLoading && !isValidLogoLoaded) {
-            LogoLoadingShimmer(size = size)
-        } else if (!isValidLogoLoaded) {
-            Text(
-                text = companyInitial,
-                style = textStyle,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        if (effectiveUrl != null && !isLogoRejected) {
-            JobApplicationTrackerImage(
-                model = effectiveUrl,
-                contentDescription = "$companyName logo",
-                contentScale = contentScale,
-                modifier = Modifier
-                    .size(size)
-                    .clip(shape)
-                    .alpha(if (isValidLogoLoaded) VISIBLE_ALPHA else HIDDEN_ALPHA),
-                onState = { state ->
-                    when (state) {
-                        is AsyncImagePainter.State.Loading -> {
-                            isLoading = true
-                            isValidLogoLoaded = false
-                        }
-
-                        is AsyncImagePainter.State.Success -> {
-                            isLoading = false
-                            if (isValidLogoSize(state.painter.intrinsicSize)) {
-                                isValidLogoLoaded = true
-                                hasLoadError = false
-                                errorHttpCode = null
-                            } else {
-                                isValidLogoLoaded = false
-                                isLogoRejected = true
-                            }
-                        }
-
-                        is AsyncImagePainter.State.Error -> {
-                            isLoading = false
-                            isValidLogoLoaded = false
-                            isLogoRejected = true
-                            hasLoadError = true
-                            errorHttpCode = extractHttpStatusCode(state.result.throwable)
-                        }
-
-                        is AsyncImagePainter.State.Empty -> {
-                            isLoading = false
-                            isValidLogoLoaded = false
-                        }
-                    }
-                },
-            )
-        }
-
-        if (hasLoadError && !isValidLogoLoaded) {
-            val bannerText = errorHttpCode?.let { code ->
-                stringResource(Res.string.logo_http_error_code, code)
-            } ?: stringResource(Res.string.logo_error_generic)
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.error)
-                    .padding(
-                        horizontal = MaterialTheme.spacing.micro,
-                        vertical = ERROR_BANNER_VERTICAL_PADDING,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = bannerText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onError,
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Clip,
-                )
-            }
-        }
+      ) {
+        Text(
+          text = bannerText,
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onError,
+          textAlign = TextAlign.Center,
+          maxLines = 1,
+          overflow = TextOverflow.Clip,
+        )
+      }
     }
+  }
 }
 
 @Composable
 private fun LogoLoadingShimmer(size: Dp) {
-    val transition = rememberInfiniteTransition()
-    val translateAnim by transition.animateFloat(
-        initialValue = SHIMMER_START_OFFSET,
-        targetValue = SHIMMER_END_OFFSET,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = SHIMMER_DURATION_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-    )
+  val transition = rememberInfiniteTransition()
+  val translateAnim by transition.animateFloat(
+    initialValue = SHIMMER_START_OFFSET,
+    targetValue = SHIMMER_END_OFFSET,
+    animationSpec = infiniteRepeatable(
+      animation = tween(durationMillis = SHIMMER_DURATION_MS, easing = LinearEasing),
+      repeatMode = RepeatMode.Restart,
+    ),
+  )
 
-    val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SHIMMER_BASE_ALPHA)
-    val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = SHIMMER_HIGHLIGHT_ALPHA)
-    val brush = Brush.linearGradient(
-        colors = listOf(baseColor, highlightColor, baseColor),
-        start = Offset(translateAnim, translateAnim),
-        end = Offset(translateAnim + (SHIMMER_END_OFFSET / 2f), translateAnim + (SHIMMER_END_OFFSET / 2f)),
-    )
+  val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SHIMMER_BASE_ALPHA)
+  val highlightColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = SHIMMER_HIGHLIGHT_ALPHA)
+  val brush = Brush.linearGradient(
+    colors = listOf(baseColor, highlightColor, baseColor),
+    start = Offset(translateAnim, translateAnim),
+    end = Offset(translateAnim + (SHIMMER_END_OFFSET / 2f), translateAnim + (SHIMMER_END_OFFSET / 2f)),
+  )
 
-    Box(
-        modifier = Modifier
-            .size(size)
-            .background(brush = brush),
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(size * LOADING_INDICATOR_RATIO),
-            strokeWidth = PROGRESS_STROKE_WIDTH,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
+  Box(
+    modifier = Modifier
+      .size(size)
+      .background(brush = brush),
+    contentAlignment = Alignment.Center,
+  ) {
+    CircularProgressIndicator(
+      modifier = Modifier.size(size * LOADING_INDICATOR_RATIO),
+      strokeWidth = PROGRESS_STROKE_WIDTH,
+      color = MaterialTheme.colorScheme.primary,
+    )
+  }
 }
 
 /**
@@ -305,19 +306,19 @@ private fun LogoLoadingShimmer(size: Dp) {
  */
 @Composable
 public fun CompanyLogoImage(
-    logoUrl: String?,
-    companyName: String,
-    modifier: Modifier = Modifier,
-    logoSize: CompanyLogoSize = CompanyLogoSize.Small,
-    size: Dp = logoSize.toDp(),
-    shape: Shape = RoundedCornerShape(DEFAULT_CORNER_RADIUS),
-): Unit {
-    CompanyLogoImage(
-        companyName = companyName,
-        modifier = modifier,
-        logoUrl = logoUrl,
-        logoSize = logoSize,
-        size = size,
-        shape = shape,
-    )
+  logoUrl: String?,
+  companyName: String,
+  modifier: Modifier = Modifier,
+  logoSize: CompanyLogoSize = CompanyLogoSize.Small,
+  size: Dp = logoSize.toDp(),
+  shape: Shape = RoundedCornerShape(DEFAULT_CORNER_RADIUS),
+) {
+  CompanyLogoImage(
+    companyName = companyName,
+    modifier = modifier,
+    logoUrl = logoUrl,
+    logoSize = logoSize,
+    size = size,
+    shape = shape,
+  )
 }

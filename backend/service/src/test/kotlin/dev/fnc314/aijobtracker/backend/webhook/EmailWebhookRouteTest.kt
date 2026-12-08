@@ -16,35 +16,35 @@ import kotlin.test.assertTrue
 
 class EmailWebhookRouteTest {
 
-    @Test
-    fun `test generic trigger returns OK`() = testApplication {
-        application {
-            routing {
-                emailWebhookRoute()
-            }
-        }
-        val response = client.post("/webhook/composio") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"trigger_name": "SOME_OTHER_TRIGGER", "payload": {}}""")
-        }
-        assertEquals(HttpStatusCode.OK, response.status)
-        val body = response.bodyAsText()
-        val json = Json.parseToJsonElement(body).jsonObject
-        assertEquals("OK", json["status"]?.toString()?.replace("\"", ""))
-        assertTrue(json["message"]?.toString()?.contains("no specific handler implemented yet") == true)
+  @Test
+  fun `test generic trigger returns OK`() = testApplication {
+    application {
+      routing {
+        emailWebhookRoute()
+      }
     }
+    val response = client.post("/webhook/composio") {
+      contentType(ContentType.Application.Json)
+      setBody("""{"trigger_name": "SOME_OTHER_TRIGGER", "payload": {}}""")
+    }
+    assertEquals(HttpStatusCode.OK, response.status)
+    val body = response.bodyAsText()
+    val json = Json.parseToJsonElement(body).jsonObject
+    assertEquals("OK", json["status"]?.toString()?.replace("\"", ""))
+    assertTrue(json["message"]?.toString()?.contains("no specific handler implemented yet") == true)
+  }
 
-    @Test
-    fun `test invalid json returns InternalServerError`() = testApplication {
-        application {
-            routing {
-                emailWebhookRoute()
-            }
-        }
-        val response = client.post("/webhook/composio") {
-            contentType(ContentType.Application.Json)
-            setBody("invalid-json")
-        }
-        assertEquals(HttpStatusCode.InternalServerError, response.status)
+  @Test
+  fun `test invalid json returns InternalServerError`() = testApplication {
+    application {
+      routing {
+        emailWebhookRoute()
+      }
     }
+    val response = client.post("/webhook/composio") {
+      contentType(ContentType.Application.Json)
+      setBody("invalid-json")
+    }
+    assertEquals(HttpStatusCode.InternalServerError, response.status)
+  }
 }

@@ -28,10 +28,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,14 +74,17 @@ internal fun CompaniesListScreen(
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current
 
   val companies = (state as? CompaniesListUiState.Content)?.companies
-  androidx.compose.runtime.LaunchedEffect(companies) {
-    if (companies != null) {
+  val currentCompanies by rememberUpdatedState(companies)
+  SideEffect {
+    if (currentCompanies != null) {
       titleSummarySlot.summary.value = { onDismiss ->
         CompaniesListSummaryMenu(
-          companies = companies.toImmutableList(),
+          companies = currentCompanies!!.toImmutableList(),
           onDismiss = onDismiss,
         )
       }
+    } else {
+      titleSummarySlot.summary.value = null
     }
   }
 
@@ -120,7 +125,8 @@ internal fun CompaniesListContent(
   Column(modifier = modifier.fillMaxSize()) {
     // Toolbar row 1: FilterMenu opposite SortMenu (following JobApplicationsListScreen pattern)
     Row(
-      modifier = Modifier
+      modifier =
+      Modifier
         .fillMaxWidth()
         .padding(
           horizontal = MaterialTheme.spacing.medium,
@@ -171,7 +177,8 @@ internal fun CompaniesListContent(
 
     // Toolbar row 2: Non-wrapping search bar with clear icon
     Row(
-      modifier = Modifier
+      modifier =
+      Modifier
         .fillMaxWidth()
         .padding(
           horizontal = MaterialTheme.spacing.medium,
@@ -224,10 +231,11 @@ internal fun CompaniesListContent(
           modifier = Modifier.fillMaxSize(),
         )
       } else {
-        val listPadding = PaddingValues(
-          horizontal = MaterialTheme.spacing.medium,
-          vertical = MaterialTheme.spacing.small,
-        )
+        val listPadding =
+          PaddingValues(
+            horizontal = MaterialTheme.spacing.medium,
+            vertical = MaterialTheme.spacing.small,
+          )
 
         when (windowSizeClass.widthSizeClass) {
           WindowWidthSizeClass.Compact -> {

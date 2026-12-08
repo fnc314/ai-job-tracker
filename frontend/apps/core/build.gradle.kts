@@ -50,9 +50,6 @@ kotlin {
     iosMain.dependencies {
       implementation(libs.kmp.inspector)
     }
-    jvmMain.dependencies {
-      implementation(libs.kmp.inspector)
-    }
     jsMain.dependencies {
       implementation(libs.wrappers.browser)
     }

@@ -7,10 +7,10 @@ import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
  */
 public fun interface SignInUseCase {
 
-    /**
-     * Executes interactive sign-in.
-     *
-     * @return [Result] enclosing the authenticated [UserAccount] on success.
-     */
-    public suspend operator fun invoke(): Result<UserAccount>
+  /**
+   * Executes interactive sign-in.
+   *
+   * @return [Result] enclosing the authenticated [UserAccount] on success.
+   */
+  public suspend operator fun invoke(): Result<UserAccount>
 }

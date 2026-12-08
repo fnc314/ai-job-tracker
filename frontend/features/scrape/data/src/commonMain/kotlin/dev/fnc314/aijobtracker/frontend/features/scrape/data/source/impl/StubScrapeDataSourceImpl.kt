@@ -43,13 +43,48 @@ internal class StubScrapeDataSourceImpl : ScrapeDataSource {
   )
   private val postingsBySession = mutableMapOf(
     "fixture-current" to mutableListOf(
-      posting("posting-android", "Senior Android Engineer", "Duolingo", "Pittsburgh, PA · Hybrid", HIGH_FIT_FIXTURE_SCORE, "Greenhouse"),
-      posting("posting-platform", "Staff Mobile Platform Engineer", "Stripe", "Remote · United States", GOOD_FIT_FIXTURE_SCORE, "Lever"),
-      posting("posting-product", "Product Engineer, Mobile", "Duolingo", "New York, NY · Hybrid", FAIR_FIT_FIXTURE_SCORE, "Ashby"),
-      posting("posting-infra", "Mobile Infrastructure Lead", "Monzo", "Remote · Europe", LOW_FIT_FIXTURE_SCORE, "Workable"),
+      posting(
+        "posting-android",
+        "Senior Android Engineer",
+        "Duolingo",
+        "Pittsburgh, PA · Hybrid",
+        HIGH_FIT_FIXTURE_SCORE,
+        "Greenhouse",
+      ),
+      posting(
+        "posting-platform",
+        "Staff Mobile Platform Engineer",
+        "Stripe",
+        "Remote · United States",
+        GOOD_FIT_FIXTURE_SCORE,
+        "Lever",
+      ),
+      posting(
+        "posting-product",
+        "Product Engineer, Mobile",
+        "Duolingo",
+        "New York, NY · Hybrid",
+        FAIR_FIT_FIXTURE_SCORE,
+        "Ashby",
+      ),
+      posting(
+        "posting-infra",
+        "Mobile Infrastructure Lead",
+        "Monzo",
+        "Remote · Europe",
+        LOW_FIT_FIXTURE_SCORE,
+        "Workable",
+      ),
     ),
     "fixture-imported" to mutableListOf(
-      posting("posting-fintech", "Principal Android Architect", "Block", "Remote · United States", IMPORTED_FIT_FIXTURE_SCORE, "Greenhouse"),
+      posting(
+        "posting-fintech",
+        "Principal Android Architect",
+        "Block",
+        "Remote · United States",
+        IMPORTED_FIT_FIXTURE_SCORE,
+        "Greenhouse",
+      ),
     ),
   )
   private var launchCounter: Int = 0
@@ -94,10 +129,7 @@ internal class StubScrapeDataSourceImpl : ScrapeDataSource {
     return ranked
   }
 
-  private fun updatePosting(
-    postingId: String,
-    transform: (ScrapedPostingCard) -> ScrapedPostingCard,
-  ) {
+  private fun updatePosting(postingId: String, transform: (ScrapedPostingCard) -> ScrapedPostingCard) {
     postingsBySession.values.forEach { postings ->
       val index = postings.indexOfFirst { it.postingId == postingId }
       if (index >= 0) {

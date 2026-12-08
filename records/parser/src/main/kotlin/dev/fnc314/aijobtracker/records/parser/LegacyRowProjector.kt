@@ -79,10 +79,7 @@ public object LegacyRowProjector {
    * @param kind The string name of the artifact kind (e.g. `"CV"` or `"ARTIFACT_CV"`).
    * @return The local file path or external URL if found, or null otherwise.
    */
-  public fun artifactValue(
-    artifacts: List<TrackerArtifact>,
-    kind: String,
-  ): String? {
+  public fun artifactValue(artifacts: List<TrackerArtifact>, kind: String): String? {
     val normalizedKind = kind.removePrefix("ARTIFACT_")
     return artifacts
       .firstOrNull { it.kind.name.removePrefix("ARTIFACT_") == normalizedKind }
@@ -99,10 +96,7 @@ public object LegacyRowProjector {
    * @param artifacts The list of [TrackerArtifact] instances linked to this application.
    * @return A map associating column names to stringified values.
    */
-  public fun rowFromStore(
-    app: JobApplication,
-    artifacts: List<TrackerArtifact> = emptyList(),
-  ): Map<String, String> {
+  public fun rowFromStore(app: JobApplication, artifacts: List<TrackerArtifact> = emptyList()): Map<String, String> {
     val row = mutableMapOf<String, String>()
 
     row["id"] = app.id

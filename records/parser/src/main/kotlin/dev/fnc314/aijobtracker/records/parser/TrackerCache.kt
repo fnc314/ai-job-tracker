@@ -12,10 +12,7 @@ import java.time.format.DateTimeParseException
  * @param message Description of the cache failure.
  * @param cause Optional underlying exception that caused the failure.
  */
-public class CacheError(
-  message: String,
-  cause: Throwable? = null,
-) : RuntimeException(message, cause)
+public class CacheError(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
 /**
  * Local read cache utilities mirroring Python `cache.py`.
@@ -41,10 +38,7 @@ public object CacheUtils {
    * Save cache JSON atomically: write to a temp file, then rename.
    * Prevents partial writes from corrupting the cache.
    */
-  public fun saveRaw(
-    json: String,
-    path: File,
-  ): File {
+  public fun saveRaw(json: String, path: File): File {
     path.parentFile?.mkdirs()
     val temp = File(path.absolutePath + ".tmp")
     temp.writeText(json + "\n")
@@ -55,10 +49,7 @@ public object CacheUtils {
   /**
    * Calculate the age of a cache in seconds given the generatedAt timestamp.
    */
-  public fun ageSeconds(
-    generatedAt: String,
-    now: Instant? = null,
-  ): Double? {
+  public fun ageSeconds(generatedAt: String, now: Instant? = null): Double? {
     if (generatedAt.isBlank()) return null
     val moment =
       try {
@@ -80,10 +71,7 @@ public object CacheUtils {
   /**
    * Check whether a cache file exists and is non-empty.
    */
-  public fun isFresh(
-    path: File,
-    maxAgeSeconds: Long = 300,
-  ): Boolean {
+  public fun isFresh(path: File, maxAgeSeconds: Long = 300): Boolean {
     if (!path.exists()) return false
     val content = loadRaw(path) ?: return false
     // Extract generatedAt from JSON using simple string search

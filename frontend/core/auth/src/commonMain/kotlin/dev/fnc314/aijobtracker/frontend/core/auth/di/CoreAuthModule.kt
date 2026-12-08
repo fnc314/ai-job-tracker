@@ -9,5 +9,5 @@ import org.koin.dsl.module
  * Koin module providing [AuthTokenProvider] singleton.
  */
 public val coreAuthModule: Module = module {
-    single<AuthTokenProvider> { createPlatformAuthTokenProvider() }
+  single<AuthTokenProvider> { createPlatformAuthTokenProvider() }
 }

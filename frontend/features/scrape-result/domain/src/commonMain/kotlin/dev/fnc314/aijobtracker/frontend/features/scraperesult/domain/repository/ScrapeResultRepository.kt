@@ -1,7 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.repository
 
-import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingDetail
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingDetail
 
 /** Repository contract for retrieving and triaging a scraped posting investigation. */
 public interface ScrapeResultRepository {

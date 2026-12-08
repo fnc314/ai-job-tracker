@@ -30,50 +30,50 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
  */
 @Composable
 public fun EmptyStateWidget(
-    title: String,
-    modifier: Modifier = Modifier,
-    subtitle: String? = null,
-    icon: ImageVector? = null,
-    action: (@Composable () -> Unit)? = null,
-): Unit {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(MaterialTheme.spacing.large),
-        contentAlignment = Alignment.Center,
+  title: String,
+  modifier: Modifier = Modifier,
+  subtitle: String? = null,
+  icon: ImageVector? = null,
+  action: (@Composable () -> Unit)? = null,
+) {
+  Box(
+    modifier = modifier
+      .fillMaxSize()
+      .padding(MaterialTheme.spacing.large),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(MaterialTheme.iconSizes.extraLarge),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-            }
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (subtitle != null) {
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (action != null) {
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
-                action()
-            }
-        }
+      if (icon != null) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          modifier = Modifier.size(MaterialTheme.iconSizes.extraLarge),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+      }
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+      if (subtitle != null) {
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodyMedium,
+          textAlign = TextAlign.Center,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+      if (action != null) {
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
+        action()
+      }
     }
+  }
 }

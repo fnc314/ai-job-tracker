@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the ai-apply feature.
  */
 public val aiApplyModule: Module = module {
-    includes(
-        aiApplyDataModule,
-        aiApplyDomainModule,
-        aiApplyUiModule,
-    )
+  includes(
+    aiApplyDataModule,
+    aiApplyDomainModule,
+    aiApplyUiModule,
+  )
 }

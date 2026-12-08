@@ -4,6 +4,6 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 
 internal interface LocalAddJobApplicationDataSource {
-    suspend fun saveJobApplication(application: JobApplication)
-    suspend fun recordEvent(event: TrackerEvent)
+  suspend fun saveJobApplication(application: JobApplication)
+  suspend fun recordEvent(event: TrackerEvent)
 }

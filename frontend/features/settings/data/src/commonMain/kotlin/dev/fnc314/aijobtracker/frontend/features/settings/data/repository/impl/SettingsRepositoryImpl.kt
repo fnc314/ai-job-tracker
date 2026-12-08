@@ -7,14 +7,14 @@ import dev.fnc314.aijobtracker.frontend.features.settings.domain.repository.Sett
 import kotlinx.coroutines.flow.StateFlow
 
 internal class SettingsRepositoryImpl(
-    private val appSettingsRepository: AppSettingsRepository,
-    private val localDataSource: LocalSettingsDataSource? = null,
+  private val appSettingsRepository: AppSettingsRepository,
+  private val localDataSource: LocalSettingsDataSource? = null,
 ) : SettingsRepository {
-    override val settings: StateFlow<AppSettings> = appSettingsRepository.settings
+  override val settings: StateFlow<AppSettings> = appSettingsRepository.settings
 
-    override fun updateSettings(newSettings: AppSettings): Unit {
-        appSettingsRepository.updateSettings(newSettings)
-        localDataSource?.saveSettings(newSettings)
-    }
+  override fun updateSettings(newSettings: AppSettings) {
+    appSettingsRepository.updateSettings(newSettings)
+    localDataSource?.saveSettings(newSettings)
+  }
 }
 

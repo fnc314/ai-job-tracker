@@ -62,7 +62,6 @@ private fun SwipeActionSurfaceOneByFourPreview() {
   JobTrackerTheme(darkTheme = false) { ScrapeSwipeActionPreviewContent() }
 }
 
-
 @Preview(name = "Scrape history · light", showBackground = true)
 @Composable
 private fun ScrapeHistoryScreenPreview() {

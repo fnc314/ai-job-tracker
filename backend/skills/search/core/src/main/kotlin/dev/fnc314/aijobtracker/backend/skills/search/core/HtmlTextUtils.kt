@@ -46,11 +46,17 @@ public object HtmlTextUtils {
     return entityRegex.replace(input) { match ->
       val token = match.groupValues[1]
       when {
-        token.startsWith("#x", ignoreCase = true) ->
+        token.startsWith("#x", ignoreCase = true) -> {
           token.substring(2).toIntOrNull(HEX_RADIX)?.let { code -> String(Character.toChars(code)) } ?: match.value
-        token.startsWith("#") ->
+        }
+
+        token.startsWith("#") -> {
           token.substring(1).toIntOrNull(DECIMAL_RADIX)?.let { code -> String(Character.toChars(code)) } ?: match.value
-        else -> namedEntities[token.lowercase()] ?: match.value
+        }
+
+        else -> {
+          namedEntities[token.lowercase()] ?: match.value
+        }
       }
     }
   }
@@ -90,10 +96,7 @@ public object HtmlTextUtils {
    * @param limit Maximum number of merged results to return.
    * @return Interleaved, deduplicated list capped at [limit].
    */
-  public fun interleaveResults(
-    groups: List<List<ScrapedPostingRecord>>,
-    limit: Int,
-  ): List<ScrapedPostingRecord> {
+  public fun interleaveResults(groups: List<List<ScrapedPostingRecord>>, limit: Int): List<ScrapedPostingRecord> {
     if (limit <= 0 || groups.isEmpty()) return emptyList()
     val maxDepth = groups.maxOfOrNull { it.size } ?: 0
     if (maxDepth == 0) return emptyList()
@@ -115,10 +118,9 @@ public object HtmlTextUtils {
     return merged
   }
 
-  private fun resolveResultKey(posting: ScrapedPostingRecord): String =
-    posting.links.normalized.ifBlank {
-      posting.links.canonicalApply.ifBlank {
-        posting.links.source.ifBlank { "${posting.source.portal}:${posting.id}" }
-      }
+  private fun resolveResultKey(posting: ScrapedPostingRecord): String = posting.links.normalized.ifBlank {
+    posting.links.canonicalApply.ifBlank {
+      posting.links.source.ifBlank { "${posting.source.portal}:${posting.id}" }
     }
+  }
 }

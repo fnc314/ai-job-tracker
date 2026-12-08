@@ -21,44 +21,44 @@ import org.koin.mp.KoinPlatform.getKoin
 
 class MainActivity : ComponentActivity() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
 
-        ApplicationContextHolder.application = application
-        if (FirebaseApp.getApps(this).isEmpty()) {
-            FirebaseApp.initializeApp(this)
-        }
-
-        handleIncomingNotificationIntent(intent)
-
-        setContent {
-          App()
-        }
+    ApplicationContextHolder.application = application
+    if (FirebaseApp.getApps(this).isEmpty()) {
+      FirebaseApp.initializeApp(this)
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        handleIncomingNotificationIntent(intent)
-    }
+    handleIncomingNotificationIntent(intent)
 
-    private fun handleIncomingNotificationIntent(intent: Intent?) {
-        if (intent == null) return
-        val proposalId = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_PROPOSAL_ID)
-        val route = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_NOTIFICATION_ROUTE)
-
-        if (route != null || proposalId != null) {
-            lifecycleScope.launch {
-                val platformDeviceInfoProvider: PlatformDeviceInfoProvider = getKoin().get()
-                val notificationRemoteDataSource: NotificationRemoteDataSource = getKoin().get()
-                val deviceInfo = platformDeviceInfoProvider.getDeviceInfo()
-                notificationRemoteDataSource.sendHeartbeat(
-                    deviceInfo = deviceInfo,
-                    targetProposalId = proposalId,
-                )
-            }
-        }
+    setContent {
+      App()
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    handleIncomingNotificationIntent(intent)
+  }
+
+  private fun handleIncomingNotificationIntent(intent: Intent?) {
+    if (intent == null) return
+    val proposalId = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_PROPOSAL_ID)
+    val route = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_NOTIFICATION_ROUTE)
+
+    if (route != null || proposalId != null) {
+      lifecycleScope.launch {
+        val platformDeviceInfoProvider: PlatformDeviceInfoProvider = getKoin().get()
+        val notificationRemoteDataSource: NotificationRemoteDataSource = getKoin().get()
+        val deviceInfo = platformDeviceInfoProvider.getDeviceInfo()
+        notificationRemoteDataSource.sendHeartbeat(
+          deviceInfo = deviceInfo,
+          targetProposalId = proposalId,
+        )
+      }
+    }
+  }
 }
 
 @Preview

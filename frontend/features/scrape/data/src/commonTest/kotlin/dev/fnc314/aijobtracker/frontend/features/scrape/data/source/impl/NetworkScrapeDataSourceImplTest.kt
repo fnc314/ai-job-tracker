@@ -22,25 +22,26 @@ import kotlin.test.assertTrue
 
 internal class NetworkScrapeDataSourceImplTest {
   @Test
-  fun `given registered skills when loading portal options then the API key is sent and choices are mapped`() = runTest {
-    val requests = mutableListOf<HttpRequestData>()
-    val client = testClient { request ->
-      requests += request
-      respond(
-        """[{"id":"ashby-search","description":"Search Ashby boards"}]""",
-        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-      )
+  fun `given registered skills when loading portal options then the API key is sent and choices are mapped`() =
+    runTest {
+      val requests = mutableListOf<HttpRequestData>()
+      val client = testClient { request ->
+        requests += request
+        respond(
+          """[{"id":"ashby-search","description":"Search Ashby boards"}]""",
+          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+      }
+      val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
+
+      val portals = source.getPortalOptions()
+
+      assertEquals("/skills", requests.single().url.encodedPath)
+      assertEquals("test-key", requests.single().headers["X-Api-Key"])
+      assertEquals("Ashby", portals.single().name)
+      assertEquals("ashby-search", portals.single().id)
+      client.close()
     }
-    val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
-
-    val portals = source.getPortalOptions()
-
-    assertEquals("/skills", requests.single().url.encodedPath)
-    assertEquals("test-key", requests.single().headers["X-Api-Key"])
-    assertEquals("Ashby", portals.single().name)
-    assertEquals("ashby-search", portals.single().id)
-    client.close()
-  }
 
   @Test
   fun `given cached sessions when loading sessions and postings then summaries and statuses are mapped`() = runTest {
@@ -52,6 +53,7 @@ internal class NetworkScrapeDataSourceImplTest {
           """{"sessions":[{"sessionId":"session-1","createdAt":"2026-12-02T10:00:00Z","triggeredBy":"ACTOR_IMPORT","portals":{"requested":["ashby-search","lever-search"]},"counts":{"discovered":3}}]}""",
           headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
         )
+
         else -> respond(
           sessionDetailJson,
           headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
@@ -69,7 +71,10 @@ internal class NetworkScrapeDataSourceImplTest {
     assertEquals(1, session.highFitCount)
     assertEquals(1, session.mediumFitCount)
     assertEquals(1, session.lowFitCount)
-    assertEquals(listOf(ScrapedPostingStatus.New, ScrapedPostingStatus.Investigating, ScrapedPostingStatus.Ignored), postings.map { it.status })
+    assertEquals(
+      listOf(ScrapedPostingStatus.New, ScrapedPostingStatus.Investigating, ScrapedPostingStatus.Ignored),
+      postings.map { it.status },
+    )
     assertEquals("Staff Android Engineer", postings.first().role)
     assertTrue(requests.all { it.headers["X-Api-Key"] == "test-key" })
     assertTrue(requests.any { it.url.encodedPath == "/scrape/sessions" && it.url.parameters["limit"] == "30" })
@@ -86,8 +91,11 @@ internal class NetworkScrapeDataSourceImplTest {
           """{"session":{"sessionId":"new-session"},"postings":[],"newPostingsCount":0,"duplicateCount":0}""",
           headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
         )
+
         HttpMethod.Delete to "/scrape/sessions/session-1" -> respond("{}")
+
         HttpMethod.Patch to "/scrape/postings/posting-1/status" -> respond("{}")
+
         HttpMethod.Post to "/scrape/postings/posting-1/rank" -> respond(
           """
             {
@@ -106,6 +114,7 @@ internal class NetworkScrapeDataSourceImplTest {
           """.trimIndent(),
           headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
         )
+
         else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
       }
     }
@@ -113,7 +122,9 @@ internal class NetworkScrapeDataSourceImplTest {
 
     assertEquals(
       "new-session",
-      source.launch(ScrapeLaunchConfig(listOf("Android Engineer", "Kotlin"), listOf("ashby-search"), includeRemote = false)),
+      source.launch(
+        ScrapeLaunchConfig(listOf("Android Engineer", "Kotlin"), listOf("ashby-search"), includeRemote = false),
+      ),
     )
     source.archive("session-1")
     source.updatePostingStatus("posting-1", ScrapedPostingStatus.Ignored)

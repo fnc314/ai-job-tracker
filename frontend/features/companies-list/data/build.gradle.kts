@@ -8,6 +8,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.logging)
             implementation(projects.features.companiesList.domain)
             implementation(projects.core.data)
             implementation(libs.kotlinx.coroutines.core)

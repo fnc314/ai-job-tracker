@@ -25,14 +25,14 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * Registers protected operational tracker routes for applications, companies, tasks, and emails.
  */
-internal fun Route.trackerOperationalRoutes(): Unit {
+internal fun Route.trackerOperationalRoutes() {
   trackerApplicationRoutes()
   trackerCompanyRoutes()
   trackerTaskRoutes()
   trackerEmailRoutes()
 }
 
-private fun Route.trackerApplicationRoutes(): Unit {
+private fun Route.trackerApplicationRoutes() {
   post("/applications/{id}/events") { handleAppendEvent(call) }
   post("/applications/{id}/align") { handleAlignApplication(call) }
 }
@@ -60,7 +60,9 @@ private suspend fun handleAppendEvent(call: ApplicationCall) {
       eventPayload = payload,
       idempotencyKey = idempotencyKey,
     )
-    val responseJson = Json.encodeToString(JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }))
+    val responseJson = Json.encodeToString(
+      JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }),
+    )
     call.respondText(responseJson, ContentType.Application.Json, status = HttpStatusCode.OK)
   }
 }
@@ -79,12 +81,14 @@ private suspend fun handleAlignApplication(call: ApplicationCall) {
   BackendRouteErrors.executeRoute(call) {
     val dryRun = call.request.queryParameters["dryRun"]?.toBooleanStrictOrNull() ?: false
     val result = BackendService.alignApplication(applicationId, dryRun = dryRun)
-    val responseJson = Json.encodeToString(JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }))
+    val responseJson = Json.encodeToString(
+      JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }),
+    )
     call.respondText(responseJson, ContentType.Application.Json, status = HttpStatusCode.OK)
   }
 }
 
-private fun Route.trackerCompanyRoutes(): Unit {
+private fun Route.trackerCompanyRoutes() {
   post("/companies/enrich") { handleEnrichCompany(call) }
   post("/companies/tasks/enrich/batch") {
     BackendRouteErrors.executeRoute(call) {
@@ -129,7 +133,9 @@ private suspend fun handleEnrichCompany(call: ApplicationCall) {
       industry = jsonElement["industry"]?.jsonPrimitive?.contentOrNull,
       logoUrl = jsonElement["logoUrl"]?.jsonPrimitive?.contentOrNull,
     )
-    val responseJson = Json.encodeToString(JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }))
+    val responseJson = Json.encodeToString(
+      JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }),
+    )
     call.respondText(responseJson, ContentType.Application.Json, status = HttpStatusCode.OK)
   }
 }
@@ -149,12 +155,14 @@ private suspend fun handleAddCompany(call: ApplicationCall) {
     }
 
     val result = BackendService.addCompany(name = name, website = website)
-    val responseJson = Json.encodeToString(JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }))
+    val responseJson = Json.encodeToString(
+      JsonObject(result.mapValues { (_, v) -> JsonPrimitive(v?.toString() ?: "") }),
+    )
     call.respondText(responseJson, ContentType.Application.Json, status = HttpStatusCode.OK)
   }
 }
 
-private fun Route.trackerTaskRoutes(): Unit {
+private fun Route.trackerTaskRoutes() {
   post("/tasks/sweep") {
     BackendRouteErrors.executeRoute(call) {
       val result = BackendService.performRoutineSweep()
@@ -190,7 +198,7 @@ private fun Route.trackerTaskRoutes(): Unit {
   }
 }
 
-private fun Route.trackerEmailRoutes(): Unit {
+private fun Route.trackerEmailRoutes() {
   post("/emails/tasks/backfill") {
     BackendRouteErrors.executeRoute(call) {
       val dryRun = call.request.queryParameters["dryRun"]?.toBoolean() ?: false
@@ -227,11 +235,10 @@ private suspend fun handleRectifyEmail(call: ApplicationCall) {
   }
 }
 
-private fun toJsonElement(value: Any?): JsonElement =
-  when (value) {
-    null -> JsonNull
-    is List<*> -> JsonArray(value.map { JsonPrimitive(it?.toString() ?: "") })
-    is Number -> JsonPrimitive(value)
-    is Boolean -> JsonPrimitive(value)
-    else -> JsonPrimitive(value.toString())
-  }
+private fun toJsonElement(value: Any?): JsonElement = when (value) {
+  null -> JsonNull
+  is List<*> -> JsonArray(value.map { JsonPrimitive(it?.toString() ?: "") })
+  is Number -> JsonPrimitive(value)
+  is Boolean -> JsonPrimitive(value)
+  else -> JsonPrimitive(value.toString())
+}

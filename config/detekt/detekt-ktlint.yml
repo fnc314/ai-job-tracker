@@ -378,7 +378,8 @@ ktlint:
   # Docs: https://detekt.dev/docs/rules/ktlint#noconsecutiveblanklines
   # ─────────────────────────────────────────────────────────────────────────────
   NoConsecutiveBlankLines:
-    active: true
+    # Disabled due to upstream detekt-rules-ktlint-wrapper 2.0.0-alpha.7 IllegalStateException in KtlintRule.emitFinding
+    active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NoConsecutiveComments
   # ELI5: Enforces ktlint no consecutive comments formatting.

@@ -26,28 +26,25 @@ import org.jetbrains.compose.resources.stringResource
  * @param message Optional message displayed beneath the circular progress spinner (defaults to localized "Loading...").
  */
 @Composable
-public fun LoadingWidget(
-    modifier: Modifier = Modifier,
-    message: String? = null,
-): Unit {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
+public fun LoadingWidget(modifier: Modifier = Modifier, message: String? = null) {
+  Box(
+    modifier = modifier.fillMaxSize(),
+    contentAlignment = Alignment.Center,
+  ) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.Center,
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(MaterialTheme.componentSizes.iconButtonSize),
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-            Text(
-                text = message ?: stringResource(Res.string.widget_loading_default),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+      CircularProgressIndicator(
+        modifier = Modifier.size(MaterialTheme.componentSizes.iconButtonSize),
+        color = MaterialTheme.colorScheme.primary,
+      )
+      Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+      Text(
+        text = message ?: stringResource(Res.string.widget_loading_default),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
+  }
 }

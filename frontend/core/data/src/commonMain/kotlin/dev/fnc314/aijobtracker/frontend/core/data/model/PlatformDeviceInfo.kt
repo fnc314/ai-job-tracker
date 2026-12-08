@@ -7,29 +7,28 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 public enum class DevicePlatform {
-    DEVICE_PLATFORM_UNSPECIFIED,
-    DEVICE_PLATFORM_ANDROID,
-    DEVICE_PLATFORM_IOS,
-    DEVICE_PLATFORM_DESKTOP,
-    DEVICE_PLATFORM_WEB;
+  DEVICE_PLATFORM_UNSPECIFIED,
+  DEVICE_PLATFORM_ANDROID,
+  DEVICE_PLATFORM_IOS,
+  DEVICE_PLATFORM_DESKTOP,
+  DEVICE_PLATFORM_WEB,
+  ;
 
+  /**
+   * String deserialization utilities for [DevicePlatform].
+   */
+  public companion object {
     /**
-     * String deserialization utilities for [DevicePlatform].
+     * Parses a string representation into a [DevicePlatform] enum value.
      */
-    public companion object {
-        /**
-         * Parses a string representation into a [DevicePlatform] enum value.
-         */
-        public fun fromString(value: String?): DevicePlatform {
-            return when (value?.uppercase()) {
-                "ANDROID", "DEVICE_PLATFORM_ANDROID" -> DEVICE_PLATFORM_ANDROID
-                "IOS", "DEVICE_PLATFORM_IOS" -> DEVICE_PLATFORM_IOS
-                "DESKTOP", "DEVICE_PLATFORM_DESKTOP" -> DEVICE_PLATFORM_DESKTOP
-                "WEB", "DEVICE_PLATFORM_WEB" -> DEVICE_PLATFORM_WEB
-                else -> DEVICE_PLATFORM_UNSPECIFIED
-            }
-        }
+    public fun fromString(value: String?): DevicePlatform = when (value?.uppercase()) {
+      "ANDROID", "DEVICE_PLATFORM_ANDROID" -> DEVICE_PLATFORM_ANDROID
+      "IOS", "DEVICE_PLATFORM_IOS" -> DEVICE_PLATFORM_IOS
+      "DESKTOP", "DEVICE_PLATFORM_DESKTOP" -> DEVICE_PLATFORM_DESKTOP
+      "WEB", "DEVICE_PLATFORM_WEB" -> DEVICE_PLATFORM_WEB
+      else -> DEVICE_PLATFORM_UNSPECIFIED
     }
+  }
 }
 
 /**
@@ -38,16 +37,16 @@ public enum class DevicePlatform {
  */
 @Serializable
 public data class PlatformDeviceInfo(
-    public val installationId: String,
-    public val platform: DevicePlatform,
-    public val make: String,
-    public val model: String,
-    public val osVersion: String,
-    public val appVersion: String,
+  public val installationId: String,
+  public val platform: DevicePlatform,
+  public val make: String,
+  public val model: String,
+  public val osVersion: String,
+  public val appVersion: String,
 ) {
-    /**
-     * Unique client identifier, mirroring [installationId].
-     */
-    @Deprecated("Renamed to installationId to align with Firebase Installations FID", ReplaceWith("installationId"))
-    public val deviceId: String get() = installationId
+  /**
+   * Unique client identifier, mirroring [installationId].
+   */
+  @Deprecated("Renamed to installationId to align with Firebase Installations FID", ReplaceWith("installationId"))
+  public val deviceId: String get() = installationId
 }

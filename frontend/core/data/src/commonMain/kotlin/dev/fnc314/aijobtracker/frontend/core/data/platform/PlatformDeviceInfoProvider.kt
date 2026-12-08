@@ -6,8 +6,8 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.PlatformDeviceInfo
  * Multiplatform hardware & OS inspection interface resolving bare-bones device metadata.
  */
 public interface PlatformDeviceInfoProvider {
-    /** Resolves the hardware and operating system metadata for the host device. */
-    public fun getDeviceInfo(): PlatformDeviceInfo
+  /** Resolves the hardware and operating system metadata for the host device. */
+  public fun getDeviceInfo(): PlatformDeviceInfo
 }
 
 /**

@@ -20,20 +20,23 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import dev.fnc314.aijobtracker.frontend.core.data.model.Company
+import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
+import dev.fnc314.aijobtracker.frontend.core.data.model.Company
+import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileOpener
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.designsystem.LocalWindowSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.WindowWidthSizeClass
@@ -99,6 +102,11 @@ public fun JobApplicationDetailsScreen(
 ) {
   val uiState by viewModel.uiState.collectAsState()
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current
+  val fileOpener = remember { PlatformFileOpener() }
+
+  LaunchedEffect(viewModel) {
+    viewModel.artifactUrlsToOpen.collect(fileOpener::openUrl)
+  }
 
   BackHandler(enabled = true) {
     onNavigateBack()
@@ -110,14 +118,17 @@ public fun JobApplicationDetailsScreen(
 
   // Publish summary content to the top app bar title dropdown when content is loaded
   val contentModel = (uiState as? JobApplicationDetailUiState.Content)?.model
-  LaunchedEffect(contentModel) {
-    if (contentModel != null) {
+  val currentContentModel by rememberUpdatedState(contentModel)
+  SideEffect {
+    if (currentContentModel != null) {
       titleSummarySlot.summary.value = { onDismiss ->
         JobApplicationDetailsSummaryMenu(
-          model = contentModel,
+          model = currentContentModel!!,
           onDismiss = onDismiss,
         )
       }
+    } else {
+      titleSummarySlot.summary.value = null
     }
   }
 
@@ -383,10 +394,7 @@ internal fun ApplicationSummarySection(
 }
 
 @Composable
-internal fun ApplicationEmailsSection(
-  model: JobApplicationDetailUiModel,
-  modifier: Modifier = Modifier,
-) {
+internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifier: Modifier = Modifier) {
   if (model.emailMessageIds.isEmpty()) return
   Column(
     modifier = modifier
@@ -435,10 +443,7 @@ internal fun ApplicationEmailsSection(
 }
 
 @Composable
-internal fun CompanyProfileSection(
-  company: Company,
-  modifier: Modifier = Modifier,
-) {
+internal fun CompanyProfileSection(company: Company, modifier: Modifier = Modifier) {
   val companyInitial = company.name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
     ?: "?"
 
@@ -495,10 +500,7 @@ internal fun CompanyProfileSection(
 }
 
 @Composable
-internal fun SectionHeader(
-  title: String,
-  modifier: Modifier = Modifier,
-) {
+internal fun SectionHeader(title: String, modifier: Modifier = Modifier) {
   Text(
     text = title,
     style = MaterialTheme.typography.titleMedium,

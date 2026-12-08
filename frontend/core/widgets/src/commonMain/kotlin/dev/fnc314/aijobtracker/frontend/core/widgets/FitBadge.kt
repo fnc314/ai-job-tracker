@@ -11,7 +11,6 @@ import androidx.compose.ui.text.style.TextAlign
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 
-
 /**
  * Material 3 pill badge displaying a numerical candidate-to-role fit rating score (0 to 100).
  *
@@ -28,40 +27,52 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
  */
 @Composable
 public fun FitBadge(
-    score: Int,
-    modifier: Modifier = Modifier,
-    textAlign: TextAlign = TextAlign.Start,
-    maxLines: Int = 1,
-): Unit {
-    val (containerColor, contentColor) = when (FitTier.fromScore(score)) {
-        FitTier.Primary -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-        FitTier.Secondary -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        FitTier.Tertiary -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-        FitTier.Error -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+  score: Int,
+  modifier: Modifier = Modifier,
+  textAlign: TextAlign = TextAlign.Start,
+  maxLines: Int = 1,
+) {
+  val (containerColor, contentColor) = when (FitTier.fromScore(score)) {
+    FitTier.Primary -> {
+      MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
     }
 
-    Surface(
-        shape = MaterialTheme.shapes.extraSmall,
-        color = containerColor,
-        contentColor = contentColor,
-        modifier = modifier
-          .border(
-            width = MaterialTheme.spacing.hairline,
-            color = contentColor,
-            shape = MaterialTheme.shapes.extraSmall
-          ),
-    ) {
-        Text(
-            text = "Fit $score",
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = textAlign,
-            maxLines = maxLines,
-            modifier = Modifier.padding(
-                horizontal = MaterialTheme.componentSizes.badgePaddingHorizontal,
-                vertical = MaterialTheme.componentSizes.badgePaddingVertical,
-            ),
-        )
+    FitTier.Secondary -> {
+      MaterialTheme.colorScheme.secondaryContainer to
+        MaterialTheme.colorScheme.onSecondaryContainer
     }
+
+    FitTier.Tertiary -> {
+      MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    }
+
+    FitTier.Error -> {
+      MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+    }
+  }
+
+  Surface(
+    shape = MaterialTheme.shapes.extraSmall,
+    color = containerColor,
+    contentColor = contentColor,
+    modifier = modifier
+      .border(
+        width = MaterialTheme.spacing.hairline,
+        color = contentColor,
+        shape = MaterialTheme.shapes.extraSmall,
+      ),
+  ) {
+    Text(
+      text = "Fit $score",
+      style = MaterialTheme.typography.labelMedium,
+      textAlign = textAlign,
+      maxLines = maxLines,
+      modifier = Modifier.padding(
+        horizontal = MaterialTheme.componentSizes.badgePaddingHorizontal,
+        vertical = MaterialTheme.componentSizes.badgePaddingVertical,
+      ),
+    )
+  }
 }
 
 /**
@@ -73,22 +84,22 @@ public fun FitBadge(
  */
 @Composable
 public fun FitBadgeText(
-    tier: FitTier,
-    text: String,
-    modifier: Modifier = Modifier,
-): Unit {
-    val color = when (tier) {
-        FitTier.Primary -> MaterialTheme.colorScheme.primary
-        FitTier.Secondary -> MaterialTheme.colorScheme.secondary
-        FitTier.Tertiary -> MaterialTheme.colorScheme.tertiary
-        FitTier.Error -> MaterialTheme.colorScheme.error
-    }
-    Text(
-        text = text,
-        color = color,
-        style = MaterialTheme.typography.bodySmall,
-        modifier = modifier,
-    )
+  tier: FitTier,
+  text: String,
+  modifier: Modifier = Modifier,
+) {
+  val color = when (tier) {
+    FitTier.Primary -> MaterialTheme.colorScheme.primary
+    FitTier.Secondary -> MaterialTheme.colorScheme.secondary
+    FitTier.Tertiary -> MaterialTheme.colorScheme.tertiary
+    FitTier.Error -> MaterialTheme.colorScheme.error
+  }
+  Text(
+    text = text,
+    color = color,
+    style = MaterialTheme.typography.bodySmall,
+    modifier = modifier,
+  )
 }
 
 /**
@@ -100,11 +111,11 @@ public fun FitBadgeText(
  */
 @Composable
 public fun FitBadgeText(
-    score: Int,
-    text: String,
-    modifier: Modifier = Modifier,
+  score: Int,
+  text: String,
+  modifier: Modifier = Modifier,
 ): Unit = FitBadgeText(
-    tier = FitTier.fromScore(score),
-    text = text,
-    modifier = modifier,
+  tier = FitTier.fromScore(score),
+  text = text,
+  modifier = modifier,
 )

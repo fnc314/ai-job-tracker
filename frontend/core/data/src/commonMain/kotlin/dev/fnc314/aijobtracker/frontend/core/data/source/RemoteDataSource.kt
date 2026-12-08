@@ -42,7 +42,11 @@ public interface RemoteDataSource {
    * @param record The [RemoteRecord] content to persist.
    * @return [DataResult.Success] on completion or [DataResult.Failure] on error.
    */
-  public suspend fun setDocument(collectionPath: String, documentId: String, record: RemoteRecord): DataResult
+  public suspend fun setDocument(
+    collectionPath: String,
+    documentId: String,
+    record: RemoteRecord,
+  ): DataResult
 
   /**
    * Partially updates existing fields in a remote document.
@@ -52,22 +56,23 @@ public interface RemoteDataSource {
    * @param record The [RemoteRecord] containing modified fields.
    * @return [DataResult.Success] on completion or [DataResult.Failure] on error.
    */
-  public suspend fun updateDocument(collectionPath: String, documentId: String, record: RemoteRecord): DataResult
+  public suspend fun updateDocument(
+    collectionPath: String,
+    documentId: String,
+    record: RemoteRecord,
+  ): DataResult
 }
 
 /**
  * Data class implementation of [RemoteRecord] wrapping a map of document fields.
  */
-public data class MapRemoteRecord(
-  override val id: String,
-  override val fields: Map<String, Any?>,
-) : RemoteRecord {
+public data class MapRemoteRecord(override val id: String, override val fields: Map<String, Any?>) : RemoteRecord {
 
   override fun getString(key: String): String? = fields[key] as? String
   override fun getLong(key: String): Long? = (fields[key] as? Number)?.toLong()
   override fun getBoolean(key: String): Boolean? = fields[key] as? Boolean
   override fun getInstant(key: String): Instant = InstantParser.parse(
-    fields[key]
+    fields[key],
   )
 }
 

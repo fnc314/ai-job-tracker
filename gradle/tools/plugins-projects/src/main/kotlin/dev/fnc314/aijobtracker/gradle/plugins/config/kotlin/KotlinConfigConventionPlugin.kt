@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.gradle.plugins.config.kotlin
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.jetbrains.compose.DependencyCompatibilityExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
 import dev.fnc314.aijobtracker.gradle.plugins.config.ComposeDependenciesConventionPlugin
@@ -49,6 +50,11 @@ internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
                 project.logger.lifecycle("Configuring Compose dependencies for project ${project.name}...")
                 project.pluginManager.apply(CatalogTypes.Plugins.COMPOSE_MULTIPLATFORM(project).get().pluginId)
                 project.pluginManager.apply(CatalogTypes.Plugins.COMPOSE_COMPILER(project).get().pluginId)
+                project.extensions.configure(org.jetbrains.compose.ComposeExtension::class.java) { compose ->
+                    compose.extensions.configure(DependencyCompatibilityExtension::class.java) {
+                        it.exclude("io.coil-kt.coil3")
+                    }
+                }
 
                 val composeExt = project.extensions.findByType(org.jetbrains.compose.ComposeExtension::class.java)
                 (composeExt as? org.gradle.api.plugins.ExtensionAware)?.extensions?.findByType(org.jetbrains.compose.resources.ResourcesExtension::class.java)?.let { resExt ->

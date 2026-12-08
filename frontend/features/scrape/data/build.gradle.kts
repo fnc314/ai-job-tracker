@@ -8,6 +8,7 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+            implementation(projects.core.logging)
       implementation(projects.core.network)
       implementation(projects.features.scrape.domain)
       implementation(libs.bundles.ktor.client)

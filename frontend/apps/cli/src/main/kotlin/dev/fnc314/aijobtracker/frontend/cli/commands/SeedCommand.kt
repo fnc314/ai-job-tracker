@@ -12,32 +12,32 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
 internal class SeedCommand : CliktCommand(name = "seed") {
-    override fun run() {
-        val t = Terminal()
-        RemoteDataSourceProvider.assertWritesAllowed("seeding schema metadata")
+  override fun run() {
+    val t = Terminal()
+    RemoteDataSourceProvider.assertWritesAllowed("seeding schema metadata")
 
-        val schemaFile = File("tracker.schema.json")
-        if (!schemaFile.exists()) {
-            t.println(red("tracker.schema.json not found in working directory."))
-            return
-        }
-
-        val parsed = Json.parseToJsonElement(schemaFile.readText()).jsonObject
-        val version = parsed["schemaVersion"]?.jsonPrimitive?.content?.toIntOrNull() ?: DEFAULT_SCHEMA_VERSION
-
-        val db = RemoteDataSourceProvider.remote
-        val metaSchema = db.collection("meta").document("schema")
-        val data = mapOf(
-            "schemaVersion" to version,
-            "seededAt" to Timestamp.now(),
-            "source" to "frontend/apps/cli"
-        )
-        metaSchema.set(data).get()
-
-        t.println(green("✓ Successfully seeded meta/schema with schemaVersion = $version"))
+    val schemaFile = File("tracker.schema.json")
+    if (!schemaFile.exists()) {
+      t.println(red("tracker.schema.json not found in working directory."))
+      return
     }
 
-    private companion object {
-        private const val DEFAULT_SCHEMA_VERSION = 9
-    }
+    val parsed = Json.parseToJsonElement(schemaFile.readText()).jsonObject
+    val version = parsed["schemaVersion"]?.jsonPrimitive?.content?.toIntOrNull() ?: DEFAULT_SCHEMA_VERSION
+
+    val db = RemoteDataSourceProvider.remote
+    val metaSchema = db.collection("meta").document("schema")
+    val data = mapOf(
+      "schemaVersion" to version,
+      "seededAt" to Timestamp.now(),
+      "source" to "frontend/apps/cli",
+    )
+    metaSchema.set(data).get()
+
+    t.println(green("✓ Successfully seeded meta/schema with schemaVersion = $version"))
+  }
+
+  private companion object {
+    private const val DEFAULT_SCHEMA_VERSION = 9
+  }
 }

@@ -34,7 +34,12 @@ class PostingSimilarityTest {
 
   @Test
   fun similarRoleSameCompanyIsMatch() {
-    val matches = PostingSimilarity.findSimilar("Stripe, Inc.", "Senior Android Engineer - Identity", null, listOf(stripe))
+    val matches = PostingSimilarity.findSimilar(
+      "Stripe, Inc.",
+      "Senior Android Engineer - Identity",
+      null,
+      listOf(stripe),
+    )
     assertTrue(matches.isNotEmpty())
   }
 

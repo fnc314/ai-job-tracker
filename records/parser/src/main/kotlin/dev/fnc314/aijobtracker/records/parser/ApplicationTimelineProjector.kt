@@ -42,21 +42,17 @@ public object ApplicationTimelineProjector {
     return Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong())
   }
 
-  private fun instantToProtoTimestamp(instant: Instant): Timestamp =
-    Timestamp
-      .newBuilder()
-      .setSeconds(instant.epochSecond)
-      .setNanos(instant.nano)
-      .build()
+  private fun instantToProtoTimestamp(instant: Instant): Timestamp = Timestamp
+    .newBuilder()
+    .setSeconds(instant.epochSecond)
+    .setNanos(instant.nano)
+    .build()
 
   /**
    * Derives [Timeline] containing first/last activity, submittedAt, submissionConfirmedAt,
    * and days since last activity.
    */
-  public fun projectTimeline(
-    events: List<TrackerEvent>,
-    evaluationInstant: Instant = Instant.now(),
-  ): Timeline {
+  public fun projectTimeline(events: List<TrackerEvent>, evaluationInstant: Instant = Instant.now()): Timeline {
     val instants = events.mapNotNull { protoTimestampToInstant(it.createdAt) }
     val builder = Timeline.newBuilder()
 

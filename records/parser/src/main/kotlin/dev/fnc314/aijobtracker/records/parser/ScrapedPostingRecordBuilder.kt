@@ -158,39 +158,38 @@ public object ScrapedPostingRecordBuilder {
    * @param proto Protobuf posting payload.
    * @return Nested JSON-ready [ScrapedPostingRecord].
    */
-  public fun fromProto(proto: ScrapedPosting): ScrapedPostingRecord =
-    ScrapedPostingRecord(
-      id = proto.jobId.ifBlank { proto.uuid },
-      uuid = proto.uuid,
-      dedupKey = proto.dedupKey,
-      source = PostingSourceRecord(
-        portal = proto.portal,
-        channel = applicationChannelFromPortalSlug(proto.portal).wireKey,
-      ),
-      company = PostingCompanyRecord(name = proto.company, slug = proto.companySlug),
-      role = PostingRoleRecord(title = proto.title, slug = proto.titleSlug),
-      location = PostingLocationRecord(
-        raw = proto.location,
-        tier = proto.locationDetails.tier,
-        workMode = proto.locationDetails.workMode.wireKey,
-      ),
-      links = PostingLinksRecord(
-        source = proto.url,
-        normalized = proto.normalizedUrl,
-        canonicalApply = proto.links.canonicalApply.ifBlank { proto.url },
-        recruiterSearch = proto.links.recruiterSearch,
-        peerSearch = proto.links.peerSearch,
-      ),
-      dates = PostingDatesRecord(posted = proto.postingDate, deadline = proto.applicationDeadline),
-      description = proto.description,
-      keyRequirements = proto.keyRequirementsList,
-      compensation = proto.compensation.rawText.takeIf { it.isNotBlank() }?.let { PostingCompensationRecord(it) },
-      massPosting = proto.massPosting.groupId.takeIf { it.isNotBlank() }?.let {
-        MassPostingClusterRecord(groupId = it, locations = proto.massPosting.locationsList)
-      },
-      evaluation = extractEvaluationRecord(proto),
-      sessionIds = proto.sessionIdsList,
-    )
+  public fun fromProto(proto: ScrapedPosting): ScrapedPostingRecord = ScrapedPostingRecord(
+    id = proto.jobId.ifBlank { proto.uuid },
+    uuid = proto.uuid,
+    dedupKey = proto.dedupKey,
+    source = PostingSourceRecord(
+      portal = proto.portal,
+      channel = applicationChannelFromPortalSlug(proto.portal).wireKey,
+    ),
+    company = PostingCompanyRecord(name = proto.company, slug = proto.companySlug),
+    role = PostingRoleRecord(title = proto.title, slug = proto.titleSlug),
+    location = PostingLocationRecord(
+      raw = proto.location,
+      tier = proto.locationDetails.tier,
+      workMode = proto.locationDetails.workMode.wireKey,
+    ),
+    links = PostingLinksRecord(
+      source = proto.url,
+      normalized = proto.normalizedUrl,
+      canonicalApply = proto.links.canonicalApply.ifBlank { proto.url },
+      recruiterSearch = proto.links.recruiterSearch,
+      peerSearch = proto.links.peerSearch,
+    ),
+    dates = PostingDatesRecord(posted = proto.postingDate, deadline = proto.applicationDeadline),
+    description = proto.description,
+    keyRequirements = proto.keyRequirementsList,
+    compensation = proto.compensation.rawText.takeIf { it.isNotBlank() }?.let { PostingCompensationRecord(it) },
+    massPosting = proto.massPosting.groupId.takeIf { it.isNotBlank() }?.let {
+      MassPostingClusterRecord(groupId = it, locations = proto.massPosting.locationsList)
+    },
+    evaluation = extractEvaluationRecord(proto),
+    sessionIds = proto.sessionIdsList,
+  )
 
   private fun extractEvaluationRecord(proto: ScrapedPosting): PostingEvaluationRecord? =
     if (proto.fitRating > 0 || proto.evaluation.quickFitBand.isNotBlank() || proto.evaluation.verdict.isNotBlank()) {
@@ -241,10 +240,7 @@ public object ScrapedPostingRecordBuilder {
     putNestedRemoteEntries(posting, this)
   }
 
-  private fun putNestedRemoteEntries(
-    posting: ScrapedPosting,
-    target: MutableMap<String, Any?>,
-  ) {
+  private fun putNestedRemoteEntries(posting: ScrapedPosting, target: MutableMap<String, Any?>) {
     target["links"] = mapOf(
       "canonicalApply" to posting.links.canonicalApply.ifBlank { posting.url },
       "recruiterSearch" to posting.links.recruiterSearch,
@@ -287,11 +283,10 @@ public object ScrapedPostingRecordBuilder {
       .build()
   }
 
-  private fun parseRoleLocation(raw: String): RoleLocation =
-    when (raw.trim().uppercase()) {
-      "ONSITE" -> RoleLocation.ONSITE
-      "HYBRID" -> RoleLocation.HYBRID
-      "REMOTE" -> RoleLocation.REMOTE
-      else -> RoleLocation.ROLE_LOCATION_UNSPECIFIED
-    }
+  private fun parseRoleLocation(raw: String): RoleLocation = when (raw.trim().uppercase()) {
+    "ONSITE" -> RoleLocation.ONSITE
+    "HYBRID" -> RoleLocation.HYBRID
+    "REMOTE" -> RoleLocation.REMOTE
+    else -> RoleLocation.ROLE_LOCATION_UNSPECIFIED
+  }
 }

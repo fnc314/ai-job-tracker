@@ -15,13 +15,38 @@ import org.koin.dsl.module
 
 /** Dependency bindings for the scrape domain use cases. */
 public val scrapeDomainModule: Module = module {
-    factory<GetScrapePortalOptionsUseCase> { GetScrapePortalOptionsUseCase { get<ScrapeRepository>().getPortalOptions() } }
-    factory<GetScrapeSessionsUseCase> { GetScrapeSessionsUseCase { get<ScrapeRepository>().getSessions() } }
-    factory<GetSessionPostingsUseCase> { GetSessionPostingsUseCase { sessionId -> get<ScrapeRepository>().getPostings(sessionId) } }
-    factory<LaunchScrapeUseCase> { LaunchScrapeUseCase { config: ScrapeLaunchConfig -> get<ScrapeRepository>().launch(config) } }
-    factory<ArchiveScrapeSessionUseCase> { ArchiveScrapeSessionUseCase { sessionId -> get<ScrapeRepository>().archive(sessionId) } }
-    factory<UpdatePostingStatusUseCase> {
-        UpdatePostingStatusUseCase { postingId, status -> get<ScrapeRepository>().updatePostingStatus(postingId, status) }
+  factory<GetScrapePortalOptionsUseCase> {
+    GetScrapePortalOptionsUseCase { get<ScrapeRepository>().getPortalOptions() }
+  }
+  factory<GetScrapeSessionsUseCase> { GetScrapeSessionsUseCase { get<ScrapeRepository>().getSessions() } }
+  factory<GetSessionPostingsUseCase> {
+    GetSessionPostingsUseCase { sessionId ->
+      get<ScrapeRepository>().getPostings(
+        sessionId,
+      )
     }
-    factory<RankPostingUseCase> { RankPostingUseCase { postingId -> get<ScrapeRepository>().rankPosting(postingId) } }
+  }
+  factory<LaunchScrapeUseCase> {
+    LaunchScrapeUseCase { config: ScrapeLaunchConfig ->
+      get<ScrapeRepository>().launch(
+        config,
+      )
+    }
+  }
+  factory<ArchiveScrapeSessionUseCase> {
+    ArchiveScrapeSessionUseCase { sessionId ->
+      get<ScrapeRepository>().archive(
+        sessionId,
+      )
+    }
+  }
+  factory<UpdatePostingStatusUseCase> {
+    UpdatePostingStatusUseCase { postingId, status ->
+      get<ScrapeRepository>().updatePostingStatus(
+        postingId,
+        status,
+      )
+    }
+  }
+  factory<RankPostingUseCase> { RankPostingUseCase { postingId -> get<ScrapeRepository>().rankPosting(postingId) } }
 }

@@ -49,15 +49,16 @@ internal object EmailSyncService {
   )
 
   private val rejectionPhrases = listOf(
-    "regret", "not moving forward", "unfortunately",
-    "decision to move forward with other", "move forward with other candidates",
-    "difficult decision", "other candidates were more aligned",
+    "regret",
+    "not moving forward",
+    "unfortunately",
+    "decision to move forward with other",
+    "move forward with other candidates",
+    "difficult decision",
+    "other candidates were more aligned",
   )
 
-  internal fun findRelatedEmails(
-    companyId: String,
-    excludeMessageId: String,
-  ): List<String> {
+  internal fun findRelatedEmails(companyId: String, excludeMessageId: String): List<String> {
     val db = BackendBootstrap.remoteDatabase
     val companyWords = companyId.split("-").filter { it.length >= MIN_COMPANY_WORD_LENGTH }
     val emailsSnap = db.collection("emails").get().get()
@@ -80,10 +81,7 @@ internal object EmailSyncService {
     return if (companyWords.all { combined.contains(it) }) mid else null
   }
 
-  internal fun backfillEmails(
-    inboxFile: File?,
-    dryRun: Boolean,
-  ): Map<String, Any> {
+  internal fun backfillEmails(inboxFile: File?, dryRun: Boolean): Map<String, Any> {
     val file = EmailDiscoveryService.resolveInboxFile(inboxFile) ?: File("generated/email-inbox.json")
     if (!file.exists()) {
       return mapOf("status" to "ERROR", "message" to "Inbox file not found at ${file.path}", "processed" to 0)
@@ -147,10 +145,7 @@ internal object EmailSyncService {
     state.created++
   }
 
-  private class BackfillState(
-    internal val db: Firestore,
-    internal val dryRun: Boolean,
-  ) {
+  private class BackfillState(internal val db: Firestore, internal val dryRun: Boolean) {
     internal val batch = db.batch()
     internal var batchSize: Int = 0
     internal var created: Int = 0
@@ -175,6 +170,7 @@ internal object EmailSyncService {
     return messageToApp
   }
 
+  @Suppress("CyclomaticComplexMethod")
   private fun classifyInitialStatus(
     subject: String,
     sender: String,
@@ -187,16 +183,46 @@ internal object EmailSyncService {
     val isNoise = !hasJobSignals && noisePatterns.any { it.containsMatchIn("$subject $snippet") }
 
     return when {
-      isNoise -> "NOISE"
-      combinedLower.contains("interview") || combinedLower.contains("phone screen") -> {
-        if (combinedLower.contains("confirmed") || combinedLower.contains("calendar")) "INTERVIEW_CONFIRMATION" else "INTERVIEW_REQUEST"
+      isNoise -> {
+        "NOISE"
       }
-      combinedLower.contains("offer") -> "OFFER"
-      rejectionPhrases.any { combinedLower.contains(it) } -> "REJECTION"
-      combinedLower.contains("received your application") || combinedLower.contains("thank you for applying") -> "ACKNOWLEDGEMENT"
-      combinedLower.contains("assessment") || combinedLower.contains("coding challenge") -> "ASSESSMENT"
-      matchedAppId != null -> "CORRESPONDENCE"
-      else -> "UNCLASSIFIED"
+
+      combinedLower.contains("interview") || combinedLower.contains("phone screen") -> {
+        if (combinedLower.contains(
+            "confirmed",
+          ) || combinedLower.contains("calendar")
+        ) {
+          "INTERVIEW_CONFIRMATION"
+        } else {
+          "INTERVIEW_REQUEST"
+        }
+      }
+
+      combinedLower.contains("offer") -> {
+        "OFFER"
+      }
+
+      rejectionPhrases.any { combinedLower.contains(it) } -> {
+        "REJECTION"
+      }
+
+      combinedLower.contains(
+        "received your application",
+      ) || combinedLower.contains("thank you for applying") -> {
+        "ACKNOWLEDGEMENT"
+      }
+
+      combinedLower.contains("assessment") || combinedLower.contains("coding challenge") -> {
+        "ASSESSMENT"
+      }
+
+      matchedAppId != null -> {
+        "CORRESPONDENCE"
+      }
+
+      else -> {
+        "UNCLASSIFIED"
+      }
     }
   }
 
@@ -212,7 +238,13 @@ internal object EmailSyncService {
     val emailSnap = emailRef.get().get()
 
     val normalizedStatus = if (isNoise) "NOISE" else status.trim().uppercase()
-    val effectiveAppId = if (normalizedStatus == "NOISE") null else targetApplicationId?.trim()?.takeIf { it.isNotBlank() }
+    val effectiveAppId = if (normalizedStatus ==
+      "NOISE"
+    ) {
+      null
+    } else {
+      targetApplicationId?.trim()?.takeIf { it.isNotBlank() }
+    }
     val previousAppId = if (emailSnap.exists()) emailSnap.getString("applicationId") else null
     val resolvedCompanyId = resolveTargetCompanyId(db, effectiveAppId)
 
@@ -240,10 +272,7 @@ internal object EmailSyncService {
     )
   }
 
-  private fun resolveTargetCompanyId(
-    db: Firestore,
-    effectiveAppId: String?,
-  ): String? {
+  private fun resolveTargetCompanyId(db: Firestore, effectiveAppId: String?): String? {
     if (effectiveAppId.isNullOrBlank()) return null
     val appDoc = db.collection("applications").document(effectiveAppId).get().get()
     if (!appDoc.exists()) {

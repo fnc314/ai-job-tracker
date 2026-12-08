@@ -13,8 +13,11 @@ import androidx.room3.RoomDatabase
 public expect fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>?
 
 /**
- * Attaches the platform-specific database inspector to capture queries.
- * No-op on platforms where the inspector is not available.
+ * Attaches the Room 3 database to the platform-specific KMP Inspector database panel.
+ * No-op on platforms where the inspector is unavailable or incompatible with the runtime.
+ *
+ * @param database Database to expose in the Inspector.
+ * @return `Unit` after attaching the database or doing nothing on unsupported platforms.
  */
 public expect fun attachInspector(database: AppDatabase)
 
@@ -26,11 +29,9 @@ public expect fun attachInspector(database: AppDatabase)
  *
  * @return The operational [AppDatabase] instance, or null if initialization fails.
  */
-public fun createLocalDatabase(): AppDatabase? {
-  return runCatching {
-    getDatabaseBuilder()
-      ?.fallbackToDestructiveMigration(dropAllTables = true)
-      ?.build()
-      ?.also { attachInspector(it) }
-  }.getOrNull()
-}
+public fun createLocalDatabase(): AppDatabase? = runCatching {
+  getDatabaseBuilder()
+    ?.fallbackToDestructiveMigration(dropAllTables = true)
+    ?.build()
+    ?.also { attachInspector(it) }
+}.getOrNull()

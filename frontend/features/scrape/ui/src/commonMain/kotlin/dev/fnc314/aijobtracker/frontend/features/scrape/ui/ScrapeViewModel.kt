@@ -10,12 +10,12 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.GetSessio
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.LaunchScrapeUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.RankPostingUseCase
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.UpdatePostingStatusUseCase
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 internal class ScrapeSessionSelector {
@@ -81,6 +81,7 @@ internal class ScrapeViewModel(
   fun onIntent(intent: ScrapeUiIntent) {
     when (intent) {
       ScrapeUiIntent.Refresh -> refresh()
+
       is ScrapeUiIntent.Launch -> viewModelScope.launch {
         try {
           launchScrape(
@@ -97,6 +98,7 @@ internal class ScrapeViewModel(
           _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to launch scrape")
         }
       }
+
       is ScrapeUiIntent.ApplyPostingAction -> viewModelScope.launch {
         try {
           when (intent.action) {

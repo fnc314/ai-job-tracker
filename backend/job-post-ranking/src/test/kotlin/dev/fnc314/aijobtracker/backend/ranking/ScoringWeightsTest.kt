@@ -123,7 +123,7 @@ class ScoringWeightsTest {
   fun testLegacyFlatJsonLiftsIntoBucketedModel() {
     val legacyFlat =
       """{"technical": 0.40, "experience": 0.20, "behavioral": 0.10, "career": 0.30, """ +
-      """"locationOverride": true, "maxLocationPenalty": 10}"""
+        """"locationOverride": true, "maxLocationPenalty": 10}"""
     val decoded = ScoringWeights.fromJson(legacyFlat)
     assertEquals(0.40, decoded.dimensions.technical)
     assertEquals(true, decoded.location.override)

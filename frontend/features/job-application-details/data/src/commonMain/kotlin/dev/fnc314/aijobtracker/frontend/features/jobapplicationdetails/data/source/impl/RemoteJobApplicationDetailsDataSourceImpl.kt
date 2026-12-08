@@ -146,8 +146,8 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
       tags = tags,
       fitRating = (
         record.getLong("fitScore")
-        ?: record.getLong("fitRating")
-      )?.toInt(),
+          ?: record.getLong("fitRating")
+        )?.toInt(),
       timeline = timeline,
       notesRendered = record.getString("notesRendered"),
       createdAt = createdAt,
@@ -166,23 +166,23 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     val logoUrl = (logoMap?.get("url") as? String) ?: record.getString("logoUrl")
     val logoFormatStr = (
       (logoMap?.get("format") as? String)
-      ?: record.getString("logoFormat")
-    ).orEmpty().uppercase()
+        ?: record.getString("logoFormat")
+      ).orEmpty().uppercase()
     val logoShapeStr = (
       (logoMap?.get("shape") as? String)
-      ?: record.getString("logoShape")
-    ).orEmpty().uppercase()
+        ?: record.getString("logoShape")
+      ).orEmpty().uppercase()
 
     val logoFormat = runCatching { LogoFormat.valueOf(logoFormatStr) }.getOrDefault(LogoFormat.UNKNOWN)
     val logoShape = runCatching { LogoShape.valueOf(logoShapeStr) }.getOrDefault(LogoShape.UNKNOWN)
     val logoWidth = (
       (logoMap?.get("width") as? Number)?.toInt()
-      ?: record.getLong("logoWidth")?.toInt()
-    ) ?: 0
+        ?: record.getLong("logoWidth")?.toInt()
+      ) ?: 0
     val logoHeight = (
       (logoMap?.get("height") as? Number)?.toInt()
-      ?: record.getLong("logoHeight")?.toInt()
-    ) ?: 0
+        ?: record.getLong("logoHeight")?.toInt()
+      ) ?: 0
     val logoFetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"])
 
     return Factory.createCompany(
@@ -226,9 +226,9 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
       daysSinceActivity = (
         (
           map["daysSinceActivity"]
-        ?: map["days_since_activity"]
-        ) as? Number
-      )?.toInt()
+            ?: map["days_since_activity"]
+          ) as? Number
+        )?.toInt()
         ?: 0,
       nextFollowUpAt = InstantParser.parse(
         map["nextFollowUpAt"]

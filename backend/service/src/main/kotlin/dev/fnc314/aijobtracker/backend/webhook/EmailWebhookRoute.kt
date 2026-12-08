@@ -41,7 +41,9 @@ public fun Route.emailWebhookRoute(): Route = post("/webhook/composio") {
     val triggerName = payloadToProcess["trigger_name"]?.jsonPrimitive?.contentOrNull
 
     when (triggerName) {
-      "GMAIL_EMAIL_SENT_TRIGGER" -> handleEmailSentTrigger(call, payloadToProcess)
+      "GMAIL_EMAIL_SENT_TRIGGER" -> {
+        handleEmailSentTrigger(call, payloadToProcess)
+      }
 
       else -> {
         println("Received generic Composio webhook. Trigger: ${triggerName ?: "UNKNOWN"}")

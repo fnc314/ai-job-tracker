@@ -33,7 +33,7 @@ private const val DEFAULT_PORT: Int = 8080
  *
  * @param args Command-line execution arguments and flag directives.
  */
-public fun main(args: Array<String>): Unit {
+public fun main(args: Array<String>) {
   if (handleCliInvocation(args)) {
     return
   }
@@ -79,31 +79,37 @@ private fun handleCliInvocation(args: Array<String>): Boolean {
       BackendRouteErrors.executeCli("recalculation") { BackendService.recalculateCompanyMetrics(targetCompanyId) }
       true
     }
+
     args.contains("--enrich-batch") -> {
       println("Executing batch company enrichment locally...")
       BackendRouteErrors.executeCli("batch enrichment") { BackendService.batchEnrichCompanies() }
       true
     }
+
     args.contains("--emails-backfill") -> {
       println("Executing emails backfill locally (dryRun: $dryRun)...")
       BackendRouteErrors.executeCli("emails backfill") { BackendService.backfillEmails(dryRun = dryRun) }
       true
     }
+
     args.contains("--deduplicate-companies") -> {
       println("Executing companies deduplication locally (dryRun: $dryRun)...")
       BackendRouteErrors.executeCli("companies deduplication") { BackendService.deduplicateCompanies(dryRun = dryRun) }
       true
     }
+
     args.contains("--audit-companies") -> {
       println("Executing company audit locally (dryRun: $dryRun)...")
       BackendRouteErrors.executeCli("company audit") { BackendService.auditOrphanCompanies(dryRun = dryRun) }
       true
     }
+
     args.contains("--migrate-potentials") -> {
       println("Executing zero-app migration to potentials locally (dryRun: $dryRun)...")
       BackendRouteErrors.executeCli("migration") { BackendService.migrateZeroAppToPotentials(dryRun = dryRun) }
       true
     }
+
     args.contains("--import-local-scrapes") -> {
       val includeLegacy = args.contains("--include-legacy-reports")
       val summary = BackendService.importLocalScrapes(
@@ -113,6 +119,9 @@ private fun handleCliInvocation(args: Array<String>): Boolean {
       println(SkillToolJson.encodeToString(summary))
       true
     }
-    else -> false
+
+    else -> {
+      false
+    }
   }
 }

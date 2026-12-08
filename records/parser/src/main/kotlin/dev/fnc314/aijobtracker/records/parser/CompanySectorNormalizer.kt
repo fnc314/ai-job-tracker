@@ -168,36 +168,35 @@ public object CompanySectorNormalizer {
    * Formats a [CompanySector] enum into a human-readable display string.
    */
   @JvmStatic
-  public fun formatDisplay(sector: CompanySector): String =
-    when (sector) {
-      CompanySector.TECH -> "Technology"
+  public fun formatDisplay(sector: CompanySector): String = when (sector) {
+    CompanySector.TECH -> "Technology"
 
-      CompanySector.FINTECH -> "FinTech"
+    CompanySector.FINTECH -> "FinTech"
 
-      CompanySector.HEALTHCARE -> "Healthcare"
+    CompanySector.HEALTHCARE -> "Healthcare"
 
-      CompanySector.E_COMMERCE -> "E-Commerce"
+    CompanySector.E_COMMERCE -> "E-Commerce"
 
-      CompanySector.AUTOMOTIVE -> "Automotive"
+    CompanySector.AUTOMOTIVE -> "Automotive"
 
-      CompanySector.MEDIA -> "Media"
+    CompanySector.MEDIA -> "Media"
 
-      CompanySector.EDUCATION -> "Education"
+    CompanySector.EDUCATION -> "Education"
 
-      CompanySector.CONSULTING -> "Consulting"
+    CompanySector.CONSULTING -> "Consulting"
 
-      CompanySector.AEROSPACE -> "Aerospace"
+    CompanySector.AEROSPACE -> "Aerospace"
 
-      CompanySector.RETAIL -> "Retail"
+    CompanySector.RETAIL -> "Retail"
 
-      CompanySector.ENERGY -> "Energy"
+    CompanySector.ENERGY -> "Energy"
 
-      CompanySector.TELECOM -> "Telecom"
+    CompanySector.TELECOM -> "Telecom"
 
-      CompanySector.COMPANY_SECTOR_UNSPECIFIED,
-      CompanySector.UNRECOGNIZED,
-      -> "Technology"
-    }
+    CompanySector.COMPANY_SECTOR_UNSPECIFIED,
+    CompanySector.UNRECOGNIZED,
+    -> "Technology"
+  }
 
   private fun parseFromIndustryString(industry: String): CompanySector {
     val lower = industry.lowercase(Locale.ROOT)

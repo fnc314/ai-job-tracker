@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
  */
 @Composable
 public expect fun PermissionNotificationControl(
-    isRegistered: Boolean,
-    onRegisterRequested: () -> Unit,
-    onDeregisterRequested: () -> Unit,
-    modifier: Modifier = Modifier,
+  isRegistered: Boolean,
+  onRegisterRequested: () -> Unit,
+  onDeregisterRequested: () -> Unit,
+  modifier: Modifier = Modifier,
 )

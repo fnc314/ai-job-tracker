@@ -103,10 +103,7 @@ public object TrackerParser {
    */
   @JvmStatic
   @Suppress("UnusedParameter")
-  public fun rowFromStore(
-    appMap: Map<String, Any>,
-    artifactsList: List<Any> = emptyList(),
-  ): Map<String, String> {
+  public fun rowFromStore(appMap: Map<String, Any>, artifactsList: List<Any> = emptyList()): Map<String, String> {
     val row = mutableMapOf<String, String>()
     for ((key, value) in appMap) {
       row[key] = value.toString()

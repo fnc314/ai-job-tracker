@@ -210,28 +210,23 @@ public object FreeHireSearchSkill {
     }
   }
 
-  private fun extractSlug(
-    target: String,
-    id: String?,
-  ): String {
+  private fun extractSlug(target: String, id: String?): String {
     val explicitId = id?.trim()?.takeIf { it.isNotEmpty() }
     if (explicitId != null) return explicitId
     val trimmed = target.trim().trimEnd('/')
     return trimmed.substringAfterLast('/').substringBefore('?')
   }
 
-  private fun emptySearchResponse(query: PortalSearchQuery): PortalSearchResponseRecord =
-    PortalSearchResponseRecord(
-      meta = PortalSearchMetaRecord(
-        skillId = SkillId.Search.FREEHIRE,
-        query = query.query,
-        location = query.location,
-        targetsSearched = query.targets,
-        pagination = PaginationMetaRecord(page = query.page, count = 0, total = 0),
-      ),
-      results = emptyList(),
-    )
+  private fun emptySearchResponse(query: PortalSearchQuery): PortalSearchResponseRecord = PortalSearchResponseRecord(
+    meta = PortalSearchMetaRecord(
+      skillId = SkillId.Search.FREEHIRE,
+      query = query.query,
+      location = query.location,
+      targetsSearched = query.targets,
+      pagination = PaginationMetaRecord(page = query.page, count = 0, total = 0),
+    ),
+    results = emptyList(),
+  )
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

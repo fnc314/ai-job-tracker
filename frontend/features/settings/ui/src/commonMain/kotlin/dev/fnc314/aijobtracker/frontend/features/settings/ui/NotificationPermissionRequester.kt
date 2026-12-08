@@ -7,11 +7,11 @@ import androidx.compose.runtime.Composable
  * that require runtime user consent (e.g., Android 13+).
  */
 public interface NotificationPermissionRequester {
-    /**
-     * Checks if permission is needed and requests it if not already granted.
-     * Invokes [onResult] with true if granted or not required on the platform.
-     */
-    public fun requestNotificationPermission(onResult: (Boolean) -> Unit)
+  /**
+   * Checks if permission is needed and requests it if not already granted.
+   * Invokes [onResult] with true if granted or not required on the platform.
+   */
+  public fun requestNotificationPermission(onResult: (Boolean) -> Unit)
 }
 
 /**

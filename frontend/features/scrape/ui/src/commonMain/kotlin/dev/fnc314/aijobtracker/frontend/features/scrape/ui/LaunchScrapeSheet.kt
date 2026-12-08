@@ -126,7 +126,9 @@ internal fun LaunchScrapeSheet(
         )
       }
       Button(
-        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().padding(bottom = MaterialTheme.spacing.large),
+        modifier = Modifier.fillMaxWidth().minimumInteractiveComponentSize().padding(
+          bottom = MaterialTheme.spacing.large,
+        ),
         onClick = {
           onLaunch(
             keywords,

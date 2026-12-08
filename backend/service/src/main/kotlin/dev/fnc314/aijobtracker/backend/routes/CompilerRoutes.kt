@@ -19,7 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *
  * @param compilerService Document compiler service instance.
  */
-public fun Route.compilerRoutes(compilerService: DocumentCompilerService = DocumentCompilerService()): Unit {
+public fun Route.compilerRoutes(compilerService: DocumentCompilerService = DocumentCompilerService()) {
   post("/compiler/compile") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

@@ -26,7 +26,7 @@ public object BackendService {
   /**
    * Explicitly initializes the underlying Firebase application instance using available credentials.
    */
-  public fun initFirebaseApp(): Unit {
+  public fun initFirebaseApp() {
     BackendBootstrap.initFirebase()
   }
 
@@ -103,10 +103,8 @@ public object BackendService {
    * @param website Optional company website URL.
    * @return Result map containing status (`EXISTS` or `CREATED`), `companyId`, and `company` fields.
    */
-  public fun addCompany(
-    name: String,
-    website: String? = null,
-  ): Map<String, Any?> = CompanyEnrichmentService.addCompany(name, website)
+  public fun addCompany(name: String, website: String? = null): Map<String, Any?> =
+    CompanyEnrichmentService.addCompany(name, website)
 
   /**
    * Deduplicates records in the Firestore `companies` collection and aligns `applications.companyId`
@@ -188,10 +186,8 @@ public object BackendService {
    * recalculates derived notesRendered, timeline, counters, and submissionConfirmation,
    * merging updates atomically into Firestore.
    */
-  public fun alignApplication(
-    applicationId: String,
-    dryRun: Boolean = false,
-  ): Map<String, Any?> = EventTimelineService.alignApplication(applicationId, dryRun)
+  public fun alignApplication(applicationId: String, dryRun: Boolean = false): Map<String, Any?> =
+    EventTimelineService.alignApplication(applicationId, dryRun)
 
   /**
    * Reassigns an email to an application or updates its evidentiary classification status.
@@ -251,26 +247,20 @@ public object BackendService {
    * Scans the emails collection and inbox file for untracked job applications.
    * Returns a list of discovery candidates that can be staged as proposals.
    */
-  public fun discoverUntrackedApplications(
-    inboxFile: File? = null,
-    since: String? = null,
-  ): List<DiscoveryCandidate> = EmailDiscoveryService.discoverUntrackedApplications(inboxFile, since)
+  public fun discoverUntrackedApplications(inboxFile: File? = null, since: String? = null): List<DiscoveryCandidate> =
+    EmailDiscoveryService.discoverUntrackedApplications(inboxFile, since)
 
   /**
    * Stages discovery proposals in the pending-proposals queue.
    */
-  public fun stageDiscoveryProposals(
-    candidates: List<DiscoveryCandidate>,
-    dryRun: Boolean = false,
-  ): Map<String, Any> = EmailDiscoveryService.stageDiscoveryProposals(candidates, dryRun)
+  public fun stageDiscoveryProposals(candidates: List<DiscoveryCandidate>, dryRun: Boolean = false): Map<String, Any> =
+    EmailDiscoveryService.stageDiscoveryProposals(candidates, dryRun)
 
   /**
    * Ingests and correlates raw messages from generated/email-inbox.json into the top-level emails collection.
    */
-  public fun backfillEmails(
-    inboxFile: File? = null,
-    dryRun: Boolean = false,
-  ): Map<String, Any> = EmailSyncService.backfillEmails(inboxFile, dryRun)
+  public fun backfillEmails(inboxFile: File? = null, dryRun: Boolean = false): Map<String, Any> =
+    EmailSyncService.backfillEmails(inboxFile, dryRun)
 
   /**
    * Audits the Firestore `companies` collection to identify ALL records with zero applications.
@@ -305,13 +295,12 @@ public object BackendService {
     generatedDir: File = LocalScrapeCacheImporter.resolveDefaultFile("generated"),
     dryRun: Boolean = false,
     includeLegacyReports: Boolean = false,
-  ): LocalScrapeImportSummary =
-    LocalScrapeCacheImporter().importLocal(
-      seenJobsFile = seenJobsFile,
-      generatedDir = generatedDir,
-      dryRun = dryRun,
-      includeLegacyReports = includeLegacyReports,
-    )
+  ): LocalScrapeImportSummary = LocalScrapeCacheImporter().importLocal(
+    seenJobsFile = seenJobsFile,
+    generatedDir = generatedDir,
+    dryRun = dryRun,
+    includeLegacyReports = includeLegacyReports,
+  )
 
   private const val DEFAULT_PROPOSAL_EXPIRATION_DAYS: Long = 14L
 }

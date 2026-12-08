@@ -41,95 +41,94 @@ import kotlinx.coroutines.withContext
  * @param modifier Composable layout modifier.
  */
 @Composable
-public fun PdfViewer(
-    documentBytes: ByteArray,
-    modifier: Modifier = Modifier
-) {
-    var renderer by remember(documentBytes) { mutableStateOf<PdfDocumentRenderer?>(null) }
-    var pageBitmaps by remember(documentBytes) { mutableStateOf<List<ImageBitmap>>(emptyList()) }
-    var isLoading by remember(documentBytes) { mutableStateOf(true) }
+public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
+  var renderer by remember(documentBytes) { mutableStateOf<PdfDocumentRenderer?>(null) }
+  var pageBitmaps by remember(documentBytes) { mutableStateOf<List<ImageBitmap>>(emptyList()) }
+  var isLoading by remember(documentBytes) { mutableStateOf(true) }
 
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+  var scale by remember { mutableFloatStateOf(1f) }
+  var offset by remember { mutableStateOf(Offset.Zero) }
 
-    val transformState = rememberTransformableState { centroid, zoomChange, panChange, _ ->
-        scale = (scale * zoomChange).coerceIn(1f, 4f)
-        offset = if (scale > 1f) offset + panChange else Offset.Zero
+  val transformState = rememberTransformableState { centroid, zoomChange, panChange, _ ->
+    scale = (scale * zoomChange).coerceIn(1f, 4f)
+    offset = if (scale > 1f) offset + panChange else Offset.Zero
+  }
+
+  DisposableEffect(documentBytes) {
+    val r = PdfDocumentRenderer(documentBytes)
+    renderer = r
+    onDispose {
+      r.close()
     }
+  }
 
-    DisposableEffect(documentBytes) {
-        val r = PdfDocumentRenderer(documentBytes)
-        renderer = r
-        onDispose {
-            r.close()
-        }
+  LaunchedEffect(renderer) {
+    val currentRenderer = renderer ?: return@LaunchedEffect
+    isLoading = true
+    withContext(Dispatchers.Default) {
+      val pages = mutableListOf<ImageBitmap>()
+      for (i in 0 until currentRenderer.pageCount) {
+        currentRenderer.renderPage(i, 0, 0)?.let { pages.add(it) }
+      }
+      pageBitmaps = pages
+      isLoading = false
     }
+  }
 
-    LaunchedEffect(renderer) {
-        val currentRenderer = renderer ?: return@LaunchedEffect
-        isLoading = true
-        withContext(Dispatchers.Default) {
-            val pages = mutableListOf<ImageBitmap>()
-            for (i in 0 until currentRenderer.pageCount) {
-                currentRenderer.renderPage(i, 0, 0)?.let { pages.add(it) }
-            }
-            pageBitmaps = pages
-            isLoading = false
-        }
-    }
-
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+  Surface(
+    modifier = modifier.fillMaxSize(),
+    color = MaterialTheme.colorScheme.background,
+  ) {
+    Box(
+      modifier = Modifier
+        .fillMaxSize()
+        .transformable(state = transformState),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .transformable(state = transformState)
-        ) {
-            when {
-                isLoading -> {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-                pageBitmaps.isEmpty() -> {
-                    Text(
-                        text = "Unable to render PDF document",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
-                }
-                else -> {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                translationX = offset.x
-                                translationY = offset.y
-                            }
-                    ) {
-                        items(pageBitmaps.size) { index ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp, horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    bitmap = pageBitmaps[index],
-                                    contentDescription = "Page ${index + 1} of ${pageBitmaps.size}",
-                                    contentScale = ContentScale.FillWidth,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+      when {
+        isLoading -> {
+          CircularProgressIndicator(
+            modifier = Modifier.align(Alignment.Center),
+          )
         }
+
+        pageBitmaps.isEmpty() -> {
+          Text(
+            text = "Unable to render PDF document",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.align(Alignment.Center),
+          )
+        }
+
+        else -> {
+          LazyColumn(
+            modifier = Modifier
+              .fillMaxSize()
+              .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                translationX = offset.x
+                translationY = offset.y
+              },
+          ) {
+            items(pageBitmaps.size) { index ->
+              Box(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(vertical = 8.dp, horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+              ) {
+                Image(
+                  bitmap = pageBitmaps[index],
+                  contentDescription = "Page ${index + 1} of ${pageBitmaps.size}",
+                  contentScale = ContentScale.FillWidth,
+                  modifier = Modifier.fillMaxWidth(),
+                )
+              }
+            }
+          }
+        }
+      }
     }
+  }
 }

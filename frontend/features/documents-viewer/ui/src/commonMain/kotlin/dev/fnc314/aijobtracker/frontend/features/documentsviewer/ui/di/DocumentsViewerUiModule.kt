@@ -10,7 +10,7 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the artifact previewer feature.
  */
 public val documentsViewerUiModule: Module = module {
-    singleOf(::DocumentsViewerEntryRegistry)
+  singleOf(::DocumentsViewerEntryRegistry)
 }
 
 /**

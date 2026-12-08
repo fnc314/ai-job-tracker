@@ -6,7 +6,6 @@ package dev.fnc314.aijobtracker.frontend.core.data.model
  * @receiver The enum value to format.
  * @return The formatted title-case string.
  */
-public fun <T : Enum<T>> T.displayName(): String =
-    name.split("_").joinToString(" ") {
-        it.lowercase().replaceFirstChar { c -> c.uppercase() }
-    }
+public fun <T : Enum<T>> T.displayName(): String = name.split("_").joinToString(" ") {
+  it.lowercase().replaceFirstChar { c -> c.uppercase() }
+}

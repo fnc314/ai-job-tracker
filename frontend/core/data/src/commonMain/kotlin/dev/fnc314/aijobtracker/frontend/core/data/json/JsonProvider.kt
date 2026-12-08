@@ -12,9 +12,9 @@ import kotlinx.serialization.json.Json
  * - `coerceInputValues = true` fallback-mapping malformed nulls or enum names.
  */
 public val globalJson: Json = Json {
-    ignoreUnknownKeys = true
-    isLenient = true
-    encodeDefaults = true
-    coerceInputValues = true
-    prettyPrint = false
+  ignoreUnknownKeys = true
+  isLenient = true
+  encodeDefaults = true
+  coerceInputValues = true
+  prettyPrint = false
 }

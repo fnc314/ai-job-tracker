@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.core.data.factory
 
 import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationChannel
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
+import dev.fnc314.aijobtracker.frontend.core.data.model.CompanyMetrics
 import dev.fnc314.aijobtracker.frontend.core.data.model.Compensation
 import dev.fnc314.aijobtracker.frontend.core.data.model.Confidence
 import dev.fnc314.aijobtracker.frontend.core.data.model.DerivedFrom
@@ -11,6 +12,8 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.EditUnmatched
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.Location
+import dev.fnc314.aijobtracker.frontend.core.data.model.LogoFormat
+import dev.fnc314.aijobtracker.frontend.core.data.model.LogoShape
 import dev.fnc314.aijobtracker.frontend.core.data.model.RoleLocation
 import dev.fnc314.aijobtracker.frontend.core.data.model.SourceEmail
 import dev.fnc314.aijobtracker.frontend.core.data.model.Timeline
@@ -28,9 +31,6 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.WorkMode
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.time.Clock
 import kotlin.time.Instant
-import dev.fnc314.aijobtracker.frontend.core.data.model.CompanyMetrics
-import dev.fnc314.aijobtracker.frontend.core.data.model.LogoFormat
-import dev.fnc314.aijobtracker.frontend.core.data.model.LogoShape
 
 /**
  * Central domain object factory synthesizing default-initialized, validated, and immutable domain models.

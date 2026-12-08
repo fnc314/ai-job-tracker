@@ -21,12 +21,12 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-private val rankingJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+private val rankingJson = Json {
+  ignoreUnknownKeys = true
+  encodeDefaults = true
+}
 
-private fun resolveRequestWeights(
-  payload: JsonObject?,
-  repository: ScoringConfigRepository,
-): ScoringWeights {
+private fun resolveRequestWeights(payload: JsonObject?, repository: ScoringConfigRepository): ScoringWeights {
   val overrideElement = payload?.get("weights")?.jsonObject
   if (overrideElement != null) {
     return ScoringWeights.fromJson(overrideElement.toString()).also { it.validate() }
@@ -34,10 +34,7 @@ private fun resolveRequestWeights(
   return repository.getScoringConfig().weights
 }
 
-private suspend fun handleAiRank(
-  call: ApplicationCall,
-  scoringConfigRepository: ScoringConfigRepository,
-) {
+private suspend fun handleAiRank(call: ApplicationCall, scoringConfigRepository: ScoringConfigRepository) {
   BackendRouteErrors.executeRoute(call) {
     val body = call.receiveText()
     val payload = if (body.isNotBlank()) rankingJson.parseToJsonElement(body).jsonObject else null
@@ -84,9 +81,7 @@ private suspend fun handleAiRank(
  *
  * @param scoringConfigRepository [ScoringConfigRepository] used to load dynamic [ScoringWeights] once per request.
  */
-public fun Route.rankingRoutes(
-  scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository(),
-): Unit {
+public fun Route.rankingRoutes(scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()) {
   post("/jobs/rank") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

@@ -8,11 +8,11 @@ package dev.fnc314.aijobtracker.frontend.core.data.repository
  */
 public fun interface UseCase<in Params, out Result> {
 
-    /**
-     * Executes the business logic encapsulated by this use case asynchronously.
-     *
-     * @param params Input parameters required for execution.
-     * @return The operation result.
-     */
-    public suspend operator fun invoke(params: Params): Result
+  /**
+   * Executes the business logic encapsulated by this use case asynchronously.
+   *
+   * @param params Input parameters required for execution.
+   * @return The operation result.
+   */
+  public suspend operator fun invoke(params: Params): Result
 }

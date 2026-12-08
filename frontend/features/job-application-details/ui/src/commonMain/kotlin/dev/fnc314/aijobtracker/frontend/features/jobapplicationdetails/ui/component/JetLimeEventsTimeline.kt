@@ -53,9 +53,9 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.timeline_transition
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.timeline_transition_current
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.timeline_transition_start
-import kotlin.time.Instant
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /**
  * Dedicated JetLime-powered timeline composable.
@@ -67,181 +67,175 @@ import org.jetbrains.compose.resources.stringResource
  * @param modifier The layout modifier for the timeline container.
  */
 @Composable
-public fun JetLimeEventsTimeline(
-    events: ImmutableList<TrackerEvent>,
-    modifier: Modifier = Modifier,
-) {
-    var selectedEvent by remember { mutableStateOf<TrackerEvent?>(null) }
+public fun JetLimeEventsTimeline(events: ImmutableList<TrackerEvent>, modifier: Modifier = Modifier) {
+  var selectedEvent by remember { mutableStateOf<TrackerEvent?>(null) }
 
-    if (selectedEvent != null) {
-        EventDetailDialog(
-            event = selectedEvent!!,
-            onDismiss = { selectedEvent = null },
-        )
+  if (selectedEvent != null) {
+    EventDetailDialog(
+      event = selectedEvent!!,
+      onDismiss = { selectedEvent = null },
+    )
+  }
+
+  if (events.isEmpty()) {
+    Box(
+      modifier = modifier
+        .fillMaxSize()
+        .padding(MaterialTheme.spacing.medium),
+      contentAlignment = Alignment.Center,
+    ) {
+      Text(
+        text = stringResource(Res.string.timeline_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
+    return
+  }
 
-    if (events.isEmpty()) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(MaterialTheme.spacing.medium),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(Res.string.timeline_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        return
-    }
+  val itemsList = remember(events) { ItemsList(events) }
+  val columnStyle = JetLimeDefaults.columnStyle(
+    contentDistance = MaterialTheme.spacing.medium,
+    itemSpacing = MaterialTheme.spacing.small,
+    lineThickness = MaterialTheme.componentSizes.timelineLineWidth,
+    lineBrush = JetLimeDefaults.lineSolidBrush(color = MaterialTheme.colorScheme.outlineVariant),
+  )
 
-    val itemsList = remember(events) { ItemsList(events) }
-    val columnStyle = JetLimeDefaults.columnStyle(
-        contentDistance = MaterialTheme.spacing.medium,
-        itemSpacing = MaterialTheme.spacing.small,
-        lineThickness = MaterialTheme.componentSizes.timelineLineWidth,
-        lineBrush = JetLimeDefaults.lineSolidBrush(color = MaterialTheme.colorScheme.outlineVariant),
+  JetLimeColumn(
+    modifier = modifier
+      .fillMaxSize()
+      .padding(horizontal = MaterialTheme.spacing.medium),
+    itemsList = itemsList,
+    key = { _, event -> event.id.ifEmpty { "${event.type}_${event.createdAt}" } },
+    style = columnStyle,
+  ) { _, event, position ->
+    val eventCd: String = stringResource(Res.string.timeline_event_cd, event.type.displayName())
+    val eventStyle = JetLimeEventDefaults.eventStyle(
+      position = position,
+      pointPlacement = PointPlacement.CENTER,
+      pointColor = Color.Transparent,
+      pointStrokeColor = Color.Transparent,
+      pointStrokeWidth = MaterialTheme.spacing.none,
+      pointRadius = MaterialTheme.iconSizes.extraSmall,
+      pointType = EventPointType.custom(
+        icon = rememberVectorPainter(event.type.icon),
+        tint = MaterialTheme.colorScheme.primary,
+      ),
     )
 
-    JetLimeColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = MaterialTheme.spacing.medium),
-        itemsList = itemsList,
-        key = { _, event -> event.id.ifEmpty { "${event.type}_${event.createdAt}" } },
-        style = columnStyle,
-    ) { _, event, position ->
-        val eventCd: String = stringResource(Res.string.timeline_event_cd, event.type.displayName())
-        val eventStyle = JetLimeEventDefaults.eventStyle(
-            position = position,
-            pointPlacement = PointPlacement.CENTER,
-            pointColor = Color.Transparent,
-            pointStrokeColor = Color.Transparent,
-            pointStrokeWidth = MaterialTheme.spacing.none,
-            pointRadius = MaterialTheme.iconSizes.extraSmall,
-            pointType = EventPointType.custom(
-                icon = rememberVectorPainter(event.type.icon),
-                tint = MaterialTheme.colorScheme.primary,
-            ),
-        )
-
-        JetLimeEvent(
-            style = eventStyle,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.small)
-                .clickable { selectedEvent = event }
-                .semantics { contentDescription = eventCd },
-        ) {
-            JetLimeEventCard(event = event)
-        }
+    JetLimeEvent(
+      style = eventStyle,
+      modifier = Modifier
+        .fillMaxWidth()
+        .clip(MaterialTheme.shapes.small)
+        .clickable { selectedEvent = event }
+        .semantics { contentDescription = eventCd },
+    ) {
+      JetLimeEventCard(event = event)
     }
+  }
 }
 
 @Composable
-private fun JetLimeEventCard(
-    event: TrackerEvent,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedCard(
-        shape = MaterialTheme.shapes.small,
-        modifier = modifier.fillMaxWidth(),
+private fun JetLimeEventCard(event: TrackerEvent, modifier: Modifier = Modifier) {
+  OutlinedCard(
+    shape = MaterialTheme.shapes.small,
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(MaterialTheme.spacing.small),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaterialTheme.spacing.small),
-        ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = event.type.displayName(),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.onSurface,
+          modifier = Modifier.weight(1f),
+        )
+        if (event.actor == EventActor.EMAIL_SYNC) {
+          Surface(
+            shape = MaterialTheme.shapes.extraSmall,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+          ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.padding(
+                horizontal = MaterialTheme.spacing.extraSmall,
+                vertical = MaterialTheme.spacing.micro,
+              ),
             ) {
-                Text(
-                    text = event.type.displayName(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                if (event.actor == EventActor.EMAIL_SYNC) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraSmall,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(
-                                horizontal = MaterialTheme.spacing.extraSmall,
-                                vertical = MaterialTheme.spacing.micro,
-                            ),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Email,
-                                contentDescription = null,
-                                modifier = Modifier.size(MaterialTheme.iconSizes.extraSmall),
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            Text(
-                                text = stringResource(Res.string.timeline_source_email),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.padding(start = MaterialTheme.spacing.micro),
-                            )
-                        }
-                    }
-                }
-            }
-
-            event.note?.let { note ->
-                AppText(
-                    text = note,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    overflow = TextOverflow.Ellipsis,
-                    minLines = 2,
-                    maxLines = 8,
-                    modifier = Modifier.wrapContentWidth(
-                        align = Alignment.Start,
-                    ),
-                )
-            }
-
-            event.scheduledAt?.let { scheduledAt ->
-                if (scheduledAt != Instant.DISTANT_PAST) {
-                    Text(
-                        text = stringResource(
-                            Res.string.timeline_scheduled,
-                            scheduledAt,
-                        ),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                }
-            }
-
-            if (event.statusFrom != null || event.statusTo != null) {
-                val transitionFrom = event.statusFrom?.localizedDisplayName()
-                    ?: stringResource(Res.string.timeline_transition_start)
-                val transitionTo = event.statusTo?.localizedDisplayName()
-                    ?: stringResource(Res.string.timeline_transition_current)
-
-                Text(
-                    text = stringResource(
-                        Res.string.timeline_transition,
-                        transitionFrom,
-                        transitionTo,
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            Text(
-                text = formatRelativeInstant(event.createdAt)
-                    ?: stringResource(Res.string.data_missing),
+              Icon(
+                imageVector = Icons.Default.Email,
+                contentDescription = null,
+                modifier = Modifier.size(MaterialTheme.iconSizes.extraSmall),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+              )
+              Text(
+                text = stringResource(Res.string.timeline_source_email),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(start = MaterialTheme.spacing.micro),
+              )
+            }
+          }
         }
+      }
+
+      event.note?.let { note ->
+        AppText(
+          text = note,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          overflow = TextOverflow.Ellipsis,
+          minLines = 2,
+          maxLines = 8,
+          modifier = Modifier.wrapContentWidth(
+            align = Alignment.Start,
+          ),
+        )
+      }
+
+      event.scheduledAt?.let { scheduledAt ->
+        if (scheduledAt != Instant.DISTANT_PAST) {
+          Text(
+            text = stringResource(
+              Res.string.timeline_scheduled,
+              scheduledAt,
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.secondary,
+          )
+        }
+      }
+
+      if (event.statusFrom != null || event.statusTo != null) {
+        val transitionFrom = event.statusFrom?.localizedDisplayName()
+          ?: stringResource(Res.string.timeline_transition_start)
+        val transitionTo = event.statusTo?.localizedDisplayName()
+          ?: stringResource(Res.string.timeline_transition_current)
+
+        Text(
+          text = stringResource(
+            Res.string.timeline_transition,
+            transitionFrom,
+            transitionTo,
+          ),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.primary,
+        )
+      }
+
+      Text(
+        text = formatRelativeInstant(event.createdAt)
+          ?: stringResource(Res.string.data_missing),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
+  }
 }

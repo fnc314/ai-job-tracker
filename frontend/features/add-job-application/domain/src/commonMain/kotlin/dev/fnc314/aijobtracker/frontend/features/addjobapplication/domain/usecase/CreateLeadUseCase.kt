@@ -7,20 +7,20 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface CreateLeadUseCase : UseCase<CreateLeadUseCase.Params, String> {
 
-    /**
-     * Parameter carrier for creating an opportunity lead.
-     *
-     * @property company Hiring organization name.
-     * @property contact Recruiter or internal referral contact name.
-     * @property channel Sourcing channel identifier string.
-     * @property notes Freeform strategy or initial outreach notes.
-     * @property tags Categorization tags.
-     */
-    public data class Params(
-        public val company: String,
-        public val contact: String? = null,
-        public val channel: String? = null,
-        public val notes: List<String> = emptyList(),
-        public val tags: List<String> = emptyList(),
-    )
+  /**
+   * Parameter carrier for creating an opportunity lead.
+   *
+   * @property company Hiring organization name.
+   * @property contact Recruiter or internal referral contact name.
+   * @property channel Sourcing channel identifier string.
+   * @property notes Freeform strategy or initial outreach notes.
+   * @property tags Categorization tags.
+   */
+  public data class Params(
+    public val company: String,
+    public val contact: String? = null,
+    public val channel: String? = null,
+    public val notes: List<String> = emptyList(),
+    public val tags: List<String> = emptyList(),
+  )
 }

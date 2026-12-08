@@ -3,64 +3,63 @@ package dev.fnc314.aijobtracker.frontend.features.signin.data
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpHandler
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.CompletableDeferred
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
-import kotlinx.coroutines.CompletableDeferred
 
 internal class DesktopOAuthServer {
-    private var server: HttpServer? = null
+  private var server: HttpServer? = null
 
-    val callbackDeferred = CompletableDeferred<OAuthCallbackResult>()
+  val callbackDeferred = CompletableDeferred<OAuthCallbackResult>()
 
-    data class OAuthCallbackResult(
-        val code: String?,
-        val state: String?,
-        val error: String?,
-    )
+  data class OAuthCallbackResult(
+    val code: String?,
+    val state: String?,
+    val error: String?,
+  )
 
-    fun start(): Int {
-        val httpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        httpServer.createContext("/callback", CallbackHandler())
-        httpServer.executor = null
-        httpServer.start()
-        this.server = httpServer
-        return httpServer.address.port
+  fun start(): Int {
+    val httpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+    httpServer.createContext("/callback", CallbackHandler())
+    httpServer.executor = null
+    httpServer.start()
+    this.server = httpServer
+    return httpServer.address.port
+  }
+
+  fun stop() {
+    server?.stop(1)
+    server = null
+  }
+
+  private inner class CallbackHandler : HttpHandler {
+    override fun handle(exchange: HttpExchange) {
+      val params = parseQueryParams(exchange.requestURI.query)
+      val code = params["code"]
+      val state = params["state"]
+      val error = params["error"]
+
+      val htmlResponse = if (code != null) {
+        buildSuccessHtml()
+      } else {
+        buildFailureHtml(error)
+      }
+      sendHtmlResponse(exchange, htmlResponse)
+
+      callbackDeferred.complete(OAuthCallbackResult(code = code, state = state, error = error))
     }
 
-    fun stop() {
-        server?.stop(1)
-        server = null
+    private fun parseQueryParams(query: String?): Map<String, String> = query.orEmpty().split("&").associate { pair ->
+      val parts = pair.split("=", limit = 2)
+      val key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8)
+      val value = if (parts.size > 1) URLDecoder.decode(parts[1], StandardCharsets.UTF_8) else ""
+      key to value
     }
 
-    private inner class CallbackHandler : HttpHandler {
-        override fun handle(exchange: HttpExchange) {
-            val params = parseQueryParams(exchange.requestURI.query)
-            val code = params["code"]
-            val state = params["state"]
-            val error = params["error"]
-
-            val htmlResponse = if (code != null) {
-                buildSuccessHtml()
-            } else {
-                buildFailureHtml(error)
-            }
-            sendHtmlResponse(exchange, htmlResponse)
-
-            callbackDeferred.complete(OAuthCallbackResult(code = code, state = state, error = error))
-        }
-
-        private fun parseQueryParams(query: String?): Map<String, String> =
-            query.orEmpty().split("&").associate { pair ->
-                val parts = pair.split("=", limit = 2)
-                val key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8)
-                val value = if (parts.size > 1) URLDecoder.decode(parts[1], StandardCharsets.UTF_8) else ""
-                key to value
-            }
-
-        private fun buildSuccessHtml(): String =
-            """
+    private fun buildSuccessHtml(): String =
+      """
             <!DOCTYPE html>
             <html>
             <head>
@@ -79,10 +78,10 @@ internal class DesktopOAuthServer {
                 </div>
             </body>
             </html>
-            """.trimIndent()
+      """.trimIndent()
 
-        private fun buildFailureHtml(error: String?): String =
-            """
+    private fun buildFailureHtml(error: String?): String =
+      """
             <!DOCTYPE html>
             <html>
             <head>
@@ -101,19 +100,19 @@ internal class DesktopOAuthServer {
                 </div>
             </body>
             </html>
-            """.trimIndent()
+      """.trimIndent()
 
-        private fun sendHtmlResponse(exchange: HttpExchange, htmlResponse: String) {
-            val responseBytes = htmlResponse.toByteArray(StandardCharsets.UTF_8)
-            exchange.responseHeaders.set("Content-Type", "text/html; charset=UTF-8")
-            exchange.sendResponseHeaders(HTTP_OK_STATUS, responseBytes.size.toLong())
-            val os: OutputStream = exchange.responseBody
-            os.write(responseBytes)
-            os.close()
-        }
+    private fun sendHtmlResponse(exchange: HttpExchange, htmlResponse: String) {
+      val responseBytes = htmlResponse.toByteArray(StandardCharsets.UTF_8)
+      exchange.responseHeaders.set("Content-Type", "text/html; charset=UTF-8")
+      exchange.sendResponseHeaders(HTTP_OK_STATUS, responseBytes.size.toLong())
+      val os: OutputStream = exchange.responseBody
+      os.write(responseBytes)
+      os.close()
     }
+  }
 
-    private companion object {
-        const val HTTP_OK_STATUS: Int = 200
-    }
+  private companion object {
+    const val HTTP_OK_STATUS: Int = 200
+  }
 }

@@ -7,11 +7,11 @@ package dev.fnc314.aijobtracker.frontend.core.data.platform
  * (e.g., file not found, unsupported platform, or binary content).
  */
 public expect object PlatformFileReader {
-    /**
-     * Reads the content of a local text file.
-     *
-     * @param path Absolute or relative local filesystem path to the file.
-     * @return The file content as a String, or `null` if reading failed.
-     */
-    public fun readText(path: String): String?
+  /**
+   * Reads the content of a local text file.
+   *
+   * @param path Absolute or relative local filesystem path to the file.
+   * @return The file content as a String, or `null` if reading failed.
+   */
+  public fun readText(path: String): String?
 }

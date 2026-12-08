@@ -3,28 +3,40 @@ package dev.fnc314.aijobtracker.records.parser
 private object StatusRanks {
   /** Rank assigned when an employer has not responded. */
   public const val NO_RESPONSE: Int = 0
+
   /** Rank assigned when a candidate declines an offer. */
   public const val OFFER_DECLINED: Int = 1
+
   /** Rank assigned when a candidate withdraws an application. */
   public const val APPLICATION_WITHDRAWN: Int = 2
+
   /** Rank assigned when an employer pulls a role. */
   public const val PULLED: Int = 2
+
   /** Rank assigned when an employer rejects an application. */
   public const val REJECTED: Int = 3
+
   /** Initial rank shared by active preparation states. */
   public const val INITIAL_ACTIVE: Int = 4
+
   /** Rank assigned after an application is submitted. */
   public const val SUBMITTED: Int = 5
+
   /** Rank assigned after recruiter screening. */
   public const val RECRUITER_SCREENED: Int = 6
+
   /** Rank assigned while the candidate is interviewing. */
   public const val INTERVIEWING: Int = 7
+
   /** Rank assigned during pre-offer negotiations. */
   public const val NEGOTIATING_PRE_OFFER: Int = 8
+
   /** Rank assigned when an offer is extended. */
   public const val OFFER: Int = 9
+
   /** Rank assigned during post-offer negotiations. */
   public const val NEGOTIATING_POST_OFFER: Int = 10
+
   /** Terminal success rank assigned after hiring. */
   public const val HIRED: Int = 11
 }
@@ -135,9 +147,7 @@ public sealed interface JobApplicationStatus {
      *
      * @property progress Strongly typed round progress and notes.
      */
-    public data class Interviewing(
-      public val progress: InterviewProgress? = null,
-    ) : Active {
+    public data class Interviewing(public val progress: InterviewProgress? = null) : Active {
       override val wireName: String = "INTERVIEWING"
       override val rank: Int = StatusRanks.INTERVIEWING
     }
@@ -170,10 +180,7 @@ public sealed interface JobApplicationStatus {
      * @param interviewProgress Optional [InterviewProgress] when status is interviewing.
      * @return Resolved [JobApplicationStatus].
      */
-    public fun parse(
-      raw: String,
-      interviewProgress: InterviewProgress? = null,
-    ): JobApplicationStatus {
+    public fun parse(raw: String, interviewProgress: InterviewProgress? = null): JobApplicationStatus {
       val normalized = StatusNormalizer.normalizeStatus(raw)
       return when (normalized) {
         Terminal.NoResponse.wireName -> Terminal.NoResponse

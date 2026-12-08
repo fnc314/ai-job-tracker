@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the job-applications-list feature.
  */
 public val jobApplicationsListModule: Module = module {
-    includes(
-        jobApplicationsListDataModule,
-        jobApplicationsListDomainModule,
-        jobApplicationsListUiModule,
-    )
+  includes(
+    jobApplicationsListDataModule,
+    jobApplicationsListDomainModule,
+    jobApplicationsListUiModule,
+  )
 }

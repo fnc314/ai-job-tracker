@@ -98,7 +98,7 @@ class LocationScorerTest {
       LocationScorer.evaluate(
         locationHeader = null,
         fullText =
-          "Work in a modern Kotlin environment. Looking for strong Android skills in or out of fintech, " +
+        "Work in a modern Kotlin environment. Looking for strong Android skills in or out of fintech, " +
           "it is ok to ask questions.",
       )
     assertNull(res.matchedState, "Prose words 'in', 'or', 'ok' must not false-match IN/OR/OK")

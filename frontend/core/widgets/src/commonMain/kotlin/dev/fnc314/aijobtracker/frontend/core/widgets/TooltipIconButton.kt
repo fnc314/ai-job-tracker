@@ -29,32 +29,32 @@ import androidx.compose.ui.semantics.semantics
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun TooltipIconButton(
-    tooltip: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-): Unit {
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-            positioning = TooltipAnchorPosition.Above,
-        ),
-        tooltip = {
-            PlainTooltip {
-                Text(tooltip)
-            }
-        },
-        state = rememberTooltipState(),
+  tooltip: String,
+  icon: ImageVector,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+  enabled: Boolean = true,
+) {
+  TooltipBox(
+    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+      positioning = TooltipAnchorPosition.Above,
+    ),
+    tooltip = {
+      PlainTooltip {
+        Text(tooltip)
+      }
+    },
+    state = rememberTooltipState(),
+  ) {
+    IconButton(
+      onClick = onClick,
+      enabled = enabled,
+      modifier = modifier.semantics { contentDescription = tooltip },
     ) {
-        IconButton(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = modifier.semantics { contentDescription = tooltip },
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = tooltip,
-            )
-        }
+      Icon(
+        imageVector = icon,
+        contentDescription = tooltip,
+      )
     }
+  }
 }

@@ -18,9 +18,9 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.io.IOException
 import kotlinx.serialization.SerializationException
@@ -123,10 +123,7 @@ internal class ScoringWeightsRepositoryImpl(
     }
   }
 
-  private fun recordFailure(
-    error: Throwable,
-    fallbackMessage: String,
-  ): Result<ScoringWeights> {
+  private fun recordFailure(error: Throwable, fallbackMessage: String): Result<ScoringWeights> {
     _errorMessage.value = error.message ?: fallbackMessage
     return Result.failure(error)
   }
@@ -222,44 +219,42 @@ internal class ScoringWeightsRepositoryImpl(
     return JsonObject(map)
   }
 
-  private fun anyToJsonElement(value: Any?): JsonElement =
-    when (value) {
-      null -> JsonNull
-      is JsonElement -> value
-      is Boolean -> JsonPrimitive(value)
-      is Number -> JsonPrimitive(value)
-      is String -> JsonPrimitive(value)
-      is Map<*, *> -> anyMapToJsonObject(value)
-      is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
-      else -> JsonPrimitive(value.toString())
-    }
+  private fun anyToJsonElement(value: Any?): JsonElement = when (value) {
+    null -> JsonNull
+    is JsonElement -> value
+    is Boolean -> JsonPrimitive(value)
+    is Number -> JsonPrimitive(value)
+    is String -> JsonPrimitive(value)
+    is Map<*, *> -> anyMapToJsonObject(value)
+    is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
+    else -> JsonPrimitive(value.toString())
+  }
 
   private fun jsonObjectToMap(obj: JsonObject): Map<String, Any?> =
     obj.mapValues { (_, element) -> jsonElementToValue(element) }
 
-  private fun jsonElementToValue(element: JsonElement): Any? =
-    when (element) {
-      is JsonNull -> {
-        null
-      }
+  private fun jsonElementToValue(element: JsonElement): Any? = when (element) {
+    is JsonNull -> {
+      null
+    }
 
-      is JsonObject -> {
-        jsonObjectToMap(element)
-      }
+    is JsonObject -> {
+      jsonObjectToMap(element)
+    }
 
-      is JsonArray -> {
-        element.map { jsonElementToValue(it) }
-      }
+    is JsonArray -> {
+      element.map { jsonElementToValue(it) }
+    }
 
-      is JsonPrimitive -> {
-        when {
-          element.isString -> element.content
-          element.booleanOrNull != null -> element.booleanOrNull
-          element.intOrNull != null -> element.intOrNull
-          element.longOrNull != null -> element.longOrNull
-          element.doubleOrNull != null -> element.doubleOrNull
-          else -> element.content
-        }
+    is JsonPrimitive -> {
+      when {
+        element.isString -> element.content
+        element.booleanOrNull != null -> element.booleanOrNull
+        element.intOrNull != null -> element.intOrNull
+        element.longOrNull != null -> element.longOrNull
+        element.doubleOrNull != null -> element.doubleOrNull
+        else -> element.content
       }
     }
+  }
 }

@@ -13,8 +13,8 @@ import kotlin.time.Instant
  * @property nextFollowUpAt Recommended or scheduled future date for sending follow-up communications.
  */
 public data class Timeline(
-    public val firstActivityAt: Instant = Instant.DISTANT_PAST,
-    public val lastActivityAt: Instant = Instant.DISTANT_PAST,
-    public val daysSinceActivity: Int = 0,
-    public val nextFollowUpAt: Instant = Instant.DISTANT_PAST,
+  public val firstActivityAt: Instant = Instant.DISTANT_PAST,
+  public val lastActivityAt: Instant = Instant.DISTANT_PAST,
+  public val daysSinceActivity: Int = 0,
+  public val nextFollowUpAt: Instant = Instant.DISTANT_PAST,
 )

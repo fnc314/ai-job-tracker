@@ -33,6 +33,8 @@ private data class ScoringDraftStatus(
  * Presentation ViewModel managing user appearance preferences, dynamic scoring weights,
  * notification registration, and session sign-out.
  */
+private const val STOP_TIMEOUT_MILLIS = 5000L
+
 public class SettingsViewModel(
   private val observeSettingsUseCase: ObserveSettingsUseCase,
   private val updateSettingsUseCase: UpdateSettingsUseCase,
@@ -57,13 +59,13 @@ public class SettingsViewModel(
     },
 ) : ViewModel() {
   private val draftDelegate = ScoringWeightsDraftDelegate()
-  private val _isNavigatingBack: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  private val _isSigningOut: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  private val _notificationStatus: MutableStateFlow<DeviceNotificationUiState> =
+  private val isNavigatingBack: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  private val isSigningOut: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  private val notificationStatus: MutableStateFlow<DeviceNotificationUiState> =
     MutableStateFlow(
       DeviceNotificationUiState.Settled(DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_UNSPECIFIED),
     )
-  private val _scoringDraftStatus: MutableStateFlow<ScoringDraftStatus> = MutableStateFlow(ScoringDraftStatus())
+  private val scoringDraftStatus: MutableStateFlow<ScoringDraftStatus> = MutableStateFlow(ScoringDraftStatus())
 
   private val seedSuggestions: List<String> =
     listOf(
@@ -88,18 +90,18 @@ public class SettingsViewModel(
   public val uiState: StateFlow<SettingsUiState> =
     combine(
       observeSettingsUseCase(),
-      _isNavigatingBack,
-      _isSigningOut,
-      _notificationStatus,
-      combine(observeScoringWeightsUseCase(), _scoringDraftStatus) { persisted, draftStatus ->
+      isNavigatingBack,
+      isSigningOut,
+      notificationStatus,
+      combine(observeScoringWeightsUseCase(), scoringDraftStatus) { persisted, draftStatus ->
         persisted to draftStatus
       },
     ) {
-      settings: AppSettings,
-      isNavigatingBack: Boolean,
-      isSigningOut: Boolean,
-      notificationStatus: DeviceNotificationUiState,
-      (persistedWeights, draftStatus),
+        settings: AppSettings,
+        isNavigatingBack: Boolean,
+        isSigningOut: Boolean,
+        notificationStatus: DeviceNotificationUiState,
+        (persistedWeights, draftStatus),
       ->
       when {
         isNavigatingBack -> {
@@ -116,27 +118,27 @@ public class SettingsViewModel(
           val validationError = activeDraft.validate().firstOrNull()
           SettingsUiState.Content(
             model =
-              SettingsUiModel(
-                uiMode = settings.uiMode,
-                seedColorHex = settings.seedColorHex,
-                isSystemDark = settings.uiMode == UiMode.DARK,
-                randomSeedSuggestions = seedSuggestions,
-                kmpInspectorEnabled = settings.enableKmpInspector,
-                inAppTextViewerEnabled = settings.renderMarkdownInternally,
-                notificationStatus = notificationStatus,
-                scoringWeights = persistedWeights,
-                draftScoringWeights = activeDraft,
-                hasUnsavedWeightChanges = hasUnsaved,
-                isSavingWeights = draftStatus.isSaving,
-                weightsErrorMessage = draftStatus.error ?: validationError,
-                weightsSavedBanner = draftStatus.savedBanner,
-              ),
+            SettingsUiModel(
+              uiMode = settings.uiMode,
+              seedColorHex = settings.seedColorHex,
+              isSystemDark = settings.uiMode == UiMode.DARK,
+              randomSeedSuggestions = seedSuggestions,
+              kmpInspectorEnabled = settings.enableKmpInspector,
+              inAppTextViewerEnabled = settings.renderMarkdownInternally,
+              notificationStatus = notificationStatus,
+              scoringWeights = persistedWeights,
+              draftScoringWeights = activeDraft,
+              hasUnsavedWeightChanges = hasUnsaved,
+              isSavingWeights = draftStatus.isSaving,
+              weightsErrorMessage = draftStatus.error ?: validationError,
+              weightsSavedBanner = draftStatus.savedBanner,
+            ),
           )
         }
       }
     }.stateIn(
       scope = viewModelScope,
-      started = SharingStarted.WhileSubscribed(5000),
+      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
       initialValue = SettingsUiState.Loading,
     )
 
@@ -145,11 +147,12 @@ public class SettingsViewModel(
    *
    * @param intent The [SettingsUiIntent] to process.
    */
+  @Suppress("LongMethod")
   public fun onIntent(intent: SettingsUiIntent) {
     val updatedDraft = draftDelegate.applyDraftIntent(currentDraft(), intent)
     if (updatedDraft != null) {
-      _scoringDraftStatus.value =
-        _scoringDraftStatus.value.copy(
+      scoringDraftStatus.value =
+        scoringDraftStatus.value.copy(
           draft = updatedDraft,
           error = null,
           savedBanner = false,
@@ -158,9 +161,18 @@ public class SettingsViewModel(
     }
 
     when (intent) {
-      is SettingsUiIntent.ChangeUiMode -> updateSettings { it.copy(uiMode = intent.uiMode) }
-      is SettingsUiIntent.ChangeSeedColor -> handleChangeSeedColor(intent.hex)
-      is SettingsUiIntent.ToggleKmpInspector -> updateSettings { it.copy(enableKmpInspector = intent.enabled) }
+      is SettingsUiIntent.ChangeUiMode -> {
+        updateSettings { it.copy(uiMode = intent.uiMode) }
+      }
+
+      is SettingsUiIntent.ChangeSeedColor -> {
+        handleChangeSeedColor(intent.hex)
+      }
+
+      is SettingsUiIntent.ToggleKmpInspector -> {
+        updateSettings { it.copy(enableKmpInspector = intent.enabled) }
+      }
+
       is SettingsUiIntent.ToggleInAppTextViewer -> {
         updateSettings {
           it.copy(
@@ -169,6 +181,7 @@ public class SettingsViewModel(
           )
         }
       }
+
       SettingsUiIntent.DeregisterNotifications -> {
         updateNotificationRegistration(
           pendingState = DeviceNotificationUiState.Deregistering,
@@ -176,6 +189,7 @@ public class SettingsViewModel(
           failureMessage = "Deregistration failed",
         ) { deregisterDeviceNotificationsUseCase() }
       }
+
       SettingsUiIntent.RegisterNotifications -> {
         updateNotificationRegistration(
           pendingState = DeviceNotificationUiState.Registering,
@@ -183,31 +197,46 @@ public class SettingsViewModel(
           failureMessage = "Registration failed",
         ) { registerDeviceNotificationsUseCase() }
       }
+
       SettingsUiIntent.NotificationPermissionDenied -> {
-        _notificationStatus.value = DeviceNotificationUiState.PermissionDenied
+        notificationStatus.value = DeviceNotificationUiState.PermissionDenied
       }
-      SettingsUiIntent.ClickSignOut -> handleSignOut()
-      SettingsUiIntent.ClickBack -> _isNavigatingBack.value = true
-      SettingsUiIntent.SaveScoringWeights -> handleSaveScoringWeights()
+
+      SettingsUiIntent.ClickSignOut -> {
+        handleSignOut()
+      }
+
+      SettingsUiIntent.ClickBack -> {
+        isNavigatingBack.value = true
+      }
+
+      SettingsUiIntent.SaveScoringWeights -> {
+        handleSaveScoringWeights()
+      }
+
       SettingsUiIntent.ResetScoringWeights -> {
         submitScoringWeights("Failed to reset scoring weights") {
           resetScoringWeightsUseCase()
         }
       }
+
       SettingsUiIntent.DismissWeightsFeedback -> {
-        _scoringDraftStatus.value = _scoringDraftStatus.value.copy(error = null, savedBanner = false)
+        scoringDraftStatus.value = scoringDraftStatus.value.copy(error = null, savedBanner = false)
       }
-      else -> Unit
+
+      else -> {
+        Unit
+      }
     }
   }
 
-  private fun currentDraft(): ScoringWeights = _scoringDraftStatus.value.draft ?: observeScoringWeightsUseCase().value
+  private fun currentDraft(): ScoringWeights = scoringDraftStatus.value.draft ?: observeScoringWeightsUseCase().value
 
   private fun handleSaveScoringWeights() {
     val draft = currentDraft()
     val errors = draft.validate()
     if (errors.isNotEmpty()) {
-      _scoringDraftStatus.value = _scoringDraftStatus.value.copy(error = errors.first())
+      scoringDraftStatus.value = scoringDraftStatus.value.copy(error = errors.first())
       return
     }
     submitScoringWeights("Failed to save scoring weights") {
@@ -215,14 +244,11 @@ public class SettingsViewModel(
     }
   }
 
-  private fun submitScoringWeights(
-    fallbackError: String,
-    action: suspend () -> Result<ScoringWeights>,
-  ) {
+  private fun submitScoringWeights(fallbackError: String, action: suspend () -> Result<ScoringWeights>) {
     viewModelScope.launch {
-      _scoringDraftStatus.value = _scoringDraftStatus.value.copy(isSaving = true, error = null)
+      scoringDraftStatus.value = scoringDraftStatus.value.copy(isSaving = true, error = null)
       val result = action()
-      _scoringDraftStatus.value =
+      scoringDraftStatus.value =
         if (result.isSuccess) {
           ScoringDraftStatus(
             draft = null,
@@ -231,7 +257,7 @@ public class SettingsViewModel(
             savedBanner = true,
           )
         } else {
-          _scoringDraftStatus.value.copy(
+          scoringDraftStatus.value.copy(
             isSaving = false,
             error = result.exceptionOrNull()?.message ?: fallbackError,
             savedBanner = false,
@@ -260,9 +286,9 @@ public class SettingsViewModel(
     action: suspend () -> Boolean,
   ) {
     viewModelScope.launch {
-      _notificationStatus.value = pendingState
+      notificationStatus.value = pendingState
       val success = action()
-      _notificationStatus.value =
+      notificationStatus.value =
         if (success) {
           DeviceNotificationUiState.Settled(settledStatus)
         } else {
@@ -274,7 +300,7 @@ public class SettingsViewModel(
   private fun handleSignOut() {
     viewModelScope.launch {
       signOutUseCase()
-      _isSigningOut.value = true
+      isSigningOut.value = true
     }
   }
 

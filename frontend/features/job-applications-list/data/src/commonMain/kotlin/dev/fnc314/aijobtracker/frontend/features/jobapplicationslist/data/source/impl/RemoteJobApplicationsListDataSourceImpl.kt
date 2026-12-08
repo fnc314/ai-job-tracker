@@ -8,20 +8,24 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.RemoteJobApplicationsListDataSource
-import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.time.Instant
 
-internal class RemoteJobApplicationsListDataSourceImpl(
-  private val remoteDataSource: RemoteDataSource,
-) : RemoteJobApplicationsListDataSource {
-  override suspend operator fun invoke(): List<JobApplication> {
-    return withContext(Dispatchers.Default) {
-      remoteDataSource
-        .getCollection("applications")
-        .map(::mapRecordToJobApplication)
-    }
+internal class RemoteJobApplicationsListDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
+  RemoteJobApplicationsListDataSource {
+  private companion object {
+    const val TAG = "RemoteJobAppsListDS"
+  }
+
+  override suspend operator fun invoke(): List<JobApplication> = withContext(Dispatchers.Default) {
+    AppLogger.d(TAG) { "Fetching applications collection" }
+    remoteDataSource
+      .getCollection("applications")
+      .map(::mapRecordToJobApplication)
+      .also { AppLogger.d(TAG) { "Fetched applications count=${it.size}" } }
   }
 
   private fun mapRecordToJobApplication(record: RemoteRecord): JobApplication {
@@ -70,7 +74,11 @@ internal class RemoteJobApplicationsListDataSourceImpl(
     }
   }
 
-  private fun resolveUpdatedAt(record: RemoteRecord, timeline: Timeline?, createdAt: Instant): Instant {
+  private fun resolveUpdatedAt(
+    record: RemoteRecord,
+    timeline: Timeline?,
+    createdAt: Instant,
+  ): Instant {
     val rawUpdatedAt = InstantParser.parse(record.fields["updatedAt"] ?: record.fields["updated_at"])
     return when {
       rawUpdatedAt != Instant.DISTANT_PAST -> rawUpdatedAt
@@ -93,6 +101,5 @@ internal class RemoteJobApplicationsListDataSourceImpl(
     return if (confirmedAt != Instant.DISTANT_PAST) confirmedAt else null
   }
 
-  private fun RemoteRecord.nonBlankString(key: String): String? =
-    getString(key)?.takeIf { it.isNotBlank() }
+  private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.takeIf { it.isNotBlank() }
 }

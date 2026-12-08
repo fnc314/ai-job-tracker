@@ -8,19 +8,19 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
  */
 public interface AddJobApplicationRepository {
 
-    /**
-     * Persists a newly created job application, writing to remote storage and local cache.
-     *
-     * @param application The [JobApplication] entity to save.
-     * @return The slug identifier of the saved application.
-     */
-    public suspend fun saveJobApplication(application: JobApplication): String
+  /**
+   * Persists a newly created job application, writing to remote storage and local cache.
+   *
+   * @param application The [JobApplication] entity to save.
+   * @return The slug identifier of the saved application.
+   */
+  public suspend fun saveJobApplication(application: JobApplication): String
 
-    /**
-     * Appends an audit event to a newly established application timeline.
-     *
-     * @param event The [TrackerEvent] to record.
-     * @return The generated event identifier.
-     */
-    public suspend fun recordEvent(event: TrackerEvent): String
+  /**
+   * Appends an audit event to a newly established application timeline.
+   *
+   * @param event The [TrackerEvent] to record.
+   * @return The generated event identifier.
+   */
+  public suspend fun recordEvent(event: TrackerEvent): String
 }

@@ -43,7 +43,10 @@ import java.time.temporal.ChronoUnit
  */
 public object GreenhouseSearchSkill {
   private const val DATE_PREFIX_LEN: Int = 10
-  private val greenhouseUrlRegex = Regex("boards(?:-api)?\\.greenhouse\\.io/(?:v1/boards/)?([^/]+)/jobs/(\\d+)", RegexOption.IGNORE_CASE)
+  private val greenhouseUrlRegex = Regex(
+    "boards(?:-api)?\\.greenhouse\\.io/(?:v1/boards/)?([^/]+)/jobs/(\\d+)",
+    RegexOption.IGNORE_CASE,
+  )
 
   /**
    * Default Greenhouse board tokens queried when `--target` / `-b` is omitted.
@@ -72,9 +75,7 @@ public object GreenhouseSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.GREENHOUSE].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.GREENHOUSE,
       description = "Search company career boards hosted on Greenhouse ATS",
@@ -86,10 +87,7 @@ public object GreenhouseSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val boards = query.targets.ifEmpty { DEFAULT_BOARDS }
       val cutoff = query.jobAgeDays?.takeIf { it > 0 }?.let { Instant.now().minus(it.toLong(), ChronoUnit.DAYS) }
@@ -202,10 +200,7 @@ public object GreenhouseSearchSkill {
     )
   }
 
-  private fun resolveBoardAndId(
-    target: String,
-    id: String?,
-  ): Pair<String, String> {
+  private fun resolveBoardAndId(target: String, id: String?): Pair<String, String> {
     val match = greenhouseUrlRegex.find(target.trim())
     if (match != null) {
       return match.groupValues[1] to match.groupValues[2]
@@ -215,6 +210,5 @@ public object GreenhouseSearchSkill {
     return target.trim() to jobId
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

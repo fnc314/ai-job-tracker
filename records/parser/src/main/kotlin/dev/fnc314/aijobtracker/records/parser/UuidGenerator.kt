@@ -1,7 +1,7 @@
 package dev.fnc314.aijobtracker.records.parser
 
-import java.util.UUID
 import java.security.SecureRandom
+import java.util.UUID
 
 /**
  * UUIDv7 generation and validation utilities.

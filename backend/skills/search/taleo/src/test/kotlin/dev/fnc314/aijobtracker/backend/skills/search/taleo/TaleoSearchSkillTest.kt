@@ -28,11 +28,11 @@ class TaleoSearchSkillTest {
     assertTrue(detail?.posting?.description?.contains("Build native Kotlin mobile apps") == true)
   }
 
-  private fun taleoMockEngine(): MockEngine =
-    MockEngine { request ->
-      val url = request.url.toString()
-      when {
-        "jobsearch.ftl" in url -> respond(
+  private fun taleoMockEngine(): MockEngine = MockEngine { request ->
+    val url = request.url.toString()
+    when {
+      "jobsearch.ftl" in url -> {
+        respond(
           content = "<script>var config = { portal: '420123' };</script>",
           status = HttpStatusCode.OK,
           headers = headersOf(
@@ -40,11 +40,16 @@ class TaleoSearchSkillTest {
             HttpHeaders.SetCookie to listOf("JSESSIONID=abc123; Path=/"),
           ),
         )
-        "rest/jobboard/searchjobs" in url -> {
-          assertEquals("abc123", request.headers[HttpHeaders.Cookie]?.substringAfter("JSESSIONID=")?.substringBefore(';'))
-          assertEquals("420123", request.url.parameters["portal"])
-          respond(
-            content = """
+      }
+
+      "rest/jobboard/searchjobs" in url -> {
+        assertEquals(
+          "abc123",
+          request.headers[HttpHeaders.Cookie]?.substringAfter("JSESSIONID=")?.substringBefore(';'),
+        )
+        assertEquals("420123", request.url.parameters["portal"])
+        respond(
+          content = """
               {
                 "requisitionList": [
                   {
@@ -58,12 +63,14 @@ class TaleoSearchSkillTest {
                   }
                 ]
               }
-            """.trimIndent(),
-            status = HttpStatusCode.OK,
-            headers = headersOf(HttpHeaders.ContentType, "application/json"),
-          )
-        }
-        else -> respond(
+          """.trimIndent(),
+          status = HttpStatusCode.OK,
+          headers = headersOf(HttpHeaders.ContentType, "application/json"),
+        )
+      }
+
+      else -> {
+        respond(
           content = """
             <html>
               <head><meta property="og:title" content="Principal Android Architect"/></head>
@@ -81,4 +88,5 @@ class TaleoSearchSkillTest {
         )
       }
     }
+  }
 }

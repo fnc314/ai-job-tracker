@@ -1,9 +1,6 @@
 package dev.fnc314.aijobtracker.records.parser
 
 import com.google.protobuf.Timestamp
-import dev.fnc314.aijobtracker.records.parser.EventBuilder
-import dev.fnc314.aijobtracker.records.parser.EventError
-import dev.fnc314.aijobtracker.records.parser.JobApplicationEventBuilder
 import dev.fnc314.aijobtracker.records.Confidence
 import dev.fnc314.aijobtracker.records.DerivedFrom
 import dev.fnc314.aijobtracker.records.EventActor
@@ -12,6 +9,10 @@ import dev.fnc314.aijobtracker.records.InterviewType
 import dev.fnc314.aijobtracker.records.TrackerEvent
 import dev.fnc314.aijobtracker.records.TrackerEventType
 import dev.fnc314.aijobtracker.records.TrackerStatus
+import dev.fnc314.aijobtracker.records.parser.EventBuilder
+import dev.fnc314.aijobtracker.records.parser.EventError
+import dev.fnc314.aijobtracker.records.parser.JobApplicationEventBuilder
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -19,7 +20,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import java.time.Instant
 
 class EventBuilderTest {
   // === Implied Status ===

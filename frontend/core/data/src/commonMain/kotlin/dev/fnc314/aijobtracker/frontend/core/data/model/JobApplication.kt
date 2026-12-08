@@ -47,36 +47,36 @@ import kotlin.time.Instant
  */
 @Stable
 public data class JobApplication(
-    public val id: String,
-    public val uuid: Uuid7? = null,
-    public val schemaVersion: Int = 8,
-    public val company: String,
-    public val role: String?,
-    public val location: String?,
-    public val status: TrackerStatus,
-    public val channel: ApplicationChannel,
-    public val jobId: String?,
-    public val jobUrl: String?,
-    public val description: String?,
-    public val tags: ImmutableList<String>,
-    public val contactIds: ImmutableList<String>,
-    public val compensation: Compensation?,
-    public val locationDetail: Location?,
-    public val fitRating: Int? = null,
-    public val fitEvaluation: TrackerFit?,
-    public val counters: TrackerCounts?,
-    public val timeline: Timeline?,
-    public val notesRendered: String?,
-    public val createdAt: Instant = Instant.DISTANT_PAST,
-    public val updatedAt: Instant = Instant.DISTANT_PAST,
-    public val jobApplicationUrl: String?,
-    public val emailMessageIds: ImmutableList<String> = persistentListOf(),
-    public val submittedAt: Instant? = null,
-    public val submissionConfirmedAt: Instant? = null,
+  public val id: String,
+  public val uuid: Uuid7? = null,
+  public val schemaVersion: Int = 8,
+  public val company: String,
+  public val role: String?,
+  public val location: String?,
+  public val status: TrackerStatus,
+  public val channel: ApplicationChannel,
+  public val jobId: String?,
+  public val jobUrl: String?,
+  public val description: String?,
+  public val tags: ImmutableList<String>,
+  public val contactIds: ImmutableList<String>,
+  public val compensation: Compensation?,
+  public val locationDetail: Location?,
+  public val fitRating: Int? = null,
+  public val fitEvaluation: TrackerFit?,
+  public val counters: TrackerCounts?,
+  public val timeline: Timeline?,
+  public val notesRendered: String?,
+  public val createdAt: Instant = Instant.DISTANT_PAST,
+  public val updatedAt: Instant = Instant.DISTANT_PAST,
+  public val jobApplicationUrl: String?,
+  public val emailMessageIds: ImmutableList<String> = persistentListOf(),
+  public val submittedAt: Instant? = null,
+  public val submissionConfirmedAt: Instant? = null,
 ) {
-    /**
-     * Resolves the primary fit score (0..100) by prioritizing [fitRating] over `fitEvaluation.score`.
-     */
-    public val fitScore: Int?
-        get() = fitRating ?: fitEvaluation?.score
+  /**
+   * Resolves the primary fit score (0..100) by prioritizing [fitRating] over `fitEvaluation.score`.
+   */
+  public val fitScore: Int?
+    get() = fitRating ?: fitEvaluation?.score
 }

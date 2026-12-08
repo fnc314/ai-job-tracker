@@ -4,6 +4,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationChannel
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.Compensation
@@ -11,7 +12,6 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.Confidence
 import dev.fnc314.aijobtracker.frontend.core.data.model.DerivedFrom
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
-import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEventType
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
@@ -23,7 +23,6 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.format
@@ -33,6 +32,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Clock.System
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
@@ -104,11 +104,12 @@ public data class JobApplicationDetailUiModel(
   @Composable
   public fun submittedAt(): String = when (submittedAt) {
     Instant.DISTANT_FUTURE -> stringResource(resource = Res.string.detail_not_applied)
+
     else -> stringResource(
       Res.string.detail_applied_on,
       submittedAt.toLocalDateTime(
-        timeZone = TimeZone.currentSystemDefault()
-      ).date.let { "${it.year}-${it.month.number}-${it.day}" }
+        timeZone = TimeZone.currentSystemDefault(),
+      ).date.let { "${it.year}-${it.month.number}-${it.day}" },
     )
   }
 }
@@ -149,10 +150,7 @@ internal fun createJobApplicationDetailUiModel(
   )
 }
 
-internal fun deriveTimelineEvents(
-  app: JobApplication,
-  events: List<TrackerEvent>,
-): ImmutableList<TrackerEvent> {
+internal fun deriveTimelineEvents(app: JobApplication, events: List<TrackerEvent>): ImmutableList<TrackerEvent> {
   if (events.isNotEmpty()) return events.sortedByDescending { it.createdAt }.toImmutableList()
   return buildList {
     if (app.createdAt != Instant.DISTANT_PAST) {

@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.gradle.plugins.functional
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.config.DetektConventionPlugin
+import dev.fnc314.aijobtracker.gradle.plugins.config.ProjectCoordinatesConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.internal.TestingConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.kotlinApiAndLanguageVersion
 import org.gradle.api.JavaVersion
@@ -61,6 +62,7 @@ public class KotlinJvmConventionPlugin :
     plugins.apply(DetektConventionPlugin::class.java)
 
     if (rootProject.name != "ai-job-tracker_tests") {
+      plugins.apply(ProjectCoordinatesConventionPlugin::class.java)
       plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
     }
   }

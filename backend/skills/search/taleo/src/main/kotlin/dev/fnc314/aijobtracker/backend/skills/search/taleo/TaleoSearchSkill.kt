@@ -12,11 +12,11 @@ import dev.fnc314.aijobtracker.records.parser.PortalSearchMetaRecord
 import dev.fnc314.aijobtracker.records.parser.PortalSearchResponseRecord
 import dev.fnc314.aijobtracker.records.parser.PostingCompanyRecord
 import dev.fnc314.aijobtracker.records.parser.PostingDatesRecord
+import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLocationRecord
 import dev.fnc314.aijobtracker.records.parser.PostingRoleRecord
 import dev.fnc314.aijobtracker.records.parser.PostingSourceRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
-import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
 import dev.fnc314.aijobtracker.records.parser.SkillId
 import dev.fnc314.aijobtracker.records.parser.SkillToolJson
 import dev.fnc314.aijobtracker.records.parser.wireKey
@@ -86,9 +86,7 @@ public object TaleoSearchSkill {
    * @param httpClient Ktor [HttpClient] instance (overridable with `MockEngine` in tests).
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.TALEO].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.TALEO,
       description = "Search enterprise career portals hosted on Oracle Taleo",
@@ -100,10 +98,7 @@ public object TaleoSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val resolvedTargets = query.targets.ifEmpty { DEFAULT_TENANTS }
       val tenants = resolvedTargets.map(::resolveTenant)
@@ -154,7 +149,9 @@ public object TaleoSearchSkill {
     }
     val session = initSession(client, tenant.subdomain, sections) ?: return emptyList()
 
-    val apiUrl = "https://${encodePart(tenant.subdomain)}.taleo.net/careersection/rest/jobboard/searchjobs?lang=en&portal=${encodePart(session.portal)}"
+    val apiUrl = "https://${encodePart(
+      tenant.subdomain,
+    )}.taleo.net/careersection/rest/jobboard/searchjobs?lang=en&portal=${encodePart(session.portal)}"
     val payloadJson = SkillToolJson.encodeToString(
       TaleoSearchPayload(
         fieldData = TaleoFieldData(fields = TaleoFieldValues(keyword = keyword, location = "")),
@@ -178,7 +175,11 @@ public object TaleoSearchSkill {
     }
     if (!res.status.isSuccess()) return emptyList()
 
-    val root = runCatching { SkillToolJson.parseToJsonElement(res.bodyAsText()).jsonObject }.getOrNull() ?: return emptyList()
+    val root = runCatching {
+      SkillToolJson.parseToJsonElement(
+        res.bodyAsText(),
+      ).jsonObject
+    }.getOrNull() ?: return emptyList()
     val reqs = root["requisitionList"]?.jsonArray ?: return emptyList()
     return reqs.mapNotNull { element ->
       parseRequisitionOrNull(element.jsonObject, tenant, session.section, locFilter)
@@ -230,7 +231,9 @@ public object TaleoSearchSkill {
     if (locFilter.isNotEmpty() && locFilter !in location.lowercase()) return null
 
     val postedDate = parseDateFromCols(otherCols)
-    val url = "https://${tenant.subdomain}.taleo.net/careersection/$section/jobdetail.ftl?job=${encodePart(jobId)}&lang=en"
+    val url = "https://${tenant.subdomain}.taleo.net/careersection/$section/jobdetail.ftl?job=${encodePart(
+      jobId,
+    )}&lang=en"
 
     return ScrapedPostingRecord(
       id = jobId,
@@ -264,10 +267,7 @@ public object TaleoSearchSkill {
     return parseDetailHtml(res.bodyAsText(), resolved)
   }
 
-  private fun parseDetailHtml(
-    html: String,
-    resolved: TaleoDetailTarget,
-  ): PortalDetailResponseRecord {
+  private fun parseDetailHtml(html: String, resolved: TaleoDetailTarget): PortalDetailResponseRecord {
     val rawItems = parseJsStringArray(html, "api.fillList('requisitionDescriptionInterface', 'descRequisition'")
     val richBlocks = mutableListOf<String>()
     val metadataBlocks = mutableListOf<String>()
@@ -314,10 +314,7 @@ public object TaleoSearchSkill {
     )
   }
 
-  private fun resolveDetailTarget(
-    target: String,
-    id: String?,
-  ): TaleoDetailTarget {
+  private fun resolveDetailTarget(target: String, id: String?): TaleoDetailTarget {
     if (target.startsWith("http://", ignoreCase = true) || target.startsWith("https://", ignoreCase = true)) {
       val uri = URI.create(target)
       val subdomain = uri.host.orEmpty().substringBefore('.')
@@ -335,7 +332,9 @@ public object TaleoSearchSkill {
     val jobId = id?.trim()?.takeIf { it.isNotEmpty() }
       ?: error("Taleo detail requires either a full URL or target tenant + --id")
     val tenant = resolveTenant(target)
-    val url = "https://${tenant.subdomain}.taleo.net/careersection/${tenant.section}/jobdetail.ftl?job=${encodePart(jobId)}&lang=en"
+    val url = "https://${tenant.subdomain}.taleo.net/careersection/${tenant.section}/jobdetail.ftl?job=${encodePart(
+      jobId,
+    )}&lang=en"
     return TaleoDetailTarget(
       url = url,
       jobId = jobId,
@@ -367,10 +366,7 @@ public object TaleoSearchSkill {
     )
   }
 
-  private fun parseLocationsFromCols(
-    cols: List<String>,
-    defaultLocation: String,
-  ): String {
+  private fun parseLocationsFromCols(cols: List<String>, defaultLocation: String): String {
     for (col in cols) {
       val trimmed = col.trim()
       if (trimmed.startsWith("[\"")) {
@@ -385,26 +381,18 @@ public object TaleoSearchSkill {
     return defaultLocation.ifBlank { "See Posting" }
   }
 
-  private fun parseDateFromCols(cols: List<String>): String? =
-    cols.firstNotNullOfOrNull { col ->
-      val trimmed = HtmlTextUtils.decodeHtmlEntities(col).trim()
-      trimmed.takeIf { dateRegex.matches(it) }
-    }
+  private fun parseDateFromCols(cols: List<String>): String? = cols.firstNotNullOfOrNull { col ->
+    val trimmed = HtmlTextUtils.decodeHtmlEntities(col).trim()
+    trimmed.takeIf { dateRegex.matches(it) }
+  }
 
-  private fun isMeaningfulMetaBlock(
-    text: String,
-    jobId: String,
-  ): Boolean =
-    text != "true" &&
-      text != "false" &&
-      text != jobId &&
-      text.any { !it.isDigit() } &&
-      !text.startsWith("Submission for the position:")
+  private fun isMeaningfulMetaBlock(text: String, jobId: String): Boolean = text != "true" &&
+    text != "false" &&
+    text != jobId &&
+    text.any { !it.isDigit() } &&
+    !text.startsWith("Submission for the position:")
 
-  private fun parseJsStringArray(
-    body: String,
-    prefix: String,
-  ): List<String> {
+  private fun parseJsStringArray(body: String, prefix: String): List<String> {
     val startIdx = body.indexOf(prefix)
     if (startIdx == -1) return emptyList()
     val arrStart = body.indexOf('[', startIdx)
@@ -450,8 +438,7 @@ public object TaleoSearchSkill {
   private fun safeUrlDecode(raw: String): String =
     runCatching { URLDecoder.decode(raw, StandardCharsets.UTF_8) }.getOrDefault(raw)
 
-  private fun encodePart(value: String): String =
-    URLEncoder.encode(value, StandardCharsets.UTF_8)
+  private fun encodePart(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
   private data class TaleoTenant(
     val key: String,
@@ -491,10 +478,7 @@ public object TaleoSearchSkill {
   )
 
   @Serializable
-  private data class TaleoFieldData(
-    val fields: TaleoFieldValues,
-    val valid: Boolean = true,
-  )
+  private data class TaleoFieldData(val fields: TaleoFieldValues, val valid: Boolean = true)
 
   @Serializable
   private data class TaleoFieldValues(
@@ -505,13 +489,8 @@ public object TaleoSearchSkill {
   )
 
   @Serializable
-  private data class TaleoFilterParam(
-    val searchFilterSelections: List<TaleoFilterSelection> = emptyList(),
-  )
+  private data class TaleoFilterParam(val searchFilterSelections: List<TaleoFilterSelection> = emptyList())
 
   @Serializable
-  private data class TaleoFilterSelection(
-    val id: String,
-    val selectedValues: List<String> = emptyList(),
-  )
+  private data class TaleoFilterSelection(val id: String, val selectedValues: List<String> = emptyList())
 }

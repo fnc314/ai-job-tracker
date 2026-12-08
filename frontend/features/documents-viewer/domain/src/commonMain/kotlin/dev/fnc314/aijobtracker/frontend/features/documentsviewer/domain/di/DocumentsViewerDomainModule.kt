@@ -11,5 +11,5 @@ import org.koin.dsl.module
  * Koin module declaring domain layer dependencies for the artifact previewer feature.
  */
 public val documentsViewerDomainModule: Module = module {
-    factoryOf(::LoadArtifactContentUseCaseImpl) bind LoadArtifactContentUseCase::class
+  factoryOf(::LoadArtifactContentUseCaseImpl) bind LoadArtifactContentUseCase::class
 }

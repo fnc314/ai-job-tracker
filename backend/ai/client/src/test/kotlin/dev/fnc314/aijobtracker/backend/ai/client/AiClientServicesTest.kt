@@ -11,7 +11,7 @@ class AiClientServicesTest {
     val result = service(
       AiRankingRequest(
         postingText =
-          "Principal Android Architect with Kotlin, Jetpack Compose, modular Gradle architecture, " +
+        "Principal Android Architect with Kotlin, Jetpack Compose, modular Gradle architecture, " +
           "fintech payments.",
         company = "FintechCorp",
         title = "Principal Android Architect",

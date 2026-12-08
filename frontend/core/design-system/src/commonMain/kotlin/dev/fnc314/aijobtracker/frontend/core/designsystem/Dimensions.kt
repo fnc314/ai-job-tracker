@@ -2,11 +2,11 @@ package dev.fnc314.aijobtracker.frontend.core.designsystem
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.ProvidableCompositionLocal
 
 /**
  * Standardized icon dimensions across navigation bars, list rows, badges, and avatars.
@@ -21,14 +21,14 @@ import androidx.compose.runtime.ProvidableCompositionLocal
  * @property avatar Profile avatar dimension (`72.dp`).
  */
 public data class IconSizes(
-    public val extraSmall: Dp = 12.dp,
-    public val small: Dp = 16.dp,
-    public val medium: Dp = 18.dp,
-    public val standard: Dp = 20.dp,
-    public val default: Dp = 24.dp,
-    public val large: Dp = 32.dp,
-    public val extraLarge: Dp = 48.dp,
-    public val avatar: Dp = 72.dp,
+  public val extraSmall: Dp = 12.dp,
+  public val small: Dp = 16.dp,
+  public val medium: Dp = 18.dp,
+  public val standard: Dp = 20.dp,
+  public val default: Dp = 24.dp,
+  public val large: Dp = 32.dp,
+  public val extraLarge: Dp = 48.dp,
+  public val avatar: Dp = 72.dp,
 )
 
 /**
@@ -59,53 +59,53 @@ public data class IconSizes(
  * @property chevronTouchWidth Touch target width for expandable card chevron indicator (`40.dp`).
  */
 public data class ComponentSizes(
-    public val hairline: Dp = 1.dp,
-    public val timelineLineWidth: Dp = 2.dp,
-    public val badgePaddingHorizontal: Dp = 8.dp,
-    public val badgePaddingVertical: Dp = 3.dp,
-    public val iconButtonSize: Dp = 36.dp,
-    public val actionTargetSize: Dp = 44.dp,
-    public val scrapeActionButtonWidth: Dp = 128.dp,
-    public val timelineNodeSize: Dp = 32.dp,
-    public val elevationDraggingTonal: Dp = 6.dp,
-    public val elevationDraggingShadow: Dp = 8.dp,
-    public val elevationDraggingCard: Dp = 12.dp,
-    public val listCardAdaptiveMin: Dp = 360.dp,
-    public val formMaxWidth: Dp = 760.dp,
-    public val detailMaxWidth: Dp = 1200.dp,
-    public val formBottomClearance: Dp = 280.dp,
-    public val companyLogoSmall: Dp = 48.dp,
-    public val companyLogoMedium: Dp = 64.dp,
-    public val companyLogoLarge: Dp = 72.dp,
-    public val cardElevationDefault: Dp = 0.dp,
-    public val cardElevationLow: Dp = 1.dp,
-    public val cardElevationMedium: Dp = 3.dp,
-    public val cardElevationHigh: Dp = 6.dp,
-    public val chevronTouchWidth: Dp = 40.dp,
+  public val hairline: Dp = 1.dp,
+  public val timelineLineWidth: Dp = 2.dp,
+  public val badgePaddingHorizontal: Dp = 8.dp,
+  public val badgePaddingVertical: Dp = 3.dp,
+  public val iconButtonSize: Dp = 36.dp,
+  public val actionTargetSize: Dp = 44.dp,
+  public val scrapeActionButtonWidth: Dp = 128.dp,
+  public val timelineNodeSize: Dp = 32.dp,
+  public val elevationDraggingTonal: Dp = 6.dp,
+  public val elevationDraggingShadow: Dp = 8.dp,
+  public val elevationDraggingCard: Dp = 12.dp,
+  public val listCardAdaptiveMin: Dp = 360.dp,
+  public val formMaxWidth: Dp = 760.dp,
+  public val detailMaxWidth: Dp = 1200.dp,
+  public val formBottomClearance: Dp = 280.dp,
+  public val companyLogoSmall: Dp = 48.dp,
+  public val companyLogoMedium: Dp = 64.dp,
+  public val companyLogoLarge: Dp = 72.dp,
+  public val cardElevationDefault: Dp = 0.dp,
+  public val cardElevationLow: Dp = 1.dp,
+  public val cardElevationMedium: Dp = 3.dp,
+  public val cardElevationHigh: Dp = 6.dp,
+  public val chevronTouchWidth: Dp = 40.dp,
 )
 
 /** CompositionLocal providing active [IconSizes] values down the hierarchy. */
 public val LocalIconSizes: ProvidableCompositionLocal<IconSizes> =
-    staticCompositionLocalOf { IconSizes() }
+  staticCompositionLocalOf { IconSizes() }
 
 /** CompositionLocal providing active [ComponentSizes] values down the hierarchy. */
 public val LocalComponentSizes: ProvidableCompositionLocal<ComponentSizes> =
-    staticCompositionLocalOf { ComponentSizes() }
+  staticCompositionLocalOf { ComponentSizes() }
 
 /** Resolves active [IconSizes] from ambient [MaterialTheme]. */
 public val MaterialTheme.iconSizes: IconSizes
-    @Composable
-    @ReadOnlyComposable
-    get() = LocalIconSizes.current
+  @Composable
+  @ReadOnlyComposable
+  get() = LocalIconSizes.current
 
 /** Alias resolving active [IconSizes] from ambient [MaterialTheme]. */
 public val MaterialTheme.iconSize: IconSizes
-    @Composable
-    @ReadOnlyComposable
-    get() = LocalIconSizes.current
+  @Composable
+  @ReadOnlyComposable
+  get() = LocalIconSizes.current
 
 /** Resolves active [ComponentSizes] from ambient [MaterialTheme]. */
 public val MaterialTheme.componentSizes: ComponentSizes
-    @Composable
-    @ReadOnlyComposable
-    get() = LocalComponentSizes.current
+  @Composable
+  @ReadOnlyComposable
+  get() = LocalComponentSizes.current

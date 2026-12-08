@@ -28,7 +28,7 @@ private val settingsJson =
  *
  * @param repository [ScoringConfigRepository] backing Firestore `meta/scoring-weights`.
  */
-public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()): Unit {
+public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()) {
   get("/settings/scoring-weights") {
     BackendRouteErrors.executeRoute(call) {
       val config = repository.getScoringConfig()

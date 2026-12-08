@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public interface SettingsRepository {
 
-    /**
-     * Hot observable [StateFlow] emitting the latest persisted [AppSettings].
-     */
-    public val settings: StateFlow<AppSettings>
+  /**
+   * Hot observable [StateFlow] emitting the latest persisted [AppSettings].
+   */
+  public val settings: StateFlow<AppSettings>
 
-    /**
-     * Updates and saves modified application preferences.
-     *
-     * @param newSettings Updated [AppSettings] configuration.
-     */
-    public fun updateSettings(newSettings: AppSettings): Unit
+  /**
+   * Updates and saves modified application preferences.
+   *
+   * @param newSettings Updated [AppSettings] configuration.
+   */
+  public fun updateSettings(newSettings: AppSettings): Unit
 }

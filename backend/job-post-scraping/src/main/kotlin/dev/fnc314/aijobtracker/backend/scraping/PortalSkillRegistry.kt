@@ -21,9 +21,7 @@ import dev.fnc314.aijobtracker.records.parser.SkillId
  * Bridges local skill modules and in-process `@backend` scraping orchestration with zero raw
  * string configuration keys.
  */
-public class PortalSkillRegistry(
-  private val descriptors: Map<SkillId.Search, PortalSkillDescriptor>,
-) {
+public class PortalSkillRegistry(private val descriptors: Map<SkillId.Search, PortalSkillDescriptor>) {
   /**
    * Returns the registered descriptor for [id], or `null` if not currently registered.
    *
@@ -52,12 +50,11 @@ public class PortalSkillRegistry(
    * @param ids Optional subset of [SkillId.Search] identifiers to execute.
    * @return Filtered list of [PortalSkillDescriptor] entries.
    */
-  public fun filter(ids: Set<SkillId.Search>?): List<PortalSkillDescriptor> =
-    if (ids.isNullOrEmpty()) {
-      allDescriptors()
-    } else {
-      ids.mapNotNull { descriptors[it] }
-    }
+  public fun filter(ids: Set<SkillId.Search>?): List<PortalSkillDescriptor> = if (ids.isNullOrEmpty()) {
+    allDescriptors()
+  } else {
+    ids.mapNotNull { descriptors[it] }
+  }
 
   /**
    * Factory methods for building default and custom [PortalSkillRegistry] instances.

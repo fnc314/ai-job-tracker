@@ -123,10 +123,7 @@ public object UrlSanitizer {
     return if (cleaned.isNotEmpty()) cleaned.joinToString("&") else null
   }
 
-  private fun reconstructUri(
-    uri: URI,
-    newQuery: String?,
-  ): String {
+  private fun reconstructUri(uri: URI, newQuery: String?): String {
     val sb = StringBuilder()
     uri.scheme?.let { sb.append(it).append(":") }
     uri.rawAuthority?.let { sb.append("//").append(it) }

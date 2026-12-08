@@ -26,119 +26,122 @@ import java.io.IOException
 import java.util.concurrent.ExecutionException
 
 internal class UpsertCommand : CliktCommand(name = "upsert") {
-    private val jsonInput: String by option("--json", help = "JSON string or path to JSON file containing application data").required()
-    private val dryRun: Boolean by option("--dry-run", help = "Resolve and validate only without writing").flag()
+  private val jsonInput: String by option(
+    "--json",
+    help = "JSON string or path to JSON file containing application data",
+  ).required()
+  private val dryRun: Boolean by option("--dry-run", help = "Resolve and validate only without writing").flag()
 
-    override fun run() {
-        val t = Terminal()
-        if (!dryRun) {
-            RemoteDataSourceProvider.assertWritesAllowed("application upsert")
-        }
-
-        val rawContent = if (File(jsonInput).exists()) File(jsonInput).readText() else jsonInput
-        try {
-            executeUpsert(rawContent, t)
-        } catch (e: SerializationException) {
-            failUpsert(t, e)
-        } catch (e: IllegalArgumentException) {
-            failUpsert(t, e)
-        } catch (e: ExecutionException) {
-            failUpsert(t, e)
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-            failUpsert(t, e)
-        } catch (e: FirestoreException) {
-            failUpsert(t, e)
-        } catch (e: IOException) {
-            failUpsert(t, e)
-        } catch (e: IllegalStateException) {
-            failUpsert(t, e)
-        }
+  override fun run() {
+    val t = Terminal()
+    if (!dryRun) {
+      RemoteDataSourceProvider.assertWritesAllowed("application upsert")
     }
 
-    private fun failUpsert(t: Terminal, error: Throwable): Nothing {
-        t.println(red("Failed to upsert application: ${error.message}"))
-        throw error
+    val rawContent = if (File(jsonInput).exists()) File(jsonInput).readText() else jsonInput
+    try {
+      executeUpsert(rawContent, t)
+    } catch (e: SerializationException) {
+      failUpsert(t, e)
+    } catch (e: IllegalArgumentException) {
+      failUpsert(t, e)
+    } catch (e: ExecutionException) {
+      failUpsert(t, e)
+    } catch (e: InterruptedException) {
+      Thread.currentThread().interrupt()
+      failUpsert(t, e)
+    } catch (e: FirestoreException) {
+      failUpsert(t, e)
+    } catch (e: IOException) {
+      failUpsert(t, e)
+    } catch (e: IllegalStateException) {
+      failUpsert(t, e)
+    }
+  }
+
+  private fun failUpsert(t: Terminal, error: Throwable): Nothing {
+    t.println(red("Failed to upsert application: ${error.message}"))
+    throw error
+  }
+
+  private fun executeUpsert(rawContent: String, t: Terminal) {
+    val json = Json.parseToJsonElement(rawContent).jsonObject
+    val company = requireNotNull(json["company"]?.jsonPrimitive?.contentOrNull) {
+      "Missing required 'company' field in JSON payload."
+    }
+    val role = json["role"]?.jsonPrimitive?.contentOrNull ?: ""
+    val id = json["id"]?.jsonPrimitive?.contentOrNull ?: DocumentIdGenerator.documentId(company, role)
+    val status = json["status"]?.jsonPrimitive?.contentOrNull ?: "APPLIED"
+
+    val db = RemoteDataSourceProvider.remote
+    val docRef = db.collection("applications").document(id)
+    val exists = docRef.get().get().exists()
+
+    if (dryRun) {
+      t.println(yellow("[Dry Run] Would upsert application '$id' (exists: $exists)"))
+      return
     }
 
-    private fun executeUpsert(rawContent: String, t: Terminal) {
-        val json = Json.parseToJsonElement(rawContent).jsonObject
-        val company = requireNotNull(json["company"]?.jsonPrimitive?.contentOrNull) {
-            "Missing required 'company' field in JSON payload."
-        }
-        val role = json["role"]?.jsonPrimitive?.contentOrNull ?: ""
-        val id = json["id"]?.jsonPrimitive?.contentOrNull ?: DocumentIdGenerator.documentId(company, role)
-        val status = json["status"]?.jsonPrimitive?.contentOrNull ?: "APPLIED"
+    persistUpsert(db, docRef, id, company, role, status, json, exists, t)
+  }
 
-        val db = RemoteDataSourceProvider.remote
-        val docRef = db.collection("applications").document(id)
-        val exists = docRef.get().get().exists()
-
-        if (dryRun) {
-            t.println(yellow("[Dry Run] Would upsert application '$id' (exists: $exists)"))
-            return
-        }
-
-        persistUpsert(db, docRef, id, company, role, status, json, exists, t)
+  private fun persistUpsert(
+    db: com.google.cloud.firestore.Firestore,
+    docRef: DocumentReference,
+    id: String,
+    company: String,
+    role: String,
+    status: String,
+    json: JsonObject,
+    exists: Boolean,
+    t: Terminal,
+  ) {
+    val now = Timestamp.now()
+    val companyId = DocumentIdGenerator.slug(company, fallback = "unknown-company")
+    val docData = mutableMapOf<String, Any>(
+      "id" to id,
+      "company" to company,
+      "companyId" to companyId,
+      "role" to role,
+      "status" to status,
+      "isOpen" to true,
+      "updatedAt" to now,
+    )
+    if (!exists) {
+      docData["uuid"] = Uuid7.generate().toString()
+      docData["schemaVersion"] = UPSERT_SCHEMA_VERSION
+      docData["emailMessageIds"] = emptyList<String>()
+      docData["createdAt"] = now
     }
+    json["jobUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobUrl"] = it }
+    json["jobApplicationUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobApplicationUrl"] = it }
+    json["location"]?.jsonPrimitive?.contentOrNull?.let { docData["location"] = it }
+    json["channel"]?.jsonPrimitive?.contentOrNull?.let { docData["channel"] = it }
 
-    private fun persistUpsert(
-        db: com.google.cloud.firestore.Firestore,
-        docRef: DocumentReference,
-        id: String,
-        company: String,
-        role: String,
-        status: String,
-        json: JsonObject,
-        exists: Boolean,
-        t: Terminal,
-    ) {
-        val now = Timestamp.now()
-        val companyId = DocumentIdGenerator.slug(company, fallback = "unknown-company")
-        val docData = mutableMapOf<String, Any>(
-            "id" to id,
-            "company" to company,
-            "companyId" to companyId,
-            "role" to role,
-            "status" to status,
-            "isOpen" to true,
-            "updatedAt" to now,
-        )
-        if (!exists) {
-            docData["uuid"] = Uuid7.generate().toString()
-            docData["schemaVersion"] = UPSERT_SCHEMA_VERSION
-            docData["emailMessageIds"] = emptyList<String>()
-            docData["createdAt"] = now
-        }
-        json["jobUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobUrl"] = it }
-        json["jobApplicationUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobApplicationUrl"] = it }
-        json["location"]?.jsonPrimitive?.contentOrNull?.let { docData["location"] = it }
-        json["channel"]?.jsonPrimitive?.contentOrNull?.let { docData["channel"] = it }
+    docRef.set(docData, SetOptions.merge()).get()
+    db.collection("companies").document(companyId).set(
+      mapOf("companyId" to companyId, "name" to company, "updatedAt" to now),
+      SetOptions.merge(),
+    ).get()
 
-        docRef.set(docData, SetOptions.merge()).get()
-        db.collection("companies").document(companyId).set(
-            mapOf("companyId" to companyId, "name" to company, "updatedAt" to now),
-            SetOptions.merge(),
-        ).get()
-
-        if (!exists) {
-            val eventDoc = docRef.collection("events").document()
-            eventDoc.set(
-                mapOf<String, Any>(
-                    "eventId" to eventDoc.id,
-                    "ts" to now,
-                    "eventType" to "APPLY",
-                    "actor" to "USER",
-                    "statusTo" to status,
-                ),
-            ).get()
-            t.println(green("✓ Successfully created application: $id ($company - $role)"))
-        } else {
-            t.println(green("✓ Successfully updated application: $id ($company - $role)"))
-        }
+    if (!exists) {
+      val eventDoc = docRef.collection("events").document()
+      eventDoc.set(
+        mapOf<String, Any>(
+          "eventId" to eventDoc.id,
+          "ts" to now,
+          "eventType" to "APPLY",
+          "actor" to "USER",
+          "statusTo" to status,
+        ),
+      ).get()
+      t.println(green("✓ Successfully created application: $id ($company - $role)"))
+    } else {
+      t.println(green("✓ Successfully updated application: $id ($company - $role)"))
     }
+  }
 
-    private companion object {
-        private const val UPSERT_SCHEMA_VERSION = 9
-    }
+  private companion object {
+    private const val UPSERT_SCHEMA_VERSION = 9
+  }
 }

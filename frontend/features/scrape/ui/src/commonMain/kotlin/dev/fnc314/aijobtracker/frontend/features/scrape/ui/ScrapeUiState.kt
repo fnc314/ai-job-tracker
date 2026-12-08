@@ -17,7 +17,11 @@ internal sealed interface ScrapeUiState {
 
 internal sealed interface ScrapeUiIntent {
   data object Refresh : ScrapeUiIntent
-  data class Launch(val keywords: List<String>, val portals: List<String>, val includeRemote: Boolean) : ScrapeUiIntent
+  data class Launch(
+    val keywords: List<String>,
+    val portals: List<String>,
+    val includeRemote: Boolean,
+  ) : ScrapeUiIntent
   data class ApplyPostingAction(val postingId: String, val action: PostingAction) : ScrapeUiIntent
 }
 

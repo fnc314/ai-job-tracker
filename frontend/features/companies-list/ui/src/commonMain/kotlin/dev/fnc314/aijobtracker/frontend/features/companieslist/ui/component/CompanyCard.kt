@@ -204,9 +204,7 @@ public fun CompanyCard(
 }
 
 @Composable
-private fun CompanyExpandedMetadataSection(
-  model: CompanyCardUiModel,
-) {
+private fun CompanyExpandedMetadataSection(model: CompanyCardUiModel) {
   Column(
     modifier = Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
@@ -237,9 +235,7 @@ private fun CompanyExpandedMetadataSection(
 }
 
 @Composable
-private fun CompanyWideMetadataSection(
-  model: CompanyCardUiModel,
-) {
+private fun CompanyWideMetadataSection(model: CompanyCardUiModel) {
   Column(
     modifier = Modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
@@ -278,8 +274,6 @@ private fun CompanyWideMetadataSection(
       } else {
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.hairline))
       }
-
-
     }
   }
 }

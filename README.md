@@ -4,7 +4,7 @@
 
 # AI Job Search & Personal Application OS
 
-_The job search platform that runs entirely on your machine._
+The job search platform that runs entirely on your machine._
 
 [![CI](https://github.com/fnc314/ai-job-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/fnc314/ai-job-tracker/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-purple.svg?logo=kotlin)](https://kotlinlang.org)

@@ -43,10 +43,7 @@ public class ToolbarRegistry {
     mutableMapOf()
 
   /** Registers [config] for [routeClass], replacing any previous entry for that route. */
-  public fun <T : JobApplicationsTrackerNavKey> register(
-    routeClass: KClass<T>,
-    config: ToolbarConfig,
-  ) {
+  public fun <T : JobApplicationsTrackerNavKey> register(routeClass: KClass<T>, config: ToolbarConfig) {
     entries[routeClass] = config
   }
 
@@ -61,14 +58,14 @@ public class ToolbarRegistry {
     register(
       routeClass = routeClass,
       config =
-        ToolbarConfig(
-          matches = { routeClass.isInstance(it) },
-          title = { dest -> stringResource(dest.titleRes) },
-          showBackButton = true,
-          showSettingsIcon = false,
-          showNavigationChrome = showNavigationChrome,
-          supportsCustomActions = false,
-        ),
+      ToolbarConfig(
+        matches = { routeClass.isInstance(it) },
+        title = { dest -> stringResource(dest.titleRes) },
+        showBackButton = true,
+        showSettingsIcon = false,
+        showNavigationChrome = showNavigationChrome,
+        supportsCustomActions = false,
+      ),
     )
   }
 

@@ -30,6 +30,7 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
+
         url.endsWith("/paypal/custom_careers/jobs") -> respond(
           content = """
             {
@@ -41,6 +42,7 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
+
         "/wday/cxs/nvidia/NVIDIAExternalCareerSite/job/" in url -> respond(
           content = """
             {
@@ -56,7 +58,12 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
-        else -> respond("""{"jobPostings": []}""", HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
+
+        else -> respond(
+          """{"jobPostings": []}""",
+          HttpStatusCode.OK,
+          headersOf(HttpHeaders.ContentType, "application/json"),
+        )
       }
     }
 

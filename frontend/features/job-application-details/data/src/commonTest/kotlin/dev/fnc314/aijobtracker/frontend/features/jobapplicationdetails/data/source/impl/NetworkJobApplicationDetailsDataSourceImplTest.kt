@@ -16,7 +16,7 @@ internal class NetworkJobApplicationDetailsDataSourceImplTest {
   fun `given a gs uri when resolving artifact url then request a short lived content link`() = runTest {
     val signedPath =
       "/artifacts/content?url=gs%3A%2F%2Fassets-bucket%2Fartifacts%2Fapp%2Fcv.pdf" +
-      "&expires=123&signature=signature"
+        "&expires=123&signature=signature"
     val networkDataSource = FakeNetworkDataSource(signedPath)
     val dataSource = NetworkJobApplicationDetailsDataSourceImpl(
       networkDataSource = networkDataSource,

@@ -9,18 +9,18 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface UpdateApplicationStatusUseCase : UseCase<UpdateApplicationStatusUseCase.Params, JobApplication> {
 
-    /**
-     * Parameter carrier for application status transitions.
-     *
-     * @property id Target application slug or UUID identifier.
-     * @property status Desired new [TrackerStatus].
-     * @property date Optional ISO date string for backdated status changes.
-     * @property note Optional explanatory context notes.
-     */
-    public data class Params(
-        public val id: String,
-        public val status: TrackerStatus,
-        public val date: String? = null,
-        public val note: String? = null,
-    )
+  /**
+   * Parameter carrier for application status transitions.
+   *
+   * @property id Target application slug or UUID identifier.
+   * @property status Desired new [TrackerStatus].
+   * @property date Optional ISO date string for backdated status changes.
+   * @property note Optional explanatory context notes.
+   */
+  public data class Params(
+    public val id: String,
+    public val status: TrackerStatus,
+    public val date: String? = null,
+    public val note: String? = null,
+  )
 }

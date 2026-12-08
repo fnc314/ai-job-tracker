@@ -5,5 +5,5 @@ import androidx.compose.runtime.Composable
 /** Actual platform implementation of [BackHandler]. */
 @Composable
 public actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
-    // No-op on JVM desktop
+  // No-op on JVM desktop
 }

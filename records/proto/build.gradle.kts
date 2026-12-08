@@ -1,10 +1,19 @@
 plugins {
   alias(libs.plugins.local.kotlin.jvm)
   alias(libs.plugins.protobuf)
+  `maven-publish`
 }
 
 dependencies {
     implementation(libs.protobuf.kotlin)
+}
+
+publishing {
+  publications {
+    create<MavenPublication>("maven") {
+      from(components["java"])
+    }
+  }
 }
 
 protobuf {

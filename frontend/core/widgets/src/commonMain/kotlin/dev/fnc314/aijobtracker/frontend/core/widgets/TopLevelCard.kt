@@ -83,11 +83,14 @@ public fun TopLevelCardSurfaceVariant.border(): BorderStroke? = when (this) {
   TopLevelCardSurfaceVariant.Surface -> BorderStroke(
     width = MaterialTheme.componentSizes.hairline,
     brush = SolidColor(
-      value = cardColors().contentColor
-    )
+      value = cardColors().contentColor,
+    ),
   )
+
   TopLevelCardSurfaceVariant.Elevated -> null
+
   TopLevelCardSurfaceVariant.FilledTonal -> null
+
   TopLevelCardSurfaceVariant.Highlighted -> null
 }
 
@@ -106,14 +109,13 @@ public fun TopLevelCardSurfaceVariant.containerColor(): Color = when (this) {
  * Resolves the [CardColors] configuration for this [TopLevelCardSurfaceVariant].
  */
 @Composable
-public fun TopLevelCardSurfaceVariant.cardColors(): CardColors =
-  CardDefaults.cardColors()
-    .copy(
-      containerColor = containerColor(),
-      contentColor = contentColorFor(
-        backgroundColor = containerColor()
-      ),
-    )
+public fun TopLevelCardSurfaceVariant.cardColors(): CardColors = CardDefaults.cardColors()
+  .copy(
+    containerColor = containerColor(),
+    contentColor = contentColorFor(
+      backgroundColor = containerColor(),
+    ),
+  )
 
 /**
  * Resolves the default tonal/shadow [Dp] elevation for this [TopLevelCardSurfaceVariant].
@@ -536,10 +538,7 @@ private fun DirectNavigationCardGrid(
  * @param modifier Layout modifier applied to the actions [Grid].
  */
 @Composable
-public fun TopLevelCardActionsGrid(
-  actions: ImmutableList<TopLevelCardAction>,
-  modifier: Modifier = Modifier,
-) {
+public fun TopLevelCardActionsGrid(actions: ImmutableList<TopLevelCardAction>, modifier: Modifier = Modifier) {
   if (actions.isEmpty()) return
 
   val actionGap = MaterialTheme.spacing.small

@@ -5,6 +5,6 @@ package dev.fnc314.aijobtracker.frontend.core.logging
  * Native stack traces are unreliable, so we fall back to a default tag.
  */
 internal actual fun getCallerClassName(): String {
-    // Stack traces are not reliably available in Kotlin/Native
-    return "AppLogger"
+  // Stack traces are not reliably available in Kotlin/Native
+  return "AppLogger"
 }

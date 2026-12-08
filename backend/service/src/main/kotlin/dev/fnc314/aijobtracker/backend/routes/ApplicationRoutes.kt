@@ -14,12 +14,15 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-private val routeJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+private val routeJson = Json {
+  ignoreUnknownKeys = true
+  encodeDefaults = true
+}
 
 /**
  * Registers unversioned application tailoring and fit evaluation routes.
  */
-public fun Route.applicationRoutes(): Unit {
+public fun Route.applicationRoutes() {
   post("/applications/apply") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

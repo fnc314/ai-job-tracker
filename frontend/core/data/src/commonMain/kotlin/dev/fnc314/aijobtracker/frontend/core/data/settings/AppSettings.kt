@@ -7,14 +7,14 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 public enum class UiMode {
-    /** Follows the host operating system's light or dark mode setting. */
-    SYSTEM,
+  /** Follows the host operating system's light or dark mode setting. */
+  SYSTEM,
 
-    /** Forces light mode theme across all screens. */
-    LIGHT,
+  /** Forces light mode theme across all screens. */
+  LIGHT,
 
-    /** Forces dark mode theme across all screens. */
-    DARK
+  /** Forces dark mode theme across all screens. */
+  DARK,
 }
 
 /**
@@ -34,34 +34,34 @@ public enum class UiMode {
  */
 @Serializable
 public data class AppSettings(
-    public val showDate: Boolean = true,
-    public val showCompany: Boolean = true,
-    public val showStatus: Boolean = true,
-    public val showFit: Boolean = true,
-    public val showRole: Boolean = true,
-    public val uiMode: UiMode = UiMode.SYSTEM,
-    public val dynamicColor: Boolean = false,
-    public val seedColorHex: String = "#2F5597",
-    public val enableInAppTextViewer: Boolean = false,
-    public val renderMarkdownInternally: Boolean = false,
-    public val enableKmpInspector: Boolean = false,
-    public val swipeRightToApprove: Boolean = true,
+  public val showDate: Boolean = true,
+  public val showCompany: Boolean = true,
+  public val showStatus: Boolean = true,
+  public val showFit: Boolean = true,
+  public val showRole: Boolean = true,
+  public val uiMode: UiMode = UiMode.SYSTEM,
+  public val dynamicColor: Boolean = false,
+  public val seedColorHex: String = "#2F5597",
+  public val enableInAppTextViewer: Boolean = false,
+  public val renderMarkdownInternally: Boolean = false,
+  public val enableKmpInspector: Boolean = false,
+  public val swipeRightToApprove: Boolean = true,
 ) {
-    /**
-     * Resolves whether the active theme should be dark given the host platform's current dark state.
-     *
-     * @param systemInDarkTheme True if the operating system reports active dark mode.
-     * @return True if dark theme should be rendered.
-     */
-    public fun isDark(systemInDarkTheme: Boolean): Boolean = when (uiMode) {
-        UiMode.SYSTEM -> systemInDarkTheme
-        UiMode.LIGHT -> false
-        UiMode.DARK -> true
-    }
+  /**
+   * Resolves whether the active theme should be dark given the host platform's current dark state.
+   *
+   * @param systemInDarkTheme True if the operating system reports active dark mode.
+   * @return True if dark theme should be rendered.
+   */
+  public fun isDark(systemInDarkTheme: Boolean): Boolean = when (uiMode) {
+    UiMode.SYSTEM -> systemInDarkTheme
+    UiMode.LIGHT -> false
+    UiMode.DARK -> true
+  }
 
-    /**
-     * Convenience flag indicating if [uiMode] is explicitly set to [UiMode.DARK].
-     */
-    public val darkTheme: Boolean
-        get() = uiMode == UiMode.DARK
+  /**
+   * Convenience flag indicating if [uiMode] is explicitly set to [UiMode.DARK].
+   */
+  public val darkTheme: Boolean
+    get() = uiMode == UiMode.DARK
 }

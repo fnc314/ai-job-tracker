@@ -301,15 +301,16 @@ public object ApplyPipelineCoordinator {
     }
 
     return when (resolution) {
-      null, DuplicateResolution.SKIP ->
+      null, DuplicateResolution.SKIP -> {
         GateZeroResult(applicationId = proposedId, blocked = true, similar = similar)
+      }
 
       DuplicateResolution.MERGE -> {
         GateZeroResult(
-        applicationId = similar.first().candidate.id,
-        blocked = false,
-        similar = similar,
-      )
+          applicationId = similar.first().candidate.id,
+          blocked = false,
+          similar = similar,
+        )
       }
 
       DuplicateResolution.NEW -> {
@@ -317,10 +318,10 @@ public object ApplyPipelineCoordinator {
             it.candidate.id == proposedId
           }
         ) {
-            "$proposedId--${LocalDate.now()}"
-          } else {
-            proposedId
-          }
+          "$proposedId--${LocalDate.now()}"
+        } else {
+          proposedId
+        }
         GateZeroResult(applicationId = nextId, blocked = false, similar = similar)
       }
     }

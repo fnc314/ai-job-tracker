@@ -12,8 +12,8 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the job application details feature.
  */
 public val jobApplicationDetailsUiModule: Module = module {
-    viewModelOf(::JobApplicationDetailViewModel)
-    singleOf(::JobApplicationDetailsEntryRegistry)
+  viewModelOf(::JobApplicationDetailViewModel)
+  singleOf(::JobApplicationDetailsEntryRegistry)
 }
 
 /**

@@ -234,8 +234,8 @@ internal class DefaultAiRankingService : AiRankingService {
     if ("fintech" in lower || "payment" in lower || "security" in lower ||
       "auth" in lower
     ) {
-        delta += DOMAIN_ALIGNMENT_BONUS
-      }
+      delta += DOMAIN_ALIGNMENT_BONUS
+    }
     if (dealBreakers.isNotEmpty()) delta -= DEAL_BREAKER_PENALTY
     val calibrated = (baselineScore + delta).coerceIn(MIN_SCORE, MAX_SCORE)
     val verdict = when {

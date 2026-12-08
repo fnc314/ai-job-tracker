@@ -149,10 +149,7 @@ public object DocumentIdGenerator {
    * @param fallback Returned when the slug is empty.
    * @return A canonical lower-kebab-case slug.
    */
-  public fun slug(
-    value: String,
-    fallback: String = "",
-  ): String {
+  public fun slug(value: String, fallback: String = ""): String {
     if (value.isBlank()) return fallback
     return normalizeDirName(value).ifEmpty { fallback }
   }
@@ -168,10 +165,7 @@ public object DocumentIdGenerator {
    * @return A document ID string.
    * @throws ContractError if the company slug cannot be derived.
    */
-  public fun documentId(
-    company: String,
-    role: String?,
-  ): String {
+  public fun documentId(company: String, role: String?): String {
     val companySlug = slug(company)
     if (companySlug.isEmpty()) {
       throw ContractError("cannot derive a document ID without a company name")
@@ -186,6 +180,4 @@ public object DocumentIdGenerator {
  *
  * @param message Description of the contract violation.
  */
-public class ContractError(
-  message: String,
-) : IllegalArgumentException(message)
+public class ContractError(message: String) : IllegalArgumentException(message)

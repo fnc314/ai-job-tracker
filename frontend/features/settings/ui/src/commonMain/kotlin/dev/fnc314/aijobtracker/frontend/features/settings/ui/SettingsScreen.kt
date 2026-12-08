@@ -6,13 +6,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -40,26 +40,26 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
-import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.SeedColors
+import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.iconSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toColor
@@ -81,9 +81,6 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_accent_seed
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_custom_seed_hex
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_theme
-import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_account
-import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_appearance
-import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_notifications
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregister_button
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregistered_status
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregistering_status
@@ -92,6 +89,9 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_register_button
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_registered_status
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_registering_status
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_account
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_appearance
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_notifications
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_dark
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_light
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_system
@@ -112,13 +112,19 @@ public fun SettingsScreen(
   onSignOut: () -> Unit,
   modifier: Modifier = Modifier,
   viewModel: SettingsViewModel = koinViewModel(),
-): Unit {
+) {
   val uiState: SettingsUiState by viewModel.uiState.collectAsState()
 
   LaunchedEffect(uiState) {
     when (uiState) {
-      is SettingsUiState.NavigateBack -> onNavigateBack()
-      is SettingsUiState.NavigateToSignIn -> onSignOut()
+      is SettingsUiState.NavigateBack -> {
+        onNavigateBack()
+      }
+
+      is SettingsUiState.NavigateToSignIn -> {
+        onSignOut()
+      }
+
       else -> {}
     }
   }
@@ -142,14 +148,15 @@ public fun SettingsScreen(
   uiState: SettingsUiState,
   onIntent: (SettingsUiIntent) -> Unit,
   modifier: Modifier = Modifier,
-): Unit {
+) {
   when (uiState) {
     is SettingsUiState.Loading -> {
       LoadingWidget(modifier = modifier)
     }
 
     is SettingsUiState.NavigateBack,
-    is SettingsUiState.NavigateToSignIn -> {
+    is SettingsUiState.NavigateToSignIn,
+    -> {
       Box(modifier = modifier.fillMaxSize())
     }
 
@@ -168,7 +175,7 @@ internal fun SettingsContent(
   model: SettingsUiModel,
   onIntent: (SettingsUiIntent) -> Unit,
   modifier: Modifier = Modifier,
-): Unit {
+) {
   var showColorPickerDialog by remember { mutableStateOf(false) }
 
   Box(
@@ -260,7 +267,7 @@ internal fun SettingsContent(
                       )
                     } else {
                       Modifier
-                    }
+                    },
                   ),
               )
             }
@@ -294,9 +301,9 @@ internal fun SettingsContent(
                       Modifier.background(currentPreviewColor)
                     } else {
                       Modifier.background(
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
                       )
-                    }
+                    },
                   ),
               )
               Column(
@@ -357,13 +364,13 @@ internal fun SettingsContent(
 
       OutlinedCard(
         shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
       ) {
         Column(
           modifier = Modifier
             .fillMaxWidth()
             .padding(MaterialTheme.spacing.medium),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
           Text(
             text = stringResource(Res.string.settings_kmp_inspector_toggle_label),
@@ -376,9 +383,9 @@ internal fun SettingsContent(
               .toggleable(
                 value = model.kmpInspectorEnabled,
                 onValueChange = { isChecked: Boolean ->
-                 onIntent(SettingsUiIntent.ToggleKmpInspector(enabled = isChecked))
+                  onIntent(SettingsUiIntent.ToggleKmpInspector(enabled = isChecked))
                 },
-                role = Role.Checkbox
+                role = Role.Checkbox,
               ),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             verticalAlignment = Alignment.CenterVertically,
@@ -389,17 +396,15 @@ internal fun SettingsContent(
               onCheckedChange = null,
             )
             Text(
-             text = if (model.kmpInspectorEnabled) {
-               stringResource(Res.string.settings_kmp_inspector_toggle_enabled)
-             } else {
-               stringResource(Res.string.settings_kmp_inspector_toggle_disabled)
-             },
-             style = MaterialTheme.typography.labelLarge,
-             modifier = Modifier.fillMaxWidth()
+              text = if (model.kmpInspectorEnabled) {
+                stringResource(Res.string.settings_kmp_inspector_toggle_enabled)
+              } else {
+                stringResource(Res.string.settings_kmp_inspector_toggle_disabled)
+              },
+              style = MaterialTheme.typography.labelLarge,
+              modifier = Modifier.fillMaxWidth(),
             )
-
           }
-
         }
       }
 
@@ -407,13 +412,13 @@ internal fun SettingsContent(
       if (model.showInAppTextViewerSetting) {
         OutlinedCard(
           shape = MaterialTheme.shapes.medium,
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
             modifier = Modifier
               .fillMaxWidth()
               .padding(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
           ) {
             Text(
               text = stringResource(Res.string.settings_in_app_text_viewer_label),
@@ -433,24 +438,24 @@ internal fun SettingsContent(
                   onValueChange = { isChecked: Boolean ->
                     onIntent(SettingsUiIntent.ToggleInAppTextViewer(enabled = isChecked))
                   },
-                  role = Role.Checkbox
+                  role = Role.Checkbox,
                 ),
               horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Checkbox(
-               modifier = Modifier,
-               checked = model.inAppTextViewerEnabled,
-               onCheckedChange = null,
+                modifier = Modifier,
+                checked = model.inAppTextViewerEnabled,
+                onCheckedChange = null,
               )
               Text(
-               text = if (model.inAppTextViewerEnabled) {
-                 stringResource(Res.string.settings_in_app_text_viewer_enabled)
-               } else {
-                 stringResource(Res.string.settings_in_app_text_viewer_disabled)
-               },
-               style = MaterialTheme.typography.labelLarge,
-               modifier = Modifier.fillMaxWidth()
+                text = if (model.inAppTextViewerEnabled) {
+                  stringResource(Res.string.settings_in_app_text_viewer_enabled)
+                } else {
+                  stringResource(Res.string.settings_in_app_text_viewer_disabled)
+                },
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.fillMaxWidth(),
               )
             }
           }
@@ -461,13 +466,13 @@ internal fun SettingsContent(
       if (model.supportsPushNotifications) {
         OutlinedCard(
           shape = MaterialTheme.shapes.medium,
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier.fillMaxWidth(),
         ) {
           Column(
             modifier = Modifier
               .fillMaxWidth()
               .padding(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
           ) {
             Text(
               text = stringResource(Res.string.settings_section_notifications),
@@ -484,6 +489,7 @@ internal fun SettingsContent(
                       color = MaterialTheme.colorScheme.primary,
                     )
                   }
+
                   DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_DEREGISTERED -> {
                     Text(
                       text = stringResource(Res.string.settings_notifications_deregistered_status),
@@ -491,19 +497,23 @@ internal fun SettingsContent(
                       color = MaterialTheme.colorScheme.tertiary,
                     )
                   }
+
                   DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_BANNED,
-                  DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_BLOCKED -> {
+                  DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_BLOCKED,
+                  -> {
                     Text(
                       text = stringResource(Res.string.settings_notifications_failed_status),
                       style = MaterialTheme.typography.bodyMedium,
                       color = MaterialTheme.colorScheme.error,
                     )
                   }
+
                   DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_UNSPECIFIED -> {
                     // Initial or unqueried state
                   }
                 }
               }
+
               is DeviceNotificationUiState.Registering -> {
                 Text(
                   text = stringResource(Res.string.settings_notifications_registering_status),
@@ -511,6 +521,7 @@ internal fun SettingsContent(
                   color = MaterialTheme.colorScheme.secondary,
                 )
               }
+
               is DeviceNotificationUiState.Deregistering -> {
                 Text(
                   text = stringResource(Res.string.settings_notifications_deregistering_status),
@@ -518,6 +529,7 @@ internal fun SettingsContent(
                   color = MaterialTheme.colorScheme.secondary,
                 )
               }
+
               is DeviceNotificationUiState.PermissionDenied -> {
                 Text(
                   text = stringResource(Res.string.settings_notifications_permission_denied_status),
@@ -525,6 +537,7 @@ internal fun SettingsContent(
                   color = MaterialTheme.colorScheme.error,
                 )
               }
+
               is DeviceNotificationUiState.Failed -> {
                 Text(
                   text = stringResource(Res.string.settings_notifications_failed_status),
@@ -535,9 +548,13 @@ internal fun SettingsContent(
             }
 
             val isRegistered = when (val status = model.notificationStatus) {
-              is DeviceNotificationUiState.Settled ->
+              is DeviceNotificationUiState.Settled -> {
                 status.status == DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_ACTIVE
-              else -> false
+              }
+
+              else -> {
+                false
+              }
             }
 
             PermissionNotificationControl(
@@ -578,7 +595,7 @@ internal fun ColorPickerDialog(
   onConfirm: (String) -> Unit,
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
-): Unit {
+) {
   // Parse initial RGB values from the current hex
   val initialColor = currentHex.toColorOrNull() ?: SeedColors.ProfessionalBlue
   val initialChannels = initialColor.toRgbaChannels()
@@ -630,11 +647,9 @@ internal fun ColorPickerDialog(
   // Preview color is always derived from canonical int values
   val previewColor = intArrayOf(r, g, b).toColor()
 
-  fun buildHexString(): String {
-    return "#" + r.toString(16).padStart(2, '0').uppercase() +
-        g.toString(16).padStart(2, '0').uppercase() +
-        b.toString(16).padStart(2, '0').uppercase()
-  }
+  fun buildHexString(): String = "#" + r.toString(16).padStart(2, '0').uppercase() +
+    g.toString(16).padStart(2, '0').uppercase() +
+    b.toString(16).padStart(2, '0').uppercase()
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -653,7 +668,7 @@ internal fun ColorPickerDialog(
             .height(200.dp)
             .clip(MaterialTheme.shapes.medium)
             .background(
-              MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+              MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
             ),
           contentAlignment = Alignment.Center,
         ) {
@@ -782,7 +797,7 @@ private fun DecimalChannelDropdown(
   onSelected: (Int) -> Unit,
   modifier: Modifier = Modifier,
   isLastInput: Boolean = false,
-): Unit {
+) {
   var expanded by remember { mutableStateOf(false) }
   var filterText by remember(selected) { mutableStateOf(selected.toString()) }
 
@@ -804,16 +819,16 @@ private fun DecimalChannelDropdown(
       },
       label = { Text(label) },
       modifier = Modifier
-       .fillMaxWidth()
-       .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true),
+        .fillMaxWidth()
+        .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryEditable, enabled = true),
       trailingIcon = {
-       ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
       },
       singleLine = true,
       keyboardOptions = KeyboardOptions(
-       keyboardType = KeyboardType.Number,
-       imeAction = if (isLastInput) ImeAction.Done else ImeAction.Next
-      )
+        keyboardType = KeyboardType.Number,
+        imeAction = if (isLastInput) ImeAction.Done else ImeAction.Next,
+      ),
     )
     ExposedDropdownMenu(
       expanded = expanded,
@@ -846,7 +861,7 @@ private fun HexDigitDropdown(
   selected: Int, // 0-15
   onSelected: (Int) -> Unit,
   modifier: Modifier = Modifier,
-): Unit {
+) {
   val hexChars = listOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F')
   var expanded by remember { mutableStateOf(false) }
 
@@ -895,7 +910,7 @@ private fun HexChannelRow(
   onHighDigit: (Int) -> Unit,
   onLowDigit: (Int) -> Unit,
   modifier: Modifier = Modifier,
-): Unit {
+) {
   Row(
     modifier = modifier.fillMaxWidth(),
     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),

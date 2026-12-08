@@ -295,8 +295,9 @@ public object PortalSearchCliApp {
     pretty: Boolean,
   ) {
     when (format) {
-      SkillOutputFormat.JSON ->
+      SkillOutputFormat.JSON -> {
         println(SkillOutputRenderer.renderJson(response, PortalSearchResponseRecord.serializer(), pretty))
+      }
 
       SkillOutputFormat.TABLE -> {
         val rows = response.results.map { posting ->

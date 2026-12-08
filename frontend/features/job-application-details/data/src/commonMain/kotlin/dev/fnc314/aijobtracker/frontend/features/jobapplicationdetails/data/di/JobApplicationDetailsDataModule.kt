@@ -17,20 +17,20 @@ import org.koin.dsl.module
  * Koin module declaring data layer dependencies for the job application details feature.
  */
 public val jobApplicationDetailsDataModule: Module = module {
-    single<RemoteJobApplicationDetailsDataSource> {
-        RemoteJobApplicationDetailsDataSourceImpl(remoteDataSource = get())
-    }
-    single<NetworkJobApplicationDetailsDataSource> {
-        NetworkJobApplicationDetailsDataSourceImpl(networkDataSource = get())
-    }
-    single<LocalJobApplicationDetailsDataSource> {
-        LocalJobApplicationDetailsDataSourceImpl(databaseHolder = get())
-    }
-    single<JobApplicationDetailsRepository> {
-        JobApplicationDetailsRepositoryImpl(
-            remoteDataSource = get(),
-            networkDataSource = get(),
-            localDataSource = get(),
-        )
-    }
+  single<RemoteJobApplicationDetailsDataSource> {
+    RemoteJobApplicationDetailsDataSourceImpl(remoteDataSource = get())
+  }
+  single<NetworkJobApplicationDetailsDataSource> {
+    NetworkJobApplicationDetailsDataSourceImpl(networkDataSource = get())
+  }
+  single<LocalJobApplicationDetailsDataSource> {
+    LocalJobApplicationDetailsDataSourceImpl(databaseHolder = get())
+  }
+  single<JobApplicationDetailsRepository> {
+    JobApplicationDetailsRepositoryImpl(
+      remoteDataSource = get(),
+      networkDataSource = get(),
+      localDataSource = get(),
+    )
+  }
 }

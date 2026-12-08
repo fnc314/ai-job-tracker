@@ -55,10 +55,7 @@ public data object AddJobApplicationKey : AppNavKey
 
 /** Application artifact previewer (e.g., CV / Cover Letter). */
 @Serializable
-public data class ArtifactPreviewKey(
-  public val applicationId: String,
-  public val artifactId: String,
-) : AppNavKey
+public data class ArtifactPreviewKey(public val applicationId: String, public val artifactId: String) : AppNavKey
 
 /** Batch edits and proposals review destination. */
 @Serializable

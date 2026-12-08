@@ -1,8 +1,8 @@
 package dev.fnc314.aijobtracker.records.parser
 
 import dev.fnc314.aijobtracker.records.TrackerEvent
-import java.time.Instant
 import dev.fnc314.aijobtracker.records.TrackerStatus
+import java.time.Instant
 
 /**
  * Pure domain logic for constructing, chaining, and verifying cryptographic
@@ -17,16 +17,15 @@ public object EventChainBuilder {
   /**
    * Resolves the timestamp ISO string of an event for hash computation.
    */
-  public fun resolveTimestampIso(event: TrackerEvent): String =
-    if (event.hasCreatedAt()) {
-      Instant
-        .ofEpochSecond(
-          event.createdAt.seconds,
-          event.createdAt.nanos.toLong(),
-        ).toString()
-    } else {
-      ""
-    }
+  public fun resolveTimestampIso(event: TrackerEvent): String = if (event.hasCreatedAt()) {
+    Instant
+      .ofEpochSecond(
+        event.createdAt.seconds,
+        event.createdAt.nanos.toLong(),
+      ).toString()
+  } else {
+    ""
+  }
 
   /**
    * Given an existing sequence of events (which may be empty) and a new unchained event,
@@ -88,10 +87,7 @@ public object EventChainBuilder {
    * Takes an arbitrary collection of events for an application, sorts them chronologically,
    * and recalculates an unbroken hash chain from genesis to head.
    */
-  public fun chainEvents(
-    events: List<TrackerEvent>,
-    applicationId: String,
-  ): List<TrackerEvent> {
+  public fun chainEvents(events: List<TrackerEvent>, applicationId: String): List<TrackerEvent> {
     val sorted =
       events.sortedWith(
         compareBy<TrackerEvent> { if (it.sequenceNumber > 0) it.sequenceNumber else Long.MAX_VALUE }

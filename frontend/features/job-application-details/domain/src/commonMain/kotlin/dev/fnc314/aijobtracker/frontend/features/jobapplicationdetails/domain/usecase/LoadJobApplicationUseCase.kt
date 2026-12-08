@@ -8,10 +8,10 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface LoadJobApplicationUseCase : UseCase<LoadJobApplicationUseCase.Params, JobApplication?> {
 
-    /**
-     * Parameter carrier for loading an application.
-     *
-     * @property id Unique application slug or 36-character UUID string.
-     */
-    public data class Params(public val id: String)
+  /**
+   * Parameter carrier for loading an application.
+   *
+   * @property id Unique application slug or 36-character UUID string.
+   */
+  public data class Params(public val id: String)
 }

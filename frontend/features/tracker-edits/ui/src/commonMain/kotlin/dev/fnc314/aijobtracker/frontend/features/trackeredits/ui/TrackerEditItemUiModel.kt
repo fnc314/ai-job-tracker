@@ -14,9 +14,9 @@ import kotlinx.collections.immutable.toPersistentList
  */
 @Immutable
 public data class TrackerEditChangeUiModel(
-    public val field: String,
-    public val changeDescription: String,
-    public val reason: String?,
+  public val field: String,
+  public val changeDescription: String,
+  public val reason: String?,
 )
 
 /**
@@ -26,10 +26,7 @@ public data class TrackerEditChangeUiModel(
  * @property subject Email subject line.
  */
 @Immutable
-public data class TrackerEditSourceEmailUiModel(
-    public val from: String,
-    public val subject: String,
-)
+public data class TrackerEditSourceEmailUiModel(public val from: String, public val subject: String)
 
 /**
  * Presentation model representing an individual proposed edit card.
@@ -47,52 +44,52 @@ public data class TrackerEditSourceEmailUiModel(
  */
 @Immutable
 public data class TrackerEditItemUiModel(
-    public val id: String,
-    public val applicationId: String,
-    public val kindDisplayName: String,
-    public val confidenceDisplayName: String,
-    public val changeSummary: String,
-    public val changes: ImmutableList<TrackerEditChangeUiModel>,
-    public val timestamp: String,
-    public val sourceEmail: TrackerEditSourceEmailUiModel?,
-    public val approveIntent: TrackerEditsUiIntent.ApproveEdit,
-    public val rejectIntent: TrackerEditsUiIntent.RejectEdit,
+  public val id: String,
+  public val applicationId: String,
+  public val kindDisplayName: String,
+  public val confidenceDisplayName: String,
+  public val changeSummary: String,
+  public val changes: ImmutableList<TrackerEditChangeUiModel>,
+  public val timestamp: String,
+  public val sourceEmail: TrackerEditSourceEmailUiModel?,
+  public val approveIntent: TrackerEditsUiIntent.ApproveEdit,
+  public val rejectIntent: TrackerEditsUiIntent.RejectEdit,
 )
 
 internal fun TrackerEdit.toUiModel(): TrackerEditItemUiModel {
-    val uiChanges = changes.map { change ->
-        TrackerEditChangeUiModel(
-            field = change.field,
-            changeDescription = "${change.oldValue} → ${change.newValue}",
-            reason = change.reason.takeIf { it.isNotBlank() },
-        )
-    }.toPersistentList()
-
-    val formattedSummary = if (changes.isNotEmpty()) {
-        changes.joinToString(separator = "; ") { "${it.field}: ${it.oldValue} → ${it.newValue}" }
-    } else {
-        "No changes specified"
-    }
-
-    val formattedTimestamp = createdAt?.toString() ?: expiresAt?.toString() ?: ""
-
-    val emailModel = sourceEmail?.let {
-        TrackerEditSourceEmailUiModel(
-            from = it.from,
-            subject = it.subject,
-        )
-    }
-
-    return TrackerEditItemUiModel(
-        id = id,
-        applicationId = applicationId,
-        kindDisplayName = kind.displayName(),
-        confidenceDisplayName = confidence.displayName(),
-        changeSummary = formattedSummary,
-        changes = uiChanges,
-        timestamp = formattedTimestamp,
-        sourceEmail = emailModel,
-        approveIntent = TrackerEditsUiIntent.ApproveEdit(id = id),
-        rejectIntent = TrackerEditsUiIntent.RejectEdit(id = id),
+  val uiChanges = changes.map { change ->
+    TrackerEditChangeUiModel(
+      field = change.field,
+      changeDescription = "${change.oldValue} → ${change.newValue}",
+      reason = change.reason.takeIf { it.isNotBlank() },
     )
+  }.toPersistentList()
+
+  val formattedSummary = if (changes.isNotEmpty()) {
+    changes.joinToString(separator = "; ") { "${it.field}: ${it.oldValue} → ${it.newValue}" }
+  } else {
+    "No changes specified"
+  }
+
+  val formattedTimestamp = createdAt?.toString() ?: expiresAt?.toString() ?: ""
+
+  val emailModel = sourceEmail?.let {
+    TrackerEditSourceEmailUiModel(
+      from = it.from,
+      subject = it.subject,
+    )
+  }
+
+  return TrackerEditItemUiModel(
+    id = id,
+    applicationId = applicationId,
+    kindDisplayName = kind.displayName(),
+    confidenceDisplayName = confidence.displayName(),
+    changeSummary = formattedSummary,
+    changes = uiChanges,
+    timestamp = formattedTimestamp,
+    sourceEmail = emailModel,
+    approveIntent = TrackerEditsUiIntent.ApproveEdit(id = id),
+    rejectIntent = TrackerEditsUiIntent.RejectEdit(id = id),
+  )
 }

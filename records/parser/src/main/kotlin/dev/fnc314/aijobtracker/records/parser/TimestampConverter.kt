@@ -50,28 +50,27 @@ public object TimestampConverter {
    * @param value The object, collection, or scalar to transform.
    * @return The transformed structure suitable for protobuf consumption.
    */
-  public fun toRemote(value: Any?): Any? =
-    when (value) {
-      is String -> {
-        if (value.matches(Regex("\\d{4}-\\d{2}-\\d{2}.*"))) {
-          isoToTimestamp(value)
-        } else {
-          value
-        }
-      }
-
-      is Map<*, *> -> {
-        value.mapValues { toRemote(it.value) }
-      }
-
-      is List<*> -> {
-        value.map { toRemote(it) }
-      }
-
-      else -> {
+  public fun toRemote(value: Any?): Any? = when (value) {
+    is String -> {
+      if (value.matches(Regex("\\d{4}-\\d{2}-\\d{2}.*"))) {
+        isoToTimestamp(value)
+      } else {
         value
       }
     }
+
+    is Map<*, *> -> {
+      value.mapValues { toRemote(it.value) }
+    }
+
+    is List<*> -> {
+      value.map { toRemote(it) }
+    }
+
+    else -> {
+      value
+    }
+  }
 
   /**
    * Recursively transforms data structures, replacing protobuf [Timestamp] instances with ISO date strings.
@@ -81,11 +80,10 @@ public object TimestampConverter {
    * @param value The object, collection, or scalar to transform.
    * @return The transformed structure with ISO date strings.
    */
-  public fun fromRemote(value: Any?): Any? =
-    when (value) {
-      is Timestamp -> timestampToIso(value)
-      is Map<*, *> -> value.mapValues { fromRemote(it.value) }
-      is List<*> -> value.map { fromRemote(it) }
-      else -> value
-    }
+  public fun fromRemote(value: Any?): Any? = when (value) {
+    is Timestamp -> timestampToIso(value)
+    is Map<*, *> -> value.mapValues { fromRemote(it.value) }
+    is List<*> -> value.map { fromRemote(it) }
+    else -> value
+  }
 }

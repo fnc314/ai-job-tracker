@@ -19,17 +19,16 @@ public enum class InterviewProgressType {
    *
    * @return Formatted stage title (e.g. "Recruiter Screen", "Technical Knowledge").
    */
-  public fun displayName(): String =
-    when (this) {
-      UNSPECIFIED -> "Interview"
-      RECRUITER_SCREEN -> "Recruiter Screen"
-      TECHNICAL_KNOWLEDGE -> "Technical Knowledge"
-      TECHNICAL_DEMONSTRATION -> "Technical Demonstration"
-      SYSTEMS_DESIGN -> "Systems Design"
-      BEHAVIORAL -> "Behavioral"
-      ON_SITE -> "On-Site Loop"
-      FINAL_ROUND -> "Final Round"
-    }
+  public fun displayName(): String = when (this) {
+    UNSPECIFIED -> "Interview"
+    RECRUITER_SCREEN -> "Recruiter Screen"
+    TECHNICAL_KNOWLEDGE -> "Technical Knowledge"
+    TECHNICAL_DEMONSTRATION -> "Technical Demonstration"
+    SYSTEMS_DESIGN -> "Systems Design"
+    BEHAVIORAL -> "Behavioral"
+    ON_SITE -> "On-Site Loop"
+    FINAL_ROUND -> "Final Round"
+  }
 
   /**
    * Factory methods and parsers for [InterviewProgressType].
@@ -87,18 +86,17 @@ public data class InterviewProgress(
   /**
    * Concise summary string for display, e.g. "Round 1/3 (Technical Knowledge)"
    */
-  public fun formattedSummary(): String =
-    buildString {
-      append("Round $currentRound")
-      if (totalRounds > 0) {
-        append("/$totalRounds")
-      }
-      if (type != InterviewProgressType.UNSPECIFIED) {
-        append(" (${type.displayName()})")
-      } else if (!title.isNullOrBlank()) {
-        append(" ($title)")
-      }
+  public fun formattedSummary(): String = buildString {
+    append("Round $currentRound")
+    if (totalRounds > 0) {
+      append("/$totalRounds")
     }
+    if (type != InterviewProgressType.UNSPECIFIED) {
+      append(" (${type.displayName()})")
+    } else if (!title.isNullOrBlank()) {
+      append(" ($title)")
+    }
+  }
 
   /**
    * Compact status badge string, e.g. "1/3" or "1"
@@ -110,17 +108,16 @@ public data class InterviewProgress(
    *
    * @return Map representation of the interview progress record.
    */
-  public fun toMap(): Map<String, Any?> =
-    buildMap {
-      put("currentRound", currentRound)
-      if (totalRounds > 0) put("totalRounds", totalRounds)
-      if (type != InterviewProgressType.UNSPECIFIED) put("type", type.name)
-      title?.let { put("title", it) }
-      interviewTimestamp?.let { put("interviewTimestamp", it) }
-      scheduledAt?.let { put("scheduledAt", it) }
-      completedAt?.let { put("completedAt", it) }
-      notes?.let { put("notes", it) }
-    }
+  public fun toMap(): Map<String, Any?> = buildMap {
+    put("currentRound", currentRound)
+    if (totalRounds > 0) put("totalRounds", totalRounds)
+    if (type != InterviewProgressType.UNSPECIFIED) put("type", type.name)
+    title?.let { put("title", it) }
+    interviewTimestamp?.let { put("interviewTimestamp", it) }
+    scheduledAt?.let { put("scheduledAt", it) }
+    completedAt?.let { put("completedAt", it) }
+    notes?.let { put("notes", it) }
+  }
 
   /**
    * Factory methods and deserializers for [InterviewProgress].

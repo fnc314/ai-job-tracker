@@ -74,8 +74,8 @@ import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicatio
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
 import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
-import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
+import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

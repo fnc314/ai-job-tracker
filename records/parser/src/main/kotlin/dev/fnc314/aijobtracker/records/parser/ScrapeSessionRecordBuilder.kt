@@ -62,30 +62,29 @@ public object ScrapeSessionRecordBuilder {
    * @param proto Protobuf scrape session payload.
    * @return Nested JSON-ready [ScrapeSessionRecord].
    */
-  public fun fromProto(proto: ScrapeSession): ScrapeSessionRecord =
-    ScrapeSessionRecord(
-      sessionId = proto.sessionId,
-      triggeredBy = proto.triggeredBy.name,
-      status = proto.status.name,
-      query = ScrapeQueryRecord(
-        terms = proto.query.termsList,
-        location = proto.query.location,
-      ),
-      portals = ScrapePortalsRecord(
-        requested = proto.portals.requestedList,
-        succeeded = proto.portals.succeededList,
-        failed = proto.portals.failedMap,
-      ),
-      counts = ScrapeSessionCountsRecord(
-        discovered = proto.counts.discovered,
-        newPostings = proto.counts.newPostings,
-        duplicates = proto.counts.duplicates,
-        massPostingGroups = proto.counts.massPostingGroups,
-      ),
-      postingUuids = proto.postingUuidsList,
-      createdAt = formatTimestamp(proto.createdAt),
-      completedAt = formatTimestamp(proto.completedAt),
-    )
+  public fun fromProto(proto: ScrapeSession): ScrapeSessionRecord = ScrapeSessionRecord(
+    sessionId = proto.sessionId,
+    triggeredBy = proto.triggeredBy.name,
+    status = proto.status.name,
+    query = ScrapeQueryRecord(
+      terms = proto.query.termsList,
+      location = proto.query.location,
+    ),
+    portals = ScrapePortalsRecord(
+      requested = proto.portals.requestedList,
+      succeeded = proto.portals.succeededList,
+      failed = proto.portals.failedMap,
+    ),
+    counts = ScrapeSessionCountsRecord(
+      discovered = proto.counts.discovered,
+      newPostings = proto.counts.newPostings,
+      duplicates = proto.counts.duplicates,
+      massPostingGroups = proto.counts.massPostingGroups,
+    ),
+    postingUuids = proto.postingUuidsList,
+    createdAt = formatTimestamp(proto.createdAt),
+    completedAt = formatTimestamp(proto.completedAt),
+  )
 
   /**
    * Converts a [ScrapeSession] protobuf message into a nested remote persistence map.
@@ -93,30 +92,29 @@ public object ScrapeSessionRecordBuilder {
    * @param session Protobuf scrape session message.
    * @return Map suitable for remote document writes with nested `query`, `portals`, and `counts`.
    */
-  public fun toRemoteMap(session: ScrapeSession): Map<String, Any?> =
-    mapOf(
-      "sessionId" to session.sessionId,
-      "triggeredBy" to session.triggeredBy.wireKey.ifBlank { session.triggeredBy.name },
-      "status" to session.status.wireKey.ifBlank { session.status.name },
-      "query" to mapOf(
-        "terms" to session.query.termsList,
-        "location" to session.query.location,
-      ),
-      "portals" to mapOf(
-        "requested" to session.portals.requestedList,
-        "succeeded" to session.portals.succeededList,
-        "failed" to session.portals.failedMap,
-      ),
-      "counts" to mapOf(
-        "discovered" to session.counts.discovered,
-        "newPostings" to session.counts.newPostings,
-        "duplicates" to session.counts.duplicates,
-        "massPostingGroups" to session.counts.massPostingGroups,
-      ),
-      "postingUuids" to session.postingUuidsList,
-      "createdAt" to session.createdAt.seconds,
-      "completedAt" to session.completedAt.seconds,
-    )
+  public fun toRemoteMap(session: ScrapeSession): Map<String, Any?> = mapOf(
+    "sessionId" to session.sessionId,
+    "triggeredBy" to session.triggeredBy.wireKey.ifBlank { session.triggeredBy.name },
+    "status" to session.status.wireKey.ifBlank { session.status.name },
+    "query" to mapOf(
+      "terms" to session.query.termsList,
+      "location" to session.query.location,
+    ),
+    "portals" to mapOf(
+      "requested" to session.portals.requestedList,
+      "succeeded" to session.portals.succeededList,
+      "failed" to session.portals.failedMap,
+    ),
+    "counts" to mapOf(
+      "discovered" to session.counts.discovered,
+      "newPostings" to session.counts.newPostings,
+      "duplicates" to session.counts.duplicates,
+      "massPostingGroups" to session.counts.massPostingGroups,
+    ),
+    "postingUuids" to session.postingUuidsList,
+    "createdAt" to session.createdAt.seconds,
+    "completedAt" to session.completedAt.seconds,
+  )
 
   private fun parseTimestamp(raw: String): Timestamp {
     if (raw.isBlank()) {
@@ -142,22 +140,20 @@ public object ScrapeSessionRecordBuilder {
     return Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong()).toString()
   }
 
-  private fun parseActor(raw: String): EventActor =
-    when (raw.trim().uppercase()) {
-      "USER", "ACTOR_USER" -> EventActor.ACTOR_USER
-      "AGENT", "ACTOR_AGENT" -> EventActor.ACTOR_AGENT
-      "EMAIL_SYNC", "ACTOR_EMAIL_SYNC" -> EventActor.ACTOR_EMAIL_SYNC
-      "IMPORT", "ACTOR_IMPORT" -> EventActor.ACTOR_IMPORT
-      "SCHEDULER", "ACTOR_SCHEDULER" -> EventActor.ACTOR_SCHEDULER
-      else -> EventActor.EVENT_ACTOR_UNSPECIFIED
-    }
+  private fun parseActor(raw: String): EventActor = when (raw.trim().uppercase()) {
+    "USER", "ACTOR_USER" -> EventActor.ACTOR_USER
+    "AGENT", "ACTOR_AGENT" -> EventActor.ACTOR_AGENT
+    "EMAIL_SYNC", "ACTOR_EMAIL_SYNC" -> EventActor.ACTOR_EMAIL_SYNC
+    "IMPORT", "ACTOR_IMPORT" -> EventActor.ACTOR_IMPORT
+    "SCHEDULER", "ACTOR_SCHEDULER" -> EventActor.ACTOR_SCHEDULER
+    else -> EventActor.EVENT_ACTOR_UNSPECIFIED
+  }
 
-  private fun parseStatus(raw: String): ScrapeSessionStatus =
-    when (raw.trim().uppercase()) {
-      "SCRAPE_RUNNING" -> ScrapeSessionStatus.SCRAPE_RUNNING
-      "SCRAPE_COMPLETED" -> ScrapeSessionStatus.SCRAPE_COMPLETED
-      "SCRAPE_PARTIAL_FAILURE" -> ScrapeSessionStatus.SCRAPE_PARTIAL_FAILURE
-      "SCRAPE_FAILED" -> ScrapeSessionStatus.SCRAPE_FAILED
-      else -> ScrapeSessionStatus.SCRAPE_SESSION_STATUS_UNSPECIFIED
-    }
+  private fun parseStatus(raw: String): ScrapeSessionStatus = when (raw.trim().uppercase()) {
+    "SCRAPE_RUNNING" -> ScrapeSessionStatus.SCRAPE_RUNNING
+    "SCRAPE_COMPLETED" -> ScrapeSessionStatus.SCRAPE_COMPLETED
+    "SCRAPE_PARTIAL_FAILURE" -> ScrapeSessionStatus.SCRAPE_PARTIAL_FAILURE
+    "SCRAPE_FAILED" -> ScrapeSessionStatus.SCRAPE_FAILED
+    else -> ScrapeSessionStatus.SCRAPE_SESSION_STATUS_UNSPECIFIED
+  }
 }

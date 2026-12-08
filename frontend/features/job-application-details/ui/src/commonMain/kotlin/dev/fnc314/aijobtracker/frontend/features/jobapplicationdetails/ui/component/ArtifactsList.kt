@@ -86,48 +86,52 @@ internal fun ArtifactsList(
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
     artifacts.forEach { artifact ->
+      val isCloudArtifact = artifact.storage != null || artifact.externalUrl?.startsWith("gs://") == true
       ArtifactItem(
         artifact = artifact,
         onClick = {
-          val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
-            artifact.contentType?.contains("pdf", ignoreCase = true) == true
-          val isMd = artifact.filename.endsWith(".md", ignoreCase = true) ||
-            artifact.contentType?.contains("text", ignoreCase = true) == true
+          if (isCloudArtifact) {
+            onArtifactClick(artifact)
+          } else {
+            val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
+              artifact.contentType?.contains("pdf", ignoreCase = true) == true
+            val isMd = artifact.filename.endsWith(".md", ignoreCase = true) ||
+              artifact.contentType?.contains("text", ignoreCase = true) == true
 
-          when {
-            isPdf -> {
-              // PDFs always go out to device default handler
-              val target = artifact.localPath
-                ?: artifact.externalUrl
-                ?: ""
-              if (target.isNotEmpty()) {
-                fileOpener.openPdf(target)
-              }
-              onArtifactClick(artifact)
-            }
-
-            isMd -> {
-              if (settings.renderMarkdownInternally) {
-                navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
-              } else {
+            when {
+              isPdf -> {
                 val target = artifact.localPath
                   ?: artifact.externalUrl
                   ?: ""
                 if (target.isNotEmpty()) {
-                  fileOpener.openFile(target)
+                  fileOpener.openPdf(target)
                 }
                 onArtifactClick(artifact)
               }
-            }
 
-            else -> {
-              val target = artifact.externalUrl
-                ?: artifact.localPath
-                ?: ""
-              if (target.isNotEmpty()) {
-                fileOpener.openUrl(target)
+              isMd -> {
+                if (settings.renderMarkdownInternally) {
+                  navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
+                } else {
+                  val target = artifact.localPath
+                    ?: artifact.externalUrl
+                    ?: ""
+                  if (target.isNotEmpty()) {
+                    fileOpener.openFile(target)
+                  }
+                  onArtifactClick(artifact)
+                }
               }
-              onArtifactClick(artifact)
+
+              else -> {
+                val target = artifact.externalUrl
+                  ?: artifact.localPath
+                  ?: ""
+                if (target.isNotEmpty()) {
+                  fileOpener.openUrl(target)
+                }
+                onArtifactClick(artifact)
+              }
             }
           }
         },
@@ -136,11 +140,15 @@ internal fun ArtifactsList(
           navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
         },
         onOpenExternal = {
-          val target = artifact.localPath
-            ?: artifact.externalUrl
-            ?: ""
-          if (target.isNotEmpty()) {
-            fileOpener.openFile(target)
+          if (isCloudArtifact) {
+            onArtifactClick(artifact)
+          } else {
+            val target = artifact.localPath
+              ?: artifact.externalUrl
+              ?: ""
+            if (target.isNotEmpty()) {
+              fileOpener.openFile(target)
+            }
           }
         },
       )
@@ -273,10 +281,8 @@ internal fun ArtifactItem(
 }
 
 @Composable
-private fun formatSize(size: Long): String {
-  return when {
-    size >= 1_000_000 -> stringResource(Res.string.artifacts_size_mb, size / 1_000_000)
-    size >= 1_000 -> stringResource(Res.string.artifacts_size_kb, size / 1_000)
-    else -> stringResource(Res.string.artifacts_size_bytes, size)
-  }
+private fun formatSize(size: Long): String = when {
+  size >= 1_000_000 -> stringResource(Res.string.artifacts_size_mb, size / 1_000_000)
+  size >= 1_000 -> stringResource(Res.string.artifacts_size_kb, size / 1_000)
+  else -> stringResource(Res.string.artifacts_size_bytes, size)
 }

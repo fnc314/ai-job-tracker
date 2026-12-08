@@ -224,10 +224,7 @@ public object StatusNormalizer {
    * @param toStatus Proposed target status.
    * @return `true` if the transition is permitted; `false` if it would regress a submitted application.
    */
-  public fun canTransitionStatus(
-    fromStatus: String?,
-    toStatus: String,
-  ): Boolean {
+  public fun canTransitionStatus(fromStatus: String?, toStatus: String): Boolean {
     if (isSubmissionLocked(fromStatus) && isPreSubmissionStatus(toStatus)) {
       return false
     }

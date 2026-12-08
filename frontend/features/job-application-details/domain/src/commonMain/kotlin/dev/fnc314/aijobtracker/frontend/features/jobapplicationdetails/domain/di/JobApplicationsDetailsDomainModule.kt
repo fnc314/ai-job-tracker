@@ -23,11 +23,11 @@ import org.koin.dsl.module
  * Koin module declaring domain use case bindings for the job application details feature.
  */
 public val jobApplicationsDetailsDomainModule: Module = module {
-    factoryOf(::GetArtifactSignedUrlUseCaseImpl) bind GetArtifactSignedUrlUseCase::class
-    factoryOf(::GetEventsUseCaseImpl) bind GetEventsUseCase::class
-    factoryOf(::LoadArtifactsUseCaseImpl) bind LoadArtifactsUseCase::class
-    factoryOf(::LoadCompaniesUseCaseImpl) bind LoadCompaniesUseCase::class
-    factoryOf(::LoadJobApplicationUseCaseImpl) bind LoadJobApplicationUseCase::class
-    factoryOf(::RecordEventUseCaseImpl) bind RecordEventUseCase::class
-    factoryOf(::UpdateApplicationStatusUseCaseImpl) bind UpdateApplicationStatusUseCase::class
+  factoryOf(::GetArtifactSignedUrlUseCaseImpl) bind GetArtifactSignedUrlUseCase::class
+  factoryOf(::GetEventsUseCaseImpl) bind GetEventsUseCase::class
+  factoryOf(::LoadArtifactsUseCaseImpl) bind LoadArtifactsUseCase::class
+  factoryOf(::LoadCompaniesUseCaseImpl) bind LoadCompaniesUseCase::class
+  factoryOf(::LoadJobApplicationUseCaseImpl) bind LoadJobApplicationUseCase::class
+  factoryOf(::RecordEventUseCaseImpl) bind RecordEventUseCase::class
+  factoryOf(::UpdateApplicationStatusUseCaseImpl) bind UpdateApplicationStatusUseCase::class
 }

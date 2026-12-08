@@ -1,6 +1,6 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
   alias(libs.plugins.kotlinJvm)
@@ -17,15 +17,19 @@ kotlin {
   }
   explicitApi()
   jvmToolchain(
-    libs.versions.jvm.toolchain.get().toInt()
+    libs.versions.jvm.toolchain
+      .get()
+      .toInt(),
   )
   compilerOptions {
-    apiVersion = libs.versions.kotlin.asProvider().map {
-      KotlinVersion.fromVersion(it.substringBeforeLast("."))
-    }
-    languageVersion = libs.versions.kotlin.asProvider().map {
-      KotlinVersion.fromVersion(it.substringBeforeLast("."))
-    }
+    apiVersion =
+      libs.versions.kotlin.asProvider().map {
+        KotlinVersion.fromVersion(it.substringBeforeLast("."))
+      }
+    languageVersion =
+      libs.versions.kotlin.asProvider().map {
+        KotlinVersion.fromVersion(it.substringBeforeLast("."))
+      }
   }
 }
 

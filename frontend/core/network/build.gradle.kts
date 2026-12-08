@@ -18,8 +18,6 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.bundles.ktor.client.jvm)
-            implementation(libs.kmp.inspector)
-            implementation(libs.kmp.inspector.ktor)
         }
         jsMain.dependencies {
             implementation(libs.bundles.ktor.client.js)

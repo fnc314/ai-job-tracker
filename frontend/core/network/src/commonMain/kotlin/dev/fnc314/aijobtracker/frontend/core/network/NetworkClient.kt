@@ -48,8 +48,8 @@ public class BearerAuthConfig {
  * Creates and configures a multiplatform JSON-enabled [HttpClient] with content negotiation
  * and automatic Firebase ID token / API key authentication.
  */
-public fun createJsonHttpClient(tokenProvider: AuthTokenProvider? = null): HttpClient {
-  return createPlatformHttpClient().config {
+public fun createJsonHttpClient(tokenProvider: AuthTokenProvider? = null): HttpClient =
+  createPlatformHttpClient().config {
     install(ContentNegotiation) {
       json(
         Json {
@@ -75,5 +75,4 @@ public fun createJsonHttpClient(tokenProvider: AuthTokenProvider? = null): HttpC
     }
     installInspector()
   }
-}
 

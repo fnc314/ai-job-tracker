@@ -5,17 +5,16 @@ import kotlinx.browser.localStorage
 public actual fun createSettingsStorage(): SettingsStorage = WasmJsSettingsStorage()
 
 private class WasmJsSettingsStorage : SettingsStorage {
-    override fun getString(key: String): String? {
-        return try {
-            localStorage.getItem(key)
-        } catch (_: Exception) {
-            null
-        }
-    }
+  override fun getString(key: String): String? = try {
+    localStorage.getItem(key)
+  } catch (_: Exception) {
+    null
+  }
 
-    override fun putString(key: String, value: String) {
-        try {
-            localStorage.setItem(key, value)
-        } catch (_: Exception) {}
+  override fun putString(key: String, value: String) {
+    try {
+      localStorage.setItem(key, value)
+    } catch (_: Exception) {
     }
+  }
 }

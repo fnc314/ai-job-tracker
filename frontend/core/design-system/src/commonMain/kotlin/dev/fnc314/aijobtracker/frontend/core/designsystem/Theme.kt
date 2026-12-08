@@ -25,108 +25,108 @@ import com.materialkolor.ktx.rememberDynamicScheme
  */
 @Composable
 public fun JobTrackerTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    seedColor: Color = SeedColors.ProfessionalBlue,
-    spacing: Spacing = Spacing(),
-    content: @Composable () -> Unit,
-): Unit {
-    SetupSystemBars(darkTheme = darkTheme)
+  darkTheme: Boolean = isSystemInDarkTheme(),
+  seedColor: Color = SeedColors.ProfessionalBlue,
+  spacing: Spacing = Spacing(),
+  content: @Composable () -> Unit,
+) {
+  SetupSystemBars(darkTheme = darkTheme)
 
-    val scheme = rememberDynamicScheme(seedColor = seedColor, isDark = darkTheme)
-    val kolors = remember(scheme) { MaterialKolors(scheme) }
+  val scheme = rememberDynamicScheme(seedColor = seedColor, isDark = darkTheme)
+  val kolors = remember(scheme) { MaterialKolors(scheme) }
 
-    val colorScheme = if (darkTheme) {
-        darkColorScheme(
-            primary = kolors.primary(),
-            onPrimary = kolors.onPrimary(),
-            primaryContainer = kolors.primaryContainer(),
-            onPrimaryContainer = kolors.onPrimaryContainer(),
-            secondary = kolors.secondary(),
-            onSecondary = kolors.onSecondary(),
-            secondaryContainer = kolors.secondaryContainer(),
-            onSecondaryContainer = kolors.onSecondaryContainer(),
-            tertiary = kolors.tertiary(),
-            onTertiary = kolors.onTertiary(),
-            tertiaryContainer = kolors.tertiaryContainer(),
-            onTertiaryContainer = kolors.onTertiaryContainer(),
-            error = kolors.error(),
-            onError = kolors.onError(),
-            errorContainer = kolors.errorContainer(),
-            onErrorContainer = kolors.onErrorContainer(),
-            background = kolors.background(),
-            onBackground = kolors.onBackground(),
-            surface = kolors.surface(),
-            onSurface = kolors.onSurface(),
-            surfaceDim = kolors.surfaceDim(),
-            surfaceBright = kolors.surfaceBright(),
-            surfaceContainerLowest = kolors.surfaceContainerLowest(),
-            surfaceContainerLow = kolors.surfaceContainerLow(),
-            surfaceContainer = kolors.surfaceContainer(),
-            surfaceContainerHigh = kolors.surfaceContainerHigh(),
-            surfaceContainerHighest = kolors.surfaceContainerHighest(),
-            onSurfaceVariant = kolors.onSurfaceVariant(),
-            outline = kolors.outline(),
-            outlineVariant = kolors.outlineVariant(),
-            inverseSurface = kolors.inverseSurface(),
-            inverseOnSurface = kolors.inverseOnSurface(),
-            inversePrimary = kolors.inversePrimary(),
-            scrim = kolors.scrim(),
-            surfaceTint = kolors.surfaceTint(),
-            surfaceVariant = kolors.surfaceVariant(),
-        )
-    } else {
-        lightColorScheme(
-            primary = kolors.primary(),
-            onPrimary = kolors.onPrimary(),
-            primaryContainer = kolors.primaryContainer(),
-            onPrimaryContainer = kolors.onPrimaryContainer(),
-            secondary = kolors.secondary(),
-            onSecondary = kolors.onSecondary(),
-            secondaryContainer = kolors.secondaryContainer(),
-            onSecondaryContainer = kolors.onSecondaryContainer(),
-            tertiary = kolors.tertiary(),
-            onTertiary = kolors.onTertiary(),
-            tertiaryContainer = kolors.tertiaryContainer(),
-            onTertiaryContainer = kolors.onTertiaryContainer(),
-            error = kolors.error(),
-            onError = kolors.onError(),
-            errorContainer = kolors.errorContainer(),
-            onErrorContainer = kolors.onErrorContainer(),
-            background = kolors.background(),
-            onBackground = kolors.onBackground(),
-            surface = kolors.surface(),
-            onSurface = kolors.onSurface(),
-            surfaceDim = kolors.surfaceDim(),
-            surfaceBright = kolors.surfaceBright(),
-            surfaceContainerLowest = kolors.surfaceContainerLowest(),
-            surfaceContainerLow = kolors.surfaceContainerLow(),
-            surfaceContainer = kolors.surfaceContainer(),
-            surfaceContainerHigh = kolors.surfaceContainerHigh(),
-            surfaceContainerHighest = kolors.surfaceContainerHighest(),
-            onSurfaceVariant = kolors.onSurfaceVariant(),
-            outline = kolors.outline(),
-            outlineVariant = kolors.outlineVariant(),
-            inverseSurface = kolors.inverseSurface(),
-            inverseOnSurface = kolors.inverseOnSurface(),
-            inversePrimary = kolors.inversePrimary(),
-            scrim = kolors.scrim(),
-            surfaceTint = kolors.surfaceTint(),
-            surfaceVariant = kolors.surfaceVariant(),
-        )
-    }
+  val colorScheme = if (darkTheme) {
+    darkColorScheme(
+      primary = kolors.primary(),
+      onPrimary = kolors.onPrimary(),
+      primaryContainer = kolors.primaryContainer(),
+      onPrimaryContainer = kolors.onPrimaryContainer(),
+      secondary = kolors.secondary(),
+      onSecondary = kolors.onSecondary(),
+      secondaryContainer = kolors.secondaryContainer(),
+      onSecondaryContainer = kolors.onSecondaryContainer(),
+      tertiary = kolors.tertiary(),
+      onTertiary = kolors.onTertiary(),
+      tertiaryContainer = kolors.tertiaryContainer(),
+      onTertiaryContainer = kolors.onTertiaryContainer(),
+      error = kolors.error(),
+      onError = kolors.onError(),
+      errorContainer = kolors.errorContainer(),
+      onErrorContainer = kolors.onErrorContainer(),
+      background = kolors.background(),
+      onBackground = kolors.onBackground(),
+      surface = kolors.surface(),
+      onSurface = kolors.onSurface(),
+      surfaceDim = kolors.surfaceDim(),
+      surfaceBright = kolors.surfaceBright(),
+      surfaceContainerLowest = kolors.surfaceContainerLowest(),
+      surfaceContainerLow = kolors.surfaceContainerLow(),
+      surfaceContainer = kolors.surfaceContainer(),
+      surfaceContainerHigh = kolors.surfaceContainerHigh(),
+      surfaceContainerHighest = kolors.surfaceContainerHighest(),
+      onSurfaceVariant = kolors.onSurfaceVariant(),
+      outline = kolors.outline(),
+      outlineVariant = kolors.outlineVariant(),
+      inverseSurface = kolors.inverseSurface(),
+      inverseOnSurface = kolors.inverseOnSurface(),
+      inversePrimary = kolors.inversePrimary(),
+      scrim = kolors.scrim(),
+      surfaceTint = kolors.surfaceTint(),
+      surfaceVariant = kolors.surfaceVariant(),
+    )
+  } else {
+    lightColorScheme(
+      primary = kolors.primary(),
+      onPrimary = kolors.onPrimary(),
+      primaryContainer = kolors.primaryContainer(),
+      onPrimaryContainer = kolors.onPrimaryContainer(),
+      secondary = kolors.secondary(),
+      onSecondary = kolors.onSecondary(),
+      secondaryContainer = kolors.secondaryContainer(),
+      onSecondaryContainer = kolors.onSecondaryContainer(),
+      tertiary = kolors.tertiary(),
+      onTertiary = kolors.onTertiary(),
+      tertiaryContainer = kolors.tertiaryContainer(),
+      onTertiaryContainer = kolors.onTertiaryContainer(),
+      error = kolors.error(),
+      onError = kolors.onError(),
+      errorContainer = kolors.errorContainer(),
+      onErrorContainer = kolors.onErrorContainer(),
+      background = kolors.background(),
+      onBackground = kolors.onBackground(),
+      surface = kolors.surface(),
+      onSurface = kolors.onSurface(),
+      surfaceDim = kolors.surfaceDim(),
+      surfaceBright = kolors.surfaceBright(),
+      surfaceContainerLowest = kolors.surfaceContainerLowest(),
+      surfaceContainerLow = kolors.surfaceContainerLow(),
+      surfaceContainer = kolors.surfaceContainer(),
+      surfaceContainerHigh = kolors.surfaceContainerHigh(),
+      surfaceContainerHighest = kolors.surfaceContainerHighest(),
+      onSurfaceVariant = kolors.onSurfaceVariant(),
+      outline = kolors.outline(),
+      outlineVariant = kolors.outlineVariant(),
+      inverseSurface = kolors.inverseSurface(),
+      inverseOnSurface = kolors.inverseOnSurface(),
+      inversePrimary = kolors.inversePrimary(),
+      scrim = kolors.scrim(),
+      surfaceTint = kolors.surfaceTint(),
+      surfaceVariant = kolors.surfaceVariant(),
+    )
+  }
 
-    CompositionLocalProvider(
-        LocalSpacing provides spacing,
-        LocalIconSizes provides IconSizes(),
-        LocalComponentSizes provides ComponentSizes(),
-    ) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = JobTrackerTypography,
-            shapes = JobTrackerShapes,
-            content = content,
-        )
-    }
+  CompositionLocalProvider(
+    LocalSpacing provides spacing,
+    LocalIconSizes provides IconSizes(),
+    LocalComponentSizes provides ComponentSizes(),
+  ) {
+    MaterialTheme(
+      colorScheme = colorScheme,
+      typography = JobTrackerTypography,
+      shapes = JobTrackerShapes,
+      content = content,
+    )
+  }
 }
 
 /**

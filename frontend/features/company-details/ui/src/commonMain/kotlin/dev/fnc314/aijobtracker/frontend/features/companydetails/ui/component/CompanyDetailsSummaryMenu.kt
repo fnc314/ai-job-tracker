@@ -27,91 +27,91 @@ import kotlin.time.Instant
  */
 @Composable
 internal fun CompanyDetailsSummaryMenu(
-    details: CompanyDetailsUiModel,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
+  details: CompanyDetailsUiModel,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-    val openAppsCount = details.draftCount + details.submittedCount + details.interviewingCount
-    val mostRecentInstant = details.applications
-        .mapNotNull { app ->
-            listOf(app.updatedAt, app.createdAt, app.firstActivityAt)
-                .filter { it != Instant.DISTANT_PAST && it != Instant.DISTANT_FUTURE }
-                .maxOrNull()
-        }
+  val openAppsCount = details.draftCount + details.submittedCount + details.interviewingCount
+  val mostRecentInstant = details.applications
+    .mapNotNull { app ->
+      listOf(app.updatedAt, app.createdAt, app.firstActivityAt)
+        .filter { it != Instant.DISTANT_PAST && it != Instant.DISTANT_FUTURE }
         .maxOrNull()
-
-    Column(
-        modifier = modifier.padding(MaterialTheme.spacing.medium),
-    ) {
-        Text(
-            text = "Company Summary",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-        HorizontalDivider(color = DividerDefaults.color)
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Total Open Applications",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = "$openAppsCount",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Industry",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = details.industry ?: "Unspecified",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Most Recent Event",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            val eventDateText = mostRecentInstant?.let { formatRelativeInstant(it) } ?: "None"
-            Text(
-                text = eventDateText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
     }
+    .maxOrNull()
+
+  Column(
+    modifier = modifier.padding(MaterialTheme.spacing.medium),
+  ) {
+    Text(
+      text = "Company Summary",
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+    )
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+    HorizontalDivider(color = DividerDefaults.color)
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = "Total Open Applications",
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+      Text(
+        text = "$openAppsCount",
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = "Industry",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = details.industry ?: "Unspecified",
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      Text(
+        text = "Most Recent Event",
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      val eventDateText = mostRecentInstant?.let { formatRelativeInstant(it) } ?: "None"
+      Text(
+        text = eventDateText,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+      )
+    }
+  }
 }

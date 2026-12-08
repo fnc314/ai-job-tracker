@@ -36,58 +36,58 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 public fun ErrorBannerWidget(
-    message: String,
-    modifier: Modifier = Modifier,
-    onRetry: (() -> Unit)? = null,
-    secondaryAction: Pair<String, () -> Unit>? = null,
-): Unit {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        ),
-        shape = MaterialTheme.shapes.medium,
+  message: String,
+  modifier: Modifier = Modifier,
+  onRetry: (() -> Unit)? = null,
+  secondaryAction: Pair<String, () -> Unit>? = null,
+) {
+  Card(
+    modifier = modifier.fillMaxWidth(),
+    colors = CardDefaults.cardColors(
+      containerColor = MaterialTheme.colorScheme.errorContainer,
+      contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    ),
+    shape = MaterialTheme.shapes.medium,
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+      ) {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onErrorContainer,
+        )
+        Text(
+          text = message.ifBlank { stringResource(Res.string.widget_error_default) },
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+      }
+      if (onRetry != null || secondaryAction != null) {
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+        Row(
+          modifier = Modifier.align(Alignment.End),
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                )
-                Text(
-                    text = message.ifBlank { stringResource(Res.string.widget_error_default) },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
+          if (secondaryAction != null) {
+            Button(onClick = secondaryAction.second) {
+              Text(secondaryAction.first)
             }
-            if (onRetry != null || secondaryAction != null) {
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-                Row(
-                    modifier = Modifier.align(Alignment.End),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-                ) {
-                    if (secondaryAction != null) {
-                        Button(onClick = secondaryAction.second) {
-                            Text(secondaryAction.first)
-                        }
-                    }
-                    if (onRetry != null) {
-                        Button(onClick = onRetry) {
-                            Text(stringResource(Res.string.widget_retry_action))
-                        }
-                    }
-                }
+          }
+          if (onRetry != null) {
+            Button(onClick = onRetry) {
+              Text(stringResource(Res.string.widget_retry_action))
             }
+          }
         }
+      }
     }
+  }
 }

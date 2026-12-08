@@ -8,10 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public fun interface ObserveAuthStateUseCase {
 
-    /**
-     * Returns the stream emitting real-time authentication state updates.
-     *
-     * @return Hot [StateFlow] of [AuthState].
-     */
-    public operator fun invoke(): StateFlow<AuthState>
+  /**
+   * Returns the stream emitting real-time authentication state updates.
+   *
+   * @return Hot [StateFlow] of [AuthState].
+   */
+  public operator fun invoke(): StateFlow<AuthState>
 }

@@ -9,31 +9,35 @@ import java.awt.image.BufferedImage
 
 public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteArray) {
 
-    private val document: PDDocument = Loader.loadPDF(documentBytes)
-    private val renderer: PDFRenderer = PDFRenderer(document)
+  private val document: PDDocument = Loader.loadPDF(documentBytes)
+  private val renderer: PDFRenderer = PDFRenderer(document)
 
-    public actual val pageCount: Int = document.numberOfPages
+  public actual val pageCount: Int = document.numberOfPages
 
-    public actual fun renderPage(pageIndex: Int, targetWidth: Int, targetHeight: Int): ImageBitmap? {
-        if (pageIndex < 0 || pageIndex >= pageCount) return null
-        return try {
-            val bufferedImage: BufferedImage = renderer.renderImageWithDPI(pageIndex, DEFAULT_RENDER_DPI)
-            bufferedImage.toComposeImageBitmap()
-        } catch (e: Exception) {
-            println("JVM PDFBox render error: ${e.message}")
-            null
-        }
+  public actual fun renderPage(
+    pageIndex: Int,
+    targetWidth: Int,
+    targetHeight: Int,
+  ): ImageBitmap? {
+    if (pageIndex < 0 || pageIndex >= pageCount) return null
+    return try {
+      val bufferedImage: BufferedImage = renderer.renderImageWithDPI(pageIndex, DEFAULT_RENDER_DPI)
+      bufferedImage.toComposeImageBitmap()
+    } catch (e: Exception) {
+      println("JVM PDFBox render error: ${e.message}")
+      null
     }
+  }
 
-    public actual fun close() {
-        try {
-            document.close()
-        } catch (e: Exception) {
-            println("Error closing JVM PDDocument: ${e.message}")
-        }
+  public actual fun close() {
+    try {
+      document.close()
+    } catch (e: Exception) {
+      println("Error closing JVM PDDocument: ${e.message}")
     }
+  }
 
-    private companion object {
-        const val DEFAULT_RENDER_DPI: Float = 150f
-    }
+  private companion object {
+    const val DEFAULT_RENDER_DPI: Float = 150f
+  }
 }

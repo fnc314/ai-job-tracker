@@ -777,7 +777,7 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
       score = refinedScore,
       verdict = if (refinedScore >= STRONG_MATCH_THRESHOLD) "STRONG_MATCH" else "GOOD_FIT",
       aiRationale =
-        "Semantic alignment across Android architecture and FinTech platform scale calibrated score " +
+      "Semantic alignment across Android architecture and FinTech platform scale calibrated score " +
         "from $deterministicScore to $refinedScore.",
       strengths = strengths,
       gaps = gaps,

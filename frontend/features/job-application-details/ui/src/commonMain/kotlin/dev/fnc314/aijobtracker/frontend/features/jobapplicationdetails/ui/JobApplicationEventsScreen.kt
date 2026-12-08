@@ -32,41 +32,44 @@ import org.koin.compose.koinInject
  */
 @Composable
 public fun JobApplicationEventsScreen(
-    applicationId: String,
-    modifier: Modifier = Modifier,
-    viewModel: JobApplicationDetailViewModel = koinInject(),
+  applicationId: String,
+  modifier: Modifier = Modifier,
+  viewModel: JobApplicationDetailViewModel = koinInject(),
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+  val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(applicationId) {
-        viewModel.onIntent(JobApplicationDetailUiIntent.Load(applicationId))
-    }
+  LaunchedEffect(applicationId) {
+    viewModel.onIntent(JobApplicationDetailUiIntent.Load(applicationId))
+  }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
-    ) {
-        when (val state = uiState) {
-            is JobApplicationDetailUiState.Loading -> {
-                CircularProgressIndicator()
-            }
-            is JobApplicationDetailUiState.Error -> {
-                Text(
-                    text = stringResource(Res.string.detail_error_prefix, state.message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(MaterialTheme.spacing.medium),
-                )
-            }
-            is JobApplicationDetailUiState.Content -> {
-                JetLimeEventsTimeline(
-                    events = state.model.timelineEvents,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            is JobApplicationDetailUiState.NavigateBack -> {
-                // Handled at navigation level
-            }
-        }
+  Box(
+    modifier = modifier.fillMaxSize(),
+    contentAlignment = Alignment.Center,
+  ) {
+    when (val state = uiState) {
+      is JobApplicationDetailUiState.Loading -> {
+        CircularProgressIndicator()
+      }
+
+      is JobApplicationDetailUiState.Error -> {
+        Text(
+          text = stringResource(Res.string.detail_error_prefix, state.message),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.error,
+          modifier = Modifier.padding(MaterialTheme.spacing.medium),
+        )
+      }
+
+      is JobApplicationDetailUiState.Content -> {
+        JetLimeEventsTimeline(
+          events = state.model.timelineEvents,
+          modifier = Modifier.fillMaxSize(),
+        )
+      }
+
+      is JobApplicationDetailUiState.NavigateBack -> {
+        // Handled at navigation level
+      }
     }
+  }
 }

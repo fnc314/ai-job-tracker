@@ -11,5 +11,5 @@ import dev.fnc314.aijobtracker.frontend.terminal.tracker.TerminalApp
  * - default → TerminalApp (job tracker TUI)
  */
 public fun main(args: Array<String>) {
-    TerminalApp.run(args)
+  TerminalApp.run(args)
 }

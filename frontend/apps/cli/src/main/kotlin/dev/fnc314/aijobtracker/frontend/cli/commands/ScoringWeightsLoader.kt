@@ -83,9 +83,9 @@ internal object ScoringWeightsLoader {
     return if (ignoreLocation) {
       resolved.copy(
         weights =
-          resolved.weights.copy(
-            location = resolved.weights.location.copy(override = true),
-          ),
+        resolved.weights.copy(
+          location = resolved.weights.location.copy(override = true),
+        ),
         detail = "${resolved.detail} + --ignore-location",
       )
     } else {
@@ -163,14 +163,13 @@ internal object ScoringWeightsLoader {
     return JsonObject(converted)
   }
 
-  private fun anyToJsonElement(value: Any?): JsonElement =
-    when (value) {
-      null -> JsonNull
-      is Boolean -> JsonPrimitive(value)
-      is Number -> JsonPrimitive(value)
-      is String -> JsonPrimitive(value)
-      is Map<*, *> -> anyMapToJsonObject(value)
-      is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
-      else -> JsonPrimitive(value.toString())
-    }
+  private fun anyToJsonElement(value: Any?): JsonElement = when (value) {
+    null -> JsonNull
+    is Boolean -> JsonPrimitive(value)
+    is Number -> JsonPrimitive(value)
+    is String -> JsonPrimitive(value)
+    is Map<*, *> -> anyMapToJsonObject(value)
+    is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
+    else -> JsonPrimitive(value.toString())
+  }
 }

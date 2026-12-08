@@ -36,7 +36,16 @@ class ScrapeOrchestratorTest {
               skillId = SkillId.Search.ASHBY,
               pagination = PaginationMetaRecord(count = 1, total = 1),
             ),
-            results = listOf(posting("1", "ashby-search", "OpenAI", "Principal Android Engineer", "Remote", "https://jobs.ashbyhq.com/openai/1?utm_source=x")),
+            results = listOf(
+              posting(
+                "1",
+                "ashby-search",
+                "OpenAI",
+                "Principal Android Engineer",
+                "Remote",
+                "https://jobs.ashbyhq.com/openai/1?utm_source=x",
+              ),
+            ),
           )
         },
         SkillId.Search.WORKDAY to descriptorFor(SkillId.Search.WORKDAY) {
@@ -89,50 +98,46 @@ class ScrapeOrchestratorTest {
     assertTrue((remoteStripe.evaluation?.fitRating ?: 0) > 0)
   }
 
-  private fun massPostingRegistry(): PortalSkillRegistry =
-    PortalSkillRegistry(
-      mapOf(
-        SkillId.Search.GREENHOUSE to descriptorFor(SkillId.Search.GREENHOUSE) {
-          PortalSearchResponseRecord(
-            meta = PortalSearchMetaRecord(
-              skillId = SkillId.Search.GREENHOUSE,
-              pagination = PaginationMetaRecord(count = 3, total = 3),
+  private fun massPostingRegistry(): PortalSkillRegistry = PortalSkillRegistry(
+    mapOf(
+      SkillId.Search.GREENHOUSE to descriptorFor(SkillId.Search.GREENHOUSE) {
+        PortalSearchResponseRecord(
+          meta = PortalSearchMetaRecord(
+            skillId = SkillId.Search.GREENHOUSE,
+            pagination = PaginationMetaRecord(count = 3, total = 3),
+          ),
+          results = listOf(
+            posting(
+              id = "gh-1",
+              portal = "greenhouse-search",
+              company = "Stripe",
+              title = "Staff Android Engineer",
+              location = "New York, NY",
+              url = "https://boards.greenhouse.io/stripe/jobs/1?utm_source=feed",
             ),
-            results = listOf(
-              posting(
-                id = "gh-1",
-                portal = "greenhouse-search",
-                company = "Stripe",
-                title = "Staff Android Engineer",
-                location = "New York, NY",
-                url = "https://boards.greenhouse.io/stripe/jobs/1?utm_source=feed",
-              ),
-              posting(
-                id = "gh-2",
-                portal = "greenhouse-search",
-                company = "Stripe",
-                title = "Staff Android Engineer",
-                location = "Remote - US",
-                url = "https://boards.greenhouse.io/stripe/jobs/2",
-              ),
-              posting(
-                id = "gh-3",
-                portal = "greenhouse-search",
-                company = "Figma",
-                title = "Principal Android Architect",
-                location = "Pittsburgh, PA",
-                url = "https://boards.greenhouse.io/figma/jobs/3",
-              ),
+            posting(
+              id = "gh-2",
+              portal = "greenhouse-search",
+              company = "Stripe",
+              title = "Staff Android Engineer",
+              location = "Remote - US",
+              url = "https://boards.greenhouse.io/stripe/jobs/2",
             ),
-          )
-        },
-      ),
-    )
+            posting(
+              id = "gh-3",
+              portal = "greenhouse-search",
+              company = "Figma",
+              title = "Principal Android Architect",
+              location = "Pittsburgh, PA",
+              url = "https://boards.greenhouse.io/figma/jobs/3",
+            ),
+          ),
+        )
+      },
+    ),
+  )
 
-  private fun descriptorFor(
-    id: SkillId.Search,
-    provider: PortalSearchProvider,
-  ): PortalSkillDescriptor =
+  private fun descriptorFor(id: SkillId.Search, provider: PortalSearchProvider): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = id,
       description = "Test descriptor for ${id.slug}",
@@ -146,14 +151,13 @@ class ScrapeOrchestratorTest {
     title: String,
     location: String,
     url: String,
-  ): ScrapedPostingRecord =
-    ScrapedPostingRecord(
-      id = id,
-      source = PostingSourceRecord(portal = portal),
-      company = PostingCompanyRecord(name = company),
-      role = PostingRoleRecord(title = title),
-      location = PostingLocationRecord(raw = location),
-      links = PostingLinksRecord(source = url, canonicalApply = url),
-      description = "Kotlin Jetpack Compose modular Gradle architecture Android SDK",
-    )
+  ): ScrapedPostingRecord = ScrapedPostingRecord(
+    id = id,
+    source = PostingSourceRecord(portal = portal),
+    company = PostingCompanyRecord(name = company),
+    role = PostingRoleRecord(title = title),
+    location = PostingLocationRecord(raw = location),
+    links = PostingLinksRecord(source = url, canonicalApply = url),
+    description = "Kotlin Jetpack Compose modular Gradle architecture Android SDK",
+  )
 }

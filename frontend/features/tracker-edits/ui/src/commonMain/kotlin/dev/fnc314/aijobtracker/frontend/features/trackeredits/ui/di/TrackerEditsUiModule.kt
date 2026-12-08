@@ -12,8 +12,8 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the tracker edits feature.
  */
 public val trackerEditsUiModule: Module = module {
-    viewModelOf(::TrackerEditsViewModel)
-    singleOf(::TrackerEditsEntryRegistry)
+  viewModelOf(::TrackerEditsViewModel)
+  singleOf(::TrackerEditsEntryRegistry)
 }
 
 /**

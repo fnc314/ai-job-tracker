@@ -26,9 +26,18 @@ internal object PostingHtmlParser {
     .followRedirects(HttpClient.Redirect.NORMAL)
     .connectTimeout(Duration.ofSeconds(HTTP_CONNECT_TIMEOUT_SECONDS))
     .build()
-  private val lenientJson: Json = Json { ignoreUnknownKeys = true; isLenient = true }
+  private val lenientJson: Json = Json {
+    ignoreUnknownKeys = true
+    isLenient = true
+  }
   private val authWallTitles = setOf(
-    "sign in", "log in", "login", "linkedin", "join linkedin", "just a moment", "access denied",
+    "sign in",
+    "log in",
+    "login",
+    "linkedin",
+    "join linkedin",
+    "just a moment",
+    "access denied",
   )
   private val thirdPartyJobBoardHosts = setOf(
     "linkedin.com", "ashbyhq.com", "greenhouse.io", "lever.co", "myworkdayjobs.com",
@@ -47,10 +56,7 @@ internal object PostingHtmlParser {
     }
   }
 
-  internal fun fetchAndParsePosting(
-    url: String?,
-    rawText: String?,
-  ): ParsedPostingData {
+  internal fun fetchAndParsePosting(url: String?, rawText: String?): ParsedPostingData {
     if (!rawText.isNullOrBlank()) {
       val extracted = RankScorer.extractJobInfo(rawText)
       return ParsedPostingData(
@@ -68,10 +74,7 @@ internal object PostingHtmlParser {
     return parsePostingHtml(html.orEmpty(), url)
   }
 
-  internal fun parsePostingHtml(
-    html: String,
-    originalUrl: String,
-  ): ParsedPostingData {
+  internal fun parsePostingHtml(html: String, originalUrl: String): ParsedPostingData {
     val jsonLd = extractJsonLd(html)
     val card = extractCardMetadata(html)
     val urlHints = parseUrlHints(originalUrl)
@@ -209,7 +212,10 @@ internal object PostingHtmlParser {
   }.getOrNull()
 
   private fun extractJsonLd(html: String): JsonLdFields {
-    val blocks = Regex("<script[^>]+type=[\"']application/ld\\+json[\"'][^>]*>([\\s\\S]*?)</script>", RegexOption.IGNORE_CASE)
+    val blocks = Regex(
+      "<script[^>]+type=[\"']application/ld\\+json[\"'][^>]*>([\\s\\S]*?)</script>",
+      RegexOption.IGNORE_CASE,
+    )
       .findAll(html)
     return blocks
       .mapNotNull { match -> parseJsonLdMatch(match.groupValues.getOrNull(1)?.trim().orEmpty()) }
@@ -276,7 +282,9 @@ internal object PostingHtmlParser {
       return UrlHints(company = linkedInCompany, role = linkedInRole)
     }
 
-    val atsCompanyMatch = Regex("(?:jobs\\.ashbyhq\\.com|(?:boards|job-boards)\\.greenhouse\\.io|jobs\\.lever\\.co)/([^/?#]+)")
+    val atsCompanyMatch = Regex(
+      "(?:jobs\\.ashbyhq\\.com|(?:boards|job-boards)\\.greenhouse\\.io|jobs\\.lever\\.co)/([^/?#]+)",
+    )
       .find(rawUrl)?.groupValues?.getOrNull(1)
     if (!atsCompanyMatch.isNullOrBlank()) {
       return UrlHints(company = humanizeSlug(atsCompanyMatch))
@@ -330,10 +338,7 @@ internal object PostingHtmlParser {
     return if (cleaned == lower) humanizeSlug(cleaned.replace(' ', '-')) else cleaned
   }
 
-  private fun parsePostingTitle(
-    rawTitle: String,
-    hasKnownCompany: Boolean = false,
-  ): Pair<String?, String?> {
+  private fun parsePostingTitle(rawTitle: String, hasKnownCompany: Boolean = false): Pair<String?, String?> {
     val stripped = rawTitle
       .replace(Regex("\\s*\\|\\s*LinkedIn.*$", RegexOption.IGNORE_CASE), "")
       .replace(Regex("\\s*-\\s*Job\\s*ID:\\s*[A-Za-z0-9-]+", RegexOption.IGNORE_CASE), "")

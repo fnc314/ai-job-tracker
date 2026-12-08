@@ -14,50 +14,52 @@ import co.touchlab.kermit.Logger
  */
 public object AppLogger {
 
-    /** Default log tag across the application. */
-    public const val DEFAULT_TAG: String = "AIJT"
+  /** Default log tag across the application. */
+  public const val DEFAULT_TAG: String = "AIJT"
 
-    /**
-     * Initialize the global Kermit logger with the provided [writers].
-     * Call this once at application startup.
-     */
-    public fun init(vararg writers: LogWriter) {
-        Logger.setLogWriters(writers.toList())
-    }
+  /**
+   * Initialize the global Kermit logger with the provided [writers].
+   * Call this once at application startup.
+   */
+  public fun init(vararg writers: LogWriter) {
+    Logger.setLogWriters(writers.toList())
+  }
 
-    /** Log a verbose message. */
-    public fun v(tag: String = DEFAULT_TAG, msg: () -> String) {
-        Logger.v(tag = tag, message = msg)
-    }
+  /** Log a verbose message. */
+  public fun v(tag: String = DEFAULT_TAG, msg: () -> String) {
+    Logger.v(tag = tag, message = msg)
+  }
 
-    /** Log a debug message. */
-    public fun d(tag: String = DEFAULT_TAG, msg: () -> String) {
-        Logger.d(tag = tag, message = msg)
-    }
+  /** Log a debug message. */
+  public fun d(tag: String = DEFAULT_TAG, msg: () -> String) {
+    Logger.d(tag = tag, message = msg)
+  }
 
-    /** Log an info message. */
-    public fun i(tag: String = DEFAULT_TAG, msg: () -> String) {
-        Logger.i(tag = tag, message = msg)
-    }
+  /** Log an info message. */
+  public fun i(tag: String = DEFAULT_TAG, msg: () -> String) {
+    Logger.i(tag = tag, message = msg)
+  }
 
-    /** Log a warning message. */
-    public fun w(tag: String = DEFAULT_TAG, msg: () -> String) {
-        Logger.w(tag = tag, message = msg)
-    }
+  /** Log a warning message. */
+  public fun w(tag: String = DEFAULT_TAG, msg: () -> String) {
+    Logger.w(tag = tag, message = msg)
+  }
 
-    /** Log an error message. */
-    public fun e(tag: String = DEFAULT_TAG, msg: () -> String) {
-        Logger.e(tag = tag, message = msg)
-    }
+  /** Log an error message. */
+  public fun e(tag: String = DEFAULT_TAG, msg: () -> String) {
+    Logger.e(tag = tag, message = msg)
+  }
 
-    /** Log an error message with a [throwable] cause. */
-    public fun e(tag: String = DEFAULT_TAG, throwable: Throwable, msg: () -> String) {
-        Logger.e(throwable = throwable, tag = tag, message = msg)
-    }
+  /** Log an error message with a [throwable] cause. */
+  public fun e(
+    tag: String = DEFAULT_TAG,
+    throwable: Throwable,
+    msg: () -> String,
+  ) {
+    Logger.e(throwable = throwable, tag = tag, message = msg)
+  }
 
-    private fun defaultTag(): String {
-        return getCallerClassName()
-    }
+  private fun defaultTag(): String = getCallerClassName()
 }
 
 /**

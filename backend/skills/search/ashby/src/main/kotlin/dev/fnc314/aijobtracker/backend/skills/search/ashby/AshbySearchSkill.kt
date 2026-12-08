@@ -61,9 +61,7 @@ public object AshbySearchSkill {
    * @param httpClient Ktor [HttpClient] used for HTTP calls (overridable with `MockEngine` in tests).
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.ASHBY].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.ASHBY,
       description = "Search company career boards hosted on Ashby ATS",
@@ -75,10 +73,7 @@ public object AshbySearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val boards = query.targets.ifEmpty { DEFAULT_BOARDS }
       val groups = boards.map { board ->
@@ -208,10 +203,7 @@ public object AshbySearchSkill {
     )
   }
 
-  private fun resolveTargetAndId(
-    target: String,
-    id: String?,
-  ): Pair<String, String> {
+  private fun resolveTargetAndId(target: String, id: String?): Pair<String, String> {
     val urlMatch = urlBoardJobRegex.find(target.trim())
     if (urlMatch != null) {
       return urlMatch.groupValues[1] to urlMatch.groupValues[2]
@@ -221,6 +213,5 @@ public object AshbySearchSkill {
     return target.trim() to resolvedId
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

@@ -34,111 +34,111 @@ import kotlinx.collections.immutable.ImmutableList
  */
 @Composable
 public fun CompaniesListSummaryMenu(
-    companies: ImmutableList<CompanyCardUiModel>,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
+  companies: ImmutableList<CompanyCardUiModel>,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
 ) {
-    val totalCompanies = companies.size
-    val industryCounts = companies
-        .map { it.industry?.takeIf { ind -> ind.isNotBlank() } ?: "Unspecified" }
-        .groupingBy { it }
-        .eachCount()
-        .toList()
-        .sortedByDescending { it.second }
+  val totalCompanies = companies.size
+  val industryCounts = companies
+    .map { it.industry?.takeIf { ind -> ind.isNotBlank() } ?: "Unspecified" }
+    .groupingBy { it }
+    .eachCount()
+    .toList()
+    .sortedByDescending { it.second }
 
-    Column(
-        modifier = modifier.padding(MaterialTheme.spacing.medium),
+  Column(
+    modifier = modifier.padding(MaterialTheme.spacing.medium),
+  ) {
+    Text(
+      text = "Companies Summary",
+      style = MaterialTheme.typography.titleMedium,
+      fontWeight = FontWeight.Bold,
+    )
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+    HorizontalDivider(color = DividerDefaults.color)
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "Companies Summary",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-        HorizontalDivider(color = DividerDefaults.color)
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = "Total Companies",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = "$totalCompanies",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-        Text(
-            text = "Industry Breakdown",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold,
-        )
-
-        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-
-        if (industryCounts.isEmpty()) {
-            Text(
-                text = "No companies found.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            industryCounts.take(8).forEach { (industry, count) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f, fill = false),
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                            modifier = Modifier.size(8.dp),
-                        ) {}
-                        Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
-                        Text(
-                            text = industry,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    Text(
-                        text = "$count",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            if (industryCounts.size > 8) {
-                val remainingCount = industryCounts.drop(8).sumOf { it.second }
-                Text(
-                    text = "+${industryCounts.size - 8} more (${remainingCount} companies)",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
+      Text(
+        text = "Total Companies",
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.SemiBold,
+      )
+      Text(
+        text = "$totalCompanies",
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.primary,
+      )
     }
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+    Text(
+      text = "Industry Breakdown",
+      style = MaterialTheme.typography.labelMedium,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      fontWeight = FontWeight.SemiBold,
+    )
+
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+
+    if (industryCounts.isEmpty()) {
+      Text(
+        text = "No companies found.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    } else {
+      industryCounts.take(8).forEach { (industry, count) ->
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f, fill = false),
+          ) {
+            Surface(
+              shape = CircleShape,
+              color = MaterialTheme.colorScheme.secondaryContainer,
+              modifier = Modifier.size(8.dp),
+            ) {}
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
+            Text(
+              text = industry,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+          Text(
+            text = "$count",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+
+      if (industryCounts.size > 8) {
+        val remainingCount = industryCounts.drop(8).sumOf { it.second }
+        Text(
+          text = "+${industryCounts.size - 8} more ($remainingCount companies)",
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(top = 4.dp),
+        )
+      }
+    }
+  }
 }

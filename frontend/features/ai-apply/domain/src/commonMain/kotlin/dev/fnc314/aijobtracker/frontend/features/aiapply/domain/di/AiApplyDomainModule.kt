@@ -25,12 +25,12 @@ import org.koin.dsl.module
  * Koin module declaring domain use case bindings for the AI Apply assistant feature.
  */
 public val aiApplyDomainModule: Module = module {
-    factoryOf(::ObserveApplySessionUseCaseImpl) bind ObserveApplySessionUseCase::class
-    factoryOf(::EvaluateJobPostingUseCaseImpl) bind EvaluateJobPostingUseCase::class
-    factoryOf(::RefineJobEvaluationWithAiUseCaseImpl) bind RefineJobEvaluationWithAiUseCase::class
-    factoryOf(::GenerateApplicationArtifactsUseCaseImpl) bind GenerateApplicationArtifactsUseCase::class
-    factoryOf(::ObserveArtifactJobUseCaseImpl) bind ObserveArtifactJobUseCase::class
-    factoryOf(::SyncDraftedArtifactsUseCaseImpl) bind SyncDraftedArtifactsUseCase::class
-    factoryOf(::ConfirmApplicationSubmissionUseCaseImpl) bind ConfirmApplicationSubmissionUseCase::class
-    factoryOf(::ResetApplySessionUseCaseImpl) bind ResetApplySessionUseCase::class
+  factoryOf(::ObserveApplySessionUseCaseImpl) bind ObserveApplySessionUseCase::class
+  factoryOf(::EvaluateJobPostingUseCaseImpl) bind EvaluateJobPostingUseCase::class
+  factoryOf(::RefineJobEvaluationWithAiUseCaseImpl) bind RefineJobEvaluationWithAiUseCase::class
+  factoryOf(::GenerateApplicationArtifactsUseCaseImpl) bind GenerateApplicationArtifactsUseCase::class
+  factoryOf(::ObserveArtifactJobUseCaseImpl) bind ObserveArtifactJobUseCase::class
+  factoryOf(::SyncDraftedArtifactsUseCaseImpl) bind SyncDraftedArtifactsUseCase::class
+  factoryOf(::ConfirmApplicationSubmissionUseCaseImpl) bind ConfirmApplicationSubmissionUseCase::class
+  factoryOf(::ResetApplySessionUseCaseImpl) bind ResetApplySessionUseCase::class
 }

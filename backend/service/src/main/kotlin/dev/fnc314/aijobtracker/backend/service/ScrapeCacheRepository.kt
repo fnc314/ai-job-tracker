@@ -87,10 +87,7 @@ public interface ScrapeCacheRepository {
    * @param cursor Optional sessionId pagination cursor (exclusive).
    * @return Ordered list of [ScrapeSessionRecord]s.
    */
-  public fun listSessions(
-    limit: Int = DEFAULT_SESSION_LIST_LIMIT,
-    cursor: String? = null,
-  ): List<ScrapeSessionRecord>
+  public fun listSessions(limit: Int = DEFAULT_SESSION_LIST_LIMIT, cursor: String? = null): List<ScrapeSessionRecord>
 
   /**
    * Retrieves a single cached scrape session by [sessionId], or `null` when absent.
@@ -160,10 +157,7 @@ public interface ScrapeCacheRepository {
    * @param detail Freshly fetched portal detail response.
    * @return Updated [ScrapedPostingRecord], or `null` if the posting does not exist.
    */
-  public fun updatePostingDetail(
-    postingId: String,
-    detail: PortalDetailResponseRecord,
-  ): ScrapedPostingRecord?
+  public fun updatePostingDetail(postingId: String, detail: PortalDetailResponseRecord): ScrapedPostingRecord?
 
   /**
    * Updates cached fit score and qualitative verdict on [postingId].
@@ -172,10 +166,7 @@ public interface ScrapeCacheRepository {
    * @param evaluation New evaluation summary.
    * @return Updated [ScrapedPostingRecord], or `null` if absent.
    */
-  public fun updatePostingEvaluation(
-    postingId: String,
-    evaluation: PostingEvaluationRecord,
-  ): ScrapedPostingRecord?
+  public fun updatePostingEvaluation(postingId: String, evaluation: PostingEvaluationRecord): ScrapedPostingRecord?
 
   /**
    * Updates the review lifecycle status of [postingId].
@@ -198,10 +189,7 @@ public interface ScrapeCacheRepository {
    * @param applicationId Created or matched tracker application ID.
    * @return Updated [ScrapedPostingRecord], or `null` if absent.
    */
-  public fun markPostingApplied(
-    postingId: String,
-    applicationId: String,
-  ): ScrapedPostingRecord?
+  public fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord?
 
   /**
    * Loads previously seen URLs, dedup keys, and tracked application summaries before scraping.
@@ -227,7 +215,7 @@ public interface ScrapeCacheRepository {
 public class FirestoreScrapeCacheRepository(
   private val databaseProvider: () -> Firestore? = { runCatching { BackendBootstrap.remoteDatabase }.getOrNull() },
 ) : ScrapeCacheRepository {
-  public override fun saveSession(session: ScrapeSessionRecord): Unit {
+  public override fun saveSession(session: ScrapeSessionRecord) {
     val db = databaseProvider() ?: return
     val proto = ScrapeSessionRecordBuilder.toProto(session)
     val remoteMap = ScrapeSessionRecordBuilder.toRemoteMap(proto)
@@ -241,7 +229,7 @@ public class FirestoreScrapeCacheRepository(
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
     statuses: Map<String, ScrapedPostingStatus>,
-  ): Unit {
+  ) {
     val db = databaseProvider() ?: return
     val coll = db.collection(POSTINGS_COLLECTION)
     for (posting in postings) {
@@ -259,7 +247,9 @@ public class FirestoreScrapeCacheRepository(
           mutableMap["appliedToId"] = existingAppliedId
         }
         val existingStatus = existing.getString("fitStatus").orEmpty()
-        if (existingStatus.isNotBlank() && existingStatus != ScrapedPostingStatus.SCRAPED_POSTING_STATUS_UNSPECIFIED.name) {
+        if (existingStatus.isNotBlank() &&
+          existingStatus != ScrapedPostingStatus.SCRAPED_POSTING_STATUS_UNSPECIFIED.name
+        ) {
           mutableMap["fitStatus"] = existingStatus
         } else {
           val desired = statuses[docId] ?: ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
@@ -276,10 +266,7 @@ public class FirestoreScrapeCacheRepository(
     }
   }
 
-  public override fun listSessions(
-    limit: Int,
-    cursor: String?,
-  ): List<ScrapeSessionRecord> {
+  public override fun listSessions(limit: Int, cursor: String?): List<ScrapeSessionRecord> {
     val db = databaseProvider() ?: return emptyList()
     val docs = db.collection(SESSIONS_COLLECTION)
       .orderBy("createdAt", Query.Direction.DESCENDING)
@@ -430,10 +417,7 @@ public class FirestoreScrapeCacheRepository(
     return getPosting(postingId)?.posting
   }
 
-  public override fun markPostingApplied(
-    postingId: String,
-    applicationId: String,
-  ): ScrapedPostingRecord? {
+  public override fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord? {
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
     if (!docRef.get().get().exists()) return null
@@ -505,7 +489,9 @@ private fun snapshotToSession(doc: DocumentSnapshot): ScrapeSessionRecord? {
     portals = ScrapePortalsRecord(
       requested = (portalsMap["requested"] as? List<*>)?.mapNotNull { it?.toString() }.orEmpty(),
       succeeded = (portalsMap["succeeded"] as? List<*>)?.mapNotNull { it?.toString() }.orEmpty(),
-      failed = (portalsMap["failed"] as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v.toString() }.orEmpty(),
+      failed = (portalsMap["failed"] as? Map<*, *>)?.entries?.associate { (k, v) ->
+        k.toString() to v.toString()
+      }.orEmpty(),
     ),
     counts = ScrapeSessionCountsRecord(
       discovered = (countsMap["discovered"] as? Number)?.toInt() ?: 0,
@@ -594,10 +580,7 @@ private fun snapshotMassPosting(doc: DocumentSnapshot): MassPostingClusterRecord
   }
 }
 
-private fun snapshotEvaluation(
-  doc: DocumentSnapshot,
-  fitRating: Int,
-): PostingEvaluationRecord? {
+private fun snapshotEvaluation(doc: DocumentSnapshot, fitRating: Int): PostingEvaluationRecord? {
   val evalMap = doc.get("evaluation") as? Map<*, *>
   return if (fitRating > 0 || evalMap != null) {
     PostingEvaluationRecord(
@@ -610,10 +593,9 @@ private fun snapshotEvaluation(
   }
 }
 
-private fun parseStatus(raw: String?): ScrapedPostingStatus =
-  ScrapedPostingStatus.entries.firstOrNull { entry ->
-    entry.name.equals(raw, ignoreCase = true) || entry.wireKey.equals(raw, ignoreCase = true)
-  } ?: ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
+private fun parseStatus(raw: String?): ScrapedPostingStatus = ScrapedPostingStatus.entries.firstOrNull { entry ->
+  entry.name.equals(raw, ignoreCase = true) || entry.wireKey.equals(raw, ignoreCase = true)
+} ?: ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
 
 /**
  * In-memory [ScrapeCacheRepository] implementation for offline integration tests.
@@ -622,7 +604,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
   private val sessions = ConcurrentHashMap<String, ScrapeSessionRecord>()
   private val postings = ConcurrentHashMap<String, CachedPostingEntry>()
 
-  public override fun saveSession(session: ScrapeSessionRecord): Unit {
+  public override fun saveSession(session: ScrapeSessionRecord) {
     sessions[session.sessionId] = session
   }
 
@@ -630,7 +612,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
     statuses: Map<String, ScrapedPostingStatus>,
-  ): Unit {
+  ) {
     for (posting in postings) {
       val docId = posting.uuid.ifBlank { posting.id }
       val current = this.postings[docId]
@@ -645,10 +627,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     }
   }
 
-  public override fun listSessions(
-    limit: Int,
-    cursor: String?,
-  ): List<ScrapeSessionRecord> {
+  public override fun listSessions(limit: Int, cursor: String?): List<ScrapeSessionRecord> {
     val ordered = sessions.values.sortedByDescending { it.createdAt }
     val startIdx = cursor?.let { c ->
       val idx = ordered.indexOfFirst { it.sessionId == c }
@@ -681,11 +660,10 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     portal: String?,
     fitBand: String?,
     onlyNew: Boolean,
-  ): List<CachedPostingEntry> =
-    postings.values
-      .filter { sessionId in it.posting.sessionIds }
-      .filter { matchesPostingFilters(it, status, portal, fitBand, onlyNew) }
-      .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
+  ): List<CachedPostingEntry> = postings.values
+    .filter { sessionId in it.posting.sessionIds }
+    .filter { matchesPostingFilters(it, status, portal, fitBand, onlyNew) }
+    .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
 
   public override fun getPosting(postingId: String): CachedPostingEntry? = postings[postingId]
 
@@ -727,10 +705,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return current.posting
   }
 
-  public override fun markPostingApplied(
-    postingId: String,
-    applicationId: String,
-  ): ScrapedPostingRecord? {
+  public override fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord? {
     val current = postings[postingId] ?: return null
     postings[postingId] = current.copy(
       status = ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED,
@@ -739,11 +714,10 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return current.posting
   }
 
-  public override fun loadKnownDedupState(): KnownScrapeDedupState =
-    KnownScrapeDedupState(
-      existingUrls = postings.values.mapNotNull { it.posting.links.normalized.takeIf(String::isNotBlank) }.toSet(),
-      existingDedupKeys = postings.values.mapNotNull { it.posting.dedupKey.takeIf(String::isNotBlank) }.toSet(),
-    )
+  public override fun loadKnownDedupState(): KnownScrapeDedupState = KnownScrapeDedupState(
+    existingUrls = postings.values.mapNotNull { it.posting.links.normalized.takeIf(String::isNotBlank) }.toSet(),
+    existingDedupKeys = postings.values.mapNotNull { it.posting.dedupKey.takeIf(String::isNotBlank) }.toSet(),
+  )
 }
 
 private fun matchesPostingFilters(

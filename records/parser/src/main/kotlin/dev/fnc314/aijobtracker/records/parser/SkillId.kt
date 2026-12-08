@@ -95,10 +95,8 @@ public sealed interface SkillId {
    * @property gradleModuleName Module folder name under `backend/skills/workflow/`.
    */
   @Serializable(with = WorkflowSkillIdSerializer::class)
-  public enum class Workflow(
-    public override val slug: String,
-    public override val gradleModuleName: String = slug,
-  ) : SkillId {
+  public enum class Workflow(public override val slug: String, public override val gradleModuleName: String = slug) :
+    SkillId {
     JOB_SCRAPER("job-scraper"),
     UPSKILL("upskill"),
     APPLICATION_ASSISTANT("job-application-assistant"),
@@ -146,8 +144,7 @@ public sealed interface SkillId {
      * @param raw Raw slug or module identifier.
      * @return Matching [SkillId], or `null` if unrecognized.
      */
-    public fun fromSlugOrNull(raw: String): SkillId? =
-      Search.fromSlugOrNull(raw) ?: Workflow.fromSlugOrNull(raw)
+    public fun fromSlugOrNull(raw: String): SkillId? = Search.fromSlugOrNull(raw) ?: Workflow.fromSlugOrNull(raw)
   }
 }
 
@@ -167,10 +164,7 @@ public object SkillIdSerializer : KSerializer<SkillId> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Skill identifier to encode.
    */
-  public override fun serialize(
-    encoder: Encoder,
-    value: SkillId,
-  ): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId) {
     encoder.encodeString(value.slug)
   }
 
@@ -205,10 +199,7 @@ public object SearchSkillIdSerializer : KSerializer<SkillId.Search> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Search skill identifier to encode.
    */
-  public override fun serialize(
-    encoder: Encoder,
-    value: SkillId.Search,
-  ): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId.Search) {
     encoder.encodeString(value.slug)
   }
 
@@ -243,10 +234,7 @@ public object WorkflowSkillIdSerializer : KSerializer<SkillId.Workflow> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Workflow skill identifier to encode.
    */
-  public override fun serialize(
-    encoder: Encoder,
-    value: SkillId.Workflow,
-  ): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId.Workflow) {
     encoder.encodeString(value.slug)
   }
 

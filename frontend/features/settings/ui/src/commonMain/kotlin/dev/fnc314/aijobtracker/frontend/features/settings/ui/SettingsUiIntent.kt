@@ -34,14 +34,10 @@ public enum class LocationDestinationBucket {
  */
 public sealed interface SettingsUiIntent {
   /** Changes the active theme mode ([UiMode]). */
-  public data class ChangeUiMode(
-    public val uiMode: UiMode,
-  ) : SettingsUiIntent
+  public data class ChangeUiMode(public val uiMode: UiMode) : SettingsUiIntent
 
   /** Sets the primary Material 3 seed palette color hex code. */
-  public data class ChangeSeedColor(
-    public val hex: String,
-  ) : SettingsUiIntent
+  public data class ChangeSeedColor(public val hex: String) : SettingsUiIntent
 
   /** Requests user sign out. */
   public data object ClickSignOut : SettingsUiIntent
@@ -50,14 +46,10 @@ public sealed interface SettingsUiIntent {
   public data object ClickBack : SettingsUiIntent
 
   /** Toggles the multiplatform diagnostic inspector overlay. */
-  public data class ToggleKmpInspector(
-    public val enabled: Boolean,
-  ) : SettingsUiIntent
+  public data class ToggleKmpInspector(public val enabled: Boolean) : SettingsUiIntent
 
   /** Toggles the in-app Markdown/text viewer (mobile only). */
-  public data class ToggleInAppTextViewer(
-    public val enabled: Boolean,
-  ) : SettingsUiIntent
+  public data class ToggleInAppTextViewer(public val enabled: Boolean) : SettingsUiIntent
 
   /** Deregisters the active device from receiving push notifications. */
   public data object DeregisterNotifications : SettingsUiIntent
@@ -87,14 +79,10 @@ public sealed interface SettingsUiIntent {
   ) : SettingsUiIntent
 
   /** Toggles the global 0% location override flag. */
-  public data class ToggleLocationOverride(
-    public val enabled: Boolean,
-  ) : SettingsUiIntent
+  public data class ToggleLocationOverride(public val enabled: Boolean) : SettingsUiIntent
 
   /** Updates the clamped `0..15` max location penalty cap. */
-  public data class UpdateMaxLocationPenalty(
-    public val maxPenalty: Int,
-  ) : SettingsUiIntent
+  public data class UpdateMaxLocationPenalty(public val maxPenalty: Int) : SettingsUiIntent
 
   /** Updates location tier bonus values. */
   public data class UpdateLocationBonuses(
@@ -148,9 +136,7 @@ public sealed interface DeviceNotificationUiState {
   /**
    * Canonical state synced with backend/Firestore.
    */
-  public data class Settled(
-    public val status: DeviceRegistrationStatus,
-  ) : DeviceNotificationUiState
+  public data class Settled(public val status: DeviceRegistrationStatus) : DeviceNotificationUiState
 
   /** In-flight registration operation. */
   public data object Registering : DeviceNotificationUiState
@@ -162,9 +148,7 @@ public sealed interface DeviceNotificationUiState {
   public data object PermissionDenied : DeviceNotificationUiState
 
   /** Registration or deregistration operation failed. */
-  public data class Failed(
-    public val error: String? = null,
-  ) : DeviceNotificationUiState
+  public data class Failed(public val error: String? = null) : DeviceNotificationUiState
 }
 
 /**

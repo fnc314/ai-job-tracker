@@ -18,8 +18,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 private val authJson = Json {
-    ignoreUnknownKeys = true
-    encodeDefaults = true
+  ignoreUnknownKeys = true
+  encodeDefaults = true
 }
 
 /**
@@ -29,22 +29,19 @@ private val authJson = Json {
  * @property message Descriptive failure message.
  */
 @Serializable
-public data class AuthErrorResponse(
-    public val status: String = "ERROR",
-    public val message: String,
-)
+public data class AuthErrorResponse(public val status: String = "ERROR", public val message: String)
 
 /**
  * Registers authentication exchange and account sign-in/sign-up endpoints under `/api/auth/sign-in` and `/api/auth/sign-up`.
  */
-public fun Route.authRoutes(): Unit {
-    post("/api/auth/sign-in") {
-        handleAuthExchange(call)
-    }
+public fun Route.authRoutes() {
+  post("/api/auth/sign-in") {
+    handleAuthExchange(call)
+  }
 
-    post("/api/auth/sign-up") {
-        handleAuthExchange(call)
-    }
+  post("/api/auth/sign-up") {
+    handleAuthExchange(call)
+  }
 }
 
 private suspend fun handleAuthExchange(call: io.ktor.server.application.ApplicationCall) {

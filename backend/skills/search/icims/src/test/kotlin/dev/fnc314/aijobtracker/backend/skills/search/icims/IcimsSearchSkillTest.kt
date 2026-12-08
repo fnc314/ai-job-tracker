@@ -54,7 +54,10 @@ class IcimsSearchSkillTest {
     val posting = resp.results.first()
     assertEquals("ComPsych", posting.company.name)
     assertTrue(posting.location.raw.contains("Remote"))
-    assertEquals("https://careers-compsych.icims.com/jobs/2272/senior-mobile-engineer/job", posting.links.canonicalApply)
+    assertEquals(
+      "https://careers-compsych.icims.com/jobs/2272/senior-mobile-engineer/job",
+      posting.links.canonicalApply,
+    )
 
     val detail = descriptor.detailProvider?.invoke(posting.links.canonicalApply, null)
     assertEquals("FULL_TIME", detail?.employment?.type)

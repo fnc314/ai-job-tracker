@@ -11,120 +11,120 @@ import dev.fnc314.aijobtracker.records.CompanySector
  */
 public object CompanySectorResolver {
 
-    /**
-     * Known industry/sector keyword mappings to canonical CompanySector values.
-     * Hunter.io returns free-form strings; this map normalizes them.
-     */
-    private val sectorKeywords: Map<String, CompanySector> = mapOf(
-        // FinTech / Financial Services
-        "financial services" to CompanySector.FINTECH,
-        "fintech" to CompanySector.FINTECH,
-        "banking" to CompanySector.FINTECH,
-        "insurance" to CompanySector.FINTECH,
-        "payments" to CompanySector.FINTECH,
-        "lending" to CompanySector.FINTECH,
-        "wealth management" to CompanySector.FINTECH,
-        "capital markets" to CompanySector.FINTECH,
+  /**
+   * Known industry/sector keyword mappings to canonical CompanySector values.
+   * Hunter.io returns free-form strings; this map normalizes them.
+   */
+  private val sectorKeywords: Map<String, CompanySector> = mapOf(
+    // FinTech / Financial Services
+    "financial services" to CompanySector.FINTECH,
+    "fintech" to CompanySector.FINTECH,
+    "banking" to CompanySector.FINTECH,
+    "insurance" to CompanySector.FINTECH,
+    "payments" to CompanySector.FINTECH,
+    "lending" to CompanySector.FINTECH,
+    "wealth management" to CompanySector.FINTECH,
+    "capital markets" to CompanySector.FINTECH,
 
-        // Healthcare
-        "healthcare" to CompanySector.HEALTHCARE,
-        "health care" to CompanySector.HEALTHCARE,
-        "medical" to CompanySector.HEALTHCARE,
-        "pharmaceutical" to CompanySector.HEALTHCARE,
-        "biotech" to CompanySector.HEALTHCARE,
-        "biotechnology" to CompanySector.HEALTHCARE,
-        "health technology" to CompanySector.HEALTHCARE,
+    // Healthcare
+    "healthcare" to CompanySector.HEALTHCARE,
+    "health care" to CompanySector.HEALTHCARE,
+    "medical" to CompanySector.HEALTHCARE,
+    "pharmaceutical" to CompanySector.HEALTHCARE,
+    "biotech" to CompanySector.HEALTHCARE,
+    "biotechnology" to CompanySector.HEALTHCARE,
+    "health technology" to CompanySector.HEALTHCARE,
 
-        // Education
-        "education" to CompanySector.EDUCATION,
-        "edtech" to CompanySector.EDUCATION,
-        "e-learning" to CompanySector.EDUCATION,
+    // Education
+    "education" to CompanySector.EDUCATION,
+    "edtech" to CompanySector.EDUCATION,
+    "e-learning" to CompanySector.EDUCATION,
 
-        // E-commerce / Retail
-        "e-commerce" to CompanySector.E_COMMERCE,
-        "ecommerce" to CompanySector.E_COMMERCE,
-        "retail" to CompanySector.RETAIL,
-        "marketplace" to CompanySector.E_COMMERCE,
+    // E-commerce / Retail
+    "e-commerce" to CompanySector.E_COMMERCE,
+    "ecommerce" to CompanySector.E_COMMERCE,
+    "retail" to CompanySector.RETAIL,
+    "marketplace" to CompanySector.E_COMMERCE,
 
-        // Media / Entertainment
-        "media" to CompanySector.MEDIA,
-        "entertainment" to CompanySector.MEDIA,
-        "publishing" to CompanySector.MEDIA,
-        "gaming" to CompanySector.MEDIA,
+    // Media / Entertainment
+    "media" to CompanySector.MEDIA,
+    "entertainment" to CompanySector.MEDIA,
+    "publishing" to CompanySector.MEDIA,
+    "gaming" to CompanySector.MEDIA,
 
-        // Manufacturing
-        "manufacturing" to CompanySector.TECH,
-        "industrial" to CompanySector.TECH,
-        "automotive" to CompanySector.AUTOMOTIVE,
+    // Manufacturing
+    "manufacturing" to CompanySector.TECH,
+    "industrial" to CompanySector.TECH,
+    "automotive" to CompanySector.AUTOMOTIVE,
 
-        // Energy
-        "energy" to CompanySector.ENERGY,
-        "oil & gas" to CompanySector.ENERGY,
-        "renewable energy" to CompanySector.ENERGY,
+    // Energy
+    "energy" to CompanySector.ENERGY,
+    "oil & gas" to CompanySector.ENERGY,
+    "renewable energy" to CompanySector.ENERGY,
 
-        // Real Estate
-        "real estate" to CompanySector.TECH,
-        "property management" to CompanySector.TECH,
+    // Real Estate
+    "real estate" to CompanySector.TECH,
+    "property management" to CompanySector.TECH,
 
-        // Transportation / Logistics
-        "transportation" to CompanySector.TECH,
-        "logistics" to CompanySector.TECH,
-        "supply chain" to CompanySector.TECH,
+    // Transportation / Logistics
+    "transportation" to CompanySector.TECH,
+    "logistics" to CompanySector.TECH,
+    "supply chain" to CompanySector.TECH,
 
-        // Technology (default catch-all)
-        "technology" to CompanySector.TECH,
-        "software" to CompanySector.TECH,
-        "it services" to CompanySector.TECH,
-        "information technology" to CompanySector.TECH,
-        "computer software" to CompanySector.TECH,
-        "internet" to CompanySector.TECH,
-        "saas" to CompanySector.TECH,
-    )
+    // Technology (default catch-all)
+    "technology" to CompanySector.TECH,
+    "software" to CompanySector.TECH,
+    "it services" to CompanySector.TECH,
+    "information technology" to CompanySector.TECH,
+    "computer software" to CompanySector.TECH,
+    "internet" to CompanySector.TECH,
+    "saas" to CompanySector.TECH,
+  )
 
-    /**
-     * Resolve a company's sector from Hunter.io data.
-     *
-     * Falls back to [CompanySector.TECH] if no matching keywords are found.
-     *
-     * @param info The Hunter.io company metadata, or `null` to return TECH default.
-     * @return The resolved [CompanySector].
-     */
-    public fun resolveSector(info: HunterCompanyInfo?): CompanySector {
-        if (info == null) return CompanySector.TECH
+  /**
+   * Resolve a company's sector from Hunter.io data.
+   *
+   * Falls back to [CompanySector.TECH] if no matching keywords are found.
+   *
+   * @param info The Hunter.io company metadata, or `null` to return TECH default.
+   * @return The resolved [CompanySector].
+   */
+  public fun resolveSector(info: HunterCompanyInfo?): CompanySector {
+    if (info == null) return CompanySector.TECH
 
-        // Try sector first, then industry, then subIndustry
-        val candidates = listOfNotNull(info.sector, info.industry, info.subIndustry)
+    // Try sector first, then industry, then subIndustry
+    val candidates = listOfNotNull(info.sector, info.industry, info.subIndustry)
 
-        for (candidate in candidates) {
-            val lower = candidate.lowercase()
-            for ((keyword, sector) in sectorKeywords) {
-                if (lower.contains(keyword)) {
-                    return sector
-                }
-            }
+    for (candidate in candidates) {
+      val lower = candidate.lowercase()
+      for ((keyword, sector) in sectorKeywords) {
+        if (lower.contains(keyword)) {
+          return sector
         }
-
-        return CompanySector.TECH
+      }
     }
 
-    /**
-     * Resolve a company's sector from raw industry/sector strings.
-     *
-     * Useful when Hunter.io data is not available but some industry string is known.
-     *
-     * @param industryOrSector The raw industry or sector string.
-     * @return The resolved [CompanySector], defaulting to TECH.
-     */
-    public fun resolveSectorFromText(industryOrSector: String?): CompanySector {
-        if (industryOrSector.isNullOrBlank()) return CompanySector.TECH
+    return CompanySector.TECH
+  }
 
-        val lower = industryOrSector.lowercase()
-        for ((keyword, sector) in sectorKeywords) {
-            if (lower.contains(keyword)) {
-                return sector
-            }
-        }
+  /**
+   * Resolve a company's sector from raw industry/sector strings.
+   *
+   * Useful when Hunter.io data is not available but some industry string is known.
+   *
+   * @param industryOrSector The raw industry or sector string.
+   * @return The resolved [CompanySector], defaulting to TECH.
+   */
+  public fun resolveSectorFromText(industryOrSector: String?): CompanySector {
+    if (industryOrSector.isNullOrBlank()) return CompanySector.TECH
 
-        return CompanySector.TECH
+    val lower = industryOrSector.lowercase()
+    for ((keyword, sector) in sectorKeywords) {
+      if (lower.contains(keyword)) {
+        return sector
+      }
     }
+
+    return CompanySector.TECH
+  }
 }

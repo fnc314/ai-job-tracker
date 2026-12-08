@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 
 @Composable
 public actual fun KmpInspector(enabled: Boolean, content: @Composable () -> Unit) {
-    content()
+  content()
 }
 
 public actual fun setInspectorEnabled(enabled: Boolean) {
-    // No-op: kmp-inspector does not support web targets
+  // No-op: kmp-inspector does not support web targets
 }

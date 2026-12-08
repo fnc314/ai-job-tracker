@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
 private object JsNotificationPermissionRequester : NotificationPermissionRequester {
-    override fun requestNotificationPermission(onResult: (Boolean) -> Unit) {
-        onResult(true)
-    }
+  override fun requestNotificationPermission(onResult: (Boolean) -> Unit) {
+    onResult(true)
+  }
 }
 
 @Composable
-public actual fun rememberNotificationPermissionRequester(): NotificationPermissionRequester {
-    return remember { JsNotificationPermissionRequester }
+public actual fun rememberNotificationPermissionRequester(): NotificationPermissionRequester = remember {
+  JsNotificationPermissionRequester
 }

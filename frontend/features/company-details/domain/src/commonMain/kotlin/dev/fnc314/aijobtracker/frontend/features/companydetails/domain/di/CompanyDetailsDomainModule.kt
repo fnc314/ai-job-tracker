@@ -7,5 +7,5 @@ import org.koin.dsl.module
 
 /** Koin dependency injection module providing company details domain use cases. */
 public val companyDetailsDomainModule: Module = module {
-    factoryOf(::LoadCompanyDetailsUseCase)
+  factoryOf(::LoadCompanyDetailsUseCase)
 }

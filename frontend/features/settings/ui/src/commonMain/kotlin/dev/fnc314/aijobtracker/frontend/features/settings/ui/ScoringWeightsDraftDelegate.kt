@@ -12,40 +12,67 @@ import kotlin.math.roundToInt
  * Pure draft mutation helper for scoring weight adjustments in [SettingsViewModel].
  */
 internal class ScoringWeightsDraftDelegate {
-  fun applyDraftIntent(
-    current: ScoringWeights,
-    intent: SettingsUiIntent,
-  ): ScoringWeights? =
-    when (intent) {
-      is SettingsUiIntent.UpdateDimensionWeights -> updateDimensions(current, intent)
-      SettingsUiIntent.AutoBalanceDimensionWeights -> autoBalanceDimensions(current)
-      is SettingsUiIntent.UpdateMultipliers -> updateMultipliers(current, intent)
-      is SettingsUiIntent.ToggleLocationOverride -> current.copy(location = current.location.copy(override = intent.enabled))
-      is SettingsUiIntent.UpdateMaxLocationPenalty -> {
-        val clamped = intent.maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
-        current.copy(location = current.location.copy(maxPenalty = clamped))
-      }
-      is SettingsUiIntent.UpdateLocationBonuses -> updateLocationBonuses(current, intent)
-      is SettingsUiIntent.UpdateLocationPenalties -> updateLocationPenalties(current, intent)
-      is SettingsUiIntent.AddDestinationToTier -> addDestination(current, intent.bucket, intent.destination)
-      is SettingsUiIntent.RemoveDestinationFromTier -> removeDestination(current, intent.bucket, intent.destination)
-      is SettingsUiIntent.MoveDestinationTier -> moveDestination(current, intent.from, intent.to, intent.destination)
-      else -> null
+  fun applyDraftIntent(current: ScoringWeights, intent: SettingsUiIntent): ScoringWeights? = when (intent) {
+    is SettingsUiIntent.UpdateDimensionWeights -> {
+      updateDimensions(current, intent)
     }
+
+    SettingsUiIntent.AutoBalanceDimensionWeights -> {
+      autoBalanceDimensions(current)
+    }
+
+    is SettingsUiIntent.UpdateMultipliers -> {
+      updateMultipliers(current, intent)
+    }
+
+    is SettingsUiIntent.ToggleLocationOverride -> {
+      current.copy(
+        location = current.location.copy(override = intent.enabled),
+      )
+    }
+
+    is SettingsUiIntent.UpdateMaxLocationPenalty -> {
+      val clamped = intent.maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
+      current.copy(location = current.location.copy(maxPenalty = clamped))
+    }
+
+    is SettingsUiIntent.UpdateLocationBonuses -> {
+      updateLocationBonuses(current, intent)
+    }
+
+    is SettingsUiIntent.UpdateLocationPenalties -> {
+      updateLocationPenalties(current, intent)
+    }
+
+    is SettingsUiIntent.AddDestinationToTier -> {
+      addDestination(current, intent.bucket, intent.destination)
+    }
+
+    is SettingsUiIntent.RemoveDestinationFromTier -> {
+      removeDestination(current, intent.bucket, intent.destination)
+    }
+
+    is SettingsUiIntent.MoveDestinationTier -> {
+      moveDestination(current, intent.from, intent.to, intent.destination)
+    }
+
+    else -> {
+      null
+    }
+  }
 
   private fun updateDimensions(
     current: ScoringWeights,
     intent: SettingsUiIntent.UpdateDimensionWeights,
-  ): ScoringWeights =
-    current.copy(
-      dimensions =
-        DimensionWeights(
-          technical = roundTwoDecimals(intent.technical.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
-          experience = roundTwoDecimals(intent.experience.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
-          behavioral = roundTwoDecimals(intent.behavioral.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
-          career = roundTwoDecimals(intent.career.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
-        ),
-    )
+  ): ScoringWeights = current.copy(
+    dimensions =
+    DimensionWeights(
+      technical = roundTwoDecimals(intent.technical.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
+      experience = roundTwoDecimals(intent.experience.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
+      behavioral = roundTwoDecimals(intent.behavioral.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
+      career = roundTwoDecimals(intent.career.coerceIn(MIN_DIMENSION_WEIGHT, MAX_DIMENSION_WEIGHT)),
+    ),
+  )
 
   private fun autoBalanceDimensions(current: ScoringWeights): ScoringWeights {
     val dims = current.dimensions
@@ -63,54 +90,49 @@ internal class ScoringWeightsDraftDelegate {
     return current.copy(dimensions = balanced)
   }
 
-  private fun updateMultipliers(
-    current: ScoringWeights,
-    intent: SettingsUiIntent.UpdateMultipliers,
-  ): ScoringWeights =
+  private fun updateMultipliers(current: ScoringWeights, intent: SettingsUiIntent.UpdateMultipliers): ScoringWeights =
     current.copy(
       multipliers =
-        BonusMultipliers(
-          roleLevel = roundTwoDecimals(intent.roleLevel.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
-          sector = roundTwoDecimals(intent.sector.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
-          location = roundTwoDecimals(intent.location.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
-        ),
+      BonusMultipliers(
+        roleLevel = roundTwoDecimals(intent.roleLevel.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
+        sector = roundTwoDecimals(intent.sector.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
+        location = roundTwoDecimals(intent.location.coerceIn(MIN_MULTIPLIER, MAX_MULTIPLIER)),
+      ),
     )
 
   private fun updateLocationBonuses(
     current: ScoringWeights,
     intent: SettingsUiIntent.UpdateLocationBonuses,
-  ): ScoringWeights =
-    current.copy(
-      location =
-        current.location.copy(
-          bonuses =
-            LocationBonuses(
-              tier1 = intent.tier1.coerceAtLeast(0),
-              tier2 = intent.tier2.coerceAtLeast(0),
-              tier3 = intent.tier3.coerceAtLeast(0),
-            ),
-        ),
-    )
+  ): ScoringWeights = current.copy(
+    location =
+    current.location.copy(
+      bonuses =
+      LocationBonuses(
+        tier1 = intent.tier1.coerceAtLeast(0),
+        tier2 = intent.tier2.coerceAtLeast(0),
+        tier3 = intent.tier3.coerceAtLeast(0),
+      ),
+    ),
+  )
 
   private fun updateLocationPenalties(
     current: ScoringWeights,
     intent: SettingsUiIntent.UpdateLocationPenalties,
-  ): ScoringWeights =
-    current.copy(
-      location =
-        current.location.copy(
-          penalties =
-            LocationPenalties(
-              moderateConservative = intent.moderateConservative.coerceAtMost(0),
-              strongConservative = intent.strongConservative.coerceAtMost(0),
-              smallCityHighCol = intent.smallCityHighCol.coerceAtMost(0),
-            ),
-          hybridPenaltyFactor =
-            roundTwoDecimals(
-              intent.hybridPenaltyFactor.coerceIn(MIN_HYBRID_PENALTY_FACTOR, MAX_HYBRID_PENALTY_FACTOR),
-            ),
-        ),
-    )
+  ): ScoringWeights = current.copy(
+    location =
+    current.location.copy(
+      penalties =
+      LocationPenalties(
+        moderateConservative = intent.moderateConservative.coerceAtMost(0),
+        strongConservative = intent.strongConservative.coerceAtMost(0),
+        smallCityHighCol = intent.smallCityHighCol.coerceAtMost(0),
+      ),
+      hybridPenaltyFactor =
+      roundTwoDecimals(
+        intent.hybridPenaltyFactor.coerceIn(MIN_HYBRID_PENALTY_FACTOR, MAX_HYBRID_PENALTY_FACTOR),
+      ),
+    ),
+  )
 
   private fun addDestination(
     current: ScoringWeights,
@@ -128,10 +150,9 @@ internal class ScoringWeightsDraftDelegate {
     current: ScoringWeights,
     bucket: LocationDestinationBucket,
     destination: String,
-  ): ScoringWeights =
-    mutateBucket(current, bucket) { list ->
-      list.filterNot { it.equals(destination, ignoreCase = true) }
-    }
+  ): ScoringWeights = mutateBucket(current, bucket) { list ->
+    list.filterNot { it.equals(destination, ignoreCase = true) }
+  }
 
   private fun moveDestination(
     current: ScoringWeights,
@@ -178,9 +199,9 @@ internal class ScoringWeightsDraftDelegate {
         LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES -> {
           loc.copy(
             regions =
-              loc.regions.copy(
-                moderateConservativeStates = transform(loc.regions.moderateConservativeStates),
-              ),
+            loc.regions.copy(
+              moderateConservativeStates = transform(loc.regions.moderateConservativeStates),
+            ),
           )
         }
 
@@ -193,10 +214,7 @@ internal class ScoringWeightsDraftDelegate {
     return weights.copy(location = updatedLocation)
   }
 
-  private fun normalizeDestination(
-    bucket: LocationDestinationBucket,
-    raw: String,
-  ): String {
+  private fun normalizeDestination(bucket: LocationDestinationBucket, raw: String): String {
     val trimmed = raw.trim()
     return when (bucket) {
       LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES,

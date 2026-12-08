@@ -98,10 +98,7 @@ internal object CompanyEnrichmentService {
     }
   }
 
-  private fun enrichCompanyDocWithHunter(
-    companyId: String,
-    data: Map<String, Any?>,
-  ): Boolean {
+  private fun enrichCompanyDocWithHunter(companyId: String, data: Map<String, Any?>): Boolean {
     val companyName = (data["name"] as? String) ?: companyId
     val website = (data["website"] as? String) ?: run {
       val domain = companyName.lowercase().replace(Regex("[^a-z0-9]+"), ".")
@@ -114,7 +111,9 @@ internal object CompanyEnrichmentService {
         companyId = companyId,
         companyName = companyName,
       ).name
-      val res = enrichCompany(CompanyEnrichmentRequest(companyId = companyId, companyName = companyName, industry = resolvedSector))
+      val res = enrichCompany(
+        CompanyEnrichmentRequest(companyId = companyId, companyName = companyName, industry = resolvedSector),
+      )
       return res["updated"] as? Boolean == true
     }
 
@@ -122,10 +121,7 @@ internal object CompanyEnrichmentService {
     return enrichCompany(request)["updated"] as? Boolean == true
   }
 
-  private fun isFullyEnrichedRecently(
-    data: Map<String, Any?>,
-    sixMonthsAgo: Instant,
-  ): Boolean {
+  private fun isFullyEnrichedRecently(data: Map<String, Any?>, sixMonthsAgo: Instant): Boolean {
     val hasSector = !(data["sector"] as? String).isNullOrBlank()
     val hasLinkedinUrl = !(data["linkedinUrl"] as? String).isNullOrBlank()
     val hasHunterIoId = !(data["hunterIoId"] as? String).isNullOrBlank()
@@ -138,12 +134,11 @@ internal object CompanyEnrichmentService {
     }
   }
 
-  private fun parseInstantSafe(raw: String): Instant? =
-    try {
-      Instant.parse(raw)
-    } catch (_: DateTimeParseException) {
-      null
-    }
+  private fun parseInstantSafe(raw: String): Instant? = try {
+    Instant.parse(raw)
+  } catch (_: DateTimeParseException) {
+    null
+  }
 
   private fun fetchHunterCompanyInfo(website: String): Map<String, Any?> {
     val apiKey = System.getenv("HUNTER_IO_API_KEY")
@@ -208,10 +203,7 @@ internal object CompanyEnrichmentService {
     )
   }
 
-  internal fun addCompany(
-    name: String,
-    website: String?,
-  ): Map<String, Any?> {
+  internal fun addCompany(name: String, website: String?): Map<String, Any?> {
     val db = BackendBootstrap.remoteDatabase
     val slug = DocumentIdGenerator.slug(name, fallback = "unknown-company")
     val companyDoc = db.collection("companies").document(slug)
@@ -272,7 +264,8 @@ internal object CompanyEnrichmentService {
     websiteHint: String?,
     existingData: Map<String, Any?>,
   ): Map<String, Any?> {
-    val rawDomainHost = websiteHint?.takeIf { it.isNotBlank() } ?: (existingData["website"] as? String)?.takeIf { it.isNotBlank() }
+    val rawDomainHost =
+      websiteHint?.takeIf { it.isNotBlank() } ?: (existingData["website"] as? String)?.takeIf { it.isNotBlank() }
     val fallbackComWebsite = "https://www.${companyId.replace("-", "")}.com"
     val normalizedCandidate = rawDomainHost?.let { hint ->
       val lower = hint.lowercase()
@@ -376,7 +369,12 @@ internal object CompanyEnrichmentService {
     putIfBlank(existingData, updates, "subIndustry", request.subIndustry)
     putIfBlank(existingData, updates, "hunterIoId", request.hunterIoId)
     putIfBlank(existingData, updates, "description", request.description)
-    if (request.foundedYear != null && !existingData.containsKey("foundedYear")) updates["foundedYear"] = request.foundedYear
+    if (request.foundedYear != null && !existingData.containsKey(
+        "foundedYear",
+      )
+    ) {
+      updates["foundedYear"] = request.foundedYear
+    }
     putIfBlank(existingData, updates, "companyType", request.companyType)
     putIfBlank(existingData, updates, "employees", request.employees)
     if (request.employeesCount != null && !existingData.containsKey("employeesCount")) {
@@ -467,10 +465,7 @@ internal object CompanyEnrichmentService {
     internal var creditsUsed: Int = 0
     internal val errorDetails: MutableList<String> = mutableListOf()
 
-    internal fun recordError(
-      companyId: String,
-      error: Throwable,
-    ) {
+    internal fun recordError(companyId: String, error: Throwable) {
       errors++
       errorDetails.add("$companyId: ${error.message}")
     }

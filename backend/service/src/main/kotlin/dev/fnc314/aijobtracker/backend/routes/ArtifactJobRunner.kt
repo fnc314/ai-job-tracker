@@ -5,8 +5,8 @@ import com.google.cloud.firestore.SetOptions
 import com.google.firebase.cloud.StorageClient
 import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.backend.ai.client.ArtifactDraftingService
-import dev.fnc314.aijobtracker.backend.ai.client.DraftingResponse
 import dev.fnc314.aijobtracker.backend.ai.client.DraftingRequest
+import dev.fnc314.aijobtracker.backend.ai.client.DraftingResponse
 import dev.fnc314.aijobtracker.backend.compilation.DocumentCompilerService
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
@@ -31,21 +31,17 @@ internal object ArtifactJobRunner {
   private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val jobs = ConcurrentHashMap<String, ArtifactJobSnapshot>()
 
-  internal fun fetchApplicationStatus(applicationId: String): String? =
-    runCatching {
-      BackendService.remoteDatabase
-        .collection("applications")
-        .document(applicationId)
-        .get()
-        .get()
-        .takeIf { it.exists() }
-        ?.getString("status")
-    }.getOrNull()
+  internal fun fetchApplicationStatus(applicationId: String): String? = runCatching {
+    BackendService.remoteDatabase
+      .collection("applications")
+      .document(applicationId)
+      .get()
+      .get()
+      .takeIf { it.exists() }
+      ?.getString("status")
+  }.getOrNull()
 
-  internal fun assertMutableForSubmissionArtifacts(
-    applicationId: String,
-    persistToRemote: Boolean,
-  ) {
+  internal fun assertMutableForSubmissionArtifacts(applicationId: String, persistToRemote: Boolean) {
     if (!persistToRemote && ApplyPipelineCoordinator.applicationStatusLookup === ::fetchApplicationStatus) return
     val currentStatus = ApplyPipelineCoordinator.applicationStatusLookup(applicationId)
     if (StatusNormalizer.isSubmissionLocked(currentStatus)) {
@@ -183,10 +179,19 @@ internal object ArtifactJobRunner {
     drafted: DraftingResponse,
   ): CompiledArtifactOutcome {
     val cvTexFile = File(context.artifactDir, "${context.cvBaseName}.tex").apply { writeText(drafted.cvTex) }
-    val coverTexFile = File(context.artifactDir, "${context.coverBaseName}.tex").apply { writeText(drafted.coverLetterTex) }
+    val coverTexFile = File(
+      context.artifactDir,
+      "${context.coverBaseName}.tex",
+    ).apply { writeText(drafted.coverLetterTex) }
     val outcomeFile = File(context.artifactDir, "outcome.md").apply { writeText(context.outcomeContent) }
 
-    val cvDest = compileLatexTarget(params.compilerService, drafted.cvTex, context.artifactDir, context.cvBaseName, cvTexFile)
+    val cvDest = compileLatexTarget(
+      params.compilerService,
+      drafted.cvTex,
+      context.artifactDir,
+      context.cvBaseName,
+      cvTexFile,
+    )
     val coverDest = compileLatexTarget(
       params.compilerService,
       drafted.coverLetterTex,
@@ -248,12 +253,20 @@ internal object ArtifactJobRunner {
       ).map(::File).filter { it.isFile }.distinctBy { it.absolutePath }
 
       val remoteUrls = uploadArtifactBlobs(params.applicationId, uploadTargets)
-      writeArtifactSubcollectionDocuments(params.applicationId, context, outcome, postingFile.path, params.postingText, remoteUrls)
+      writeArtifactSubcollectionDocuments(
+        params.applicationId,
+        context,
+        outcome,
+        postingFile.path,
+        params.postingText,
+        remoteUrls,
+      )
 
       val (nextStatus, note) = if (remoteUrls.size == uploadTargets.size) {
         "DRAFTED" to "Tailored CV and cover letter drafted; ${remoteUrls.size} artifacts uploaded (${params.jobId})."
       } else {
-        "DRAFTING" to "Remained DRAFTING: uploaded ${remoteUrls.size}/${uploadTargets.size} artifacts (${params.jobId})."
+        "DRAFTING" to
+          "Remained DRAFTING: uploaded ${remoteUrls.size}/${uploadTargets.size} artifacts (${params.jobId})."
       }
       RankedApplicationStore.transitionApplicationStatus(
         applicationId = params.applicationId,
@@ -263,10 +276,7 @@ internal object ArtifactJobRunner {
     }
   }
 
-  private fun uploadArtifactBlobs(
-    applicationId: String,
-    files: List<File>,
-  ): Map<String, String> {
+  private fun uploadArtifactBlobs(applicationId: String, files: List<File>): Map<String, String> {
     val bucketName = System.getenv("TRACKER_BUCKET") ?: "dev-fnc314-ai-job-tracker-artifacts"
     val bucket = runCatching { StorageClient.getInstance().bucket(bucketName) }.getOrNull() ?: return emptyMap()
     return files.mapNotNull { file ->
@@ -304,8 +314,21 @@ internal object ArtifactJobRunner {
       (remoteUrls[localName] ?: remoteUrls[data["filename"] as String])?.let { enriched["remoteUrl"] = it }
       remoteUrls[pdfName]?.let { enriched["pdfRemoteUrl"] = it }
       artifactsCol.document(id).set(enriched as Map<String, Any>, SetOptions.merge()).get()
+      val kind = data["kind"] as? String
+      if (kind in SINGLETON_ARTIFACT_KINDS) {
+        artifactsCol.whereEqualTo("kind", kind).get().get().documents
+          .filter { it.id != id }
+          .forEach { it.reference.delete().get() }
+      }
     }
   }
+
+  private val SINGLETON_ARTIFACT_KINDS = setOf(
+    "artifact:outcome",
+    "artifact:cover-letter",
+    "artifact:cv",
+    "artifact:questions",
+  )
 
   private fun buildArtifactEntries(
     applicationId: String,

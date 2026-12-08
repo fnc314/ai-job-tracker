@@ -12,23 +12,24 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPost
  * Implementations provide live sessions, portal choices, and posting triage operations.
  */
 public interface ScrapeRepository {
-    /** Returns the registered portal choices available for a scrape run. */
-    public suspend fun getPortalOptions(): List<ScrapePortalOption>
-    /** Returns the available session summaries in date order. */
-    public suspend fun getSessions(): List<ScrapeSessionSummary>
+  /** Returns the registered portal choices available for a scrape run. */
+  public suspend fun getPortalOptions(): List<ScrapePortalOption>
 
-    /** Returns postings associated with a session. */
-    public suspend fun getPostings(sessionId: String): List<ScrapedPostingCard>
+  /** Returns the available session summaries in date order. */
+  public suspend fun getSessions(): List<ScrapeSessionSummary>
 
-    /** Creates a scrape session from the supplied launch options and returns its identifier. */
-    public suspend fun launch(config: ScrapeLaunchConfig): String
+  /** Returns postings associated with a session. */
+  public suspend fun getPostings(sessionId: String): List<ScrapedPostingCard>
 
-    /** Removes a session from the active history. */
-    public suspend fun archive(sessionId: String)
+  /** Creates a scrape session from the supplied launch options and returns its identifier. */
+  public suspend fun launch(config: ScrapeLaunchConfig): String
 
-    /** Updates triage status for a posting. */
-    public suspend fun updatePostingStatus(postingId: String, status: ScrapedPostingStatus)
+  /** Removes a session from the active history. */
+  public suspend fun archive(sessionId: String)
 
-    /** Returns the fixture-updated posting after applying a ranking request. */
-    public suspend fun rankPosting(postingId: String): ScrapedPostingCard?
+  /** Updates triage status for a posting. */
+  public suspend fun updatePostingStatus(postingId: String, status: ScrapedPostingStatus)
+
+  /** Returns the fixture-updated posting after applying a ranking request. */
+  public suspend fun rankPosting(postingId: String): ScrapedPostingCard?
 }

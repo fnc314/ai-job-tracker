@@ -17,39 +17,47 @@ import kotlin.test.assertNotNull
 
 class TrackerEditsModuleTest {
 
-    @AfterTest
-    fun tearDown() {
-        stopKoin()
+  @AfterTest
+  fun tearDown() {
+    stopKoin()
+  }
+
+  @Test
+  fun testTrackerEditsDataModule_resolvesDependenciesWithDatabaseHolder() {
+    val testCoreDataModule = module {
+      single { DatabaseHolder(null) }
+      single<LocalDataSource> {
+        object : LocalDataSource {
+          override fun getString(key: String): String? = null
+          override fun putString(key: String, value: String) {}
+          override fun remove(key: String) {}
+          override fun clear() {}
+        }
+      }
+      single<RemoteDataSource> {
+        object : RemoteDataSource {
+          override fun observeCollection(collectionPath: String): Flow<List<RemoteRecord>> = emptyFlow()
+          override suspend fun getCollection(collectionPath: String): List<RemoteRecord> = emptyList()
+          override suspend fun getDocument(collectionPath: String, documentId: String): RemoteRecord? = null
+          override suspend fun setDocument(
+            collectionPath: String,
+            documentId: String,
+            record: RemoteRecord,
+          ): DataResult = DataResult.Success
+          override suspend fun updateDocument(
+            collectionPath: String,
+            documentId: String,
+            record: RemoteRecord,
+          ): DataResult = DataResult.Success
+        }
+      }
     }
 
-    @Test
-    fun testTrackerEditsDataModule_resolvesDependenciesWithDatabaseHolder() {
-        val testCoreDataModule = module {
-            single { DatabaseHolder(null) }
-            single<LocalDataSource> {
-                object : LocalDataSource {
-                    override fun getString(key: String): String? = null
-                    override fun putString(key: String, value: String) {}
-                    override fun remove(key: String) {}
-                    override fun clear() {}
-                }
-            }
-            single<RemoteDataSource> {
-                object : RemoteDataSource {
-                    override fun observeCollection(collectionPath: String): Flow<List<RemoteRecord>> = emptyFlow()
-                    override suspend fun getCollection(collectionPath: String): List<RemoteRecord> = emptyList()
-                    override suspend fun getDocument(collectionPath: String, documentId: String): RemoteRecord? = null
-                    override suspend fun setDocument(collectionPath: String, documentId: String, record: RemoteRecord): DataResult = DataResult.Success
-                    override suspend fun updateDocument(collectionPath: String, documentId: String, record: RemoteRecord): DataResult = DataResult.Success
-                }
-            }
-        }
-
-        val app = startKoin {
-            modules(testCoreDataModule, trackerEditsModule)
-        }
-
-        val repository = app.koin.getOrNull<TrackerEditsRepository>()
-        assertNotNull(repository, "TrackerEditsRepository must resolve")
+    val app = startKoin {
+      modules(testCoreDataModule, trackerEditsModule)
     }
+
+    val repository = app.koin.getOrNull<TrackerEditsRepository>()
+    assertNotNull(repository, "TrackerEditsRepository must resolve")
+  }
 }

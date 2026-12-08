@@ -45,10 +45,7 @@ public class JobScraperService(
    * @return Canonical [PortalSearchResponseRecord].
    * @throws IllegalArgumentException if [id] is not registered.
    */
-  public suspend fun searchPortal(
-    id: SkillId.Search,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord {
+  public suspend fun searchPortal(id: SkillId.Search, query: PortalSearchQuery): PortalSearchResponseRecord {
     val descriptor = requireDescriptor(id)
     return descriptor.searchProvider(query)
   }
@@ -61,10 +58,7 @@ public class JobScraperService(
    * @param portals Optional subset of portals to run.
    * @return [ScrapeBatchResult] summarizing requested, succeeded, failed, and discovered postings.
    */
-  public suspend fun searchAll(
-    query: PortalSearchQuery,
-    portals: Set<SkillId.Search>? = null,
-  ): ScrapeBatchResult =
+  public suspend fun searchAll(query: PortalSearchQuery, portals: Set<SkillId.Search>? = null): ScrapeBatchResult =
     coroutineScope {
       val requestedDescriptors = registry.filter(portals)
       val requestedIds = requestedDescriptors.map { it.id }
@@ -135,55 +129,51 @@ public class JobScraperService(
    * @param ids Optional subset of portals to probe.
    * @return List of [PortalHealthReportRecord] entries.
    */
-  public suspend fun checkHealth(ids: Set<SkillId.Search>? = null): List<PortalHealthReportRecord> =
-    coroutineScope {
-      registry.filter(ids).map { descriptor ->
-        async { PortalHealthEvaluator.evaluate(descriptor) }
-      }.awaitAll()
-    }
+  public suspend fun checkHealth(ids: Set<SkillId.Search>? = null): List<PortalHealthReportRecord> = coroutineScope {
+    registry.filter(ids).map { descriptor ->
+      async { PortalHealthEvaluator.evaluate(descriptor) }
+    }.awaitAll()
+  }
 
   /**
    * Returns self-describing [SkillDescriptorRecord] entries for all registered search portals.
    *
    * @return List of [SkillDescriptorRecord] metadata entries.
    */
-  public fun skillDescriptors(): List<SkillDescriptorRecord> =
-    registry.allDescriptors().map { descriptor ->
-      val segment = descriptor.id.gradleModuleName
-      val endpoints = buildList {
-        add("/skills/search/$segment")
-        if (descriptor.supportsDetail && descriptor.detailProvider != null) {
-          add("/skills/search/$segment/detail")
-        }
-        add("/skills/search/$segment/health")
+  public fun skillDescriptors(): List<SkillDescriptorRecord> = registry.allDescriptors().map { descriptor ->
+    val segment = descriptor.id.gradleModuleName
+    val endpoints = buildList {
+      add("/skills/search/$segment")
+      if (descriptor.supportsDetail && descriptor.detailProvider != null) {
+        add("/skills/search/$segment/detail")
       }
-      SkillDescriptorRecord(
-        id = descriptor.id,
-        description = descriptor.description,
-        endpoints = endpoints,
-      )
+      add("/skills/search/$segment/health")
     }
+    SkillDescriptorRecord(
+      id = descriptor.id,
+      description = descriptor.description,
+      endpoints = endpoints,
+    )
+  }
 
   private suspend fun runDescriptorSafe(
     descriptor: PortalSkillDescriptor,
     query: PortalSearchQuery,
-  ): PortalRunOutcome =
-    try {
-      val response = descriptor.searchProvider(query)
-      PortalRunOutcome(id = descriptor.id, postings = response.results)
-    } catch (ioError: IOException) {
-      PortalRunOutcome(id = descriptor.id, error = ioError.message ?: "Network IO error")
-    } catch (httpError: ResponseException) {
-      PortalRunOutcome(id = descriptor.id, error = "HTTP ${httpError.response.status.value}: ${httpError.message}")
-    } catch (argError: IllegalArgumentException) {
-      PortalRunOutcome(id = descriptor.id, error = argError.message ?: "Invalid query")
-    } catch (stateError: IllegalStateException) {
-      PortalRunOutcome(id = descriptor.id, error = stateError.message ?: "Portal state error")
-    }
+  ): PortalRunOutcome = try {
+    val response = descriptor.searchProvider(query)
+    PortalRunOutcome(id = descriptor.id, postings = response.results)
+  } catch (ioError: IOException) {
+    PortalRunOutcome(id = descriptor.id, error = ioError.message ?: "Network IO error")
+  } catch (httpError: ResponseException) {
+    PortalRunOutcome(id = descriptor.id, error = "HTTP ${httpError.response.status.value}: ${httpError.message}")
+  } catch (argError: IllegalArgumentException) {
+    PortalRunOutcome(id = descriptor.id, error = argError.message ?: "Invalid query")
+  } catch (stateError: IllegalStateException) {
+    PortalRunOutcome(id = descriptor.id, error = stateError.message ?: "Portal state error")
+  }
 
-  private fun requireDescriptor(id: SkillId.Search): PortalSkillDescriptor =
-    registry.descriptor(id)
-      ?: throw IllegalArgumentException("Portal '${id.slug}' is not registered.")
+  private fun requireDescriptor(id: SkillId.Search): PortalSkillDescriptor = registry.descriptor(id)
+    ?: throw IllegalArgumentException("Portal '${id.slug}' is not registered.")
 
   private data class PortalRunOutcome(
     val id: SkillId.Search,
@@ -201,8 +191,7 @@ public class JobScraperService(
      * @param registry Portal descriptor registry (defaults to [PortalSkillRegistry.defaultRegistry]).
      * @return Configured [JobScraperService].
      */
-    public fun create(
-      registry: PortalSkillRegistry = PortalSkillRegistry.defaultRegistry(),
-    ): JobScraperService = JobScraperService(registry = registry)
+    public fun create(registry: PortalSkillRegistry = PortalSkillRegistry.defaultRegistry()): JobScraperService =
+      JobScraperService(registry = registry)
   }
 }

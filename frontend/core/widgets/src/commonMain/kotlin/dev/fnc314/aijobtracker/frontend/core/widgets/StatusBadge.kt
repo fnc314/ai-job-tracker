@@ -8,8 +8,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
+import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 
 /**
@@ -25,35 +25,35 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
  */
 @Composable
 public fun StatusBadge(
-    status: TrackerStatus,
-    modifier: Modifier = Modifier,
-    textAlign: TextAlign = TextAlign.Start,
-    maxLines: Int = 1,
-): Unit {
-    val displayName = status.localizedDisplayName()
-    val containerColor = status.containerColor()
-    val contentColor = status.contentColor()
+  status: TrackerStatus,
+  modifier: Modifier = Modifier,
+  textAlign: TextAlign = TextAlign.Start,
+  maxLines: Int = 1,
+) {
+  val displayName = status.localizedDisplayName()
+  val containerColor = status.containerColor()
+  val contentColor = status.contentColor()
 
-    Surface(
+  Surface(
+    shape = MaterialTheme.shapes.extraSmall,
+    color = containerColor,
+    contentColor = contentColor,
+    modifier = modifier
+      .border(
+        width = MaterialTheme.spacing.hairline,
+        color = contentColor,
         shape = MaterialTheme.shapes.extraSmall,
-        color = containerColor,
-        contentColor = contentColor,
-        modifier = modifier
-          .border(
-            width = MaterialTheme.spacing.hairline,
-            color = contentColor,
-            shape = MaterialTheme.shapes.extraSmall
-          ),
-    ) {
-        Text(
-            text = displayName,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = textAlign,
-            maxLines = maxLines,
-            modifier = Modifier.padding(
-                horizontal = MaterialTheme.componentSizes.badgePaddingHorizontal,
-                vertical = MaterialTheme.componentSizes.badgePaddingVertical,
-            ),
-        )
-    }
+      ),
+  ) {
+    Text(
+      text = displayName,
+      style = MaterialTheme.typography.labelMedium,
+      textAlign = textAlign,
+      maxLines = maxLines,
+      modifier = Modifier.padding(
+        horizontal = MaterialTheme.componentSizes.badgePaddingHorizontal,
+        vertical = MaterialTheme.componentSizes.badgePaddingVertical,
+      ),
+    )
+  }
 }

@@ -22,7 +22,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,9 +109,9 @@ internal fun ScoringWeightsSettingsCard(
   ) {
     Column(
       modifier =
-        Modifier
-          .fillMaxWidth()
-          .padding(MaterialTheme.spacing.medium),
+      Modifier
+        .fillMaxWidth()
+        .padding(MaterialTheme.spacing.medium),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
       Text(
@@ -137,10 +139,10 @@ internal fun ScoringWeightsSettingsCard(
 
       WeightPercentSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_dimension_technical,
-            (dims.technical * 100).roundToInt(),
-          ),
+        stringResource(
+          Res.string.settings_scoring_dimension_technical,
+          (dims.technical * 100).roundToInt(),
+        ),
         value = dims.technical.toFloat(),
         onValueChange = { updated ->
           onIntent(
@@ -156,10 +158,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       WeightPercentSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_dimension_experience,
-            (dims.experience * 100).roundToInt(),
-          ),
+        stringResource(
+          Res.string.settings_scoring_dimension_experience,
+          (dims.experience * 100).roundToInt(),
+        ),
         value = dims.experience.toFloat(),
         onValueChange = { updated ->
           onIntent(
@@ -175,10 +177,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       WeightPercentSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_dimension_behavioral,
-            (dims.behavioral * 100).roundToInt(),
-          ),
+        stringResource(
+          Res.string.settings_scoring_dimension_behavioral,
+          (dims.behavioral * 100).roundToInt(),
+        ),
         value = dims.behavioral.toFloat(),
         onValueChange = { updated ->
           onIntent(
@@ -194,10 +196,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       WeightPercentSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_dimension_career,
-            (dims.career * 100).roundToInt(),
-          ),
+        stringResource(
+          Res.string.settings_scoring_dimension_career,
+          (dims.career * 100).roundToInt(),
+        ),
         value = dims.career.toFloat(),
         onValueChange = { updated ->
           onIntent(
@@ -240,10 +242,10 @@ internal fun ScoringWeightsSettingsCard(
 
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_multiplier_role_level,
-            formatTwoDecimals(multipliers.roleLevel),
-          ),
+        stringResource(
+          Res.string.settings_scoring_multiplier_role_level,
+          formatTwoDecimals(multipliers.roleLevel),
+        ),
         value = multipliers.roleLevel.toFloat(),
         valueRange = 0f..2f,
         onValueChange = { updated ->
@@ -259,10 +261,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_multiplier_sector,
-            formatTwoDecimals(multipliers.sector),
-          ),
+        stringResource(
+          Res.string.settings_scoring_multiplier_sector,
+          formatTwoDecimals(multipliers.sector),
+        ),
         value = multipliers.sector.toFloat(),
         valueRange = 0f..2f,
         onValueChange = { updated ->
@@ -278,10 +280,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_multiplier_location,
-            formatTwoDecimals(multipliers.location),
-          ),
+        stringResource(
+          Res.string.settings_scoring_multiplier_location,
+          formatTwoDecimals(multipliers.location),
+        ),
         value = multipliers.location.toFloat(),
         valueRange = 0f..2f,
         enabled = !location.override,
@@ -389,10 +391,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_moderate_conservative_penalty,
-            location.penalties.moderateConservative,
-          ),
+        stringResource(
+          Res.string.settings_scoring_moderate_conservative_penalty,
+          location.penalties.moderateConservative,
+        ),
         value = (-location.penalties.moderateConservative).toFloat(),
         valueRange = 0f..15f,
         enabled = !location.override,
@@ -410,10 +412,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_strong_conservative_penalty,
-            location.penalties.strongConservative,
-          ),
+        stringResource(
+          Res.string.settings_scoring_strong_conservative_penalty,
+          location.penalties.strongConservative,
+        ),
         value = (-location.penalties.strongConservative).toFloat(),
         valueRange = 0f..15f,
         enabled = !location.override,
@@ -431,10 +433,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_small_city_penalty,
-            location.penalties.smallCityHighCol,
-          ),
+        stringResource(
+          Res.string.settings_scoring_small_city_penalty,
+          location.penalties.smallCityHighCol,
+        ),
         value = (-location.penalties.smallCityHighCol).toFloat(),
         valueRange = 0f..15f,
         enabled = !location.override,
@@ -452,10 +454,10 @@ internal fun ScoringWeightsSettingsCard(
       )
       LabeledFloatSlider(
         label =
-          stringResource(
-            Res.string.settings_scoring_hybrid_factor,
-            (location.hybridPenaltyFactor * 100).roundToInt(),
-          ),
+        stringResource(
+          Res.string.settings_scoring_hybrid_factor,
+          (location.hybridPenaltyFactor * 100).roundToInt(),
+        ),
         value = location.hybridPenaltyFactor.toFloat(),
         valueRange = 0f..1f,
         enabled = !location.override,
@@ -485,13 +487,13 @@ internal fun ScoringWeightsSettingsCard(
         TextButton(onClick = { showDestinationsEditor = !showDestinationsEditor }) {
           Text(
             text =
-              stringResource(
-                if (showDestinationsEditor) {
-                  Res.string.settings_scoring_tiers_collapse
-                } else {
-                  Res.string.settings_scoring_tiers_expand
-                },
-              ),
+            stringResource(
+              if (showDestinationsEditor) {
+                Res.string.settings_scoring_tiers_collapse
+              } else {
+                Res.string.settings_scoring_tiers_expand
+              },
+            ),
           )
         }
       }
@@ -611,15 +613,22 @@ private fun WeightPercentSlider(
   onValueChange: (Float) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val sliderState = rememberSliderState(value = value, trackRange = 0f..1f)
+  LaunchedEffect(value) {
+    sliderState.value = value
+  }
+
   Column(modifier = modifier) {
     Text(
       text = label,
       style = MaterialTheme.typography.bodyMedium,
     )
     Slider(
-      value = value,
-      onValueChange = onValueChange,
-      valueRange = 0f..1f,
+      state = sliderState,
+      onValueChange = { newValue ->
+        sliderState.value = newValue
+        onValueChange(newValue)
+      },
       modifier = Modifier.fillMaxWidth(),
     )
   }
@@ -634,6 +643,11 @@ private fun LabeledFloatSlider(
   modifier: Modifier = Modifier,
   enabled: Boolean = true,
 ) {
+  val sliderState = rememberSliderState(value = value, trackRange = valueRange)
+  LaunchedEffect(value) {
+    sliderState.value = value
+  }
+
   Column(modifier = modifier) {
     Text(
       text = label,
@@ -641,9 +655,11 @@ private fun LabeledFloatSlider(
       color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Slider(
-      value = value,
-      onValueChange = onValueChange,
-      valueRange = valueRange,
+      state = sliderState,
+      onValueChange = { newValue ->
+        sliderState.value = newValue
+        onValueChange(newValue)
+      },
       enabled = enabled,
       modifier = Modifier.fillMaxWidth(),
     )
@@ -692,20 +708,16 @@ private fun DestinationTokenChip(
   }
 }
 
-private fun bucketLabelResource(bucket: LocationDestinationBucket): StringResource =
-  when (bucket) {
-    LocationDestinationBucket.TIER_1 -> Res.string.settings_scoring_bucket_tier1
-    LocationDestinationBucket.TIER_2 -> Res.string.settings_scoring_bucket_tier2
-    LocationDestinationBucket.TIER_3 -> Res.string.settings_scoring_bucket_tier3
-    LocationDestinationBucket.PROGRESSIVE_ISLANDS -> Res.string.settings_scoring_bucket_islands
-    LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES -> Res.string.settings_scoring_bucket_mod_red
-    LocationDestinationBucket.STRONG_CONSERVATIVE_STATES -> Res.string.settings_scoring_bucket_strong_red
-  }
+private fun bucketLabelResource(bucket: LocationDestinationBucket): StringResource = when (bucket) {
+  LocationDestinationBucket.TIER_1 -> Res.string.settings_scoring_bucket_tier1
+  LocationDestinationBucket.TIER_2 -> Res.string.settings_scoring_bucket_tier2
+  LocationDestinationBucket.TIER_3 -> Res.string.settings_scoring_bucket_tier3
+  LocationDestinationBucket.PROGRESSIVE_ISLANDS -> Res.string.settings_scoring_bucket_islands
+  LocationDestinationBucket.MODERATE_CONSERVATIVE_STATES -> Res.string.settings_scoring_bucket_mod_red
+  LocationDestinationBucket.STRONG_CONSERVATIVE_STATES -> Res.string.settings_scoring_bucket_strong_red
+}
 
-private fun bucketItems(
-  location: LocationScoringConfig,
-  bucket: LocationDestinationBucket,
-): List<String> =
+private fun bucketItems(location: LocationScoringConfig, bucket: LocationDestinationBucket): List<String> =
   when (bucket) {
     LocationDestinationBucket.TIER_1 -> location.tiers.tier1
     LocationDestinationBucket.TIER_2 -> location.tiers.tier2
@@ -715,9 +727,12 @@ private fun bucketItems(
     LocationDestinationBucket.STRONG_CONSERVATIVE_STATES -> location.regions.strongConservativeStates
   }
 
+private const val PERCENT_SCALE_DOUBLE = 100.0
+private const val PERCENT_SCALE_INT = 100
+
 private fun formatTwoDecimals(value: Double): String {
-  val hundredths = (value * 100.0).roundToInt()
-  val whole = hundredths / 100
-  val frac = abs(hundredths % 100).toString().padStart(2, '0')
+  val hundredths = (value * PERCENT_SCALE_DOUBLE).roundToInt()
+  val whole = hundredths / PERCENT_SCALE_INT
+  val frac = abs(hundredths % PERCENT_SCALE_INT).toString().padStart(2, '0')
   return "$whole.$frac"
 }

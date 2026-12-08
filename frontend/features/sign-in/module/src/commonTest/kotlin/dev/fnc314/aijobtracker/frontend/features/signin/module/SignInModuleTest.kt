@@ -19,28 +19,28 @@ import kotlin.test.assertNotNull
 
 class SignInModuleTest {
 
-    @AfterTest
-    fun tearDown() {
-        stopKoin()
+  @AfterTest
+  fun tearDown() {
+    stopKoin()
+  }
+
+  @Test
+  fun testSignInUiModule_resolvesSignInViewModelSuccessfully() {
+    val testOverrideModule = module {
+      single<SignInUseCase> { SignInUseCase { Result.success(UserAccount("uid", "email")) } }
+      single<SignOutUseCase> { SignOutUseCase { Result.success(Unit) } }
+      single<ObserveAuthStateUseCase> { ObserveAuthStateUseCase { MutableStateFlow(AuthState.Unauthenticated) } }
+      single<GetCurrentUserUseCase> { GetCurrentUserUseCase { null } }
     }
 
-    @Test
-    fun testSignInUiModule_resolvesSignInViewModelSuccessfully() {
-        val testOverrideModule = module {
-            single<SignInUseCase> { SignInUseCase { Result.success(UserAccount("uid", "email")) } }
-            single<SignOutUseCase> { SignOutUseCase { Result.success(Unit) } }
-            single<ObserveAuthStateUseCase> { ObserveAuthStateUseCase { MutableStateFlow(AuthState.Unauthenticated) } }
-            single<GetCurrentUserUseCase> { GetCurrentUserUseCase { null } }
-        }
-
-        val app = startKoin {
-            modules(
-                testOverrideModule,
-                signInModule,
-            )
-        }
-
-        val viewModel: SignInViewModel = app.koin.get()
-        assertNotNull(viewModel)
+    val app = startKoin {
+      modules(
+        testOverrideModule,
+        signInModule,
+      )
     }
+
+    val viewModel: SignInViewModel = app.koin.get()
+    assertNotNull(viewModel)
+  }
 }

@@ -8,42 +8,42 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPost
 
 /** Loads portal choices accepted by the scrape service. */
 public fun interface GetScrapePortalOptionsUseCase {
-    /** @return Search portals available for a new scrape run. */
-    public suspend operator fun invoke(): List<ScrapePortalOption>
+  /** @return Search portals available for a new scrape run. */
+  public suspend operator fun invoke(): List<ScrapePortalOption>
 }
 
 /** Loads session summaries for the scrape feed and history. */
 public fun interface GetScrapeSessionsUseCase {
-    /** @return Available scrape sessions in date order. */
-    public suspend operator fun invoke(): List<ScrapeSessionSummary>
+  /** @return Available scrape sessions in date order. */
+  public suspend operator fun invoke(): List<ScrapeSessionSummary>
 }
 
 /** Loads postings associated with one scrape session. */
 public fun interface GetSessionPostingsUseCase {
-    /** @param sessionId Identifier of the owning session. */
-    public suspend operator fun invoke(sessionId: String): List<ScrapedPostingCard>
+  /** @param sessionId Identifier of the owning session. */
+  public suspend operator fun invoke(sessionId: String): List<ScrapedPostingCard>
 }
 
 /** Creates a scrape session from user-selected options. */
 public fun interface LaunchScrapeUseCase {
-    /** @param config Selected role keywords, portals, and location preference. */
-    public suspend operator fun invoke(config: ScrapeLaunchConfig): String
+  /** @param config Selected role keywords, portals, and location preference. */
+  public suspend operator fun invoke(config: ScrapeLaunchConfig): String
 }
 
 /** Archives a scrape session out of the active history. */
 public fun interface ArchiveScrapeSessionUseCase {
-    /** @param sessionId Identifier of the session to archive. */
-    public suspend operator fun invoke(sessionId: String)
+  /** @param sessionId Identifier of the session to archive. */
+  public suspend operator fun invoke(sessionId: String)
 }
 
 /** Changes the triage state of a scraped posting. */
 public fun interface UpdatePostingStatusUseCase {
-    /** @param postingId Posting identifier. @param status New triage state. */
-    public suspend operator fun invoke(postingId: String, status: ScrapedPostingStatus)
+  /** @param postingId Posting identifier. @param status New triage state. */
+  public suspend operator fun invoke(postingId: String, status: ScrapedPostingStatus)
 }
 
 /** Requests a deterministic fixture ranking for one posting. */
 public fun interface RankPostingUseCase {
-    /** @param postingId Posting identifier. @return Updated posting, or null if unavailable. */
-    public suspend operator fun invoke(postingId: String): ScrapedPostingCard?
+  /** @param postingId Posting identifier. @return Updated posting, or null if unavailable. */
+  public suspend operator fun invoke(postingId: String): ScrapedPostingCard?
 }

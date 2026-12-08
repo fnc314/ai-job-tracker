@@ -75,39 +75,34 @@ class SearchCoreTest {
     assertEquals("INCONCLUSIVE", inconclusive.status)
   }
 
-  private fun descriptorWithSearch(
-    provider: PortalSearchProvider,
-  ): PortalSkillDescriptor =
-    PortalSkillDescriptor(
-      id = SkillId.Search.WORKDAY,
-      description = "Test descriptor",
-      defaultTargets = listOf("nvidia"),
-      searchProvider = provider,
-    )
+  private fun descriptorWithSearch(provider: PortalSearchProvider): PortalSkillDescriptor = PortalSkillDescriptor(
+    id = SkillId.Search.WORKDAY,
+    description = "Test descriptor",
+    defaultTargets = listOf("nvidia"),
+    searchProvider = provider,
+  )
 
   private fun emptyOrSampleResponse(
     query: PortalSearchQuery,
     results: List<ScrapedPostingRecord>,
-  ): PortalSearchResponseRecord =
-    PortalSearchResponseRecord(
-      meta = PortalSearchMetaRecord(
-        skillId = SkillId.Search.WORKDAY,
-        query = query.query,
-        pagination = PaginationMetaRecord(page = 1, count = results.size, total = results.size),
-      ),
-      results = results,
-    )
+  ): PortalSearchResponseRecord = PortalSearchResponseRecord(
+    meta = PortalSearchMetaRecord(
+      skillId = SkillId.Search.WORKDAY,
+      query = query.query,
+      pagination = PaginationMetaRecord(page = 1, count = results.size, total = results.size),
+    ),
+    results = results,
+  )
 
   private fun samplePosting(
     id: String,
     company: String,
     url: String,
-  ): ScrapedPostingRecord =
-    ScrapedPostingRecord(
-      id = id,
-      source = PostingSourceRecord(portal = "workday-search", channel = "WORKDAY"),
-      company = PostingCompanyRecord(name = company),
-      role = PostingRoleRecord(title = "Principal Android Engineer"),
-      links = PostingLinksRecord(source = url, normalized = url, canonicalApply = url),
-    )
+  ): ScrapedPostingRecord = ScrapedPostingRecord(
+    id = id,
+    source = PostingSourceRecord(portal = "workday-search", channel = "WORKDAY"),
+    company = PostingCompanyRecord(name = company),
+    role = PostingRoleRecord(title = "Principal Android Engineer"),
+    links = PostingLinksRecord(source = url, normalized = url, canonicalApply = url),
+  )
 }

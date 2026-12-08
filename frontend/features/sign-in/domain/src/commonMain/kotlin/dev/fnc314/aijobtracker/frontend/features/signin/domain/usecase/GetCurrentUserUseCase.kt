@@ -7,10 +7,10 @@ import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
  */
 public fun interface GetCurrentUserUseCase {
 
-    /**
-     * Resolves the current user identity.
-     *
-     * @return Active [UserAccount] or null if unauthenticated.
-     */
-    public operator fun invoke(): UserAccount?
+  /**
+   * Resolves the current user identity.
+   *
+   * @return Active [UserAccount] or null if unauthenticated.
+   */
+  public operator fun invoke(): UserAccount?
 }

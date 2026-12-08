@@ -37,7 +37,4 @@ public data class ScrapePostingDetail(
  * @property label Human-readable name shown in the investigation screen.
  * @property url Address opened when the link is activated.
  */
-public data class ScrapePostingLink(
-  public val label: String,
-  public val url: String,
-)
+public data class ScrapePostingLink(public val label: String, public val url: String)

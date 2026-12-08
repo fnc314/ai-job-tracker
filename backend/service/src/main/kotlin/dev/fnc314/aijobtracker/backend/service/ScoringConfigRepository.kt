@@ -59,14 +59,13 @@ public object FirestoreScoringConfigStore : ScoringConfigStore {
   private const val COLLECTION = "meta"
   private const val DOCUMENT_ID = "scoring-weights"
 
-  override fun readDocument(): Map<String, Any?>? =
-    BackendService.remoteDatabase
-      .collection(COLLECTION)
-      .document(DOCUMENT_ID)
-      .get()
-      .get()
-      .takeIf { it.exists() }
-      ?.data
+  override fun readDocument(): Map<String, Any?>? = BackendService.remoteDatabase
+    .collection(COLLECTION)
+    .document(DOCUMENT_ID)
+    .get()
+    .get()
+    .takeIf { it.exists() }
+    ?.data
 
   override fun writeDocument(fields: Map<String, Any?>) {
     BackendService.remoteDatabase
@@ -82,9 +81,7 @@ public object FirestoreScoringConfigStore : ScoringConfigStore {
  *
  * @property store Backing [ScoringConfigStore] implementation.
  */
-public class ScoringConfigRepository(
-  private val store: ScoringConfigStore = FirestoreScoringConfigStore,
-) {
+public class ScoringConfigRepository(private val store: ScoringConfigStore = FirestoreScoringConfigStore) {
   private val jsonCodec =
     Json {
       ignoreUnknownKeys = true
@@ -161,44 +158,42 @@ public class ScoringConfigRepository(
     return JsonObject(converted)
   }
 
-  private fun anyToJsonElement(value: Any?): JsonElement =
-    when (value) {
-      null -> JsonNull
-      is JsonElement -> value
-      is Boolean -> JsonPrimitive(value)
-      is Number -> JsonPrimitive(value)
-      is String -> JsonPrimitive(value)
-      is Map<*, *> -> anyMapToJsonObject(value)
-      is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
-      else -> JsonPrimitive(value.toString())
-    }
+  private fun anyToJsonElement(value: Any?): JsonElement = when (value) {
+    null -> JsonNull
+    is JsonElement -> value
+    is Boolean -> JsonPrimitive(value)
+    is Number -> JsonPrimitive(value)
+    is String -> JsonPrimitive(value)
+    is Map<*, *> -> anyMapToJsonObject(value)
+    is Iterable<*> -> JsonArray(value.map { anyToJsonElement(it) })
+    else -> JsonPrimitive(value.toString())
+  }
 
   private fun jsonObjectToFirestoreMap(obj: JsonObject): Map<String, Any?> =
     obj.mapValues { (_, element) -> jsonElementToFirestoreValue(element) }
 
-  private fun jsonElementToFirestoreValue(element: JsonElement): Any? =
-    when (element) {
-      is JsonNull -> {
-        null
-      }
+  private fun jsonElementToFirestoreValue(element: JsonElement): Any? = when (element) {
+    is JsonNull -> {
+      null
+    }
 
-      is JsonObject -> {
-        jsonObjectToFirestoreMap(element)
-      }
+    is JsonObject -> {
+      jsonObjectToFirestoreMap(element)
+    }
 
-      is JsonArray -> {
-        element.map { jsonElementToFirestoreValue(it) }
-      }
+    is JsonArray -> {
+      element.map { jsonElementToFirestoreValue(it) }
+    }
 
-      is JsonPrimitive -> {
-        when {
-          element.isString -> element.content
-          element.booleanOrNull != null -> element.booleanOrNull
-          element.intOrNull != null -> element.intOrNull
-          element.longOrNull != null -> element.longOrNull
-          element.doubleOrNull != null -> element.doubleOrNull
-          else -> element.content
-        }
+    is JsonPrimitive -> {
+      when {
+        element.isString -> element.content
+        element.booleanOrNull != null -> element.booleanOrNull
+        element.intOrNull != null -> element.intOrNull
+        element.longOrNull != null -> element.longOrNull
+        element.doubleOrNull != null -> element.doubleOrNull
+        else -> element.content
       }
     }
+  }
 }

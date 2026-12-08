@@ -35,11 +35,25 @@ public class AddJobApplicationViewModel(private val createApplication: CreateJob
    */
   public fun onIntent(intent: AddJobApplicationUiIntent) {
     when (intent) {
-      is AddJobApplicationUiIntent.UpdateCompany -> updateForm { it.copy(company = intent.value) }
-      is AddJobApplicationUiIntent.UpdateRole -> updateForm { it.copy(role = intent.value) }
-      is AddJobApplicationUiIntent.UpdateSector -> updateForm { it.copy(sector = intent.value) }
-      is AddJobApplicationUiIntent.UpdateRoleType -> updateForm { it.copy(roleType = intent.value) }
-      is AddJobApplicationUiIntent.UpdateWorkMode -> updateForm { it.copy(workMode = intent.mode) }
+      is AddJobApplicationUiIntent.UpdateCompany -> {
+        updateForm { it.copy(company = intent.value) }
+      }
+
+      is AddJobApplicationUiIntent.UpdateRole -> {
+        updateForm { it.copy(role = intent.value) }
+      }
+
+      is AddJobApplicationUiIntent.UpdateSector -> {
+        updateForm { it.copy(sector = intent.value) }
+      }
+
+      is AddJobApplicationUiIntent.UpdateRoleType -> {
+        updateForm { it.copy(roleType = intent.value) }
+      }
+
+      is AddJobApplicationUiIntent.UpdateWorkMode -> {
+        updateForm { it.copy(workMode = intent.mode) }
+      }
 
       is AddJobApplicationUiIntent.UpdateChannel -> {
         updateForm { it.copy(channel = intent.channel) }
@@ -55,10 +69,10 @@ public class AddJobApplicationViewModel(private val createApplication: CreateJob
 
       is AddJobApplicationUiIntent.UpdateJobApplicationUrl -> {
         updateForm {
-        it.copy(
-          jobApplicationUrl = intent.value,
-        )
-      }
+          it.copy(
+            jobApplicationUrl = intent.value,
+          )
+        }
       }
 
       is AddJobApplicationUiIntent.UpdateJobId -> {

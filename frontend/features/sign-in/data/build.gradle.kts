@@ -9,6 +9,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.logging)
             implementation(projects.features.signIn.domain)
             implementation(projects.core.auth)
             implementation(projects.core.data)

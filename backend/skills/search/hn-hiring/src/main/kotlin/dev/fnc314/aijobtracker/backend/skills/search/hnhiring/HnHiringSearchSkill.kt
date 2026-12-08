@@ -53,9 +53,7 @@ public object HnHiringSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.HN_HIRING].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.HN_HIRING,
       description = "Search monthly Hacker News Who is Hiring threads via Algolia API",
@@ -66,10 +64,7 @@ public object HnHiringSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord {
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord {
     val storyId = fetchLatestHiringStoryId(client) ?: return emptyResponse(query)
     val searchText = query.query.trim().ifBlank { "Android" }
     val encodedQuery = URLEncoder.encode(searchText, StandardCharsets.UTF_8)
@@ -195,17 +190,15 @@ public object HnHiringSearchSkill {
     )
   }
 
-  private fun emptyResponse(query: PortalSearchQuery): PortalSearchResponseRecord =
-    PortalSearchResponseRecord(
-      meta = PortalSearchMetaRecord(
-        skillId = SkillId.Search.HN_HIRING,
-        query = query.query,
-        location = query.location,
-        pagination = PaginationMetaRecord(page = query.page, count = 0, total = 0),
-      ),
-      results = emptyList(),
-    )
+  private fun emptyResponse(query: PortalSearchQuery): PortalSearchResponseRecord = PortalSearchResponseRecord(
+    meta = PortalSearchMetaRecord(
+      skillId = SkillId.Search.HN_HIRING,
+      query = query.query,
+      location = query.location,
+      pagination = PaginationMetaRecord(page = query.page, count = 0, total = 0),
+    ),
+    results = emptyList(),
+  )
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

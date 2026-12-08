@@ -21,17 +21,17 @@ import coil3.compose.AsyncImagePainter
  */
 @Composable
 public fun JobApplicationTrackerImage(
-    model: Any?,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Fit,
-    onState: ((AsyncImagePainter.State) -> Unit) = {},
+  model: Any?,
+  contentDescription: String?,
+  modifier: Modifier = Modifier,
+  contentScale: ContentScale = ContentScale.Fit,
+  onState: ((AsyncImagePainter.State) -> Unit) = {},
 ) {
-    AsyncImage(
-        model = model,
-        contentDescription = contentDescription,
-        modifier = modifier,
-        contentScale = contentScale,
-        onState = onState,
-    )
+  AsyncImage(
+    model = model,
+    contentDescription = contentDescription,
+    modifier = modifier,
+    contentScale = contentScale,
+    onState = onState,
+  )
 }

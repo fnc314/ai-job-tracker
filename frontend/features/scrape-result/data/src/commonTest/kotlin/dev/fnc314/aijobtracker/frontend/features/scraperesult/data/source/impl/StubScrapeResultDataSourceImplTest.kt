@@ -69,6 +69,9 @@ class StubScrapeResultDataSourceImplTest {
 
     override suspend fun updatePostingStatus(postingId: String, status: ScrapedPostingStatus) = Unit
 
-    override suspend fun rankPosting(postingId: String): ScrapedPostingCard? = posting.takeIf { it.postingId == postingId }
+    override suspend fun rankPosting(postingId: String): ScrapedPostingCard? = posting.takeIf {
+      it.postingId ==
+        postingId
+    }
   }
 }

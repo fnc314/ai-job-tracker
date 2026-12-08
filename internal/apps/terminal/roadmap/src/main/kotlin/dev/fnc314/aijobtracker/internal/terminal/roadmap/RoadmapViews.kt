@@ -393,6 +393,7 @@ internal object RoadmapDetailView {
     t.print(brightBlue("${item.id} > "))
   }
 
+  @Suppress("LongMethod")
   private fun dispatchDetailCommand(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -445,8 +446,10 @@ internal object RoadmapDetailView {
       runFieldUpdate { RoadmapEditors.markCancelled(t, roadmapFile, item) }
     }
 
-    "o", "objective" -> runFieldUpdate {
-      RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, "Objective", "objective")
+    "o", "objective" -> {
+      runFieldUpdate {
+        RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, "Objective", "objective")
+      }
     }
 
     "g", "scope" -> {

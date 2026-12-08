@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the artifact-previewer feature.
  */
 public val documentsViewerModule: Module = module {
-    includes(
-        documentsViewerDataModule,
-        documentsViewerDomainModule,
-        documentsViewerUiModule,
-    )
+  includes(
+    documentsViewerDataModule,
+    documentsViewerDomainModule,
+    documentsViewerUiModule,
+  )
 }

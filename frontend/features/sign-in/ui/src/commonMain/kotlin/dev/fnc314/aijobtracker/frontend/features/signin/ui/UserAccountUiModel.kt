@@ -12,9 +12,9 @@ import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
  */
 @Immutable
 public data class UserAccountUiModel(
-    public val email: String,
-    public val displayName: String?,
-    public val photoUrl: String?,
+  public val email: String,
+  public val displayName: String?,
+  public val photoUrl: String?,
 )
 
 /**
@@ -23,7 +23,7 @@ public data class UserAccountUiModel(
  * @return Mapped [UserAccountUiModel] ready for UI binding.
  */
 public fun UserAccount.toUiModel(): UserAccountUiModel = UserAccountUiModel(
-    email = email.orEmpty(),
-    displayName = displayName,
-    photoUrl = photoUrl,
+  email = email.orEmpty(),
+  displayName = displayName,
+  photoUrl = photoUrl,
 )

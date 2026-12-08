@@ -9,7 +9,7 @@ import org.koin.dsl.module
 
 /** Koin dependency injection module providing companies list domain use cases. */
 public val companiesListDomainModule: Module = module {
-    factoryOf(::LoadAllCompaniesUseCase)
-    factoryOf(::FilterCompaniesUseCase)
-    factoryOf(::SortCompaniesUseCase)
+  factoryOf(::LoadAllCompaniesUseCase)
+  factoryOf(::FilterCompaniesUseCase)
+  factoryOf(::SortCompaniesUseCase)
 }

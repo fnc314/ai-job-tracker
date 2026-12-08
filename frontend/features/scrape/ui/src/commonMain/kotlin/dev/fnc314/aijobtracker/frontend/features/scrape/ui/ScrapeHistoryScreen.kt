@@ -84,13 +84,14 @@ internal fun ScrapeHistoryScreen(
   when (val current = state) {
     ScrapeHistoryUiState.Loading -> {
       Text(
-      "Loading scrape history…",
-      modifier = modifier.padding(MaterialTheme.spacing.medium),
-    )
+        "Loading scrape history…",
+        modifier = modifier.padding(MaterialTheme.spacing.medium),
+      )
     }
 
-    is ScrapeHistoryUiState.Error ->
+    is ScrapeHistoryUiState.Error -> {
       Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+    }
 
     is ScrapeHistoryUiState.Content -> {
       val sessions = current.sessions.sortedBy { it.createdAtIso.substringBefore('T') }.let { ordered ->

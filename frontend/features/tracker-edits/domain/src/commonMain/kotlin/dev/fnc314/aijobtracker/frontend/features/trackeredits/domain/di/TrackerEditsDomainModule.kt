@@ -19,9 +19,9 @@ import org.koin.dsl.module
  * Koin module declaring domain use case bindings for the tracker edits feature.
  */
 public val trackerEditsDomainModule: Module = module {
-    factoryOf(::ApproveEditUseCaseImpl) bind ApproveEditUseCase::class
-    factoryOf(::ExpireStaleEditsUseCaseImpl) bind ExpireStaleEditsUseCase::class
-    factoryOf(::LoadPendingEditsUseCaseImpl) bind LoadPendingEditsUseCase::class
-    factoryOf(::RejectEditUseCaseImpl) bind RejectEditUseCase::class
-    factoryOf(::EditProposedChangeUseCaseImpl) bind EditProposedChangeUseCase::class
+  factoryOf(::ApproveEditUseCaseImpl) bind ApproveEditUseCase::class
+  factoryOf(::ExpireStaleEditsUseCaseImpl) bind ExpireStaleEditsUseCase::class
+  factoryOf(::LoadPendingEditsUseCaseImpl) bind LoadPendingEditsUseCase::class
+  factoryOf(::RejectEditUseCaseImpl) bind RejectEditUseCase::class
+  factoryOf(::EditProposedChangeUseCaseImpl) bind EditProposedChangeUseCase::class
 }

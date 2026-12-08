@@ -15,7 +15,7 @@ import org.koin.dsl.module
  * Koin module declaring data layer dependencies for the tracker edits feature.
  */
 public val trackerEditsDataModule: Module = module {
-    singleOf(::RemoteTrackerEditsDataSourceImpl) bind RemoteTrackerEditsDataSource::class
-    singleOf(::LocalTrackerEditsDataSourceImpl) bind LocalTrackerEditsDataSource::class
-    singleOf(::TrackerEditsRepositoryImpl) bind TrackerEditsRepository::class
+  singleOf(::RemoteTrackerEditsDataSourceImpl) bind RemoteTrackerEditsDataSource::class
+  singleOf(::LocalTrackerEditsDataSourceImpl) bind LocalTrackerEditsDataSource::class
+  singleOf(::TrackerEditsRepositoryImpl) bind TrackerEditsRepository::class
 }

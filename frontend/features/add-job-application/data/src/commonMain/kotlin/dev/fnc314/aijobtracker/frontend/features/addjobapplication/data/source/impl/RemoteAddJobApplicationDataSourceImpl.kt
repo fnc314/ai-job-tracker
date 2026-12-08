@@ -3,12 +3,21 @@ package dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.RemoteAddJobApplicationDataSource
 
 @Suppress("UnusedPrivateProperty")
-internal class RemoteAddJobApplicationDataSourceImpl(
-    private val remoteDataSource: RemoteDataSource? = null,
-) : RemoteAddJobApplicationDataSource {
-    override suspend fun saveJobApplication(application: JobApplication): String = application.id
-    override suspend fun recordEvent(event: TrackerEvent): String = event.id
+internal class RemoteAddJobApplicationDataSourceImpl(private val remoteDataSource: RemoteDataSource? = null) :
+  RemoteAddJobApplicationDataSource {
+  override suspend fun saveJobApplication(application: JobApplication): String = application.id.also {
+    AppLogger.d(TAG) { "saveJobApplication id=$it" }
+  }
+
+  override suspend fun recordEvent(event: TrackerEvent): String = event.id.also {
+    AppLogger.d(TAG) { "recordEvent id=$it type=${event.type}" }
+  }
+
+  private companion object {
+    const val TAG = "RemoteAddJobAppDS"
+  }
 }

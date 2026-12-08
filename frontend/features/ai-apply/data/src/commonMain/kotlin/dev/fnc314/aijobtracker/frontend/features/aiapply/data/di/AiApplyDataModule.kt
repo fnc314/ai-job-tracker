@@ -18,8 +18,8 @@ import org.koin.dsl.module
  * Koin module declaring data layer dependencies for the AI Apply assistant feature.
  */
 public val aiApplyDataModule: Module = module {
-    singleOf(::LocalApplyAssistantDataSourceImpl) bind LocalApplyAssistantDataSource::class
-    single<NetworkApplyAssistantDataSource> { NetworkApplyAssistantDataSourceImpl(getOrNull<HttpClient>()) }
-    singleOf(::RemoteApplyAssistantDataSourceImpl) bind RemoteApplyAssistantDataSource::class
-    singleOf(::ApplyAssistantRepositoryImpl) bind ApplyAssistantRepository::class
+  singleOf(::LocalApplyAssistantDataSourceImpl) bind LocalApplyAssistantDataSource::class
+  single<NetworkApplyAssistantDataSource> { NetworkApplyAssistantDataSourceImpl(getOrNull<HttpClient>()) }
+  singleOf(::RemoteApplyAssistantDataSourceImpl) bind RemoteApplyAssistantDataSource::class
+  singleOf(::ApplyAssistantRepositoryImpl) bind ApplyAssistantRepository::class
 }

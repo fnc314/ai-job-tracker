@@ -4,6 +4,6 @@ import androidx.compose.runtime.Composable
 
 /** Actual platform implementation of [SetupSystemBars]. */
 @Composable
-public actual fun SetupSystemBars(darkTheme: Boolean): Unit {
-    // No-op for iOS
+public actual fun SetupSystemBars(darkTheme: Boolean) {
+  // No-op for iOS
 }

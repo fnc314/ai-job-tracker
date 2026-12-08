@@ -18,16 +18,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,18 +38,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
-import dev.fnc314.aijobtracker.frontend.core.designsystem.iconSizes
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
+import dev.fnc314.aijobtracker.frontend.core.designsystem.iconSizes
+import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 internal fun SwipeRevealPostingCard(
@@ -127,7 +126,10 @@ internal fun SwipeRevealPostingCard(
             Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
               Text(
                 "NEW",
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.extraSmall, vertical = MaterialTheme.spacing.micro),
+                modifier = Modifier.padding(
+                  horizontal = MaterialTheme.spacing.extraSmall,
+                  vertical = MaterialTheme.spacing.micro,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
               )
@@ -141,7 +143,11 @@ internal fun SwipeRevealPostingCard(
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
         ) {
           FitBadge(posting.fitScore)
-          Text(posting.source, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+          Text(
+            posting.source,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
@@ -162,14 +168,17 @@ private fun androidx.compose.foundation.layout.FlowRowScope.PostingActionButton(
       containerColor = colorScheme.primary,
       contentColor = colorScheme.onPrimary,
     )
+
     dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Secondary -> ButtonDefaults.buttonColors(
       containerColor = colorScheme.secondaryContainer,
       contentColor = colorScheme.onSecondaryContainer,
     )
+
     dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary -> ButtonDefaults.buttonColors(
       containerColor = colorScheme.tertiaryContainer,
       contentColor = colorScheme.onTertiaryContainer,
     )
+
     dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error -> ButtonDefaults.buttonColors(
       containerColor = colorScheme.errorContainer,
       contentColor = colorScheme.onErrorContainer,
@@ -216,10 +225,34 @@ private fun PostingActionsFlowRow(
       horizontalArrangement = Arrangement.Center,
       verticalArrangement = Arrangement.spacedBy(gap),
     ) {
-      PostingActionButton(Icons.Filled.Check, "Apply", dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary, Modifier.width(width), onApply)
-      PostingActionButton(Icons.Filled.Search, "Investigate", dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Secondary, Modifier.width(width), onInvestigate)
-      PostingActionButton(Icons.Filled.Star, "Rank", dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary, Modifier.width(width), onRank)
-      PostingActionButton(Icons.Filled.Close, "Ignore", dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error, Modifier.width(width), onIgnore)
+      PostingActionButton(
+        Icons.Filled.Check,
+        "Apply",
+        dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary,
+        Modifier.width(width),
+        onApply,
+      )
+      PostingActionButton(
+        Icons.Filled.Search,
+        "Investigate",
+        dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Secondary,
+        Modifier.width(width),
+        onInvestigate,
+      )
+      PostingActionButton(
+        Icons.Filled.Star,
+        "Rank",
+        dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary,
+        Modifier.width(width),
+        onRank,
+      )
+      PostingActionButton(
+        Icons.Filled.Close,
+        "Ignore",
+        dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error,
+        Modifier.width(width),
+        onIgnore,
+      )
     }
   }
 }

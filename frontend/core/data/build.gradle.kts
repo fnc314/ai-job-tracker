@@ -27,16 +27,18 @@ kotlin {
       implementation(libs.bundles.ktor.client.jvm)
       implementation(local.records.proto)
       implementation(local.records.parser)
-      implementation(libs.kmp.inspector)
-      implementation(libs.kmp.inspector.room)
     }
     iosMain.dependencies {
       implementation(libs.bundles.ktor.client.ios)
       implementation(libs.kmp.inspector)
-      implementation(libs.kmp.inspector.room)
+      implementation(libs.kmp.inspector.room3)
     }
     jsMain.dependencies {
       implementation(libs.bundles.ktor.client.js)
+      implementation(libs.wrappers.browser)
+    }
+    wasmJsMain.dependencies {
+      implementation(libs.wrappers.browser)
     }
   }
 }
@@ -49,5 +51,5 @@ dependencies {
   androidMainImplementation(libs.androidx.security.crypto)
   androidMainImplementation(libs.encrypted.datastore.preferences)
   androidMainImplementation(libs.kmp.inspector)
-  androidMainImplementation(libs.kmp.inspector.room)
+  androidMainImplementation(libs.kmp.inspector.room3)
 }

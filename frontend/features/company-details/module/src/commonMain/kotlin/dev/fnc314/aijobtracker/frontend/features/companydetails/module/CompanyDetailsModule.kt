@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the company-details feature.
  */
 public val companyDetailsModule: Module = module {
-    includes(
-        companyDetailsDataModule,
-        companyDetailsDomainModule,
-        companyDetailsUiModule,
-    )
+  includes(
+    companyDetailsDataModule,
+    companyDetailsDomainModule,
+    companyDetailsUiModule,
+  )
 }

@@ -9,10 +9,10 @@ import androidx.navigation3.runtime.NavKey as PlatformNavKey
  * an [AppNavigator] for navigation actions.
  */
 public fun interface FeatureEntryRegistry {
-    /**
-     * Registers feature navigation entries into the provided [scope].
-     *
-     * @param scope Navigation entry provider scope.
-     */
-    public operator fun invoke(scope: EntryProviderScope<PlatformNavKey>)
+  /**
+   * Registers feature navigation entries into the provided [scope].
+   *
+   * @param scope Navigation entry provider scope.
+   */
+  public operator fun invoke(scope: EntryProviderScope<PlatformNavKey>)
 }

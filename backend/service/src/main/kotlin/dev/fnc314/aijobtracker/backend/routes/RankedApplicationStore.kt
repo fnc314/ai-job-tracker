@@ -65,7 +65,10 @@ internal object RankedApplicationStore {
       return
     }
     if (snap.exists()) {
-      docRef.set(mapOf("status" to "RANKED", "fitRating" to result.overall, "updatedAt" to now), SetOptions.merge()).get()
+      docRef.set(
+        mapOf("status" to "RANKED", "fitRating" to result.overall, "updatedAt" to now),
+        SetOptions.merge(),
+      ).get()
     }
     BackendService.appendEventTransactional(
       applicationId = applicationId,
@@ -146,10 +149,7 @@ internal object RankedApplicationStore {
     )
   }
 
-  internal fun markApplicationSubmitted(
-    applicationId: String,
-    note: String,
-  ) {
+  internal fun markApplicationSubmitted(applicationId: String, note: String) {
     val db = BackendService.remoteDatabase
     db.collection("applications").document(applicationId).set(
       mapOf(

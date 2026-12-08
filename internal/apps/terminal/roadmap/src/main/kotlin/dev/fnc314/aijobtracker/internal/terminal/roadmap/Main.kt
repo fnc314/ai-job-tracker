@@ -6,5 +6,5 @@ package dev.fnc314.aijobtracker.internal.terminal.roadmap
  * @param args Command-line arguments forwarded to [RoadmapApp.run].
  */
 public fun main(args: Array<String>) {
-    RoadmapApp.run(args)
+  RoadmapApp.run(args)
 }

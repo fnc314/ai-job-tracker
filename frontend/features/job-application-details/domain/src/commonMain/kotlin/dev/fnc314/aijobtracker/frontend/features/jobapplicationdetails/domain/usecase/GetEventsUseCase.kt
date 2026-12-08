@@ -8,10 +8,10 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface GetEventsUseCase : UseCase<GetEventsUseCase.Params, List<TrackerEvent>> {
 
-    /**
-     * Parameter carrier for loading events.
-     *
-     * @property applicationId Unique application slug or UUID.
-     */
-    public data class Params(public val applicationId: String)
+  /**
+   * Parameter carrier for loading events.
+   *
+   * @property applicationId Unique application slug or UUID.
+   */
+  public data class Params(public val applicationId: String)
 }

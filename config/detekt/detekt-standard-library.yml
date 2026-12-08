@@ -58,7 +58,7 @@ standard-library:
   UnnecessaryFilter:
     active: true
   UnnecessaryLet:
-    active: false
+    active: true
   UseAnyOrNoneInsteadOfFind:
     active: true
   UseCheckNotNull:
@@ -73,7 +73,7 @@ standard-library:
   UseIsNullOrEmpty:
     active: true
   UseLet:
-    active: false
+    active: true
   UseOrEmpty:
     active: true
   UseRequire:

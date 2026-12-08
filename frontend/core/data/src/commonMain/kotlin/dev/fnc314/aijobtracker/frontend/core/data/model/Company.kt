@@ -6,20 +6,20 @@ import kotlin.time.Instant
  * Image encoding format for company logos.
  */
 public enum class LogoFormat {
-    UNKNOWN,
-    AVIF,
-    WEBP,
-    PNG,
-    SVG,
+  UNKNOWN,
+  AVIF,
+  WEBP,
+  PNG,
+  SVG,
 }
 
 /**
  * 2D image aspect shape classification.
  */
 public enum class LogoShape {
-    UNKNOWN,
-    SQUARE,
-    RECTANGLE,
+  UNKNOWN,
+  SQUARE,
+  RECTANGLE,
 }
 
 /**
@@ -55,37 +55,37 @@ public enum class LogoShape {
  * @property lastHunterEnrichedAt Timestamp of the last successful Hunter.io enrichment.
  */
 public data class Company(
-    public val id: String,
-    public val name: String,
-    public val aliases: List<String>,
-    public val website: String?,
-    public val industry: String?,
-    public val createdAt: Instant?,
-    public val updatedAt: Instant?,
-    public val logoUrl: String? = null,
-    public val logoFormat: LogoFormat = LogoFormat.UNKNOWN,
-    public val logoWidth: Int = 0,
-    public val logoHeight: Int = 0,
-    public val logoShape: LogoShape = LogoShape.UNKNOWN,
-    public val logoFetchedAt: Instant = Instant.DISTANT_PAST,
-    public val metrics: CompanyMetrics? = null,
-    public val linkedinUrl: String? = null,
-    public val hunterIoId: String? = null,
-    public val description: String? = null,
-    public val foundedYear: Int? = null,
-    public val companyType: String? = null,
-    public val employees: String? = null,
-    public val employeesCount: Int? = null,
-    public val location: String? = null,
-    public val city: String? = null,
-    public val state: String? = null,
-    public val country: String? = null,
-    public val subIndustry: String? = null,
-    public val twitterUrl: String? = null,
-    public val crunchbaseUrl: String? = null,
-    public val lastHunterEnrichedAt: Instant? = null,
+  public val id: String,
+  public val name: String,
+  public val aliases: List<String>,
+  public val website: String?,
+  public val industry: String?,
+  public val createdAt: Instant?,
+  public val updatedAt: Instant?,
+  public val logoUrl: String? = null,
+  public val logoFormat: LogoFormat = LogoFormat.UNKNOWN,
+  public val logoWidth: Int = 0,
+  public val logoHeight: Int = 0,
+  public val logoShape: LogoShape = LogoShape.UNKNOWN,
+  public val logoFetchedAt: Instant = Instant.DISTANT_PAST,
+  public val metrics: CompanyMetrics? = null,
+  public val linkedinUrl: String? = null,
+  public val hunterIoId: String? = null,
+  public val description: String? = null,
+  public val foundedYear: Int? = null,
+  public val companyType: String? = null,
+  public val employees: String? = null,
+  public val employeesCount: Int? = null,
+  public val location: String? = null,
+  public val city: String? = null,
+  public val state: String? = null,
+  public val country: String? = null,
+  public val subIndustry: String? = null,
+  public val twitterUrl: String? = null,
+  public val crunchbaseUrl: String? = null,
+  public val lastHunterEnrichedAt: Instant? = null,
 ) {
-    /** Whether the logo has equal width and height dimensions. */
-    public val isSquare: Boolean get() = logoShape == LogoShape.SQUARE
+  /** Whether the logo has equal width and height dimensions. */
+  public val isSquare: Boolean get() = logoShape == LogoShape.SQUARE
 }
 

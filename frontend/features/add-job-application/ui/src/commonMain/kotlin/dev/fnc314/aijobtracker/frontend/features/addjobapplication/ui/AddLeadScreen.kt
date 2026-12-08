@@ -62,169 +62,166 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun AddLeadScreen(
-    onNavigateBack: () -> Unit,
-    viewModel: AddLeadViewModel = koinViewModel(),
-): Unit {
-    val uiState by viewModel.uiState.collectAsState()
+public fun AddLeadScreen(onNavigateBack: () -> Unit, viewModel: AddLeadViewModel = koinViewModel()) {
+  val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(uiState) {
-        when (uiState) {
-            is AddLeadUiState.NavigateBack -> onNavigateBack()
-            is AddLeadUiState.Success -> onNavigateBack()
-            else -> Unit
-        }
+  LaunchedEffect(uiState) {
+    when (uiState) {
+      is AddLeadUiState.NavigateBack -> onNavigateBack()
+      is AddLeadUiState.Success -> onNavigateBack()
+      else -> Unit
     }
+  }
 
-    var rememberedForm by remember { mutableStateOf(AddLeadFormUiModel()) }
-    if (uiState is AddLeadUiState.Editing) {
-        rememberedForm = (uiState as AddLeadUiState.Editing).form
-    }
+  var rememberedForm by remember { mutableStateOf(AddLeadFormUiModel()) }
+  if (uiState is AddLeadUiState.Editing) {
+    rememberedForm = (uiState as AddLeadUiState.Editing).form
+  }
 
-    val isSubmitting = uiState is AddLeadUiState.Submitting
-    val errorMessage = when (val state = uiState) {
-        is AddLeadUiState.Error -> state.message
-        is AddLeadUiState.Editing -> state.form.validationError
-        else -> null
-    }
+  val isSubmitting = uiState is AddLeadUiState.Submitting
+  val errorMessage = when (val state = uiState) {
+    is AddLeadUiState.Error -> state.message
+    is AddLeadUiState.Editing -> state.form.validationError
+    else -> null
+  }
 
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter,
+  Box(
+    modifier = Modifier.fillMaxSize(),
+    contentAlignment = Alignment.TopCenter,
+  ) {
+    Column(
+      modifier = Modifier
+        .fillMaxWidth()
+        .widthIn(max = MaterialTheme.componentSizes.formMaxWidth)
+        .verticalScroll(rememberScrollState())
+        .padding(MaterialTheme.spacing.medium),
+      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = MaterialTheme.componentSizes.formMaxWidth)
-                .verticalScroll(rememberScrollState())
-                .padding(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-        ) {
-            // Form header with Cancel and Save actions
-            val saveButtonText: String = if (isSubmitting) {
-                if (rememberedForm.company.isNotBlank()) {
-                    stringResource(Res.string.add_lead_action_saving_with_company, rememberedForm.company)
-                } else {
-                    stringResource(Res.string.add_lead_action_saving_empty)
-                }
-            } else {
-                if (rememberedForm.company.isNotBlank()) {
-                    stringResource(Res.string.add_lead_action_save_with_company, rememberedForm.company)
-                } else {
-                    stringResource(Res.string.add_lead_action_save_empty)
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(Res.string.add_lead_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(
-                        onClick = { viewModel.onIntent(AddLeadUiIntent.ClickBack) },
-                    ) {
-                        Text(stringResource(Res.string.add_lead_action_cancel))
-                    }
-                    Button(
-                        onClick = { viewModel.onIntent(AddLeadUiIntent.Submit) },
-                        enabled = !isSubmitting,
-                    ) {
-                        Text(saveButtonText)
-                    }
-                }
-            }
-
-            Text(
-                text = stringResource(Res.string.add_form_required_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            // Error message
-            errorMessage?.let { error ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    ),
-                ) {
-                    Text(
-                        text = error,
-                        modifier = Modifier.padding(MaterialTheme.spacing.subMedium),
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-
-            // Company (required)
-            OutlinedTextField(
-                value = rememberedForm.company,
-                onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateCompany(it)) },
-                label = { Text(stringResource(Res.string.add_lead_company_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(Res.string.add_lead_company_placeholder)) },
-                singleLine = true,
-                supportingText = { Text(stringResource(Res.string.add_app_required_supporting)) },
-            )
-
-            // Contact name
-            OutlinedTextField(
-                value = rememberedForm.contact,
-                onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateContact(it)) },
-                label = { Text(stringResource(Res.string.add_lead_contact_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(Res.string.add_lead_contact_placeholder)) },
-                singleLine = true,
-            )
-
-            // Role
-            OutlinedTextField(
-                value = rememberedForm.role,
-                onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateRole(it)) },
-                label = { Text(stringResource(Res.string.add_lead_role_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(Res.string.add_lead_role_placeholder)) },
-                singleLine = true,
-            )
-
-            // Channel
-            OutlinedTextField(
-                value = rememberedForm.channel,
-                onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateChannel(it)) },
-                label = { Text(stringResource(Res.string.add_lead_channel_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(Res.string.add_lead_channel_placeholder)) },
-                singleLine = true,
-            )
-
-            // Notes
-            NotesWidget(
-                initialNotes = rememberedForm.notes,
-                onNotesChanged = { viewModel.onIntent(AddLeadUiIntent.UpdateNotes(it)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Tags
-            OutlinedTextField(
-                value = rememberedForm.tags,
-                onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateTags(it)) },
-                label = { Text(stringResource(Res.string.add_lead_tags_label)) },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(stringResource(Res.string.add_lead_tags_placeholder)) },
-                singleLine = true,
-            )
-
-            // Spacing well below the last item for keyboard clearance
-            Spacer(modifier = Modifier.height(MaterialTheme.componentSizes.formBottomClearance))
+      // Form header with Cancel and Save actions
+      val saveButtonText: String = if (isSubmitting) {
+        if (rememberedForm.company.isNotBlank()) {
+          stringResource(Res.string.add_lead_action_saving_with_company, rememberedForm.company)
+        } else {
+          stringResource(Res.string.add_lead_action_saving_empty)
         }
+      } else {
+        if (rememberedForm.company.isNotBlank()) {
+          stringResource(Res.string.add_lead_action_save_with_company, rememberedForm.company)
+        } else {
+          stringResource(Res.string.add_lead_action_save_empty)
+        }
+      }
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(
+          text = stringResource(Res.string.add_lead_title),
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          OutlinedButton(
+            onClick = { viewModel.onIntent(AddLeadUiIntent.ClickBack) },
+          ) {
+            Text(stringResource(Res.string.add_lead_action_cancel))
+          }
+          Button(
+            onClick = { viewModel.onIntent(AddLeadUiIntent.Submit) },
+            enabled = !isSubmitting,
+          ) {
+            Text(saveButtonText)
+          }
+        }
+      }
+
+      Text(
+        text = stringResource(Res.string.add_form_required_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      // Error message
+      errorMessage?.let { error ->
+        Card(
+          modifier = Modifier.fillMaxWidth(),
+          colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+          ),
+        ) {
+          Text(
+            text = error,
+            modifier = Modifier.padding(MaterialTheme.spacing.subMedium),
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            style = MaterialTheme.typography.bodyMedium,
+          )
+        }
+      }
+
+      // Company (required)
+      OutlinedTextField(
+        value = rememberedForm.company,
+        onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateCompany(it)) },
+        label = { Text(stringResource(Res.string.add_lead_company_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.add_lead_company_placeholder)) },
+        singleLine = true,
+        supportingText = { Text(stringResource(Res.string.add_app_required_supporting)) },
+      )
+
+      // Contact name
+      OutlinedTextField(
+        value = rememberedForm.contact,
+        onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateContact(it)) },
+        label = { Text(stringResource(Res.string.add_lead_contact_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.add_lead_contact_placeholder)) },
+        singleLine = true,
+      )
+
+      // Role
+      OutlinedTextField(
+        value = rememberedForm.role,
+        onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateRole(it)) },
+        label = { Text(stringResource(Res.string.add_lead_role_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.add_lead_role_placeholder)) },
+        singleLine = true,
+      )
+
+      // Channel
+      OutlinedTextField(
+        value = rememberedForm.channel,
+        onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateChannel(it)) },
+        label = { Text(stringResource(Res.string.add_lead_channel_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.add_lead_channel_placeholder)) },
+        singleLine = true,
+      )
+
+      // Notes
+      NotesWidget(
+        initialNotes = rememberedForm.notes,
+        onNotesChanged = { viewModel.onIntent(AddLeadUiIntent.UpdateNotes(it)) },
+        modifier = Modifier.fillMaxWidth(),
+      )
+
+      // Tags
+      OutlinedTextField(
+        value = rememberedForm.tags,
+        onValueChange = { viewModel.onIntent(AddLeadUiIntent.UpdateTags(it)) },
+        label = { Text(stringResource(Res.string.add_lead_tags_label)) },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(Res.string.add_lead_tags_placeholder)) },
+        singleLine = true,
+      )
+
+      // Spacing well below the last item for keyboard clearance
+      Spacer(modifier = Modifier.height(MaterialTheme.componentSizes.formBottomClearance))
     }
+  }
 }

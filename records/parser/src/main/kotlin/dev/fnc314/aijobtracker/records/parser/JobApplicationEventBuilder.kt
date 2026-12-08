@@ -20,10 +20,7 @@ import java.time.format.DateTimeParseException
  * @param message Description of the event validation or parsing error.
  * @param cause Optional underlying exception that triggered this error.
  */
-public class EventError(
-  message: String,
-  cause: Throwable? = null,
-) : IllegalArgumentException(message, cause)
+public class EventError(message: String, cause: Throwable? = null) : IllegalArgumentException(message, cause)
 
 /**
  * Pure domain logic for constructing and validating [TrackerEvent] instances.

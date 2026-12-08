@@ -12,8 +12,8 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the settings feature.
  */
 public val settingsUiModule: Module = module {
-    viewModelOf(::SettingsViewModel)
-    singleOf(::SettingsEntryRegistry)
+  viewModelOf(::SettingsViewModel)
+  singleOf(::SettingsEntryRegistry)
 }
 
 /**

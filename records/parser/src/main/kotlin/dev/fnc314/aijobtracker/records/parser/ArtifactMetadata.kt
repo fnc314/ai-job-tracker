@@ -41,17 +41,13 @@ public data class ArtifactStorage(
 /**
  * Exception thrown when artifact operations fail.
  */
-public class ArtifactError(
-  message: String,
-) : RuntimeException(message)
+public class ArtifactError(message: String) : RuntimeException(message)
 
 /**
  * Thrown when an operation attempts to modify, regenerate, overwrite, or regress
  * an application whose HR-visible submission packet has been locked at `SUBMITTED`.
  */
-public class SubmissionImmutableException(
-  message: String,
-) : IllegalStateException(message)
+public class SubmissionImmutableException(message: String) : IllegalStateException(message)
 
 /**
  * Artifact metadata utilities mirroring Python `artifacts.py`.
@@ -128,17 +124,22 @@ public object ArtifactUtils {
     val lower = filename.lowercase()
     return when {
       lower.startsWith("main") || lower.contains("cv") || lower.contains("resume") -> "artifact:cv"
+
       lower.startsWith("cover") || lower.contains("letter") -> "artifact:cover-letter"
+
       lower.contains("application_answers") ||
         lower.contains("application-answers") ||
         lower.contains("application_questions") ||
         lower.contains("application-questions") ||
         lower.contains("application_forms") -> "artifact:application-answers"
+
       lower.contains("job_posting") ||
         lower.contains("job-posting") ||
         lower.contains("jd") ||
         lower.contains("description") -> "artifact:posting"
+
       lower.endsWith(".md") -> "artifact:outcome"
+
       else -> "artifact:other"
     }
   }

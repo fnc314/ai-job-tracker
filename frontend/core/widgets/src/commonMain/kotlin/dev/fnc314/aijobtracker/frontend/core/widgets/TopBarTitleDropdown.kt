@@ -42,58 +42,58 @@ import androidx.compose.ui.unit.dp
  */
 @Composable
 public fun TopBarTitleDropdown(
-    title: String,
-    isExpanded: Boolean,
-    onToggle: () -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-    dropdownContent: @Composable () -> Unit,
+  title: String,
+  isExpanded: Boolean,
+  onToggle: () -> Unit,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
+  dropdownContent: @Composable () -> Unit,
 ) {
-    val chevronRotation by animateFloatAsState(
-        targetValue = if (isExpanded) 180f else 0f,
-        animationSpec = tween(durationMillis = 250),
-        label = "chevronRotation",
-    )
+  val chevronRotation by animateFloatAsState(
+    targetValue = if (isExpanded) 180f else 0f,
+    animationSpec = tween(durationMillis = 250),
+    label = "chevronRotation",
+  )
 
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center,
+  Box(
+    modifier = modifier,
+    contentAlignment = Alignment.Center,
+  ) {
+    Row(
+      modifier = Modifier
+        .clickable(
+          interactionSource = remember { MutableInteractionSource() },
+          indication = ripple(bounded = false, radius = 24.dp),
+          role = Role.Button,
+          onClick = onToggle,
+        )
+        .padding(horizontal = 8.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = false, radius = 24.dp),
-                    role = Role.Button,
-                    onClick = onToggle,
-                )
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = if (isExpanded) "Collapse summary" else "Expand summary",
-                modifier = Modifier
-                    .size(24.dp)
-                    .rotate(chevronRotation),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-
-        DropdownMenu(
-            expanded = isExpanded,
-            onDismissRequest = onDismiss,
-            offset = DpOffset(x = 0.dp, y = 8.dp),
-            modifier = Modifier.widthIn(min = 260.dp, max = 340.dp),
-        ) {
-            dropdownContent()
-        }
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+      Spacer(modifier = Modifier.width(4.dp))
+      Icon(
+        imageVector = Icons.Default.KeyboardArrowDown,
+        contentDescription = if (isExpanded) "Collapse summary" else "Expand summary",
+        modifier = Modifier
+          .size(24.dp)
+          .rotate(chevronRotation),
+        tint = MaterialTheme.colorScheme.onSurface,
+      )
     }
+
+    DropdownMenu(
+      expanded = isExpanded,
+      onDismissRequest = onDismiss,
+      offset = DpOffset(x = 0.dp, y = 8.dp),
+      modifier = Modifier.widthIn(min = 260.dp, max = 340.dp),
+    ) {
+      dropdownContent()
+    }
+  }
 }

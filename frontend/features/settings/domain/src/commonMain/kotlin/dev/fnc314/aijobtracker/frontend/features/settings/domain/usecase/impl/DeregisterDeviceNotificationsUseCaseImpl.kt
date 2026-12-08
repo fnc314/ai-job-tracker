@@ -6,16 +6,19 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.NotificationRemoteDataS
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.DeregisterDeviceNotificationsUseCase
 
 internal class DeregisterDeviceNotificationsUseCaseImpl(
-    private val notificationRemoteDataSource: NotificationRemoteDataSource,
-    private val platformDeviceInfoProvider: PlatformDeviceInfoProvider,
-    private val settingsStorage: SettingsStorage,
+  private val notificationRemoteDataSource: NotificationRemoteDataSource,
+  private val platformDeviceInfoProvider: PlatformDeviceInfoProvider,
+  private val settingsStorage: SettingsStorage,
 ) : DeregisterDeviceNotificationsUseCase {
-    override suspend fun invoke(): Boolean {
-        val deviceInfo = platformDeviceInfoProvider.getDeviceInfo()
-        val result = notificationRemoteDataSource.deregisterDevice(deviceInfo.installationId)
-        if (result) {
-            settingsStorage.putString(dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository.KEY_LAST_REGISTERED_PUSH_TOKEN, "")
-        }
-        return result
+  override suspend fun invoke(): Boolean {
+    val deviceInfo = platformDeviceInfoProvider.getDeviceInfo()
+    val result = notificationRemoteDataSource.deregisterDevice(deviceInfo.installationId)
+    if (result) {
+      settingsStorage.putString(
+        dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository.KEY_LAST_REGISTERED_PUSH_TOKEN,
+        "",
+      )
     }
+    return result
+  }
 }

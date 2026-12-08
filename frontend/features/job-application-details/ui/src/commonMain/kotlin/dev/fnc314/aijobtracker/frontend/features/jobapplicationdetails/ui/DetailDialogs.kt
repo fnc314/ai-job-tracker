@@ -70,322 +70,322 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.dialog_status_note_label
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.dialog_status_note_placeholder
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.dialog_status_title
-import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UpdateStatusDialog(
-    currentStatus: TrackerStatus?,
-    onConfirm: (TrackerStatus, String?, String?) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-): Unit {
-    var selectedStatus by remember { mutableStateOf(currentStatus ?: TrackerStatus.SUBMITTED) }
-    var note by remember { mutableStateOf("") }
+  currentStatus: TrackerStatus?,
+  onConfirm: (TrackerStatus, String?, String?) -> Unit,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var selectedStatus by remember { mutableStateOf(currentStatus ?: TrackerStatus.SUBMITTED) }
+  var note by remember { mutableStateOf("") }
 
-    val selectStatusCd: String = stringResource(Res.string.dialog_status_cd)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.dialog_status_title)) },
-        text = {
-            Column(
-                modifier = modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
-            ) {
-                // Status dropdown
-                var expanded by remember { mutableStateOf(false) }
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded },
-                ) {
-                    OutlinedTextField(
-                        value = selectedStatus.displayName(),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(Res.string.dialog_status_label)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
-                            .semantics { contentDescription = selectStatusCd },
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        TrackerStatus.entries.filter { it != TrackerStatus.UNSPECIFIED }.forEach { status ->
-                            DropdownMenuItem(
-                                text = { Text(status.localizedDisplayName()) },
-                                onClick = {
-                                    selectedStatus = status
-                                    expanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-
-                // Note field
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(Res.string.dialog_status_note_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(Res.string.dialog_status_note_placeholder)) },
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
+  val selectStatusCd: String = stringResource(Res.string.dialog_status_cd)
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.dialog_status_title)) },
+    text = {
+      Column(
+        modifier = modifier
+          .verticalScroll(rememberScrollState())
+          .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
+      ) {
+        // Status dropdown
+        var expanded by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(
+          expanded = expanded,
+          onExpandedChange = { expanded = !expanded },
+        ) {
+          OutlinedTextField(
+            value = selectedStatus.displayName(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(Res.string.dialog_status_label)) },
+            modifier = Modifier
+              .fillMaxWidth()
+              .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+              .semantics { contentDescription = selectStatusCd },
+          )
+          ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+          ) {
+            TrackerStatus.entries.filter { it != TrackerStatus.UNSPECIFIED }.forEach { status ->
+              DropdownMenuItem(
+                text = { Text(status.localizedDisplayName()) },
                 onClick = {
-                    val noteValue = note.ifBlank { null }
-                    onConfirm(selectedStatus, null, noteValue)
+                  selectedStatus = status
+                  expanded = false
                 },
-            ) {
-                Text(stringResource(Res.string.dialog_action_update))
+              )
             }
+          }
+        }
+
+        // Note field
+        OutlinedTextField(
+          value = note,
+          onValueChange = { note = it },
+          label = { Text(stringResource(Res.string.dialog_status_note_label)) },
+          modifier = Modifier.fillMaxWidth(),
+          placeholder = { Text(stringResource(Res.string.dialog_status_note_placeholder)) },
+        )
+      }
+    },
+    confirmButton = {
+      TextButton(
+        onClick = {
+          val noteValue = note.ifBlank { null }
+          onConfirm(selectedStatus, null, noteValue)
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.dialog_action_cancel))
-            }
-        },
-    )
+      ) {
+        Text(stringResource(Res.string.dialog_action_update))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(Res.string.dialog_action_cancel))
+      }
+    },
+  )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecordEventDialog(
-    onConfirm: (TrackerEventType, String?, Instant?) -> Unit,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-): Unit {
-    var selectedType by remember { mutableStateOf(TrackerEventType.APPLY) }
-    var note by remember { mutableStateOf("") }
-    var scheduledDateTime by remember { mutableStateOf("") }
-    val selectEventCd: String = stringResource(Res.string.dialog_event_type_cd)
+  onConfirm: (TrackerEventType, String?, Instant?) -> Unit,
+  onDismiss: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var selectedType by remember { mutableStateOf(TrackerEventType.APPLY) }
+  var note by remember { mutableStateOf("") }
+  var scheduledDateTime by remember { mutableStateOf("") }
+  val selectEventCd: String = stringResource(Res.string.dialog_event_type_cd)
 
-    val showScheduledAt = selectedType == TrackerEventType.SCHEDULE_INTERVIEW ||
-        selectedType == TrackerEventType.VISIT_ONSITE
+  val showScheduledAt = selectedType == TrackerEventType.SCHEDULE_INTERVIEW ||
+    selectedType == TrackerEventType.VISIT_ONSITE
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.dialog_event_title)) },
-        text = {
-            Column(
-                modifier = modifier
-                    .verticalScroll(rememberScrollState())
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
-            ) {
-                // Event type dropdown
-                var expanded by remember { mutableStateOf(false) }
-                ExposedDropdownMenuBox(
-                    expanded = expanded,
-                    onExpandedChange = { expanded = !expanded },
-                ) {
-                    OutlinedTextField(
-                        value = selectedType.displayName(),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(stringResource(Res.string.dialog_event_type_label)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
-                            .semantics { contentDescription = selectEventCd },
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        TrackerEventType.entries.filter { it != TrackerEventType.UNSPECIFIED }.forEach { type ->
-                            DropdownMenuItem(
-                                text = { Text(type.displayName()) },
-                                onClick = {
-                                    selectedType = type
-                                    expanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-
-                // Note field
-                OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    label = { Text(stringResource(Res.string.dialog_event_note_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text(stringResource(Res.string.dialog_event_note_placeholder)) },
-                )
-
-                // Scheduled date-time field (only for interview/onsite events)
-                if (showScheduledAt) {
-                    OutlinedTextField(
-                        value = scheduledDateTime,
-                        onValueChange = { scheduledDateTime = it },
-                        label = { Text("Scheduled Date & Time") },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("e.g. 2026-11-15T14:00:00Z") },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(Res.string.dialog_event_title)) },
+    text = {
+      Column(
+        modifier = modifier
+          .verticalScroll(rememberScrollState())
+          .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
+      ) {
+        // Event type dropdown
+        var expanded by remember { mutableStateOf(false) }
+        ExposedDropdownMenuBox(
+          expanded = expanded,
+          onExpandedChange = { expanded = !expanded },
+        ) {
+          OutlinedTextField(
+            value = selectedType.displayName(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(Res.string.dialog_event_type_label)) },
+            modifier = Modifier
+              .fillMaxWidth()
+              .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+              .semantics { contentDescription = selectEventCd },
+          )
+          ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+          ) {
+            TrackerEventType.entries.filter { it != TrackerEventType.UNSPECIFIED }.forEach { type ->
+              DropdownMenuItem(
+                text = { Text(type.displayName()) },
                 onClick = {
-                    val noteValue = note.ifBlank { null }
-                    val scheduledAtValue = if (showScheduledAt && scheduledDateTime.isNotBlank()) {
-                        runCatching { Instant.parse(scheduledDateTime) }.getOrNull()
-                    } else {
-                        null
-                    }
-                    onConfirm(selectedType, noteValue, scheduledAtValue)
+                  selectedType = type
+                  expanded = false
                 },
-            ) {
-                Text(stringResource(Res.string.dialog_action_record))
+              )
             }
+          }
+        }
+
+        // Note field
+        OutlinedTextField(
+          value = note,
+          onValueChange = { note = it },
+          label = { Text(stringResource(Res.string.dialog_event_note_label)) },
+          modifier = Modifier.fillMaxWidth(),
+          placeholder = { Text(stringResource(Res.string.dialog_event_note_placeholder)) },
+        )
+
+        // Scheduled date-time field (only for interview/onsite events)
+        if (showScheduledAt) {
+          OutlinedTextField(
+            value = scheduledDateTime,
+            onValueChange = { scheduledDateTime = it },
+            label = { Text("Scheduled Date & Time") },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("e.g. 2026-11-15T14:00:00Z") },
+          )
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(
+        onClick = {
+          val noteValue = note.ifBlank { null }
+          val scheduledAtValue = if (showScheduledAt && scheduledDateTime.isNotBlank()) {
+            runCatching { Instant.parse(scheduledDateTime) }.getOrNull()
+          } else {
+            null
+          }
+          onConfirm(selectedType, noteValue, scheduledAtValue)
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.dialog_action_cancel))
-            }
-        },
-    )
+      ) {
+        Text(stringResource(Res.string.dialog_action_record))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(Res.string.dialog_action_cancel))
+      }
+    },
+  )
 }
 
 @Composable
-internal fun EventDetailDialog(
-    event: TrackerEvent,
-    onDismiss: () -> Unit,
-): Unit {
-    val naText: String = stringResource(Res.string.dialog_event_na)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
+internal fun EventDetailDialog(event: TrackerEvent, onDismiss: () -> Unit) {
+  val naText: String = stringResource(Res.string.dialog_event_na)
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = {
+      Text(
+        text = stringResource(Res.string.dialog_event_detail_title, event.type.displayName()),
+        style = MaterialTheme.typography.titleLarge,
+      )
+    },
+    text = {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
+      ) {
+        // Event Metadata Card
+        Surface(
+          shape = MaterialTheme.shapes.medium,
+          color = MaterialTheme.colorScheme.primaryContainer,
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(
+            modifier = Modifier.padding(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+          ) {
             Text(
-                text = stringResource(Res.string.dialog_event_detail_title, event.type.displayName()),
-                style = MaterialTheme.typography.titleLarge,
+              text = stringResource(
+                Res.string.dialog_event_timestamp,
+                event.createdAt.takeUnless { it == Instant.DISTANT_PAST }?.toString() ?: naText,
+              ),
+              style = MaterialTheme.typography.labelMedium,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-        },
-        text = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.subMedium),
-            ) {
-                // Event Metadata Card
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(MaterialTheme.spacing.medium),
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.dialog_event_timestamp, event.createdAt.takeUnless { it == Instant.DISTANT_PAST }?.toString() ?: naText),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Text(
-                            text = stringResource(Res.string.dialog_event_actor, event.actor),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Text(
-                            text = stringResource(Res.string.dialog_event_source, event.derivedFrom),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                        Text(
-                            text = stringResource(Res.string.dialog_event_confidence, event.confidence.toString()),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                }
+            Text(
+              text = stringResource(Res.string.dialog_event_actor, event.actor),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+              text = stringResource(Res.string.dialog_event_source, event.derivedFrom),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+              text = stringResource(Res.string.dialog_event_confidence, event.confidence.toString()),
+              style = MaterialTheme.typography.bodyMedium,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          }
+        }
 
-                // Status transition if applicable
-                if (event.statusFrom != null || event.statusTo != null) {
-                    val initialText: String = stringResource(Res.string.dialog_event_transition_initial)
-                    val unchangedText: String = stringResource(Res.string.dialog_event_transition_unchanged)
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
-                            Text(
-                                text = stringResource(Res.string.dialog_event_transition_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-                            Text(
-                                text = stringResource(
-                                    Res.string.dialog_event_transition_value,
-                                    event.statusFrom?.displayName() ?: initialText,
-                                    event.statusTo?.displayName() ?: unchangedText,
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                }
-
-                // Linked email ID
-                event.emailMessageId?.let { emailId ->
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
-                            Text(
-                                text = stringResource(Res.string.dialog_event_email_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.micro))
-                            Text(
-                                text = emailId,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.outline,
-                            )
-                        }
-                    }
-                }
-
-                // Note
-                event.note?.let { note ->
-                    Surface(
-                        shape = MaterialTheme.shapes.small,
-                        tonalElevation = MaterialTheme.componentSizes.hairline,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
-                            Text(
-                                text = stringResource(Res.string.dialog_event_payload_title),
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-                            Text(
-                                text = note,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                    }
-                }
+        // Status transition if applicable
+        if (event.statusFrom != null || event.statusTo != null) {
+          val initialText: String = stringResource(Res.string.dialog_event_transition_initial)
+          val unchangedText: String = stringResource(Res.string.dialog_event_transition_unchanged)
+          Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
+              Text(
+                text = stringResource(Res.string.dialog_event_transition_title),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+              Text(
+                text = stringResource(
+                  Res.string.dialog_event_transition_value,
+                  event.statusFrom?.displayName() ?: initialText,
+                  event.statusTo?.displayName() ?: unchangedText,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+              )
             }
-        },
-        confirmButton = {
-            Button(onClick = onDismiss) {
-                Text(stringResource(Res.string.dialog_action_close))
+          }
+        }
+
+        // Linked email ID
+        event.emailMessageId?.let { emailId ->
+          Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
+              Text(
+                text = stringResource(Res.string.dialog_event_email_title),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Spacer(modifier = Modifier.height(MaterialTheme.spacing.micro))
+              Text(
+                text = emailId,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.outline,
+              )
             }
-        },
-    )
+          }
+        }
+
+        // Note
+        event.note?.let { note ->
+          Surface(
+            shape = MaterialTheme.shapes.small,
+            tonalElevation = MaterialTheme.componentSizes.hairline,
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            Column(modifier = Modifier.padding(MaterialTheme.spacing.subMedium)) {
+              Text(
+                text = stringResource(Res.string.dialog_event_payload_title),
+                style = MaterialTheme.typography.titleSmall,
+              )
+              Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
+              Text(
+                text = note,
+                style = MaterialTheme.typography.bodyMedium,
+              )
+            }
+          }
+        }
+      }
+    },
+    confirmButton = {
+      Button(onClick = onDismiss) {
+        Text(stringResource(Res.string.dialog_action_close))
+      }
+    },
+  )
 }

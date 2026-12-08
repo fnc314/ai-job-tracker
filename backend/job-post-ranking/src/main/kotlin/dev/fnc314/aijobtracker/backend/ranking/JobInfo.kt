@@ -8,10 +8,10 @@ package dev.fnc314.aijobtracker.backend.ranking
  * @property location Location string extracted from the posting.
  */
 public data class JobInfo(
-    /** Company name extracted from the posting. */
-    public val company: String = "",
-    /** Role title extracted from the posting. */
-    public val role: String = "",
-    /** Location string extracted from the posting. */
-    public val location: String = "",
+  /** Company name extracted from the posting. */
+  public val company: String = "",
+  /** Role title extracted from the posting. */
+  public val role: String = "",
+  /** Location string extracted from the posting. */
+  public val location: String = "",
 )

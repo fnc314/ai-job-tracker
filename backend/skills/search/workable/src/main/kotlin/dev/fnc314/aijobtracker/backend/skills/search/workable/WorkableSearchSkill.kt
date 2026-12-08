@@ -61,9 +61,7 @@ public object WorkableSearchSkill {
    * @param httpClient Ktor [HttpClient] instance (overridable with `MockEngine` in tests).
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.WORKABLE].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.WORKABLE,
       description = "Search company career pages hosted on Workable",
@@ -74,10 +72,7 @@ public object WorkableSearchSkill {
       searchProvider = PortalSearchProvider { query -> search(httpClient, query) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val accounts = query.targets.ifEmpty { DEFAULT_ACCOUNTS }
       val queryLower = query.query.trim().lowercase()
@@ -195,6 +190,5 @@ public object WorkableSearchSkill {
     return if (telecommuting && "remote" !in base.lowercase()) "$base (Remote)" else base
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

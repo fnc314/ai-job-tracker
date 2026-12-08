@@ -1,6 +1,7 @@
 plugins {
   alias(libs.plugins.local.kotlin.jvm)
   alias(libs.plugins.kotlinSerialization)
+  `maven-publish`
 }
 
 dependencies {
@@ -9,5 +10,13 @@ dependencies {
   implementation(libs.kotlinx.serialization.json)
 
   testImplementation(kotlin("test"))
+}
+
+publishing {
+  publications {
+    create<MavenPublication>("maven") {
+      from(components["java"])
+    }
+  }
 }
 

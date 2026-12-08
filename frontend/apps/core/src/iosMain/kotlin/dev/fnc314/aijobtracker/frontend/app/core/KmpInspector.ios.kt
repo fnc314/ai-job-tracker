@@ -6,11 +6,11 @@ import com.waqas028.kmpinspector.KmpInspector as LibKmpInspector
 
 @Composable
 public actual fun KmpInspector(enabled: Boolean, content: @Composable () -> Unit) {
-    LibKmpInspector(enabled = enabled) {
-        content()
-    }
+  LibKmpInspector(enabled = enabled) {
+    content()
+  }
 }
 
 public actual fun setInspectorEnabled(enabled: Boolean) {
-    Inspector.enabled = enabled
+  Inspector.enabled = enabled
 }

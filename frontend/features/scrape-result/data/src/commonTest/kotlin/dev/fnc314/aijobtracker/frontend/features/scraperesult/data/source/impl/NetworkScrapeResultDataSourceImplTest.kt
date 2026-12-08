@@ -22,25 +22,31 @@ internal class NetworkScrapeResultDataSourceImplTest {
   @Test
   fun `given a cached posting when loading details ranking and triaging then cached endpoints are used`() = runTest {
     val requests = mutableListOf<HttpRequestData>()
-    val client = HttpClient(MockEngine { request ->
-      requests += request
-      when (request.method to request.url.encodedPath) {
-        HttpMethod.Get to "/scrape/postings/posting-1" -> respond(
-          cachedPostingJson,
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-        HttpMethod.Post to "/scrape/postings/posting-1/detail" -> respond(
-          detailJson,
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-        HttpMethod.Post to "/scrape/postings/posting-1/rank" -> respond(
-          rankJson,
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-        HttpMethod.Patch to "/scrape/postings/posting-1/status" -> respond("{}")
-        else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
-      }
-    }) {
+    val client = HttpClient(
+      MockEngine { request ->
+        requests += request
+        when (request.method to request.url.encodedPath) {
+          HttpMethod.Get to "/scrape/postings/posting-1" -> respond(
+            cachedPostingJson,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+
+          HttpMethod.Post to "/scrape/postings/posting-1/detail" -> respond(
+            detailJson,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+
+          HttpMethod.Post to "/scrape/postings/posting-1/rank" -> respond(
+            rankJson,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+
+          HttpMethod.Patch to "/scrape/postings/posting-1/status" -> respond("{}")
+
+          else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+        }
+      },
+    ) {
       install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
       }

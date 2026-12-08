@@ -14,8 +14,5 @@ public fun interface PortalDetailProvider {
    * @param id Optional portal-native job identifier when [target] identifies a board.
    * @return Normalized [PortalDetailResponseRecord].
    */
-  public suspend operator fun invoke(
-    target: String,
-    id: String?,
-  ): PortalDetailResponseRecord
+  public suspend operator fun invoke(target: String, id: String?): PortalDetailResponseRecord
 }

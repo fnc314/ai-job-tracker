@@ -6,5 +6,5 @@ import org.koin.dsl.module
 
 /** Koin dependency injection module providing global application logging. */
 public val coreLoggingModule: Module = module {
-    single { AppLogger }
+  single { AppLogger }
 }

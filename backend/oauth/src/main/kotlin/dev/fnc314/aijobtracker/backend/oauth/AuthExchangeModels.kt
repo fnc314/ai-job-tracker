@@ -13,11 +13,11 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 public data class AuthExchangeRequest(
-    public val provider: String = "google",
-    public val code: String? = null,
-    public val idToken: String? = null,
-    public val codeVerifier: String? = null,
-    public val redirectUri: String? = null,
+  public val provider: String = "google",
+  public val code: String? = null,
+  public val idToken: String? = null,
+  public val codeVerifier: String? = null,
+  public val redirectUri: String? = null,
 )
 
 /**
@@ -30,10 +30,10 @@ public data class AuthExchangeRequest(
  */
 @Serializable
 public data class AuthUser(
-    public val uid: String,
-    public val email: String? = null,
-    public val displayName: String? = null,
-    public val photoUrl: String? = null,
+  public val uid: String,
+  public val email: String? = null,
+  public val displayName: String? = null,
+  public val photoUrl: String? = null,
 )
 
 /**
@@ -45,7 +45,7 @@ public data class AuthUser(
  */
 @Serializable
 public data class AuthSession(
-    public val status: String = "SUCCESS",
-    public val customToken: String,
-    public val user: AuthUser,
+  public val status: String = "SUCCESS",
+  public val customToken: String,
+  public val user: AuthUser,
 )

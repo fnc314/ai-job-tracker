@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the settings feature.
  */
 public val settingsModule: Module = module {
-    includes(
-        settingsDataModule,
-        settingsDomainModule,
-        settingsUiModule,
-    )
+  includes(
+    settingsDataModule,
+    settingsDomainModule,
+    settingsUiModule,
+  )
 }

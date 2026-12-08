@@ -13,6 +13,6 @@ import org.koin.dsl.module
  * Koin module declaring domain use case bindings for the add job application feature.
  */
 public val addJobApplicationDomainModule: Module = module {
-    factoryOf(::CreateJobApplicationUseCaseImpl) bind CreateJobApplicationUseCase::class
-    factoryOf(::CreateLeadUseCaseImpl) bind CreateLeadUseCase::class
+  factoryOf(::CreateJobApplicationUseCaseImpl) bind CreateJobApplicationUseCase::class
+  factoryOf(::CreateLeadUseCaseImpl) bind CreateLeadUseCase::class
 }

@@ -1,7 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.core.navigation
 
-import androidx.navigation3.runtime.NavKey as AndroidxNavKey
 import org.jetbrains.compose.resources.StringResource
+import androidx.navigation3.runtime.NavKey as AndroidxNavKey
 
 /**
  * App-wide route contract extending Navigation 3 NavKey for destination routes.
@@ -14,9 +14,9 @@ import org.jetbrains.compose.resources.StringResource
  * @property topBarActions Toolbar icon treatments requested by this destination.
  */
 public interface JobApplicationsTrackerNavKey : AndroidxNavKey {
-    /** Localized title string resource displayed in the top bar. */
-    public val titleRes: StringResource
+  /** Localized title string resource displayed in the top bar. */
+  public val titleRes: StringResource
 
-    /** Top bar icon and action button configuration requested by this destination. */
-    public val topBarActions: TopBarActions get() = TopBarActions.None
+  /** Top bar icon and action button configuration requested by this destination. */
+  public val topBarActions: TopBarActions get() = TopBarActions.None
 }

@@ -10,8 +10,8 @@ import org.koin.dsl.module
 
 /** Koin UI module providing [CompaniesListViewModel] and [CompaniesEntryRegistry]. */
 public val companiesListUiModule: Module = module {
-    viewModelOf(::CompaniesListViewModel)
-    singleOf(::CompaniesEntryRegistry)
+  viewModelOf(::CompaniesListViewModel)
+  singleOf(::CompaniesEntryRegistry)
 }
 
 /**

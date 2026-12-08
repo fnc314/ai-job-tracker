@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.gradle.plugins.functional
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.config.DetektConventionPlugin
+import dev.fnc314.aijobtracker.gradle.plugins.config.ProjectCoordinatesConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.configureKotlinMultiplatformExtension
 import dev.fnc314.aijobtracker.gradle.plugins.internal.TestingConventionPlugin
 import org.gradle.api.Plugin
@@ -76,5 +77,8 @@ public class KotlinMultiplatformConventionPlugin :
 
     // 5. Detekt static analysis and formatting conventions
     plugins.apply(DetektConventionPlugin::class.java)
+
+    // 6. Project coordinates (group and version)
+    plugins.apply(ProjectCoordinatesConventionPlugin::class.java)
   }
 }

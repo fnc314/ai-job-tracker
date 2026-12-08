@@ -23,9 +23,7 @@ public object NotificationDispatchService {
    * @param payload The structured notification payload.
    * @return Count of successfully dispatched notifications.
    */
-  public fun dispatch(
-    payload: TrackerNotificationPayload,
-  ): Int {
+  public fun dispatch(payload: TrackerNotificationPayload): Int {
     val db = BackendService.remoteDatabase
     var successfulDispatches = 0
 
@@ -50,10 +48,7 @@ public object NotificationDispatchService {
     return successfulDispatches
   }
 
-  private fun sendToInstallation(
-    installation: DocumentSnapshot,
-    payload: TrackerNotificationPayload,
-  ): Boolean {
+  private fun sendToInstallation(installation: DocumentSnapshot, payload: TrackerNotificationPayload): Boolean {
     val token = installation.getString("token")
     val status = installation.getString("status")
     val isActive = status == null || status == "DEVICE_REGISTRATION_STATUS_ACTIVE"

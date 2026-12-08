@@ -10,9 +10,9 @@ import org.koin.dsl.module
  * Top-level Koin dependency injection module assembling the sign-in feature.
  */
 public val signInModule: Module = module {
-    includes(
-        signInDataModule,
-        signInDomainModule,
-        signInUiModule,
-    )
+  includes(
+    signInDataModule,
+    signInDomainModule,
+    signInUiModule,
+  )
 }

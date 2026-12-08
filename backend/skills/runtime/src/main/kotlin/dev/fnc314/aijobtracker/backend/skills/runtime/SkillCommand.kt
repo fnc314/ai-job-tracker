@@ -31,10 +31,8 @@ public class SkillRemoteClientException(
  * @param message Diagnostic explanation.
  * @param cause Underlying transport failure when available.
  */
-public class SkillRemoteTransportException(
-  message: String,
-  cause: Throwable? = null,
-) : RuntimeException(message, cause)
+public class SkillRemoteTransportException(message: String, cause: Throwable? = null) :
+  RuntimeException(message, cause)
 
 /**
  * Reusable [CliktCommand] base class providing canonical `--format`, `--mode`, `--remote-url`,
@@ -43,10 +41,8 @@ public class SkillRemoteTransportException(
  * @param commandName CLI command name displayed in Clikt usage text.
  * @property skillId Optional typed [SkillId] attached to emitted error payloads.
  */
-public abstract class SkillCommand(
-  commandName: String,
-  protected val skillId: SkillId? = null,
-) : CliktCommand(name = commandName) {
+public abstract class SkillCommand(commandName: String, protected val skillId: SkillId? = null) :
+  CliktCommand(name = commandName) {
   /**
    * Output format option (`json`, `table`, or `plain`).
    */
@@ -119,16 +115,15 @@ public abstract class SkillCommand(
   protected fun <T> runWithMode(
     remoteCall: suspend (baseUrl: String, apiKey: String?) -> T,
     localCall: suspend () -> T,
-  ): T =
-    runBlocking {
-      SkillModeRouter.dispatch(
-        mode = executionMode(),
-        remoteUrl = remoteUrl,
-        apiKey = apiKey,
-        remoteCall = remoteCall,
-        localCall = localCall,
-      )
-    }
+  ): T = runBlocking {
+    SkillModeRouter.dispatch(
+      mode = executionMode(),
+      remoteUrl = remoteUrl,
+      apiKey = apiKey,
+      remoteCall = remoteCall,
+      localCall = localCall,
+    )
+  }
 
   /**
    * Writes a canonical [SkillToolErrorRecord] JSON payload to `stderr` and exits with code `1`.

@@ -59,7 +59,7 @@ public data class NotificationApiResponse(
  * - `GET /notifications/devices`
  * - `DELETE /notifications/devices`
  */
-public fun Route.notificationRoutes(): Unit {
+public fun Route.notificationRoutes() {
   post("/notifications/device/register") {
     withAuthorizedUid(call) { handleRegisterDevice(call) }
   }
@@ -77,10 +77,7 @@ public fun Route.notificationRoutes(): Unit {
   }
 }
 
-private suspend inline fun withAuthorizedUid(
-  call: ApplicationCall,
-  crossinline block: suspend () -> Unit,
-) {
+private suspend inline fun withAuthorizedUid(call: ApplicationCall, crossinline block: suspend () -> Unit) {
   if (extractUid(call) == null) {
     call.respondText(
       notificationJson.encodeToString(
@@ -111,7 +108,11 @@ private suspend fun handleRegisterDevice(call: ApplicationCall) {
       return@executeRoute
     }
 
-    val platform = runCatching { DevicePlatform.valueOf(platformStr) }.getOrDefault(DevicePlatform.DEVICE_PLATFORM_ANDROID)
+    val platform = runCatching {
+      DevicePlatform.valueOf(
+        platformStr,
+      )
+    }.getOrDefault(DevicePlatform.DEVICE_PLATFORM_ANDROID)
     val installationsCollection = BackendService.remoteDatabase.collection("installations")
     val existingInstallations = installationsCollection.get().get().documents
     val isExistingInstallation = existingInstallations.any { it.id == installationId }
@@ -291,10 +292,7 @@ private fun extractInstallationId(json: JsonObject): String? =
   json["installationId"]?.jsonPrimitive?.contentOrNull?.trim()
     ?: json["deviceId"]?.jsonPrimitive?.contentOrNull?.trim()
 
-private suspend fun respondBadRequest(
-  call: ApplicationCall,
-  message: String,
-) {
+private suspend fun respondBadRequest(call: ApplicationCall, message: String) {
   call.respondText(
     notificationJson.encodeToString(NotificationApiResponse("ERROR", message)),
     ContentType.Application.Json,

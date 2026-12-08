@@ -40,10 +40,7 @@ public object SkillOutputRenderer {
    * @param rows Data rows matching [headers].
    * @return Formatted multi-line table string.
    */
-  public fun renderTable(
-    headers: List<String>,
-    rows: List<List<String>>,
-  ): String {
+  public fun renderTable(headers: List<String>, rows: List<List<String>>): String {
     if (headers.isEmpty()) return ""
     val widths = headers.indices.map { idx ->
       val maxCell = rows.maxOfOrNull { row -> row.getOrElse(idx) { "" }.length } ?: 0
@@ -79,15 +76,10 @@ public object SkillOutputRenderer {
    * @param pretty When `true`, formats with indentation.
    * @return JSON string suitable for writing to `stderr`.
    */
-  public fun renderError(
-    error: SkillToolErrorRecord,
-    pretty: Boolean = false,
-  ): String = renderJson(error, SkillToolErrorRecord.serializer(), pretty = pretty)
+  public fun renderError(error: SkillToolErrorRecord, pretty: Boolean = false): String =
+    renderJson(error, SkillToolErrorRecord.serializer(), pretty = pretty)
 
-  private fun formatRow(
-    cells: List<String>,
-    widths: List<Int>,
-  ): String =
+  private fun formatRow(cells: List<String>, widths: List<Int>): String =
     widths.indices.joinToString(separator = " ".repeat(COLUMN_GAP)) { idx ->
       cells.getOrElse(idx) { "" }.padEnd(widths[idx])
     }

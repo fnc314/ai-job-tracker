@@ -17,11 +17,11 @@ import kotlinx.collections.immutable.persistentListOf
  */
 @Immutable
 public data class AddLeadFormUiModel(
-    public val company: String = "",
-    public val contact: String = "",
-    public val role: String = "",
-    public val channel: String = "",
-    public val notes: ImmutableList<String> = persistentListOf(),
-    public val tags: String = "",
-    public val validationError: String? = null,
+  public val company: String = "",
+  public val contact: String = "",
+  public val role: String = "",
+  public val channel: String = "",
+  public val notes: ImmutableList<String> = persistentListOf(),
+  public val tags: String = "",
+  public val validationError: String? = null,
 )

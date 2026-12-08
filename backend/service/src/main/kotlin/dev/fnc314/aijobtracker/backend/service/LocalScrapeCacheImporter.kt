@@ -162,10 +162,7 @@ public class LocalScrapeCacheImporter(
     }
   }
 
-  private fun parseSeenEntry(
-    keyUrl: String,
-    obj: JsonObject,
-  ): ImportedRawEntry? {
+  private fun parseSeenEntry(keyUrl: String, obj: JsonObject): ImportedRawEntry? {
     val rawUrl = obj.str("url").ifBlank { keyUrl }
     val normalizedUrl = UrlSanitizer.cleanUrl(rawUrl).orEmpty()
     val title = obj.str("title")
@@ -209,10 +206,7 @@ public class LocalScrapeCacheImporter(
     }
   }
 
-  private fun parseLegacyMarkdownRow(
-    line: String,
-    dateMatch: String,
-  ): ImportedRawEntry? {
+  private fun parseLegacyMarkdownRow(line: String, dateMatch: String): ImportedRawEntry? {
     if (!line.trimStart().startsWith("|")) return null
     val url = MARKDOWN_URL_REGEX.find(line)?.value?.trim() ?: return null
     val cells = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
@@ -234,10 +228,7 @@ public class LocalScrapeCacheImporter(
     )
   }
 
-  private fun toPostingRecord(
-    sessionId: String,
-    entry: ImportedRawEntry,
-  ): ScrapedPostingRecord {
+  private fun toPostingRecord(sessionId: String, entry: ImportedRawEntry): ScrapedPostingRecord {
     val companySlug = DocumentIdGenerator.normalizeDirName(entry.company)
     val titleSlug = DocumentIdGenerator.normalizeDirName(entry.title)
     val dedupKey = "$companySlug--$titleSlug"
@@ -292,20 +283,16 @@ public class LocalScrapeCacheImporter(
     )
   }
 
-  private fun mapLocalStatus(rawStatus: String): ScrapedPostingStatus =
-    when (rawStatus.trim().lowercase()) {
-      "new" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
-      "ranked", "evaluated", "reviewed" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REVIEWED
-      "skipped", "ignored" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_IGNORED
-      "expired", "rejected" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REJECTED
-      "applied" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED
-      else -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
-    }
+  private fun mapLocalStatus(rawStatus: String): ScrapedPostingStatus = when (rawStatus.trim().lowercase()) {
+    "new" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
+    "ranked", "evaluated", "reviewed" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REVIEWED
+    "skipped", "ignored" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_IGNORED
+    "expired", "rejected" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REJECTED
+    "applied" -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED
+    else -> ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW
+  }
 
-  private fun inferPortalSlug(
-    declaredPortal: String,
-    url: String,
-  ): String {
+  private fun inferPortalSlug(declaredPortal: String, url: String): String {
     SkillId.Search.fromSlugOrNull(declaredPortal)?.let { return it.slug }
     val lowerUrl = url.lowercase()
     return when {
@@ -330,8 +317,7 @@ public class LocalScrapeCacheImporter(
     runCatching { Instant.parse("${dateKey}T00:00:00Z").toString() }
       .getOrElse { Instant.now().toString() }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
   private data class ImportedRawEntry(
     val rawUrl: String,

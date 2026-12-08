@@ -22,6 +22,8 @@ private const val DEFAULT_SMALL_CITY_HIGH_COL_PENALTY: Int = -8
  * @property career Weight for career alignment keyword matching (default `0.30`).
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class DimensionWeights(
   public val technical: Double = 0.30,
@@ -34,16 +36,15 @@ public data class DimensionWeights(
    *
    * @return List of validation errors (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      val sum = technical + experience + behavioral + career
-      if (abs(sum - 1.0) > WEIGHT_SUM_TOLERANCE) {
-        add("Dimension weights must sum to 1.0 (currently ${(sum * 100).toInt()}%)")
-      }
-      if (technical < 0.0 || experience < 0.0 || behavioral < 0.0 || career < 0.0) {
-        add("Dimension weights must be non-negative")
-      }
+  public fun validate(): List<String> = buildList {
+    val sum = technical + experience + behavioral + career
+    if (abs(sum - 1.0) > WEIGHT_SUM_TOLERANCE) {
+      add("Dimension weights must sum to 1.0 (currently ${(sum * PERCENT_MULTIPLIER).toInt()}%)")
     }
+    if (technical < 0.0 || experience < 0.0 || behavioral < 0.0 || career < 0.0) {
+      add("Dimension weights must be non-negative")
+    }
+  }
 }
 
 /**
@@ -54,6 +55,8 @@ public data class DimensionWeights(
  * @property location Multiplier for location alignment bonuses and penalties (default `1.0`).
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class BonusMultipliers(
   public val roleLevel: Double = 1.0,
@@ -65,13 +68,12 @@ public data class BonusMultipliers(
    *
    * @return List of validation errors (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      val validRange = MIN_MULTIPLIER..MAX_MULTIPLIER
-      if (roleLevel !in validRange || sector !in validRange || location !in validRange) {
-        add("Multipliers must be between $MIN_MULTIPLIER and $MAX_MULTIPLIER")
-      }
+  public fun validate(): List<String> = buildList {
+    val validRange = MIN_MULTIPLIER..MAX_MULTIPLIER
+    if (roleLevel !in validRange || sector !in validRange || location !in validRange) {
+      add("Multipliers must be between $MIN_MULTIPLIER and $MAX_MULTIPLIER")
     }
+  }
 }
 
 /**
@@ -82,6 +84,8 @@ public data class BonusMultipliers(
  * @property tier3 Bonus points for Tier 3 progressive/large metros.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationBonuses(
   public val tier1: Int = 8,
@@ -93,12 +97,11 @@ public data class LocationBonuses(
    *
    * @return List of validation errors (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      if (tier1 < 0) add("tier1 bonus must be non-negative (got $tier1)")
-      if (tier2 < 0) add("tier2 bonus must be non-negative (got $tier2)")
-      if (tier3 < 0) add("tier3 bonus must be non-negative (got $tier3)")
-    }
+  public fun validate(): List<String> = buildList {
+    if (tier1 < 0) add("tier1 bonus must be non-negative (got $tier1)")
+    if (tier2 < 0) add("tier2 bonus must be non-negative (got $tier2)")
+    if (tier3 < 0) add("tier3 bonus must be non-negative (got $tier3)")
+  }
 }
 
 /**
@@ -109,6 +112,8 @@ public data class LocationBonuses(
  * @property smallCityHighCol Penalty for full-time onsite roles in standalone small high-CoL cities.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationPenalties(
   public val moderateConservative: Int = DEFAULT_MODERATE_CONSERVATIVE_PENALTY,
@@ -120,18 +125,17 @@ public data class LocationPenalties(
    *
    * @return List of validation errors (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      if (moderateConservative > 0) {
-        add("moderateConservative penalty must be <= 0 (got $moderateConservative)")
-      }
-      if (strongConservative > 0) {
-        add("strongConservative penalty must be <= 0 (got $strongConservative)")
-      }
-      if (smallCityHighCol > 0) {
-        add("smallCityHighCol penalty must be <= 0 (got $smallCityHighCol)")
-      }
+  public fun validate(): List<String> = buildList {
+    if (moderateConservative > 0) {
+      add("moderateConservative penalty must be <= 0 (got $moderateConservative)")
     }
+    if (strongConservative > 0) {
+      add("strongConservative penalty must be <= 0 (got $strongConservative)")
+    }
+    if (smallCityHighCol > 0) {
+      add("smallCityHighCol penalty must be <= 0 (got $smallCityHighCol)")
+    }
+  }
 }
 
 /**
@@ -142,6 +146,8 @@ public data class LocationPenalties(
  * @property colIndex Relative cost-of-living index (`100.0` = Pittsburgh).
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationBaseline(
   public val population: Int = 303_255,
@@ -153,12 +159,11 @@ public data class LocationBaseline(
    *
    * @return List of validation errors (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      if (population <= 0) add("baseline population must be positive (got $population)")
-      if (landAreaSqMi <= 0.0) add("baseline landAreaSqMi must be positive (got $landAreaSqMi)")
-      if (colIndex <= 0.0) add("baseline colIndex must be positive (got $colIndex)")
-    }
+  public fun validate(): List<String> = buildList {
+    if (population <= 0) add("baseline population must be positive (got $population)")
+    if (landAreaSqMi <= 0.0) add("baseline landAreaSqMi must be positive (got $landAreaSqMi)")
+    if (colIndex <= 0.0) add("baseline colIndex must be positive (got $colIndex)")
+  }
 }
 
 /**
@@ -169,6 +174,8 @@ public data class LocationBaseline(
  * @property tier3 Lowercase Tier 3 progressive/major metros.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationTiers(
   public val tier1: List<String> = LocationScoringConfig.DEFAULT_TIER1_DESTINATIONS,
@@ -184,6 +191,8 @@ public data class LocationTiers(
  * @property strongConservativeStates Two-letter state codes receiving strong conservative penalty.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationRegions(
   public val progressiveIslands: List<String> = LocationScoringConfig.DEFAULT_PROGRESSIVE_ISLANDS,
@@ -205,6 +214,8 @@ public data class LocationRegions(
  * @property customCityAdjustments Optional per-city explicit point overrides keyed by lowercase city name.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class LocationScoringConfig(
   public val override: Boolean = false,
@@ -222,18 +233,17 @@ public data class LocationScoringConfig(
    *
    * @return List of validation error descriptions (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      if (maxPenalty !in 0..MAX_PENALTY_CAP) {
-        add("Max location penalty must be between 0 and $MAX_PENALTY_CAP (got $maxPenalty)")
-      }
-      if (hybridPenaltyFactor < 0.0 || hybridPenaltyFactor > 1.0) {
-        add("hybridPenaltyFactor must be in 0.0..1.0 (got $hybridPenaltyFactor)")
-      }
-      addAll(bonuses.validate())
-      addAll(penalties.validate())
-      addAll(baseline.validate())
+  public fun validate(): List<String> = buildList {
+    if (maxPenalty !in 0..MAX_PENALTY_CAP) {
+      add("Max location penalty must be between 0 and $MAX_PENALTY_CAP (got $maxPenalty)")
     }
+    if (hybridPenaltyFactor < 0.0 || hybridPenaltyFactor > 1.0) {
+      add("hybridPenaltyFactor must be in 0.0..1.0 (got $hybridPenaltyFactor)")
+    }
+    addAll(bonuses.validate())
+    addAll(penalties.validate())
+    addAll(baseline.validate())
+  }
 
   /** Canonical default destination/region lists and config instance. */
   public companion object {
@@ -385,6 +395,8 @@ public data class LocationScoringConfig(
  * @property location Multi-factor location parameters and editable destination tiers ([LocationScoringConfig]).
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class ScoringWeights(
   public val dimensions: DimensionWeights = DimensionWeights(),
@@ -396,12 +408,11 @@ public data class ScoringWeights(
    *
    * @return List of validation error descriptions (empty when valid).
    */
-  public fun validate(): List<String> =
-    buildList {
-      addAll(dimensions.validate())
-      addAll(multipliers.validate())
-      addAll(location.validate())
-    }
+  public fun validate(): List<String> = buildList {
+    addAll(dimensions.validate())
+    addAll(multipliers.validate())
+    addAll(location.validate())
+  }
 
   /** Default standard weights configuration. */
   public companion object {
@@ -421,6 +432,8 @@ public data class ScoringWeights(
  * @property updatedAt ISO-8601 timestamp string of the latest persisted update.
  */
 @Immutable
+private const val PERCENT_MULTIPLIER = 100
+
 @Serializable
 public data class ScoringConfigRecord(
   public val weights: ScoringWeights = ScoringWeights.DEFAULT,

@@ -11,9 +11,7 @@ import dev.fnc314.aijobtracker.records.parser.SkillId
  * Powers `GET /skills` self-discovery and provides the extension point for workflow skills
  * (`upskill`, `interview-prep`, `job-application-assistant`) without raw string keys.
  */
-public class SkillRegistry(
-  private val descriptors: Map<SkillId, SkillDescriptorRecord>,
-) {
+public class SkillRegistry(private val descriptors: Map<SkillId, SkillDescriptorRecord>) {
   /**
    * Returns all registered skill descriptors across search and workflow domains.
    *

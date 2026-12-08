@@ -39,37 +39,126 @@ private val TRAILING_URL_PUNCTUATION: Set<Char> = setOf('.', ',', ')', ']')
  */
 @Composable
 public fun AppText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    fontSize: TextUnit = TextUnit.Unspecified,
-    fontStyle: FontStyle? = null,
-    fontWeight: FontWeight? = null,
-    fontFamily: FontFamily? = null,
-    letterSpacing: TextUnit = TextUnit.Unspecified,
-    textDecoration: TextDecoration? = null,
-    textAlign: TextAlign? = null,
-    lineHeight: TextUnit = TextUnit.Unspecified,
-    overflow: TextOverflow = TextOverflow.Clip,
-    softWrap: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-    minLines: Int = 1,
-    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = LocalTextStyle.current,
-    selectable: Boolean = true,
-    autoLink: Boolean = true,
+  text: String,
+  modifier: Modifier = Modifier,
+  color: Color = Color.Unspecified,
+  fontSize: TextUnit = TextUnit.Unspecified,
+  fontStyle: FontStyle? = null,
+  fontWeight: FontWeight? = null,
+  fontFamily: FontFamily? = null,
+  letterSpacing: TextUnit = TextUnit.Unspecified,
+  textDecoration: TextDecoration? = null,
+  textAlign: TextAlign? = null,
+  lineHeight: TextUnit = TextUnit.Unspecified,
+  overflow: TextOverflow = TextOverflow.Clip,
+  softWrap: Boolean = true,
+  maxLines: Int = Int.MAX_VALUE,
+  minLines: Int = 1,
+  onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+  style: TextStyle = LocalTextStyle.current,
+  selectable: Boolean = true,
+  autoLink: Boolean = true,
 ) {
-    val linkColor = MaterialTheme.colorScheme.primary
-    val annotatedContent = remember(text, autoLink, linkColor) {
-        if (!autoLink) {
-            AnnotatedString(text)
-        } else {
-            buildLinkedAnnotatedString(text, linkColor)
-        }
+  val linkColor = MaterialTheme.colorScheme.primary
+  val annotatedContent = remember(text, autoLink, linkColor) {
+    if (!autoLink) {
+      AnnotatedString(text)
+    } else {
+      buildLinkedAnnotatedString(text, linkColor)
     }
+  }
 
-    AppText(
-        text = annotatedContent,
+  AppText(
+    text = annotatedContent,
+    modifier = modifier,
+    color = color,
+    fontSize = fontSize,
+    fontStyle = fontStyle,
+    fontWeight = fontWeight,
+    fontFamily = fontFamily,
+    letterSpacing = letterSpacing,
+    textDecoration = textDecoration,
+    textAlign = textAlign,
+    lineHeight = lineHeight,
+    overflow = overflow,
+    softWrap = softWrap,
+    maxLines = maxLines,
+    minLines = minLines,
+    onTextLayout = onTextLayout,
+    style = style,
+    selectable = selectable,
+  )
+}
+
+/**
+ * Overload of [AppText] accepting an [AnnotatedString] directly.
+ */
+@Composable
+public fun AppText(
+  text: AnnotatedString,
+  modifier: Modifier = Modifier,
+  color: Color = Color.Unspecified,
+  fontSize: TextUnit = TextUnit.Unspecified,
+  fontStyle: FontStyle? = null,
+  fontWeight: FontWeight? = null,
+  fontFamily: FontFamily? = null,
+  letterSpacing: TextUnit = TextUnit.Unspecified,
+  textDecoration: TextDecoration? = null,
+  textAlign: TextAlign? = null,
+  lineHeight: TextUnit = TextUnit.Unspecified,
+  overflow: TextOverflow = TextOverflow.Clip,
+  softWrap: Boolean = true,
+  maxLines: Int = Int.MAX_VALUE,
+  minLines: Int = 1,
+  onTextLayout: ((TextLayoutResult) -> Unit)? = null,
+  style: TextStyle = LocalTextStyle.current,
+  selectable: Boolean = true,
+) {
+  if (selectable) {
+    SelectionContainer(modifier = modifier) {
+      if (onTextLayout != null) {
+        Text(
+          text = text,
+          color = color,
+          fontSize = fontSize,
+          fontStyle = fontStyle,
+          fontWeight = fontWeight,
+          fontFamily = fontFamily,
+          letterSpacing = letterSpacing,
+          textDecoration = textDecoration,
+          textAlign = textAlign,
+          lineHeight = lineHeight,
+          overflow = overflow,
+          softWrap = softWrap,
+          maxLines = maxLines,
+          minLines = minLines,
+          onTextLayout = onTextLayout,
+          style = style,
+        )
+      } else {
+        Text(
+          text = text,
+          color = color,
+          fontSize = fontSize,
+          fontStyle = fontStyle,
+          fontWeight = fontWeight,
+          fontFamily = fontFamily,
+          letterSpacing = letterSpacing,
+          textDecoration = textDecoration,
+          textAlign = textAlign,
+          lineHeight = lineHeight,
+          overflow = overflow,
+          softWrap = softWrap,
+          maxLines = maxLines,
+          minLines = minLines,
+          style = style,
+        )
+      }
+    }
+  } else {
+    if (onTextLayout != null) {
+      Text(
+        text = text,
         modifier = modifier,
         color = color,
         fontSize = fontSize,
@@ -86,176 +175,84 @@ public fun AppText(
         minLines = minLines,
         onTextLayout = onTextLayout,
         style = style,
-        selectable = selectable,
-    )
-}
-
-/**
- * Overload of [AppText] accepting an [AnnotatedString] directly.
- */
-@Composable
-public fun AppText(
-    text: AnnotatedString,
-    modifier: Modifier = Modifier,
-    color: Color = Color.Unspecified,
-    fontSize: TextUnit = TextUnit.Unspecified,
-    fontStyle: FontStyle? = null,
-    fontWeight: FontWeight? = null,
-    fontFamily: FontFamily? = null,
-    letterSpacing: TextUnit = TextUnit.Unspecified,
-    textDecoration: TextDecoration? = null,
-    textAlign: TextAlign? = null,
-    lineHeight: TextUnit = TextUnit.Unspecified,
-    overflow: TextOverflow = TextOverflow.Clip,
-    softWrap: Boolean = true,
-    maxLines: Int = Int.MAX_VALUE,
-    minLines: Int = 1,
-    onTextLayout: ((TextLayoutResult) -> Unit)? = null,
-    style: TextStyle = LocalTextStyle.current,
-    selectable: Boolean = true,
-) {
-    if (selectable) {
-        SelectionContainer(modifier = modifier) {
-            if (onTextLayout != null) {
-                Text(
-                    text = text,
-                    color = color,
-                    fontSize = fontSize,
-                    fontStyle = fontStyle,
-                    fontWeight = fontWeight,
-                    fontFamily = fontFamily,
-                    letterSpacing = letterSpacing,
-                    textDecoration = textDecoration,
-                    textAlign = textAlign,
-                    lineHeight = lineHeight,
-                    overflow = overflow,
-                    softWrap = softWrap,
-                    maxLines = maxLines,
-                    minLines = minLines,
-                    onTextLayout = onTextLayout,
-                    style = style,
-                )
-            } else {
-                Text(
-                    text = text,
-                    color = color,
-                    fontSize = fontSize,
-                    fontStyle = fontStyle,
-                    fontWeight = fontWeight,
-                    fontFamily = fontFamily,
-                    letterSpacing = letterSpacing,
-                    textDecoration = textDecoration,
-                    textAlign = textAlign,
-                    lineHeight = lineHeight,
-                    overflow = overflow,
-                    softWrap = softWrap,
-                    maxLines = maxLines,
-                    minLines = minLines,
-                    style = style,
-                )
-            }
-        }
+      )
     } else {
-        if (onTextLayout != null) {
-            Text(
-                text = text,
-                modifier = modifier,
-                color = color,
-                fontSize = fontSize,
-                fontStyle = fontStyle,
-                fontWeight = fontWeight,
-                fontFamily = fontFamily,
-                letterSpacing = letterSpacing,
-                textDecoration = textDecoration,
-                textAlign = textAlign,
-                lineHeight = lineHeight,
-                overflow = overflow,
-                softWrap = softWrap,
-                maxLines = maxLines,
-                minLines = minLines,
-                onTextLayout = onTextLayout,
-                style = style,
-            )
-        } else {
-            Text(
-                text = text,
-                modifier = modifier,
-                color = color,
-                fontSize = fontSize,
-                fontStyle = fontStyle,
-                fontWeight = fontWeight,
-                fontFamily = fontFamily,
-                letterSpacing = letterSpacing,
-                textDecoration = textDecoration,
-                textAlign = textAlign,
-                lineHeight = lineHeight,
-                overflow = overflow,
-                softWrap = softWrap,
-                maxLines = maxLines,
-                minLines = minLines,
-                style = style,
-            )
-        }
+      Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        fontSize = fontSize,
+        fontStyle = fontStyle,
+        fontWeight = fontWeight,
+        fontFamily = fontFamily,
+        letterSpacing = letterSpacing,
+        textDecoration = textDecoration,
+        textAlign = textAlign,
+        lineHeight = lineHeight,
+        overflow = overflow,
+        softWrap = softWrap,
+        maxLines = maxLines,
+        minLines = minLines,
+        style = style,
+      )
     }
+  }
 }
 
 /**
  * Builds an [AnnotatedString] that recognizes URLs and mailto addresses, wrapping each match in a
  * [LinkAnnotation.Url] with an underlined [SpanStyle].
  */
-internal fun buildLinkedAnnotatedString(
-    text: String,
-    linkColor: Color,
-): AnnotatedString {
-    val matches = URL_REGEX.findAll(text).toList()
-    if (matches.isEmpty()) {
-        return AnnotatedString(text)
+internal fun buildLinkedAnnotatedString(text: String, linkColor: Color): AnnotatedString {
+  val matches = URL_REGEX.findAll(text).toList()
+  if (matches.isEmpty()) {
+    return AnnotatedString(text)
+  }
+
+  return buildAnnotatedString {
+    var cursor = 0
+    for (match in matches) {
+      var rawUrl = match.value
+      // Strip trailing punctuation like '.', ',', ')', ']' that often follows URLs in sentences
+      var trimmedUrl = rawUrl
+      var trailingPunctuation = ""
+      while (trimmedUrl.isNotEmpty() && trimmedUrl.last() in TRAILING_URL_PUNCTUATION) {
+        trailingPunctuation = trimmedUrl.last() + trailingPunctuation
+        trimmedUrl = trimmedUrl.dropLast(1)
+      }
+
+      if (trimmedUrl.isEmpty()) {
+        append(text.substring(cursor, match.range.last + 1))
+        cursor = match.range.last + 1
+        continue
+      }
+
+      val linkStart = match.range.first
+      if (linkStart > cursor) {
+        append(text.substring(cursor, linkStart))
+      }
+
+      val linkAnnotation = LinkAnnotation.Url(
+        url = trimmedUrl,
+        styles = androidx.compose.ui.text.TextLinkStyles(
+          style = SpanStyle(
+            color = linkColor,
+            textDecoration = TextDecoration.Underline,
+          ),
+        ),
+      )
+      val annotationStart = length
+      append(trimmedUrl)
+      addLink(linkAnnotation, annotationStart, length)
+
+      if (trailingPunctuation.isNotEmpty()) {
+        append(trailingPunctuation)
+      }
+      cursor = match.range.last + 1
     }
 
-    return buildAnnotatedString {
-        var cursor = 0
-        for (match in matches) {
-            var rawUrl = match.value
-            // Strip trailing punctuation like '.', ',', ')', ']' that often follows URLs in sentences
-            var trimmedUrl = rawUrl
-            var trailingPunctuation = ""
-            while (trimmedUrl.isNotEmpty() && trimmedUrl.last() in TRAILING_URL_PUNCTUATION) {
-                trailingPunctuation = trimmedUrl.last() + trailingPunctuation
-                trimmedUrl = trimmedUrl.dropLast(1)
-            }
-
-            if (trimmedUrl.isEmpty()) {
-                append(text.substring(cursor, match.range.last + 1))
-                cursor = match.range.last + 1
-                continue
-            }
-
-            val linkStart = match.range.first
-            if (linkStart > cursor) {
-                append(text.substring(cursor, linkStart))
-            }
-
-            val linkAnnotation = LinkAnnotation.Url(
-                url = trimmedUrl,
-                styles = androidx.compose.ui.text.TextLinkStyles(
-                    style = SpanStyle(
-                        color = linkColor,
-                        textDecoration = TextDecoration.Underline,
-                    ),
-                ),
-            )
-            val annotationStart = length
-            append(trimmedUrl)
-            addLink(linkAnnotation, annotationStart, length)
-
-            if (trailingPunctuation.isNotEmpty()) {
-                append(trailingPunctuation)
-            }
-            cursor = match.range.last + 1
-        }
-
-        if (cursor < text.length) {
-            append(text.substring(cursor))
-        }
+    if (cursor < text.length) {
+      append(text.substring(cursor))
     }
+  }
 }

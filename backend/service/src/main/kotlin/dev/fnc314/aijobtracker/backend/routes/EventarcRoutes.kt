@@ -26,7 +26,7 @@ private val eventarcJson = Json { ignoreUnknownKeys = true }
 /**
  * Registers Eventarc and CloudEvents ingestion routes for Firestore document mutations.
  */
-public fun Route.eventarcRoutes(): Unit {
+public fun Route.eventarcRoutes() {
   post("/events/firestore/application-changed") {
     BackendRouteErrors.executeRoute(call) {
       val ceType = call.request.header("ce-type")
@@ -57,7 +57,9 @@ public fun Route.eventarcRoutes(): Unit {
       val updatedCompanies = targetCompanyIds.filter(::recalculateCompanySafely)
 
       call.respondText(
-        """{"status":"SUCCESS","companiesUpdated":${updatedCompanies.size},"companies":${eventarcJson.encodeToString(updatedCompanies)}}""",
+        """{"status":"SUCCESS","companiesUpdated":${updatedCompanies.size},"companies":${eventarcJson.encodeToString(
+          updatedCompanies,
+        )}}""",
         ContentType.Application.Json,
         status = HttpStatusCode.OK,
       )
@@ -65,30 +67,29 @@ public fun Route.eventarcRoutes(): Unit {
   }
 }
 
-private fun recalculateCompanySafely(companyId: String): Boolean =
-  try {
-    BackendService.recalculateCompanyMetrics(companyId)
-    true
-  } catch (e: FirestoreException) {
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  } catch (e: FirebaseException) {
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  } catch (e: ExecutionException) {
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  } catch (e: InterruptedException) {
-    Thread.currentThread().interrupt()
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  } catch (e: IllegalArgumentException) {
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  } catch (e: IllegalStateException) {
-    println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
-    false
-  }
+private fun recalculateCompanySafely(companyId: String): Boolean = try {
+  BackendService.recalculateCompanyMetrics(companyId)
+  true
+} catch (e: FirestoreException) {
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+} catch (e: FirebaseException) {
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+} catch (e: ExecutionException) {
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+} catch (e: InterruptedException) {
+  Thread.currentThread().interrupt()
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+} catch (e: IllegalArgumentException) {
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+} catch (e: IllegalStateException) {
+  println("Warning: Failed to recalculate metrics for $companyId: ${e.message}")
+  false
+}
 
 /**
  * Extracts target company IDs from a Firestore CloudEvent JSON payload.
@@ -120,10 +121,7 @@ public fun extractCompanyIdsFromCloudEvent(json: JsonObject, ceSubject: String? 
   return results
 }
 
-private fun inspectDocumentObject(
-  docObj: JsonObject?,
-  results: MutableSet<String>,
-) {
+private fun inspectDocumentObject(docObj: JsonObject?, results: MutableSet<String>) {
   if (docObj == null) return
   val fields = docObj["fields"]?.jsonObject
   val directCompanyId = fields?.get("companyId")?.jsonObject?.get("stringValue")?.jsonPrimitive?.contentOrNull
@@ -147,8 +145,8 @@ private fun inspectDocumentObject(
 }
 
 private fun extractFromDocId(docId: String): String? {
-    if (!docId.contains("--")) return null
-    val companyPrefix = docId.substringBefore("--")
-    val candidate = DocumentIdGenerator.slug(companyPrefix, fallback = companyPrefix)
-    return if (candidate.isNotBlank() && candidate != "unknown") candidate else null
+  if (!docId.contains("--")) return null
+  val companyPrefix = docId.substringBefore("--")
+  val candidate = DocumentIdGenerator.slug(companyPrefix, fallback = companyPrefix)
+  return if (candidate.isNotBlank() && candidate != "unknown") candidate else null
 }

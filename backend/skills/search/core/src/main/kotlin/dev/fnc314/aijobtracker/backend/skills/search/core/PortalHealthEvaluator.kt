@@ -60,7 +60,7 @@ public object PortalHealthEvaluator {
         descriptor = descriptor,
         status = PortalHealthStatus.BROKEN,
         reason =
-          "Returned zero results for both sentinel '${descriptor.sentinelQuery}' " +
+        "Returned zero results for both sentinel '${descriptor.sentinelQuery}' " +
           "and retry '${descriptor.retryWord}'.",
         probeQuery = descriptor.retryWord,
         sampleCount = 0,

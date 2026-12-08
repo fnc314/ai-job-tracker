@@ -9,8 +9,8 @@ import dev.fnc314.aijobtracker.backend.scraping.ScrapeOrchestrator
 import dev.fnc314.aijobtracker.backend.scraping.ScrapeRequest
 import dev.fnc314.aijobtracker.backend.service.CachedPostingEntry
 import dev.fnc314.aijobtracker.backend.service.FirestoreScrapeCacheRepository
-import dev.fnc314.aijobtracker.backend.service.ScrapeCacheRepository
 import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
+import dev.fnc314.aijobtracker.backend.service.ScrapeCacheRepository
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchQuery
 import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.records.parser.PortalDetailResponseRecord
@@ -185,7 +185,7 @@ public fun Route.scrapingRoutes(
   scraperService: JobScraperService = JobScraperService.create(),
   cacheRepository: ScrapeCacheRepository = FirestoreScrapeCacheRepository(),
   scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository(),
-): Unit {
+) {
   val orchestrator = ScrapeOrchestrator(scraperService)
 
   post("/jobs/scrape") {
@@ -274,10 +274,7 @@ private suspend fun handleRunScrape(
   }
 }
 
-private suspend fun handleListSessions(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handleListSessions(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val limit = call.request.queryParameters["limit"]?.toIntOrNull()?.coerceAtLeast(1) ?: DEFAULT_SESSION_LIMIT
     val cursor = call.request.queryParameters["cursor"]?.takeIf { it.isNotBlank() }
@@ -290,10 +287,7 @@ private suspend fun handleListSessions(
   }
 }
 
-private suspend fun handleGetSession(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handleGetSession(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val sessionId = call.parameters["sessionId"].orEmpty()
     val session = cacheRepository.getSession(sessionId)
@@ -324,10 +318,7 @@ private suspend fun handleGetSession(
   }
 }
 
-private suspend fun handleArchiveSession(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handleArchiveSession(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val sessionId = call.parameters["sessionId"].orEmpty()
     if (!cacheRepository.archiveSessionToTrash(sessionId)) {
@@ -341,10 +332,7 @@ private suspend fun handleArchiveSession(
   }
 }
 
-private suspend fun handleGetPosting(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handleGetPosting(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val postingId = call.parameters["postingId"].orEmpty()
     val entry = cacheRepository.getPosting(postingId)
@@ -468,25 +456,21 @@ private suspend fun evaluateAiRanking(
   rankResult: dev.fnc314.aijobtracker.backend.ranking.RankResult,
   weights: dev.fnc314.aijobtracker.backend.ranking.ScoringWeights,
   appliedToId: String,
-): AiRankingResponse =
-  ApplyPipelineCoordinator.evaluateWithAi(
-    request = AiRankingRequest(
-      postingText = text,
-      company = posting.company.name,
-      title = posting.role.title,
-      deterministicScore = rankResult.overall,
-      strengths = rankResult.strengths,
-      gaps = rankResult.gaps,
-      dealBreakers = rankResult.dealBreakers,
-      scoringWeights = weights,
-    ),
-    applicationId = appliedToId.takeIf { it.isNotBlank() },
-  )
+): AiRankingResponse = ApplyPipelineCoordinator.evaluateWithAi(
+  request = AiRankingRequest(
+    postingText = text,
+    company = posting.company.name,
+    title = posting.role.title,
+    deterministicScore = rankResult.overall,
+    strengths = rankResult.strengths,
+    gaps = rankResult.gaps,
+    dealBreakers = rankResult.dealBreakers,
+    scoringWeights = weights,
+  ),
+  applicationId = appliedToId.takeIf { it.isNotBlank() },
+)
 
-private suspend fun handlePostingApply(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handlePostingApply(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val postingId = call.parameters["postingId"].orEmpty()
     val entry = cacheRepository.getPosting(postingId)
@@ -527,10 +511,7 @@ private suspend fun handlePostingApply(
   }
 }
 
-private suspend fun handlePatchPostingStatus(
-  call: ApplicationCall,
-  cacheRepository: ScrapeCacheRepository,
-) {
+private suspend fun handlePatchPostingStatus(call: ApplicationCall, cacheRepository: ScrapeCacheRepository) {
   BackendRouteErrors.executeRoute(call) {
     val postingId = call.parameters["postingId"].orEmpty()
     val body = call.receiveText()
@@ -557,10 +538,7 @@ private suspend fun handlePatchPostingStatus(
   }
 }
 
-private suspend fun resolveRequestedPortals(
-  call: ApplicationCall,
-  rawPortals: List<String>,
-): Set<SkillId.Search>? {
+private suspend fun resolveRequestedPortals(call: ApplicationCall, rawPortals: List<String>): Set<SkillId.Search>? {
   val cleaned = rawPortals.map { it.trim() }.filter { it.isNotEmpty() }
   if (cleaned.isEmpty()) return null
   val resolved = LinkedHashSet<SkillId.Search>()

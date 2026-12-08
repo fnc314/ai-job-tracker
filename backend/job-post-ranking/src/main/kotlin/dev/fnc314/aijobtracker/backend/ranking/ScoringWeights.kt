@@ -32,7 +32,7 @@ public data class DimensionWeights(
    *
    * @throws IllegalArgumentException if weights are negative or do not sum to `1.0`.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     val sum = technical + experience + behavioral + career
     if (sum < MIN_WEIGHT_SUM || sum > MAX_WEIGHT_SUM) {
       throw IllegalArgumentException(
@@ -64,7 +64,7 @@ public data class BonusMultipliers(
    *
    * @throws IllegalArgumentException if any multiplier is negative.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     if (roleLevel < 0 || sector < 0 || location < 0) {
       throw IllegalArgumentException("Multipliers must be non-negative")
     }
@@ -147,25 +147,25 @@ public data class ScoringWeights(
       // Backward-compatible lift for flat CLI --weights snippets
       return ScoringWeights(
         dimensions =
-          DimensionWeights(
-            technical = obj["technical"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.technical,
-            experience = obj["experience"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.experience,
-            behavioral = obj["behavioral"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.behavioral,
-            career = obj["career"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.career,
-          ),
+        DimensionWeights(
+          technical = obj["technical"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.technical,
+          experience = obj["experience"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.experience,
+          behavioral = obj["behavioral"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.behavioral,
+          career = obj["career"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.dimensions.career,
+        ),
         multipliers =
-          BonusMultipliers(
-            roleLevel = obj["roleLevelMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.roleLevel,
-            sector = obj["sectorMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.sector,
-            location = obj["locationMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.location,
-          ),
+        BonusMultipliers(
+          roleLevel = obj["roleLevelMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.roleLevel,
+          sector = obj["sectorMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.sector,
+          location = obj["locationMultiplier"]?.jsonPrimitive?.doubleOrNull ?: DEFAULT.multipliers.location,
+        ),
         location =
-          LocationScoringConfig.DEFAULT.copy(
-            maxPenalty =
-              obj["maxLocationPenalty"]?.jsonPrimitive?.intOrNull ?: LocationScoringConfig.DEFAULT.maxPenalty,
-            override =
-              obj["locationOverride"]?.jsonPrimitive?.booleanOrNull ?: LocationScoringConfig.DEFAULT.override,
-          ),
+        LocationScoringConfig.DEFAULT.copy(
+          maxPenalty =
+          obj["maxLocationPenalty"]?.jsonPrimitive?.intOrNull ?: LocationScoringConfig.DEFAULT.maxPenalty,
+          override =
+          obj["locationOverride"]?.jsonPrimitive?.booleanOrNull ?: LocationScoringConfig.DEFAULT.override,
+        ),
       )
     }
   }
@@ -184,7 +184,7 @@ public data class ScoringWeights(
    *
    * @throws IllegalArgumentException if any weight, multiplier, or location rule is invalid.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     dimensions.validate()
     multipliers.validate()
     location.validate()

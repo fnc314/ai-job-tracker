@@ -138,7 +138,14 @@ internal object CompanyMaintenanceService {
         else -> ""
       }
       val needsCompanyIdUpdate = expectedCompanyId.isNotEmpty() && existingCompanyId != expectedCompanyId
-      val expectedDocId = if (role.isNotEmpty()) DocumentIdGenerator.documentId(companyName, role) else expectedCompanyId
+      val expectedDocId = if (role.isNotEmpty()) {
+        DocumentIdGenerator.documentId(
+          companyName,
+          role,
+        )
+      } else {
+        expectedCompanyId
+      }
       val needsDocIdRename = appDoc.id != expectedDocId && expectedDocId.isNotEmpty()
 
       if (needsCompanyIdUpdate) applicationsUpdated++
@@ -146,7 +153,10 @@ internal object CompanyMaintenanceService {
         renamedApplications.add("${appDoc.id} -> $expectedDocId")
         if (!dryRun) renameApplicationDocument(db, appDoc, expectedDocId, expectedCompanyId)
       } else if (needsCompanyIdUpdate && !dryRun) {
-        appDoc.reference.set(mapOf("companyId" to expectedCompanyId, "updatedAt" to Timestamp.now()), SetOptions.merge()).get()
+        appDoc.reference.set(
+          mapOf("companyId" to expectedCompanyId, "updatedAt" to Timestamp.now()),
+          SetOptions.merge(),
+        ).get()
       }
     }
     return ApplicationSyncResult(updatedCount = applicationsUpdated, renamed = renamedApplications)
@@ -224,10 +234,7 @@ internal object CompanyMaintenanceService {
     return buildAuditReport(state, deletedIds, dryRun)
   }
 
-  private fun classifyAuditCompany(
-    doc: DocumentSnapshot,
-    state: AuditState,
-  ) {
+  private fun classifyAuditCompany(doc: DocumentSnapshot, state: AuditState) {
     val data: Map<String, Any?> = doc.data.orEmpty()
     val docId = doc.id
     val name = (data["name"] as? String)?.takeIf { it.isNotBlank() } ?: docId
@@ -279,7 +286,13 @@ internal object CompanyMaintenanceService {
       "dryRun" to dryRun,
     )
     if (state.garbage.isNotEmpty()) {
-      result["garbageList"] = state.garbage.map { mapOf("id" to it.docId, "name" to it.name, "reason" to it.garbageReason) }
+      result["garbageList"] = state.garbage.map {
+        mapOf(
+          "id" to it.docId,
+          "name" to it.name,
+          "reason" to it.garbageReason,
+        )
+      }
     }
     if (state.flagged.isNotEmpty()) {
       result["flaggedList"] = state.flagged.map { mapOf("id" to it.docId, "name" to it.name) }
@@ -288,7 +301,13 @@ internal object CompanyMaintenanceService {
       result["enrichedZeroAppList"] = state.enrichedZeroApp.map { mapOf("id" to it.docId, "name" to it.name) }
     }
     if (state.zeroAppCompanies.isNotEmpty()) {
-      result["zeroAppList"] = state.zeroAppCompanies.map { mapOf("id" to it.docId, "name" to it.name, "enriched" to it.enriched) }
+      result["zeroAppList"] = state.zeroAppCompanies.map {
+        mapOf(
+          "id" to it.docId,
+          "name" to it.name,
+          "enriched" to it.enriched,
+        )
+      }
     }
     if (!dryRun && deletedIds.isNotEmpty()) {
       result["deletedIds"] = deletedIds
@@ -315,10 +334,7 @@ internal object CompanyMaintenanceService {
     return buildMigrationReport(state, finalMigrate, deletedIds, migratedIds, dryRun)
   }
 
-  private fun classifyMigrationCompany(
-    doc: DocumentSnapshot,
-    state: MigrationState,
-  ) {
+  private fun classifyMigrationCompany(doc: DocumentSnapshot, state: MigrationState) {
     val data: Map<String, Any?> = doc.data.orEmpty()
     if (extractAppsTotal(data) > 0) return
 
@@ -327,8 +343,16 @@ internal object CompanyMaintenanceService {
     val entry = MigrateEntry(docId, name, data, null)
 
     when {
-      docId in CompanyGarbageClassifier.keepList -> state.toKeep.add(entry)
-      docId in CompanyGarbageClassifier.approvedDeleteIds -> state.toDelete.add(entry.copy(garbageReason = "Approved for deletion"))
+      docId in CompanyGarbageClassifier.keepList -> {
+        state.toKeep.add(entry)
+      }
+
+      docId in CompanyGarbageClassifier.approvedDeleteIds -> {
+        state.toDelete.add(
+          entry.copy(garbageReason = "Approved for deletion"),
+        )
+      }
+
       else -> {
         val reason = CompanyGarbageClassifier.classifyGarbageReason(
           docId = docId,
@@ -391,7 +415,13 @@ internal object CompanyMaintenanceService {
       "dryRun" to dryRun,
     )
     if (state.toDelete.isNotEmpty()) {
-      result["deleteList"] = state.toDelete.map { mapOf("id" to it.docId, "name" to it.name, "reason" to it.garbageReason) }
+      result["deleteList"] = state.toDelete.map {
+        mapOf(
+          "id" to it.docId,
+          "name" to it.name,
+          "reason" to it.garbageReason,
+        )
+      }
     }
     if (finalMigrate.isNotEmpty()) {
       result["migrateList"] = finalMigrate.map { mapOf("id" to it.docId, "name" to it.name) }
@@ -427,10 +457,7 @@ internal object CompanyMaintenanceService {
     internal val canonicalId: String,
   )
 
-  private data class ApplicationSyncResult(
-    internal val updatedCount: Int,
-    internal val renamed: List<String>,
-  )
+  private data class ApplicationSyncResult(internal val updatedCount: Int, internal val renamed: List<String>)
 
   private data class AuditEntry(
     internal val docId: String,

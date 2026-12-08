@@ -23,8 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -84,14 +86,17 @@ internal fun CompanyDetailsScreen(
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current
 
   val details = (state as? CompanyDetailsUiState.Content)?.details
-  LaunchedEffect(details) {
-    if (details != null) {
+  val currentDetails by rememberUpdatedState(details)
+  SideEffect {
+    if (currentDetails != null) {
       titleSummarySlot.summary.value = { onDismiss ->
         CompanyDetailsSummaryMenu(
-          details = details,
+          details = currentDetails!!,
           onDismiss = onDismiss,
         )
       }
+    } else {
+      titleSummarySlot.summary.value = null
     }
   }
 
@@ -155,7 +160,8 @@ internal fun CompanyDetailsContent(
         // Section header: Applications
         item {
           Text(
-            text = stringResource(
+            text =
+            stringResource(
               Res.string.company_details_applications_header,
               details.applications.size,
             ),
@@ -203,7 +209,8 @@ private fun CompanyOverviewCard(
 ) {
   Card(
     modifier = modifier.fillMaxWidth(),
-    colors = CardDefaults.cardColors(
+    colors =
+    CardDefaults.cardColors(
       containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
       contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ),
@@ -211,7 +218,8 @@ private fun CompanyOverviewCard(
     elevation = CardDefaults.elevatedCardElevation(),
   ) {
     Column(
-      modifier = Modifier
+      modifier =
+      Modifier
         .fillMaxWidth()
         .padding(MaterialTheme.spacing.medium),
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
@@ -262,7 +270,8 @@ private fun CompanyOverviewCard(
           Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
             if (!details.website.isNullOrBlank()) {
               TooltipIconButton(
-                tooltip = stringResource(
+                tooltip =
+                stringResource(
                   Res.string.company_details_open_website_tooltip,
                   details.companyName,
                 ),
@@ -272,7 +281,8 @@ private fun CompanyOverviewCard(
             }
             if (!details.linkedinUrl.isNullOrBlank()) {
               TooltipIconButton(
-                tooltip = stringResource(
+                tooltip =
+                stringResource(
                   Res.string.company_details_open_linkedin_tooltip,
                   details.companyName,
                 ),

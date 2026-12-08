@@ -9,8 +9,8 @@ package dev.fnc314.aijobtracker.frontend.core.data.model
  * @property rejections Number of rejections recorded across all related application cycles.
  */
 public data class TrackerCounts(
-    public val events: Int,
-    public val followUpsSent: Int,
-    public val interviews: Int,
-    public val rejections: Int,
+  public val events: Int,
+  public val followUpsSent: Int,
+  public val interviews: Int,
+  public val rejections: Int,
 )

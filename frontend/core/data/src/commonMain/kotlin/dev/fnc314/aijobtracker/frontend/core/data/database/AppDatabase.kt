@@ -17,27 +17,27 @@ import dev.fnc314.aijobtracker.frontend.core.data.database.entity.JobApplication
  * Initialized across Android, Desktop JVM, iOS, and Web via expect/actual `DatabaseBuilder`.
  */
 @Database(
-    entities = [
-        JobApplicationEntity::class,
-        ApplySessionEntity::class,
-        ApplyMessageEntity::class,
-    ],
-    version = 2,
+  entities = [
+    JobApplicationEntity::class,
+    ApplySessionEntity::class,
+    ApplyMessageEntity::class,
+  ],
+  version = 2,
 )
 @ColumnTypeConverters(DatabaseConverters::class)
 public abstract class AppDatabase : RoomDatabase() {
 
-    /**
-     * Data Access Object exposing relational queries for job applications.
-     *
-     * @return The [JobApplicationDao] instance.
-     */
-    public abstract fun jobApplicationDao(): JobApplicationDao
+  /**
+   * Data Access Object exposing relational queries for job applications.
+   *
+   * @return The [JobApplicationDao] instance.
+   */
+  public abstract fun jobApplicationDao(): JobApplicationDao
 
-    /**
-     * Data Access Object exposing persistence and reactive queries for Apply Assistant sessions.
-     *
-     * @return The [ApplyAssistantDao] instance.
-     */
-    public abstract fun applyAssistantDao(): ApplyAssistantDao
+  /**
+   * Data Access Object exposing persistence and reactive queries for Apply Assistant sessions.
+   *
+   * @return The [ApplyAssistantDao] instance.
+   */
+  public abstract fun applyAssistantDao(): ApplyAssistantDao
 }

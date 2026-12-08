@@ -58,8 +58,8 @@ private fun Context.findActivity(): Activity? {
   return null
 }
 
-private fun checkNotificationPermission(context: Context): Boolean {
-  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+private fun checkNotificationPermission(context: Context): Boolean =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
     ContextCompat.checkSelfPermission(
       context,
       Manifest.permission.POST_NOTIFICATIONS,
@@ -67,7 +67,6 @@ private fun checkNotificationPermission(context: Context): Boolean {
   } else {
     true
   }
-}
 
 /**
  * Android actual implementation of [PermissionNotificationControl].
@@ -94,7 +93,7 @@ public actual fun PermissionNotificationControl(
 
   var stage by remember {
     mutableStateOf(
-      if (checkNotificationPermission(context)) PermissionUiStage.GRANTED else PermissionUiStage.INITIAL
+      if (checkNotificationPermission(context)) PermissionUiStage.GRANTED else PermissionUiStage.INITIAL,
     )
   }
 
@@ -217,7 +216,8 @@ public actual fun PermissionNotificationControl(
       }
 
       PermissionUiStage.INITIAL,
-      PermissionUiStage.GRANTED -> {
+      PermissionUiStage.GRANTED,
+      -> {
         // No extra banner text
       }
     }

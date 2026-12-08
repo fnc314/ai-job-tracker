@@ -12,13 +12,13 @@ package dev.fnc314.aijobtracker.frontend.core.data.model
  * @see RoleLocation
  */
 public data class Location(
-    public val city: String?,
-    public val region: String?,
-    public val country: String?,
-    public val roleLocation: RoleLocation,
-    public val relocation: Boolean,
-    public val superCommuter: Boolean,
+  public val city: String?,
+  public val region: String?,
+  public val country: String?,
+  public val roleLocation: RoleLocation,
+  public val relocation: Boolean,
+  public val superCommuter: Boolean,
 ) {
-    /** Backward-compatible accessor for [roleLocation]. */
-    public val workMode: RoleLocation get() = roleLocation
+  /** Backward-compatible accessor for [roleLocation]. */
+  public val workMode: RoleLocation get() = roleLocation
 }

@@ -49,10 +49,17 @@ public class FilterCompaniesUseCase {
 
       val counts = company.metrics?.counts
       when (statusFilter) {
-        CompanyStatusFilter.ALL -> true
-        CompanyStatusFilter.OPEN_APPLICATIONS ->
+        CompanyStatusFilter.ALL -> {
+          true
+        }
+
+        CompanyStatusFilter.OPEN_APPLICATIONS -> {
           (counts?.submitted ?: 0) > 0 || (counts?.interview ?: 0) > 0
-        CompanyStatusFilter.ONGOING_INTERVIEW -> (counts?.interview ?: 0) > 0
+        }
+
+        CompanyStatusFilter.ONGOING_INTERVIEW -> {
+          (counts?.interview ?: 0) > 0
+        }
 
         CompanyStatusFilter.OPEN_OFFER -> {
           (counts?.offer ?: 0) > 0

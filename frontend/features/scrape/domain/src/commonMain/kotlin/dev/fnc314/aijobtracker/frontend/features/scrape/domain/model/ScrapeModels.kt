@@ -13,14 +13,14 @@ package dev.fnc314.aijobtracker.frontend.features.scrape.domain.model
  * @property lowFitCount Number of postings with fit scores below 55.
  */
 public data class ScrapeSessionSummary(
-    public val sessionId: String,
-    public val createdAtIso: String,
-    public val isImported: Boolean,
-    public val portalCount: Int,
-    public val discoveredCount: Int,
-    public val highFitCount: Int,
-    public val mediumFitCount: Int,
-    public val lowFitCount: Int,
+  public val sessionId: String,
+  public val createdAtIso: String,
+  public val isImported: Boolean,
+  public val portalCount: Int,
+  public val discoveredCount: Int,
+  public val highFitCount: Int,
+  public val mediumFitCount: Int,
+  public val lowFitCount: Int,
 )
 
 /**
@@ -29,10 +29,7 @@ public data class ScrapeSessionSummary(
  * @property name Portal display name.
  * @property postingCount Number of postings discovered from the portal.
  */
-public data class ScrapePortalInfo(
-    public val name: String,
-    public val postingCount: Int,
-)
+public data class ScrapePortalInfo(public val name: String, public val postingCount: Int)
 
 /**
  * Search portal available for a new scrape session.
@@ -40,10 +37,7 @@ public data class ScrapePortalInfo(
  * @property id Backend portal identifier accepted by the scrape endpoint.
  * @property name Human-readable portal name shown in the launch sheet.
  */
-public data class ScrapePortalOption(
-    public val id: String,
-    public val name: String,
-)
+public data class ScrapePortalOption(public val id: String, public val name: String)
 
 /**
  * Compact job-posting record used by the scrape feed and action surface.
@@ -60,36 +54,36 @@ public data class ScrapePortalOption(
  * @property status Current triage state.
  */
 public data class ScrapedPostingCard(
-    public val postingId: String,
-    public val role: String,
-    public val employer: String,
-    public val location: String,
-    public val fitScore: Int,
-    public val source: String,
-    public val isNew: Boolean,
-    public val url: String,
-    public val description: String,
-    public val status: ScrapedPostingStatus = ScrapedPostingStatus.New,
+  public val postingId: String,
+  public val role: String,
+  public val employer: String,
+  public val location: String,
+  public val fitScore: Int,
+  public val source: String,
+  public val isNew: Boolean,
+  public val url: String,
+  public val description: String,
+  public val status: ScrapedPostingStatus = ScrapedPostingStatus.New,
 )
 
 /**
  * Available posting actions tracked by the local triage fixture.
  */
 public enum class ScrapedPostingStatus {
-    /** Posting has not yet been triaged. */
-    New,
+  /** Posting has not yet been triaged. */
+  New,
 
-    /** Candidate intends to apply. */
-    ToApply,
+  /** Candidate intends to apply. */
+  ToApply,
 
-    /** Posting is under further investigation. */
-    Investigating,
+  /** Posting is under further investigation. */
+  Investigating,
 
-    /** Posting was assigned for ranking. */
-    Ranked,
+  /** Posting was assigned for ranking. */
+  Ranked,
 
-    /** Posting was dismissed from the active feed. */
-    Ignored,
+  /** Posting was dismissed from the active feed. */
+  Ignored,
 }
 
 /**
@@ -98,20 +92,17 @@ public enum class ScrapedPostingStatus {
  * @property minimumFitScore Minimum inclusive score, or null when no score filter is active.
  * @property source Portal name to include, or null to include every portal.
  */
-public data class ScrapeFilterState(
-    public val minimumFitScore: Int? = null,
-    public val source: String? = null,
-)
+public data class ScrapeFilterState(public val minimumFitScore: Int? = null, public val source: String? = null)
 
 /**
  * Sort direction used by the date-only scrape history control.
  */
 public enum class ScrapeDateSortOrder {
-    /** Most recent sessions appear first. */
-    NEWEST_FIRST,
+  /** Most recent sessions appear first. */
+  NEWEST_FIRST,
 
-    /** Oldest sessions appear first. */
-    OLDEST_FIRST,
+  /** Oldest sessions appear first. */
+  OLDEST_FIRST,
 }
 
 /**
@@ -122,7 +113,7 @@ public enum class ScrapeDateSortOrder {
  * @property includeRemote Whether remote postings should be included.
  */
 public data class ScrapeLaunchConfig(
-    public val roleKeywords: List<String>,
-    public val selectedPortals: List<String>,
-    public val includeRemote: Boolean,
+  public val roleKeywords: List<String>,
+  public val selectedPortals: List<String>,
+  public val includeRemote: Boolean,
 )

@@ -22,7 +22,8 @@ style:
     multiLine: "always"
     singleLine: "never"
   BracesOnWhenStatements:
-    active: true
+    # Disabled in favor of ktlint's auto-correctable WhenEntryBracing rule
+    active: false
     multiLine: "consistent"
     singleLine: "necessary"
   # ─────────────────────────────────────────────────────────────────────────────

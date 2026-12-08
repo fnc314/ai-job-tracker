@@ -29,7 +29,7 @@ import kotlinx.serialization.encodeToString
 public fun Route.skillRoutes(
   scraperService: JobScraperService = JobScraperService.create(),
   skillRegistry: SkillRegistry = SkillRegistry.create(scraperService),
-): Unit {
+) {
   get("/skills") {
     BackendRouteErrors.executeRoute(call) {
       call.respondText(
@@ -87,10 +87,7 @@ public fun Route.skillRoutes(
   }
 }
 
-private suspend fun handleAllOrFilteredHealth(
-  call: ApplicationCall,
-  scraperService: JobScraperService,
-) {
+private suspend fun handleAllOrFilteredHealth(call: ApplicationCall, scraperService: JobScraperService) {
   val portalParam = call.request.queryParameters["portal"]?.trim()
   if (portalParam.isNullOrBlank()) {
     val reports = scraperService.checkHealth(null)

@@ -58,15 +58,15 @@ internal object EmailDiscoveryService {
     Regex("job title[:\\s]+([^\\n,]+)", RegexOption.IGNORE_CASE),
     Regex("for the ([^\\s,]+) (?:position|role|opening)", RegexOption.IGNORE_CASE),
     Regex("as ([^\\s,]+) (?:engineer|developer|architect|lead|manager)", RegexOption.IGNORE_CASE),
-    Regex("([A-Za-z]+ (?:Engineer|Developer|Architect|Lead|Manager|Director|Principal)) (?:position|role|opening)", RegexOption.IGNORE_CASE),
+    Regex(
+      "([A-Za-z]+ (?:Engineer|Developer|Architect|Lead|Manager|Director|Principal)) (?:position|role|opening)",
+      RegexOption.IGNORE_CASE,
+    ),
     Regex("application for ([^\\n,]+)", RegexOption.IGNORE_CASE),
     Regex("re: ([^\\n,]+) (?:application|position|role)", RegexOption.IGNORE_CASE),
   )
 
-  internal fun discoverUntrackedApplications(
-    inboxFile: File?,
-    since: String?,
-  ): List<DiscoveryCandidate> {
+  internal fun discoverUntrackedApplications(inboxFile: File?, since: String?): List<DiscoveryCandidate> {
     val db = BackendBootstrap.remoteDatabase
     val trackedIndex = loadTrackedCompaniesIndex(db)
     val inboxMessages = loadInboxMessages(inboxFile)
@@ -238,7 +238,11 @@ internal object EmailDiscoveryService {
     labelToMessages: Map<String, MutableList<Map<String, Any?>>>,
   ): String? {
     val labelFromMap = labelToMessages.entries
-      .firstOrNull { (label, msgs) -> label.startsWith("JOB/") && msgs.any { (it["messageId"] as? String) == messageId } }
+      .firstOrNull { (label, msgs) ->
+        label.startsWith(
+          "JOB/",
+        ) && msgs.any { (it["messageId"] as? String) == messageId }
+      }
       ?.key?.substringAfter("/")
     if (labelFromMap != null) return labelFromMap
 
@@ -252,9 +256,17 @@ internal object EmailDiscoveryService {
     subject: String,
     snippet: String,
   ): String? {
-    if (sender.contains("myworkday.com", ignoreCase = true) || sender.contains("myworkdayjobs.com", ignoreCase = true)) {
+    if (sender.contains(
+        "myworkday.com",
+        ignoreCase = true,
+      ) || sender.contains("myworkdayjobs.com", ignoreCase = true)
+    ) {
       val userPart = sender.substringBefore("@").trim().trim('"', '\'')
-      if (userPart.isNotBlank() && !userPart.equals("noreply", ignoreCase = true) && !userPart.equals("no-reply", ignoreCase = true)) {
+      if (userPart.isNotBlank() && !userPart.equals(
+          "noreply",
+          ignoreCase = true,
+        ) && !userPart.equals("no-reply", ignoreCase = true)
+      ) {
         return userPart
       }
     }
@@ -264,18 +276,12 @@ internal object EmailDiscoveryService {
     return null
   }
 
-  private fun findCompanyPatternMatch(
-    patterns: List<Regex>,
-    text: String,
-  ): String? =
+  private fun findCompanyPatternMatch(patterns: List<Regex>, text: String): String? =
     patterns.firstNotNullOfOrNull { pattern ->
       pattern.find(text)?.groupValues?.getOrNull(1)?.trim()?.takeIf { it.length > MIN_COMPANY_MATCH_LENGTH }
     }
 
-  private fun extractRoleFromEmails(
-    emails: List<Map<String, Any?>>,
-    inboxMessages: List<Map<String, Any?>>,
-  ): String {
+  private fun extractRoleFromEmails(emails: List<Map<String, Any?>>, inboxMessages: List<Map<String, Any?>>): String {
     val bodyByMessageId = inboxMessages.mapNotNull { msg ->
       val mid = msg["messageId"] as? String
       val body = msg["body"] as? String
@@ -294,11 +300,10 @@ internal object EmailDiscoveryService {
     return "Unknown / To Be Confirmed"
   }
 
-  private fun findRoleMatch(text: String): String? =
-    rolePatterns.firstNotNullOfOrNull { pattern ->
-      pattern.find(text)?.groupValues?.getOrNull(1)?.trim()
-        ?.takeIf { it.length in (MIN_ROLE_LENGTH + 1) until MAX_ROLE_LENGTH }
-    }
+  private fun findRoleMatch(text: String): String? = rolePatterns.firstNotNullOfOrNull { pattern ->
+    pattern.find(text)?.groupValues?.getOrNull(1)?.trim()
+      ?.takeIf { it.length in (MIN_ROLE_LENGTH + 1) until MAX_ROLE_LENGTH }
+  }
 
   private fun inferStatusFromEmails(emails: List<Map<String, Any?>>): String {
     val rejectionKeywords = listOf(
@@ -332,14 +337,15 @@ internal object EmailDiscoveryService {
   ): String? {
     val messageId = (email["id"] as? String) ?: (email["messageId"] as? String) ?: ""
     return labelToMessages.entries
-      .firstOrNull { (label, messages) -> label.startsWith("JOB/") && messages.any { (it["messageId"] as? String) == messageId } }
+      .firstOrNull { (label, messages) ->
+        label.startsWith(
+          "JOB/",
+        ) && messages.any { (it["messageId"] as? String) == messageId }
+      }
       ?.key
   }
 
-  internal fun stageDiscoveryProposals(
-    candidates: List<DiscoveryCandidate>,
-    dryRun: Boolean,
-  ): Map<String, Any> {
+  internal fun stageDiscoveryProposals(candidates: List<DiscoveryCandidate>, dryRun: Boolean): Map<String, Any> {
     if (candidates.isEmpty()) {
       return mapOf(
         "status" to "SUCCESS",
@@ -397,10 +403,7 @@ internal object EmailDiscoveryService {
     "sourceLabel" to candidate.sourceLabel,
   )
 
-  private fun dispatchProposalNotificationSafely(
-    proposalId: String,
-    stagedChangesCount: Int,
-  ) {
+  private fun dispatchProposalNotificationSafely(proposalId: String, stagedChangesCount: Int) {
     try {
       NotificationDispatchService.notifyNewProposal(
         proposalId = proposalId,
@@ -422,8 +425,5 @@ internal object EmailDiscoveryService {
     }
   }
 
-  private data class TrackedCompaniesIndex(
-    internal val companyIds: Set<String>,
-    internal val namesLower: Set<String>,
-  )
+  private data class TrackedCompaniesIndex(internal val companyIds: Set<String>, internal val namesLower: Set<String>)
 }

@@ -22,29 +22,26 @@ import androidx.compose.ui.text.AnnotatedString
  * @param role Accessibility role override, defaults to [Role.Button].
  */
 @Composable
-public fun Modifier.clickableUrl(
-    url: String,
-    role: Role = Role.Button,
-): Modifier {
-    val uriHandler = LocalUriHandler.current
-    val interactionSource = remember { MutableInteractionSource() }
+public fun Modifier.clickableUrl(url: String, role: Role = Role.Button): Modifier {
+  val uriHandler = LocalUriHandler.current
+  val interactionSource = remember { MutableInteractionSource() }
 
-    return this
-        .pointerHoverIcon(PointerIcon.Hand)
-        .clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            role = role,
-            onClick = {
-                if (url.isNotBlank()) {
-                    try {
-                        uriHandler.openUri(url)
-                    } catch (_: Exception) {
-                        // Fallback or ignore if platform cannot resolve URI
-                    }
-                }
-            },
-        )
+  return this
+    .pointerHoverIcon(PointerIcon.Hand)
+    .clickable(
+      interactionSource = interactionSource,
+      indication = null,
+      role = role,
+      onClick = {
+        if (url.isNotBlank()) {
+          try {
+            uriHandler.openUri(url)
+          } catch (_: Exception) {
+            // Fallback or ignore if platform cannot resolve URI
+          }
+        }
+      },
+    )
 }
 
 /**
@@ -54,22 +51,20 @@ public fun Modifier.clickableUrl(
  */
 @Suppress("DEPRECATION")
 @Composable
-public fun Modifier.copyableOnClick(
-    text: String,
-): Modifier {
-    val clipboardManager = LocalClipboardManager.current
-    val interactionSource = remember { MutableInteractionSource() }
+public fun Modifier.copyableOnClick(text: String): Modifier {
+  val clipboardManager = LocalClipboardManager.current
+  val interactionSource = remember { MutableInteractionSource() }
 
-    return this
-        .pointerHoverIcon(PointerIcon.Hand)
-        .clickable(
-            interactionSource = interactionSource,
-            indication = null,
-            role = Role.Button,
-            onClick = {
-                if (text.isNotBlank()) {
-                    clipboardManager.setText(AnnotatedString(text))
-                }
-            },
-        )
+  return this
+    .pointerHoverIcon(PointerIcon.Hand)
+    .clickable(
+      interactionSource = interactionSource,
+      indication = null,
+      role = Role.Button,
+      onClick = {
+        if (text.isNotBlank()) {
+          clipboardManager.setText(AnnotatedString(text))
+        }
+      },
+    )
 }

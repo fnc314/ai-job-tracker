@@ -12,8 +12,8 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the AI Apply assistant feature.
  */
 public val aiApplyUiModule: Module = module {
-    viewModelOf(::ApplyAssistantViewModel)
-    singleOf(::AiApplyEntryRegistry)
+  viewModelOf(::ApplyAssistantViewModel)
+  singleOf(::AiApplyEntryRegistry)
 }
 
 /**

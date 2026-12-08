@@ -159,24 +159,22 @@ public class JobApplicationsListViewModel(
     }
   }
 
-  private fun JobApplication.toUiModel(): JobApplicationItemUiModel {
-    return JobApplicationItemUiModel(
-      id = id,
-      companyName = company,
-      roleTitle = role
-        ?: "",
-      locationText = location,
-      status = status,
-      statusDisplayName = status.displayName(),
-      fitScore = fitScore,
-      fitScoreText = fitScore?.let { "Fit $it" },
-      createdAt = createdAt,
-      updatedAt = updatedAt,
-      firstActivityAt = timeline?.firstActivityAt
-        ?: Instant.DISTANT_PAST,
-      isAutoSynced = emailMessageIds.isNotEmpty(),
-      emailCount = emailMessageIds.size,
-      onClickIntent = JobApplicationsListUiIntent.SelectApplication(id),
-    )
-  }
+  private fun JobApplication.toUiModel(): JobApplicationItemUiModel = JobApplicationItemUiModel(
+    id = id,
+    companyName = company,
+    roleTitle = role
+      ?: "",
+    locationText = location,
+    status = status,
+    statusDisplayName = status.displayName(),
+    fitScore = fitScore,
+    fitScoreText = fitScore?.let { "Fit $it" },
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    firstActivityAt = timeline?.firstActivityAt
+      ?: Instant.DISTANT_PAST,
+    isAutoSynced = emailMessageIds.isNotEmpty(),
+    emailCount = emailMessageIds.size,
+    onClickIntent = JobApplicationsListUiIntent.SelectApplication(id),
+  )
 }

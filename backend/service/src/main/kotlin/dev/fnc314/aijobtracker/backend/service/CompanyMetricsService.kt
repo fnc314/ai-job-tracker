@@ -6,7 +6,6 @@ import com.google.cloud.firestore.FirestoreException
 import com.google.cloud.firestore.Query
 import com.google.cloud.firestore.SetOptions
 import com.google.firebase.FirebaseException
-import com.google.protobuf.Timestamp as ProtoTimestamp
 import dev.fnc314.aijobtracker.backend.BackendBootstrap
 import dev.fnc314.aijobtracker.records.ApplicationChannel
 import dev.fnc314.aijobtracker.records.CompanyMetrics
@@ -16,6 +15,7 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.ExecutionException
+import com.google.protobuf.Timestamp as ProtoTimestamp
 
 private const val SALARY_THOUSANDS_DIVISOR: Double = 1000.0
 private const val ZERO_PERCENT: Float = 0f
@@ -29,7 +29,12 @@ internal object CompanyMetricsService {
   private val submittedStatuses = setOf("SUBMITTED", "APPLIED", "NO_RESPONSE")
   private val interviewingStatuses = setOf("INTERVIEWING", "INTERVIEW", "RECRUITER_SCREENED")
   private val offerStatuses = setOf(
-    "OFFER", "OFFER_EXPECTED", "NEGOTIATING_PRE_OFFER", "NEGOTIATING_POST_OFFER", "HIRED", "OFFER_DECLINED",
+    "OFFER",
+    "OFFER_EXPECTED",
+    "NEGOTIATING_PRE_OFFER",
+    "NEGOTIATING_POST_OFFER",
+    "HIRED",
+    "OFFER_DECLINED",
   )
   private val rejectedStatuses = setOf("REJECTED", "APPLICATION_WITHDRAWN", "PULLED")
 
@@ -127,9 +132,11 @@ internal object CompanyMetricsService {
     nestedKey: String,
     camelCaseKey: String,
     snakeCaseKey: String,
-  ): Int = ((existingLogoMap?.get(nestedKey) as? Number)
-    ?: (data[camelCaseKey] as? Number)
-    ?: (data[snakeCaseKey] as? Number))?.toInt() ?: 0
+  ): Int = (
+    (existingLogoMap?.get(nestedKey) as? Number)
+      ?: (data[camelCaseKey] as? Number)
+      ?: (data[snakeCaseKey] as? Number)
+    )?.toInt() ?: 0
 
   private fun fetchedAt(existingLogoMap: Map<*, *>?, data: Map<String, Any?>): String {
     val raw = existingLogoMap?.get("fetchedAt") ?: data["logoFetchedAt"] ?: data["logo_fetched_at"]
@@ -269,13 +276,12 @@ internal object CompanyMetricsService {
     }
   }
 
-  private fun formatNumber(num: Double): String =
-    if (num >= SALARY_THOUSANDS_DIVISOR) {
-      val inK = num / SALARY_THOUSANDS_DIVISOR
-      if (inK == inK.toLong().toDouble()) "${inK.toLong()}k" else String.format(Locale.ROOT, "%.1fk", inK)
-    } else {
-      num.toLong().toString()
-    }
+  private fun formatNumber(num: Double): String = if (num >= SALARY_THOUSANDS_DIVISOR) {
+    val inK = num / SALARY_THOUSANDS_DIVISOR
+    if (inK == inK.toLong().toDouble()) "${inK.toLong()}k" else String.format(Locale.ROOT, "%.1fk", inK)
+  } else {
+    num.toLong().toString()
+  }
 
   internal fun recalculateCompanyMetrics(targetCompanyId: String?): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
@@ -347,32 +353,28 @@ internal object CompanyMetricsService {
     )
   }
 
-  private inline fun runSweepStep(
-    stepName: String,
-    block: () -> Int,
-  ): Int =
-    try {
-      block()
-    } catch (e: FirestoreException) {
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    } catch (e: FirebaseException) {
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    } catch (e: ExecutionException) {
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    } catch (e: InterruptedException) {
-      Thread.currentThread().interrupt()
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    } catch (e: IllegalArgumentException) {
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    } catch (e: IllegalStateException) {
-      println("Warning: $stepName in routine sweep: ${e.message}")
-      0
-    }
+  private inline fun runSweepStep(stepName: String, block: () -> Int): Int = try {
+    block()
+  } catch (e: FirestoreException) {
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  } catch (e: FirebaseException) {
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  } catch (e: ExecutionException) {
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  } catch (e: InterruptedException) {
+    Thread.currentThread().interrupt()
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  } catch (e: IllegalArgumentException) {
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  } catch (e: IllegalStateException) {
+    println("Warning: $stepName in routine sweep: ${e.message}")
+    0
+  }
 
   private const val DEFAULT_PROPOSAL_EXPIRATION_DAYS: Long = 14L
 }

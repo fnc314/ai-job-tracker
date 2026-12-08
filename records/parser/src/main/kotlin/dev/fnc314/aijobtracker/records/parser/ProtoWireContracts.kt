@@ -238,9 +238,13 @@ public val ScrapedPostingStatus.wireKey: String
       -> ""
 
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW -> "NEW"
+
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REVIEWED -> "REVIEWED"
+
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REJECTED -> "REJECTED"
+
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED -> "APPLIED"
+
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_IGNORED -> "IGNORED"
     }
 
@@ -253,19 +257,18 @@ public val ScrapedPostingStatus.wireKey: String
  * @param slug Raw portal identifier or skill slug.
  * @return Matching [ApplicationChannel], or [ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED].
  */
-public fun applicationChannelFromPortalSlug(slug: String): ApplicationChannel =
-  when (slug.trim().lowercase()) {
-    "ashby", "ashby-search" -> ApplicationChannel.ASHBY
-    "freehire", "freehire-search" -> ApplicationChannel.FREEHIRE
-    "greenhouse", "greenhouse-search" -> ApplicationChannel.GREENHOUSE
-    "hn-hiring", "hn-hiring-search", "hacker-news", "hackernews" -> ApplicationChannel.HACKER_NEWS
-    "icims", "icims-search" -> ApplicationChannel.ICIMS
-    "lever", "lever-search" -> ApplicationChannel.LEVER
-    "linkedin", "linkedin-search" -> ApplicationChannel.LINKEDIN
-    "remoteok", "remoteok-search" -> ApplicationChannel.REMOTEOK
-    "smartrecruiters", "smartrecruiters-search" -> ApplicationChannel.SMARTRECRUITERS
-    "taleo", "taleo-search" -> ApplicationChannel.TALEO
-    "workable", "workable-search" -> ApplicationChannel.WORKABLE
-    "workday", "workday-search" -> ApplicationChannel.WORKDAY
-    else -> ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED
-  }
+public fun applicationChannelFromPortalSlug(slug: String): ApplicationChannel = when (slug.trim().lowercase()) {
+  "ashby", "ashby-search" -> ApplicationChannel.ASHBY
+  "freehire", "freehire-search" -> ApplicationChannel.FREEHIRE
+  "greenhouse", "greenhouse-search" -> ApplicationChannel.GREENHOUSE
+  "hn-hiring", "hn-hiring-search", "hacker-news", "hackernews" -> ApplicationChannel.HACKER_NEWS
+  "icims", "icims-search" -> ApplicationChannel.ICIMS
+  "lever", "lever-search" -> ApplicationChannel.LEVER
+  "linkedin", "linkedin-search" -> ApplicationChannel.LINKEDIN
+  "remoteok", "remoteok-search" -> ApplicationChannel.REMOTEOK
+  "smartrecruiters", "smartrecruiters-search" -> ApplicationChannel.SMARTRECRUITERS
+  "taleo", "taleo-search" -> ApplicationChannel.TALEO
+  "workable", "workable-search" -> ApplicationChannel.WORKABLE
+  "workday", "workday-search" -> ApplicationChannel.WORKDAY
+  else -> ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED
+}

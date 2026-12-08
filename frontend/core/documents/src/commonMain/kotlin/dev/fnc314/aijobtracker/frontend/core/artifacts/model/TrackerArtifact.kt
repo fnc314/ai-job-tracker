@@ -21,18 +21,18 @@ import kotlin.time.Instant
  * @see ArtifactStorage
  */
 public data class TrackerArtifact(
-    public val id: String,
-    public val applicationId: String,
-    public val kind: TrackerArtifactKind,
-    public val filename: String,
-    public val contentType: String?,
-    public val size: Long?,
-    public val sha256: String?,
-    public val storage: ArtifactStorage?,
-    public val localPath: String?,
-    public val content: String?,
-    public val externalUrl: String?,
-    public val createdAt: Instant?,
+  public val id: String,
+  public val applicationId: String,
+  public val kind: TrackerArtifactKind,
+  public val filename: String,
+  public val contentType: String?,
+  public val size: Long?,
+  public val sha256: String?,
+  public val storage: ArtifactStorage?,
+  public val localPath: String?,
+  public val content: String?,
+  public val externalUrl: String?,
+  public val createdAt: Instant?,
 )
 
 /**
@@ -41,7 +41,4 @@ public data class TrackerArtifact(
  * @property bucket GCS bucket name (e.g., `"job-tracker-artifacts"`).
  * @property path Object path within the bucket.
  */
-public data class ArtifactStorage(
-    public val bucket: String,
-    public val path: String,
-)
+public data class ArtifactStorage(public val bucket: String, public val path: String)

@@ -9,32 +9,32 @@ import kotlinx.coroutines.flow.StateFlow
  */
 public interface AuthRepository {
 
-    /**
-     * Observable stream emitting real-time authentication status [AuthState].
-     */
-    public val authState: StateFlow<AuthState>
+  /**
+   * Observable stream emitting real-time authentication status [AuthState].
+   */
+  public val authState: StateFlow<AuthState>
 
-    /**
-     * Currently authenticated user profile [UserAccount], or null if unauthenticated.
-     */
-    public val currentUser: UserAccount?
+  /**
+   * Currently authenticated user profile [UserAccount], or null if unauthenticated.
+   */
+  public val currentUser: UserAccount?
 
-    /**
-     * Initiates the interactive sign-in flow.
-     *
-     * @return [Result] enclosing the authenticated [UserAccount] on success or an error on failure.
-     */
-    public suspend fun signIn(): Result<UserAccount>
+  /**
+   * Initiates the interactive sign-in flow.
+   *
+   * @return [Result] enclosing the authenticated [UserAccount] on success or an error on failure.
+   */
+  public suspend fun signIn(): Result<UserAccount>
 
-    /**
-     * Signs out the currently authenticated user and clears session tokens.
-     *
-     * @return [Result] enclosing completion unit on success or an error on failure.
-     */
-    public suspend fun signOut(): Result<Unit>
+  /**
+   * Signs out the currently authenticated user and clears session tokens.
+   *
+   * @return [Result] enclosing completion unit on success or an error on failure.
+   */
+  public suspend fun signOut(): Result<Unit>
 
-    /**
-     * Initializes authentication state during application bootstrap.
-     */
-    public suspend fun initAuthState(): Unit
+  /**
+   * Initializes authentication state during application bootstrap.
+   */
+  public suspend fun initAuthState(): Unit
 }

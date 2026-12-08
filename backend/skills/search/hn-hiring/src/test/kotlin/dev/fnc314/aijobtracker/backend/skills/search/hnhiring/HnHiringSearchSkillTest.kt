@@ -18,12 +18,17 @@ class HnHiringSearchSkillTest {
     val engine = MockEngine { request ->
       val path = request.url.encodedPath
       val body = when {
-        "search_by_date" in path ->
+        "search_by_date" in path -> {
           """{"hits":[{"objectID":"999999","title":"Ask HN: Who is hiring? (December 2026)"}]}"""
-        path.endsWith("/items/888111") ->
+        }
+
+        path.endsWith("/items/888111") -> {
           """{"id":888111,"author":"founder","text":"Acme Corp | Principal Android | Remote<p>Kotlin &amp; Compose</p>","created_at":"2026-12-01T15:00:00Z"}"""
-        else ->
+        }
+
+        else -> {
           """{"hits":[{"objectID":"888111","author":"founder","comment_text":"Acme Corp | Principal Android | Remote<p>Kotlin &amp; Compose</p>","created_at":"2026-12-01T15:00:00Z"}]}"""
+        }
       }
       respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
     }

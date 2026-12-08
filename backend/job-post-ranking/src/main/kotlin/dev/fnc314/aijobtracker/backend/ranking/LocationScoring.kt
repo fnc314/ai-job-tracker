@@ -7,22 +7,31 @@ import kotlin.math.roundToInt
 private object LocationDefaults {
   /** Tier 1 destination bonus, in points. */
   public const val TIER1_BONUS: Int = 8
+
   /** Tier 2 destination bonus, in points. */
   public const val TIER2_BONUS: Int = 5
+
   /** Tier 3 destination bonus, in points. */
   public const val TIER3_BONUS: Int = 2
+
   /** Penalty for moderate conservative states, in points. */
   public const val MODERATE_CONSERVATIVE_PENALTY: Int = -5
+
   /** Penalty for strong conservative states, in points. */
   public const val STRONG_CONSERVATIVE_PENALTY: Int = -12
+
   /** Penalty for small, high-cost onsite cities, in points. */
   public const val SMALL_CITY_HIGH_COL_PENALTY: Int = -8
+
   /** Pittsburgh baseline population used to classify city size. */
   public const val BASELINE_POPULATION: Int = 303_255
+
   /** Pittsburgh baseline land area in square miles. */
   public const val BASELINE_LAND_AREA_SQ_MI: Double = 55.4
+
   /** Pittsburgh baseline cost-of-living index. */
   public const val BASELINE_COL_INDEX: Double = 100.0
+
   /** Fraction of the onsite small-city penalty applied to hybrid roles. */
   public const val HYBRID_PENALTY_FACTOR: Double = 0.5
 }
@@ -104,7 +113,7 @@ public data class LocationBonuses(
    *
    * @throws IllegalArgumentException if any bonus is negative.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(tier1 >= 0) { "bonuses.tier1 must be non-negative (got $tier1)" }
     require(tier2 >= 0) { "bonuses.tier2 must be non-negative (got $tier2)" }
     require(tier3 >= 0) { "bonuses.tier3 must be non-negative (got $tier3)" }
@@ -129,7 +138,7 @@ public data class LocationPenalties(
    *
    * @throws IllegalArgumentException if any penalty is positive.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(moderateConservative <= 0) {
       "penalties.moderateConservative must be <= 0 (got $moderateConservative)"
     }
@@ -160,7 +169,7 @@ public data class LocationBaseline(
    *
    * @throws IllegalArgumentException if any anchor metric is not positive.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(population > 0) { "baseline.population must be positive (got $population)" }
     require(landAreaSqMi > 0.0) { "baseline.landAreaSqMi must be positive (got $landAreaSqMi)" }
     require(colIndex > 0.0) { "baseline.colIndex must be positive (got $colIndex)" }
@@ -227,7 +236,7 @@ public data class LocationScoringConfig(
    *
    * @throws IllegalArgumentException if any field violates domain bounds.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(maxPenalty in 0..MAX_PENALTY_CAP) {
       "location.maxPenalty must be in 0..$MAX_PENALTY_CAP (got $maxPenalty)"
     }
@@ -490,10 +499,7 @@ public object LocationScorer {
    * @param fullText Complete posting text.
    * @return Classified [WorkMode].
    */
-  public fun detectWorkMode(
-    locationHeader: String?,
-    fullText: String,
-  ): WorkMode {
+  public fun detectWorkMode(locationHeader: String?, fullText: String): WorkMode {
     val header = locationHeader.orEmpty().trim()
     val combined = if (header.isNotEmpty()) "$header\n$fullText" else fullText
 
@@ -697,11 +703,17 @@ public object LocationScorer {
 
     val state = detectedState ?: return 0
     val (category, penalty) = when {
-      config.regions.strongConservativeStates.any { it.equals(state, ignoreCase = true) } ->
+      config.regions.strongConservativeStates.any { it.equals(state, ignoreCase = true) } -> {
         "strong" to config.penalties.strongConservative
-      config.regions.moderateConservativeStates.any { it.equals(state, ignoreCase = true) } ->
+      }
+
+      config.regions.moderateConservativeStates.any { it.equals(state, ignoreCase = true) } -> {
         "moderate" to config.penalties.moderateConservative
-      else -> return 0
+      }
+
+      else -> {
+        return 0
+      }
     }
     reasons.add("$category conservative state $state ($penalty pts)")
     return penalty
@@ -736,19 +748,13 @@ public object LocationScorer {
     return 0
   }
 
-  private fun scaleAndClamp(
-    rawPoints: Int,
-    weights: ScoringWeights,
-  ): Int {
+  private fun scaleAndClamp(rawPoints: Int, weights: ScoringWeights): Int {
     val scaled = (rawPoints * weights.multipliers.location).roundToInt()
     val maxPenalty = weights.location.maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
     return if (scaled < 0) maxOf(scaled, -maxPenalty) else scaled
   }
 
-  private fun matchCityMetadata(
-    locationHeader: String?,
-    fullText: String,
-  ): CityMetadata? {
+  private fun matchCityMetadata(locationHeader: String?, fullText: String): CityMetadata? {
     val candidates =
       US_CITY_CATALOG
         .flatMap { city ->
@@ -794,10 +800,7 @@ public object LocationScorer {
     return null
   }
 
-  private fun matchesToken(
-    text: String,
-    token: String,
-  ): Boolean {
+  private fun matchesToken(text: String, token: String): Boolean {
     val normalized = token.trim().lowercase()
     // Disambiguate Los Angeles shorthand "la" from Louisiana state suffix (", LA")
     if (normalized == "la") {

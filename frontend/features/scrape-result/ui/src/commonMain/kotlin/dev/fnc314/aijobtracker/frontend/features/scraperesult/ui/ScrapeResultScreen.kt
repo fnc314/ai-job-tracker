@@ -36,8 +36,13 @@ internal fun ScrapeResultScreen(
 ) {
   val current by state.collectAsState()
   when (val screenState = current) {
-    ScrapeResultUiState.Loading -> Text("Loading role details…", modifier = modifier.padding(MaterialTheme.spacing.medium))
+    ScrapeResultUiState.Loading -> Text(
+      "Loading role details…",
+      modifier = modifier.padding(MaterialTheme.spacing.medium),
+    )
+
     is ScrapeResultUiState.Error -> Text(screenState.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+
     is ScrapeResultUiState.Content -> ScrapeResultContent(
       detail = screenState.detail,
       isRanking = screenState.isRanking,

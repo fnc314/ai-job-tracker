@@ -20,7 +20,9 @@ public enum class FitTier {
   Tertiary,
 
   /** Low match for scores from 0 through 54. */
-  Error;
+  Error,
+
+  ;
 
   /** Converts a numeric fit score to its semantic display tier. */
   public companion object {

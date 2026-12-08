@@ -16,17 +16,17 @@ import androidx.room3.PrimaryKey
  * @property timestamp Epoch milliseconds creation timestamp.
  */
 @Entity(
-    tableName = "apply_messages",
-    indices = [
-        Index(value = ["sessionId"])
-    ],
+  tableName = "apply_messages",
+  indices = [
+    Index(value = ["sessionId"]),
+  ],
 )
 public data class ApplyMessageEntity(
-    @PrimaryKey public val id: String,
-    public val sessionId: String,
-    public val sender: String,
-    public val messageType: String,
-    public val text: String,
-    public val payloadJson: String? = null,
-    public val timestamp: Long = 0L,
+  @PrimaryKey public val id: String,
+  public val sessionId: String,
+  public val sender: String,
+  public val messageType: String,
+  public val text: String,
+  public val payloadJson: String? = null,
+  public val timestamp: Long = 0L,
 )

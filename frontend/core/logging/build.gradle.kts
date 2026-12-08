@@ -13,9 +13,6 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.kmp.inspector)
         }
-        jvmMain.dependencies {
-            implementation(libs.kmp.inspector)
-        }
     }
 }
 

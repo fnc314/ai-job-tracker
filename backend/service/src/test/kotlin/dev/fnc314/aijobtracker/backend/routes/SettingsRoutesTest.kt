@@ -37,28 +37,27 @@ class SettingsRoutesTest {
   }
 
   @Test
-  fun `GET settings scoring-weights returns bucketed defaults at schemaVersion 15`(): Unit =
-    testApplication {
-      val repo = ScoringConfigRepository(InMemoryScoringConfigStore())
-      application {
-        routing {
-          settingsRoutes(repo)
-        }
+  fun `GET settings scoring-weights returns bucketed defaults at schemaVersion 15`(): Unit = testApplication {
+    val repo = ScoringConfigRepository(InMemoryScoringConfigStore())
+    application {
+      routing {
+        settingsRoutes(repo)
       }
-
-      val response = client.get("/settings/scoring-weights")
-      assertEquals(HttpStatusCode.OK, response.status)
-      val body = jsonCodec.parseToJsonElement(response.bodyAsText()).jsonObject
-      assertEquals(SchemaVersion.CURRENT, body["schemaVersion"]?.jsonPrimitive?.int)
-      assertEquals("DEFAULT", body["source"]?.jsonPrimitive?.content)
-
-      val weights = body["weights"]?.jsonObject ?: error("Missing weights object")
-      assertTrue("dimensions" in weights)
-      assertTrue("multipliers" in weights)
-      val location = weights["location"]?.jsonObject ?: error("Missing location bucket")
-      assertEquals(15, location["maxPenalty"]?.jsonPrimitive?.int)
-      assertEquals(false, location["override"]?.jsonPrimitive?.boolean)
     }
+
+    val response = client.get("/settings/scoring-weights")
+    assertEquals(HttpStatusCode.OK, response.status)
+    val body = jsonCodec.parseToJsonElement(response.bodyAsText()).jsonObject
+    assertEquals(SchemaVersion.CURRENT, body["schemaVersion"]?.jsonPrimitive?.int)
+    assertEquals("DEFAULT", body["source"]?.jsonPrimitive?.content)
+
+    val weights = body["weights"]?.jsonObject ?: error("Missing weights object")
+    assertTrue("dimensions" in weights)
+    assertTrue("multipliers" in weights)
+    val location = weights["location"]?.jsonObject ?: error("Missing location bucket")
+    assertEquals(15, location["maxPenalty"]?.jsonPrimitive?.int)
+    assertEquals(false, location["override"]?.jsonPrimitive?.boolean)
+  }
 
   @Test
   fun `PUT settings scoring-weights persists bucketed destination edits and round-trips via GET`(): Unit =
@@ -145,27 +144,26 @@ class SettingsRoutesTest {
   }
 
   @Test
-  fun `PUT settings scoring-weights returns 400 on invalid sum or penalty cap`(): Unit =
-    testApplication {
-      val repo = ScoringConfigRepository(InMemoryScoringConfigStore())
-      application {
-        routing {
-          settingsRoutes(repo)
-        }
+  fun `PUT settings scoring-weights returns 400 on invalid sum or penalty cap`(): Unit = testApplication {
+    val repo = ScoringConfigRepository(InMemoryScoringConfigStore())
+    application {
+      routing {
+        settingsRoutes(repo)
       }
-
-      val badSumResp =
-        client.put("/settings/scoring-weights") {
-          contentType(ContentType.Application.Json)
-          setBody("""{"dimensions":{"technical":0.8,"experience":0.8,"behavioral":0.1,"career":0.1}}""")
-        }
-      assertEquals(HttpStatusCode.BadRequest, badSumResp.status)
-
-      val badPenaltyResp =
-        client.put("/settings/scoring-weights") {
-          contentType(ContentType.Application.Json)
-          setBody("""{"location":{"maxPenalty":25}}""")
-        }
-      assertEquals(HttpStatusCode.BadRequest, badPenaltyResp.status)
     }
+
+    val badSumResp =
+      client.put("/settings/scoring-weights") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"dimensions":{"technical":0.8,"experience":0.8,"behavioral":0.1,"career":0.1}}""")
+      }
+    assertEquals(HttpStatusCode.BadRequest, badSumResp.status)
+
+    val badPenaltyResp =
+      client.put("/settings/scoring-weights") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"location":{"maxPenalty":25}}""")
+      }
+    assertEquals(HttpStatusCode.BadRequest, badPenaltyResp.status)
+  }
 }

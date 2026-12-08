@@ -153,7 +153,7 @@ class ApplyAndArtifactRoutesTest {
   fun `ApplyPipelineCoordinator parses non-LinkedIn Amazon Jobs HTML and SPA fallback`() {
     val url =
       "https://www.amazon.jobs/en/jobs/10594512/" +
-      "software-development-engineer-app-performance-mobile-app-foundations"
+        "software-development-engineer-app-performance-mobile-app-foundations"
     val amazonHtml = """
             <html>
               <head>

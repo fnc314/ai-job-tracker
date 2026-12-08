@@ -8,16 +8,16 @@ import androidx.core.view.WindowCompat
 
 /** Actual platform implementation of [SetupSystemBars]. */
 @Composable
-public actual fun SetupSystemBars(darkTheme: Boolean): Unit {
-    val view = LocalView.current
-    if (!view.isInEditMode) {
-        SideEffect {
-            val window = (view.context as? Activity)?.window ?: return@SideEffect
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
-            }
-        }
+public actual fun SetupSystemBars(darkTheme: Boolean) {
+  val view = LocalView.current
+  if (!view.isInEditMode) {
+    SideEffect {
+      val window = (view.context as? Activity)?.window ?: return@SideEffect
+      WindowCompat.setDecorFitsSystemWindows(window, false)
+      WindowCompat.getInsetsController(window, view).apply {
+        isAppearanceLightStatusBars = !darkTheme
+        isAppearanceLightNavigationBars = !darkTheme
+      }
     }
+  }
 }

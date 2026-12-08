@@ -71,9 +71,7 @@ public data class ScrapeExecutionResult(
  * Deterministic multi-portal scrape orchestrator performing URL cleaning, duplicate detection,
  * mass-posting clustering, quick-fit scoring, Stage 2 location tiering, and referral link generation.
  */
-public class ScrapeOrchestrator(
-  private val scraperService: JobScraperService = JobScraperService.create(),
-) {
+public class ScrapeOrchestrator(private val scraperService: JobScraperService = JobScraperService.create()) {
   /**
    * Executes [request] across registered portals and returns an enriched [ScrapeExecutionResult].
    *
@@ -134,10 +132,7 @@ public class ScrapeOrchestrator(
     )
   }
 
-  private suspend fun collectAcrossTerms(
-    terms: List<String>,
-    request: ScrapeRequest,
-  ): ScrapeBatchResult {
+  private suspend fun collectAcrossTerms(terms: List<String>, request: ScrapeRequest): ScrapeBatchResult {
     val requestedSet = LinkedHashSet<SkillId.Search>()
     val succeededSet = LinkedHashSet<SkillId.Search>()
     val failedMap = linkedMapOf<SkillId.Search, String>()
@@ -246,10 +241,7 @@ public class ScrapeOrchestrator(
     )
   }
 
-  private fun buildLocationRecord(
-    rawLocation: String,
-    rankResult: RankResult,
-  ): PostingLocationRecord {
+  private fun buildLocationRecord(rawLocation: String, rankResult: RankResult): PostingLocationRecord {
     val lower = rawLocation.lowercase()
     val workMode = when {
       "remote" in lower -> "REMOTE"
@@ -299,17 +291,13 @@ public class ScrapeOrchestrator(
     return DuplicateClassification(newPostings = newList, duplicates = dupList)
   }
 
-  private fun resolveQuickFitBand(score: Int): String =
-    when {
-      score >= STRONG_BAND_THRESHOLD -> "high"
-      score >= STRETCH_BAND_THRESHOLD -> "medium"
-      else -> "low"
-    }
+  private fun resolveQuickFitBand(score: Int): String = when {
+    score >= STRONG_BAND_THRESHOLD -> "high"
+    score >= STRETCH_BAND_THRESHOLD -> "medium"
+    else -> "low"
+  }
 
-  private fun resolveSessionStatus(
-    succeeded: List<SkillId.Search>,
-    failed: Map<SkillId.Search, String>,
-  ): String =
+  private fun resolveSessionStatus(succeeded: List<SkillId.Search>, failed: Map<SkillId.Search, String>): String =
     when {
       failed.isEmpty() -> "SCRAPE_COMPLETED"
       succeeded.isNotEmpty() -> "SCRAPE_PARTIAL_FAILURE"
@@ -335,11 +323,10 @@ public class ScrapeOrchestrator(
      * @param seed Cleaned URL or canonical dedup string.
      * @return Lowercase hex identifier of length 40.
      */
-    public fun deterministicDocId(seed: String): String =
-      MessageDigest.getInstance("SHA-256")
-        .digest(seed.toByteArray(StandardCharsets.UTF_8))
-        .joinToString(separator = "") { "%02x".format(it) }
-        .take(DOC_ID_HEX_LENGTH)
+    public fun deterministicDocId(seed: String): String = MessageDigest.getInstance("SHA-256")
+      .digest(seed.toByteArray(StandardCharsets.UTF_8))
+      .joinToString(separator = "") { "%02x".format(it) }
+      .take(DOC_ID_HEX_LENGTH)
 
     /**
      * Generates a pre-encoded LinkedIn People search URL for recruiter or peer discovery.

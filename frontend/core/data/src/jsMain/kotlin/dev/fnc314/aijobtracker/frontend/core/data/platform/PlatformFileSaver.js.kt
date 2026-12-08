@@ -5,9 +5,9 @@ import kotlinx.coroutines.withContext
 
 /** Actual platform implementation of [PlatformFileSaver] for JavaScript (js). */
 public actual object PlatformFileSaver {
-    public actual suspend fun saveText(content: String, filename: String): Result<Unit> =
-        withContext(Dispatchers.Default) {
-            // JS DOM interop for Blob/URL download is complex; fall back to failure for now
-            Result.failure(UnsupportedOperationException("File save not yet supported on JS"))
-        }
+  public actual suspend fun saveText(content: String, filename: String): Result<Unit> =
+    withContext(Dispatchers.Default) {
+      // JS DOM interop for Blob/URL download is complex; fall back to failure for now
+      Result.failure(UnsupportedOperationException("File save not yet supported on JS"))
+    }
 }

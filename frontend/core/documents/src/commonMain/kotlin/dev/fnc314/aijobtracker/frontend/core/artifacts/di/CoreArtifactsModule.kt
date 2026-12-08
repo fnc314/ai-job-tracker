@@ -11,5 +11,5 @@ import org.koin.dsl.module
  * Koin module declaring the core artifacts repository binding.
  */
 public val coreArtifactsModule: Module = module {
-    singleOf(::ArtifactsRepositoryImpl) bind ArtifactsRepository::class
+  singleOf(::ArtifactsRepositoryImpl) bind ArtifactsRepository::class
 }

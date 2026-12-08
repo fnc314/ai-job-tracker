@@ -8,7 +8,6 @@ import com.google.cloud.firestore.FirestoreException
 import com.google.cloud.firestore.SetOptions
 import com.google.cloud.firestore.Transaction
 import com.google.firebase.FirebaseException
-import com.google.protobuf.Timestamp as ProtoTimestamp
 import dev.fnc314.aijobtracker.backend.BackendBootstrap
 import dev.fnc314.aijobtracker.records.EventActor
 import dev.fnc314.aijobtracker.records.SubmissionConfirmation
@@ -23,6 +22,7 @@ import java.time.Instant
 import java.time.format.DateTimeParseException
 import java.util.UUID
 import java.util.concurrent.ExecutionException
+import com.google.protobuf.Timestamp as ProtoTimestamp
 
 /**
  * Handles transactional event appending, hash chaining, and timeline projection alignment.
@@ -93,7 +93,11 @@ internal object EventTimelineService {
 
     val eventDoc = buildEventDocumentMap(chained, tsIso)
     transaction.set(eventsColl.document(chained.id), eventDoc)
-    transaction.set(appRef, buildParentApplicationUpdate(existingEvents + chained, includeUpdatedAt = true), SetOptions.merge())
+    transaction.set(
+      appRef,
+      buildParentApplicationUpdate(existingEvents + chained, includeUpdatedAt = true),
+      SetOptions.merge(),
+    )
 
     val refreshCompanyId = if (chained.statusTo != TrackerStatus.TRACKER_STATUS_UNSPECIFIED) {
       resolveCompanyIdFromSnap(appSnap)
@@ -125,10 +129,7 @@ internal object EventTimelineService {
     "eventId" to eventId,
   )
 
-  private fun findDuplicateByMessageId(
-    docs: List<DocumentSnapshot>,
-    incomingMessageId: String?,
-  ): DocumentSnapshot? {
+  private fun findDuplicateByMessageId(docs: List<DocumentSnapshot>, incomingMessageId: String?): DocumentSnapshot? {
     if (incomingMessageId.isNullOrBlank()) return null
     return docs.firstOrNull { it.data?.get("emailMessageId") == incomingMessageId }
   }
@@ -161,10 +162,7 @@ internal object EventTimelineService {
     return builder.build()
   }
 
-  private fun buildEventDocumentMap(
-    chained: TrackerEvent,
-    tsIso: String,
-  ): Map<String, Any?> {
+  private fun buildEventDocumentMap(chained: TrackerEvent, tsIso: String): Map<String, Any?> {
     val eventDoc = mutableMapOf<String, Any?>(
       "eventId" to chained.id,
       "type" to chained.type.name,
@@ -219,10 +217,7 @@ internal object EventTimelineService {
     }
   }
 
-  internal fun alignApplication(
-    applicationId: String,
-    dryRun: Boolean,
-  ): Map<String, Any?> {
+  internal fun alignApplication(applicationId: String, dryRun: Boolean): Map<String, Any?> {
     val db = BackendBootstrap.remoteDatabase
     val appRef = db.collection("applications").document(applicationId)
     val snap = appRef.get().get()
@@ -292,15 +287,10 @@ internal object EventTimelineService {
     "notes" to confirmation.notes.takeIf { it.isNotBlank() },
   )
 
-  private fun formatProtoTimestampOrNull(
-    hasTimestamp: Boolean,
-    seconds: Long,
-  ): String? = if (hasTimestamp && seconds > 0) Instant.ofEpochSecond(seconds).toString() else null
+  private fun formatProtoTimestampOrNull(hasTimestamp: Boolean, seconds: Long): String? =
+    if (hasTimestamp && seconds > 0) Instant.ofEpochSecond(seconds).toString() else null
 
-  private fun mapToTrackerEvent(
-    id: String,
-    data: Map<String, Any?>,
-  ): TrackerEvent {
+  private fun mapToTrackerEvent(id: String, data: Map<String, Any?>): TrackerEvent {
     val builder = TrackerEvent.newBuilder()
       .setId(id)
       .setType(parseEnumOrNull<TrackerEventType>(data["type"] as? String) ?: TrackerEventType.ADD_NOTE)

@@ -8,10 +8,10 @@ import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
  */
 public fun interface RecordEventUseCase : UseCase<RecordEventUseCase.Params, String> {
 
-    /**
-     * Parameter carrier containing the [TrackerEvent] to persist.
-     *
-     * @property event The audit event model.
-     */
-    public data class Params(public val event: TrackerEvent)
+  /**
+   * Parameter carrier containing the [TrackerEvent] to persist.
+   *
+   * @property event The audit event model.
+   */
+  public data class Params(public val event: TrackerEvent)
 }

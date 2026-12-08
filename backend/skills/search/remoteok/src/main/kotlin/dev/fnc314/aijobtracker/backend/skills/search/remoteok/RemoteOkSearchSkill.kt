@@ -50,9 +50,7 @@ public object RemoteOkSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.REMOTEOK].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.REMOTEOK,
       description = "Search remote engineering jobs with salary ranges via RemoteOK API",
@@ -63,10 +61,7 @@ public object RemoteOkSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord {
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord {
     val rawArray = fetchFeedObjects(client)
     val queryLower = query.query.trim().lowercase()
     val locLower = query.location.trim().lowercase()
@@ -164,10 +159,7 @@ public object RemoteOkSearchSkill {
     )
   }
 
-  private fun formatSalary(
-    min: Int?,
-    max: Int?,
-  ): String? {
+  private fun formatSalary(min: Int?, max: Int?): String? {
     val minStr = min?.let { "$${it / SALARY_THOUSANDS_DIVISOR}k" }.orEmpty()
     val maxStr = max?.let { "$${it / SALARY_THOUSANDS_DIVISOR}k" }.orEmpty()
     return when {
@@ -178,6 +170,5 @@ public object RemoteOkSearchSkill {
     }
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

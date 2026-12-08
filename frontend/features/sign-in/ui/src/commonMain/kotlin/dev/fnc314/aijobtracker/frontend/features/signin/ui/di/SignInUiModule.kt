@@ -12,8 +12,8 @@ import org.koin.dsl.module
  * Koin module declaring UI layer dependencies for the sign-in feature.
  */
 public val signInUiModule: Module = module {
-    viewModelOf(::SignInViewModel)
-    singleOf(::SignInEntryRegistry)
+  viewModelOf(::SignInViewModel)
+  singleOf(::SignInEntryRegistry)
 }
 
 /**

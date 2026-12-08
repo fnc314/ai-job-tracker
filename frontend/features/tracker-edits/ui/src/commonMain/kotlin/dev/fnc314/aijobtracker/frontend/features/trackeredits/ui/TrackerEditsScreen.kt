@@ -295,7 +295,9 @@ internal fun SwipeableEditCard(
         dismissState.snapTo(SwipeToDismissBoxValue.Settled)
       }
 
-      SwipeToDismissBoxValue.Settled -> Unit
+      SwipeToDismissBoxValue.Settled -> {
+        Unit
+      }
     }
   }
 
@@ -332,10 +334,10 @@ internal fun SwipeableEditCard(
         contentAlignment = if (direction ==
           SwipeToDismissBoxValue.StartToEnd
         ) {
-            Alignment.CenterStart
-          } else {
-            Alignment.CenterEnd
-          },
+          Alignment.CenterStart
+        } else {
+          Alignment.CenterEnd
+        },
       ) {
         Icon(
           imageVector = icon,

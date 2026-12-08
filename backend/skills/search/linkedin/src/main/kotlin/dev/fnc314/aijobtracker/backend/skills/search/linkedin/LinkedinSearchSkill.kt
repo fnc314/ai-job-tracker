@@ -41,15 +41,36 @@ public object LinkedinSearchSkill {
   private const val LINKEDIN_RETRY_COUNT: Int = 4
 
   private val idPrefixRegex = Regex("^(\\d+)")
-  private val fullLinkRegex = Regex("class=\"base-card__full-link[^\"]*\"[^>]*href=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
+  private val fullLinkRegex = Regex(
+    "class=\"base-card__full-link[^\"]*\"[^>]*href=\"([^\"]+)\"",
+    RegexOption.IGNORE_CASE,
+  )
   private val titleH3Regex = Regex("class=\"base-search-card__title\"[^>]*>([\\s\\S]*?)</h3>", RegexOption.IGNORE_CASE)
   private val srOnlyRegex = Regex("class=\"sr-only\"[^>]*>([\\s\\S]*?)</span>", RegexOption.IGNORE_CASE)
-  private val subtitleRegex = Regex("class=\"base-search-card__subtitle\"[^>]*>([\\s\\S]*?)</h4>", RegexOption.IGNORE_CASE)
-  private val locSpanRegex = Regex("class=\"job-search-card__location\"[^>]*>([\\s\\S]*?)</span>", RegexOption.IGNORE_CASE)
-  private val dateAttrRegex = Regex("class=\"job-search-card__listdate[^\"]*\"[^>]*datetime=\"([^\"]+)\"", RegexOption.IGNORE_CASE)
-  private val topTitleRegex = Regex("class=\"(?:top-card-layout__title|topcard__title)[^\"]*\"[^>]*>([\\s\\S]*?)</h[12]>", RegexOption.IGNORE_CASE)
-  private val orgLinkRegex = Regex("class=\"topcard__org-name-link[^\"]*\"[^>]*href=\"([^\"]+)\"[^>]*>([\\s\\S]*?)</a>", RegexOption.IGNORE_CASE)
-  private val topLocRegex = Regex("class=\"topcard__flavor topcard__flavor--bullet\"[^>]*>([\\s\\S]*?)</span>", RegexOption.IGNORE_CASE)
+  private val subtitleRegex = Regex(
+    "class=\"base-search-card__subtitle\"[^>]*>([\\s\\S]*?)</h4>",
+    RegexOption.IGNORE_CASE,
+  )
+  private val locSpanRegex = Regex(
+    "class=\"job-search-card__location\"[^>]*>([\\s\\S]*?)</span>",
+    RegexOption.IGNORE_CASE,
+  )
+  private val dateAttrRegex = Regex(
+    "class=\"job-search-card__listdate[^\"]*\"[^>]*datetime=\"([^\"]+)\"",
+    RegexOption.IGNORE_CASE,
+  )
+  private val topTitleRegex = Regex(
+    "class=\"(?:top-card-layout__title|topcard__title)[^\"]*\"[^>]*>([\\s\\S]*?)</h[12]>",
+    RegexOption.IGNORE_CASE,
+  )
+  private val orgLinkRegex = Regex(
+    "class=\"topcard__org-name-link[^\"]*\"[^>]*href=\"([^\"]+)\"[^>]*>([\\s\\S]*?)</a>",
+    RegexOption.IGNORE_CASE,
+  )
+  private val topLocRegex = Regex(
+    "class=\"topcard__flavor topcard__flavor--bullet\"[^>]*>([\\s\\S]*?)</span>",
+    RegexOption.IGNORE_CASE,
+  )
   private val criteriaRegex = Regex(
     "class=\"description__job-criteria-subheader\"[^>]*>([\\s\\S]*?)</h3>[\\s\\S]*?class=\"description__job-criteria-text[^\"]*\"[^>]*>([\\s\\S]*?)</span>",
     RegexOption.IGNORE_CASE,
@@ -73,21 +94,17 @@ public object LinkedinSearchSkill {
    */
   public fun createDescriptor(
     httpClient: HttpClient = SkillHttpClientFactory.create(maxRetries = LINKEDIN_RETRY_COUNT),
-  ): PortalSkillDescriptor =
-    PortalSkillDescriptor(
-      id = SkillId.Search.LINKEDIN,
-      description = "Search public LinkedIn job cards and posting details without login",
-      sentinelQuery = "software engineer",
-      retryWord = "engineer",
-      supportsDetail = true,
-      searchProvider = PortalSearchProvider { query -> search(httpClient, query) },
-      detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
-    )
+  ): PortalSkillDescriptor = PortalSkillDescriptor(
+    id = SkillId.Search.LINKEDIN,
+    description = "Search public LinkedIn job cards and posting details without login",
+    sentinelQuery = "software engineer",
+    retryWord = "engineer",
+    supportsDetail = true,
+    searchProvider = PortalSearchProvider { query -> search(httpClient, query) },
+    detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
+  )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord {
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord {
     val page = query.page.coerceAtLeast(1)
     val limit = query.limit.coerceAtLeast(1)
     val resp = client.get(SEARCH_URL) {
@@ -102,7 +119,11 @@ public object LinkedinSearchSkill {
 
     if (resp.status == HttpStatusCode.NotFound) {
       return PortalSearchResponseRecord(
-        meta = PortalSearchMetaRecord(skillId = SkillId.Search.LINKEDIN, query = query.query, location = query.location),
+        meta = PortalSearchMetaRecord(
+          skillId = SkillId.Search.LINKEDIN,
+          query = query.query,
+          location = query.location,
+        ),
         results = emptyList(),
       )
     }
@@ -159,7 +180,7 @@ public object LinkedinSearchSkill {
     val title = titleH3Regex.find(chunk)?.groupValues?.get(1)?.let(HtmlTextUtils::stripHtmlTags)
       ?.takeIf { it.isNotBlank() }
       ?: srOnlyRegex.find(chunk)?.groupValues?.get(1)?.let(HtmlTextUtils::stripHtmlTags)
-      ?.takeIf { it.isNotBlank() }
+        ?.takeIf { it.isNotBlank() }
       ?: return null
 
     val linkHref = fullLinkRegex.find(chunk)?.groupValues?.get(1)
@@ -193,10 +214,7 @@ public object LinkedinSearchSkill {
     )
   }
 
-  private fun parseJobDetail(
-    html: String,
-    jobId: String,
-  ): PortalDetailResponseRecord {
+  private fun parseJobDetail(html: String, jobId: String): PortalDetailResponseRecord {
     val title = topTitleRegex.find(html)?.groupValues?.get(1)?.let(HtmlTextUtils::stripHtmlTags)
       ?.takeIf { it.isNotBlank() }
       ?: "(untitled)"
@@ -239,10 +257,7 @@ public object LinkedinSearchSkill {
     )
   }
 
-  private fun extractDivContent(
-    html: String,
-    className: String,
-  ): String? {
+  private fun extractDivContent(html: String, className: String): String? {
     val openRe = Regex("<div[^>]*class=\"[^\"]*${Regex.escape(className)}[^\"]*\"[^>]*>", RegexOption.IGNORE_CASE)
     val open = openRe.find(html) ?: return null
     val contentStart = open.range.last + 1
@@ -265,20 +280,18 @@ public object LinkedinSearchSkill {
     return html.substring(contentStart, cursor - divCloseLen)
   }
 
-  private fun normalizeJobId(raw: String): String? =
-    urnIdRegex.find(raw)?.groupValues?.get(1)
-      ?: urlDashIdRegex.find(raw)?.groupValues?.get(1)
-      ?: urlSlashIdRegex.find(raw)?.groupValues?.get(1)
-      ?: bareIdRegex.find(raw)?.value
+  private fun normalizeJobId(raw: String): String? = urnIdRegex.find(raw)?.groupValues?.get(1)
+    ?: urlDashIdRegex.find(raw)?.groupValues?.get(1)
+    ?: urlSlashIdRegex.find(raw)?.groupValues?.get(1)
+    ?: bareIdRegex.find(raw)?.value
 
   private fun jobAgeParam(days: Int?): String? =
     days?.takeIf { it in 1 until MAX_AGE_SENTINEL }?.let { "r${it * SECONDS_PER_DAY}" }
 
-  private fun workTypeParam(mode: String?): String? =
-    when (mode?.trim()?.lowercase()) {
-      "onsite", "on-site" -> "1"
-      "remote" -> "2"
-      "hybrid" -> "3"
-      else -> null
-    }
+  private fun workTypeParam(mode: String?): String? = when (mode?.trim()?.lowercase()) {
+    "onsite", "on-site" -> "1"
+    "remote" -> "2"
+    "hybrid" -> "3"
+    else -> null
+  }
 }

@@ -17,6 +17,14 @@ public class ComposeDependenciesConventionPlugin : Plugin<Project>, BaseConventi
     }
 
     override fun Project.configurePlugin() {
-        pluginManager.apply(KotlinConfigConventionPlugin.ComposeUI::class.java)
+        if (plugins.hasPlugin(CatalogTypes.Plugins.KOTLIN_MULTIPLATFORM(this).get().pluginId)) {
+            pluginManager.apply(KotlinConfigConventionPlugin.ComposeUI::class.java)
+        }
+
+        // Compose 1.13's empty JetBrains desktop bridge jars collide with AndroidX implementation jars.
+        configurations.configureEach { config ->
+            config.exclude(mapOf("group" to "org.jetbrains.compose.runtime", "module" to "runtime-desktop"))
+            config.exclude(mapOf("group" to "org.jetbrains.compose.runtime", "module" to "runtime-saveable-desktop"))
+        }
     }
 }

@@ -25,16 +25,16 @@ import kotlin.time.Instant
  */
 @Immutable
 public data class Email(
-    public val id: String,
-    public val from: String,
-    public val subject: String,
-    public val snippet: String,
-    public val labels: ImmutableList<String> = persistentListOf(),
-    public val receivedAt: Instant?,
-    public val status: EmailStatus = EmailStatus.UNCLASSIFIED,
-    public val applicationId: String? = null,
-    public val companyId: String? = null,
-    public val rectifiedAt: Instant? = null,
-    public val createdAt: Instant = Instant.DISTANT_PAST,
-    public val updatedAt: Instant = Instant.DISTANT_PAST,
+  public val id: String,
+  public val from: String,
+  public val subject: String,
+  public val snippet: String,
+  public val labels: ImmutableList<String> = persistentListOf(),
+  public val receivedAt: Instant?,
+  public val status: EmailStatus = EmailStatus.UNCLASSIFIED,
+  public val applicationId: String? = null,
+  public val companyId: String? = null,
+  public val rectifiedAt: Instant? = null,
+  public val createdAt: Instant = Instant.DISTANT_PAST,
+  public val updatedAt: Instant = Instant.DISTANT_PAST,
 )

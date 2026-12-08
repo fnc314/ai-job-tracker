@@ -46,15 +46,22 @@ public object PostingSimilarity {
     return existing
       .mapNotNull { candidate ->
         when {
-          incomingUrl != null && incomingUrl == normalizeUrl(candidate.jobUrl) ->
+          incomingUrl != null && incomingUrl == normalizeUrl(candidate.jobUrl) -> {
             Match(candidate, 1.0, "same posting URL")
-          incomingId != null && candidate.id == incomingId ->
+          }
+
+          incomingId != null && candidate.id == incomingId -> {
             Match(candidate, 1.0, "same document id")
+          }
+
           companyId.isNotEmpty() && candidate.companyId == companyId -> {
             val score = jaccard(incomingTokens, roleTokens(candidate.role))
             if (score >= threshold) Match(candidate, score, "similar role at same company") else null
           }
-          else -> null
+
+          else -> {
+            null
+          }
         }
       }.sortedByDescending { it.score }
   }
@@ -65,20 +72,16 @@ public object PostingSimilarity {
     return specific.ifEmpty { tokens }
   }
 
-  private fun jaccard(
-    a: Set<String>,
-    b: Set<String>,
-  ): Double {
+  private fun jaccard(a: Set<String>, b: Set<String>): Double {
     if (a.isEmpty() || b.isEmpty()) return 0.0
     return a.intersect(b).size.toDouble() / a.union(b).size.toDouble()
   }
 
-  private fun normalizeUrl(url: String?): String? =
-    url
-      ?.trim()
-      ?.takeIf { it.isNotEmpty() }
-      ?.substringBefore('?')
-      ?.substringBefore('#')
-      ?.removeSuffix("/")
-      ?.lowercase()
+  private fun normalizeUrl(url: String?): String? = url
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() }
+    ?.substringBefore('?')
+    ?.substringBefore('#')
+    ?.removeSuffix("/")
+    ?.lowercase()
 }

@@ -21,9 +21,9 @@ import dev.fnc314.aijobtracker.records.parser.PostingSourceRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
 import dev.fnc314.aijobtracker.records.parser.SkillId
 import dev.fnc314.aijobtracker.records.parser.SkillToolJson
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.delete
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -111,63 +111,64 @@ class SkillAndScrapeRoutesTest {
   }
 
   @Test
-  fun `scrape session lifecycle persists, lists, inspects, ranks, applies, and patches status`(): Unit = testApplication {
-    val scraper = mockScraperService()
-    val cache = InMemoryScrapeCacheRepository()
-    application {
-      routing {
-        scrapingRoutes(scraper, cacheRepository = cache)
+  fun `scrape session lifecycle persists, lists, inspects, ranks, applies, and patches status`(): Unit =
+    testApplication {
+      val scraper = mockScraperService()
+      val cache = InMemoryScrapeCacheRepository()
+      application {
+        routing {
+          scrapingRoutes(scraper, cacheRepository = cache)
+        }
       }
+
+      val runResp = client.post("/jobs/scrape") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
+      }
+      assertEquals(HttpStatusCode.OK, runResp.status)
+      val runPayload = SkillToolJson.decodeFromString<ScrapeRunResponse>(runResp.bodyAsText())
+      assertEquals(1, runPayload.postings.size)
+      val sessionId = runPayload.session.sessionId
+      val postingUuid = runPayload.postings.first().uuid
+
+      val listResp = client.get("/scrape/sessions")
+      assertEquals(HttpStatusCode.OK, listResp.status)
+      assertTrue(listResp.bodyAsText().contains(sessionId))
+
+      val sessionDetailResp = client.get("/scrape/sessions/$sessionId?portal=ashby-search")
+      assertEquals(HttpStatusCode.OK, sessionDetailResp.status)
+      assertTrue(sessionDetailResp.bodyAsText().contains(postingUuid))
+
+      val detailResp = client.post("/scrape/postings/$postingUuid/detail")
+      assertEquals(HttpStatusCode.OK, detailResp.status)
+      assertTrue(detailResp.bodyAsText().contains("Full description"))
+
+      val rankResp = client.post("/scrape/postings/$postingUuid/rank") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"useAi":false}""")
+      }
+      assertEquals(HttpStatusCode.OK, rankResp.status)
+      assertTrue(rankResp.bodyAsText().contains("deterministicScore"))
+
+      val applyResp = client.post("/scrape/postings/$postingUuid/apply") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"persist":false}""")
+      }
+      assertEquals(HttpStatusCode.OK, applyResp.status)
+      assertTrue(applyResp.bodyAsText().contains("canonicalApplyUrl"))
+
+      val patchResp = client.patch("/scrape/postings/$postingUuid/status") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"status":"REVIEWED"}""")
+      }
+      assertEquals(HttpStatusCode.OK, patchResp.status)
+
+      val updatedSessionResp = client.get("/scrape/sessions/$sessionId")
+      val postingStatuses = SkillToolJson.parseToJsonElement(updatedSessionResp.bodyAsText())
+        .jsonObject["postingStatuses"]
+        ?.jsonObject
+      assertEquals("SCRAPED_POSTING_STATUS_REVIEWED", postingStatuses?.get(postingUuid)?.jsonPrimitive?.content)
     }
-
-    val runResp = client.post("/jobs/scrape") {
-      contentType(ContentType.Application.Json)
-      setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
-    }
-    assertEquals(HttpStatusCode.OK, runResp.status)
-    val runPayload = SkillToolJson.decodeFromString<ScrapeRunResponse>(runResp.bodyAsText())
-    assertEquals(1, runPayload.postings.size)
-    val sessionId = runPayload.session.sessionId
-    val postingUuid = runPayload.postings.first().uuid
-
-    val listResp = client.get("/scrape/sessions")
-    assertEquals(HttpStatusCode.OK, listResp.status)
-    assertTrue(listResp.bodyAsText().contains(sessionId))
-
-    val sessionDetailResp = client.get("/scrape/sessions/$sessionId?portal=ashby-search")
-    assertEquals(HttpStatusCode.OK, sessionDetailResp.status)
-    assertTrue(sessionDetailResp.bodyAsText().contains(postingUuid))
-
-    val detailResp = client.post("/scrape/postings/$postingUuid/detail")
-    assertEquals(HttpStatusCode.OK, detailResp.status)
-    assertTrue(detailResp.bodyAsText().contains("Full description"))
-
-    val rankResp = client.post("/scrape/postings/$postingUuid/rank") {
-      contentType(ContentType.Application.Json)
-      setBody("""{"useAi":false}""")
-    }
-    assertEquals(HttpStatusCode.OK, rankResp.status)
-    assertTrue(rankResp.bodyAsText().contains("deterministicScore"))
-
-    val applyResp = client.post("/scrape/postings/$postingUuid/apply") {
-      contentType(ContentType.Application.Json)
-      setBody("""{"persist":false}""")
-    }
-    assertEquals(HttpStatusCode.OK, applyResp.status)
-    assertTrue(applyResp.bodyAsText().contains("canonicalApplyUrl"))
-
-    val patchResp = client.patch("/scrape/postings/$postingUuid/status") {
-      contentType(ContentType.Application.Json)
-      setBody("""{"status":"REVIEWED"}""")
-    }
-    assertEquals(HttpStatusCode.OK, patchResp.status)
-
-    val updatedSessionResp = client.get("/scrape/sessions/$sessionId")
-    val postingStatuses = SkillToolJson.parseToJsonElement(updatedSessionResp.bodyAsText())
-      .jsonObject["postingStatuses"]
-      ?.jsonObject
-    assertEquals("SCRAPED_POSTING_STATUS_REVIEWED", postingStatuses?.get(postingUuid)?.jsonPrimitive?.content)
-  }
 
   @Test
   fun `given includeRemote false when launching a scrape then remote postings are excluded`() = testApplication {
@@ -190,29 +191,30 @@ class SkillAndScrapeRoutesTest {
   }
 
   @Test
-  fun `given an active session when deleting it then it is archived and removed from active history`() = testApplication {
-    val scraper = mockScraperService()
-    val cache = InMemoryScrapeCacheRepository()
-    application {
-      routing {
-        scrapingRoutes(scraper, cacheRepository = cache)
+  fun `given an active session when deleting it then it is archived and removed from active history`() =
+    testApplication {
+      val scraper = mockScraperService()
+      val cache = InMemoryScrapeCacheRepository()
+      application {
+        routing {
+          scrapingRoutes(scraper, cacheRepository = cache)
+        }
       }
+
+      val runResp = client.post("/jobs/scrape") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
+      }
+      val sessionId = SkillToolJson.decodeFromString<ScrapeRunResponse>(runResp.bodyAsText()).session.sessionId
+
+      val deleteResp = client.delete("/scrape/sessions/$sessionId")
+      assertEquals(HttpStatusCode.OK, deleteResp.status)
+      assertTrue(deleteResp.bodyAsText().contains(sessionId))
+
+      val listResp = client.get("/scrape/sessions")
+      assertFalse(listResp.bodyAsText().contains(sessionId))
+      assertEquals(HttpStatusCode.NotFound, client.delete("/scrape/sessions/$sessionId").status)
     }
-
-    val runResp = client.post("/jobs/scrape") {
-      contentType(ContentType.Application.Json)
-      setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
-    }
-    val sessionId = SkillToolJson.decodeFromString<ScrapeRunResponse>(runResp.bodyAsText()).session.sessionId
-
-    val deleteResp = client.delete("/scrape/sessions/$sessionId")
-    assertEquals(HttpStatusCode.OK, deleteResp.status)
-    assertTrue(deleteResp.bodyAsText().contains(sessionId))
-
-    val listResp = client.get("/scrape/sessions")
-    assertFalse(listResp.bodyAsText().contains(sessionId))
-    assertEquals(HttpStatusCode.NotFound, client.delete("/scrape/sessions/$sessionId").status)
-  }
 
   private fun mockScraperService(): JobScraperService {
     val sample = ScrapedPostingRecord(

@@ -17,9 +17,9 @@ import org.koin.dsl.module
  * Koin module declaring domain use case bindings for the sign-in feature.
  */
 public val signInDomainModule: Module = module {
-    factoryOf(::SignInUseCaseImpl) bind SignInUseCase::class
-    factoryOf(::SignOutUseCaseImpl) bind SignOutUseCase::class
-    factoryOf(::ObserveAuthStateUseCaseImpl) bind ObserveAuthStateUseCase::class
-    factoryOf(::GetCurrentUserUseCaseImpl) bind GetCurrentUserUseCase::class
+  factoryOf(::SignInUseCaseImpl) bind SignInUseCase::class
+  factoryOf(::SignOutUseCaseImpl) bind SignOutUseCase::class
+  factoryOf(::ObserveAuthStateUseCaseImpl) bind ObserveAuthStateUseCase::class
+  factoryOf(::GetCurrentUserUseCaseImpl) bind GetCurrentUserUseCase::class
 }
 

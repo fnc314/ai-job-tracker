@@ -67,10 +67,22 @@ public object IcimsSearchSkill {
     "<span[^>]*class=\"[^\"]*field-label[^\"]*\"[^>]*>\\s*Location\\s*</span>\\s*<span[^>]*>([\\s\\S]*?)</span>",
     RegexOption.IGNORE_CASE,
   )
-  private val remoteYesRegex = Regex("<dt[^>]*>\\s*Remote\\s*</dt>\\s*<dd[^>]*>[\\s\\S]*?\\bYes\\b", RegexOption.IGNORE_CASE)
-  private val scheduleRemoteRegex = Regex("<dt[^>]*>\\s*Schedule Type\\s*</dt>\\s*<dd[^>]*>[\\s\\S]*?\\bRemote\\b", RegexOption.IGNORE_CASE)
-  private val ldJsonRegex = Regex("<script[^>]*type=\"application/ld\\+json\"[^>]*>([\\s\\S]*?)</script>", RegexOption.IGNORE_CASE)
-  private val contentDivRegex = Regex("<div[^>]*class=\"[^\"]*iCIMS_JobContent[^\"]*\"[^>]*>([\\s\\S]*?)</div>\\s*</div>", RegexOption.IGNORE_CASE)
+  private val remoteYesRegex = Regex(
+    "<dt[^>]*>\\s*Remote\\s*</dt>\\s*<dd[^>]*>[\\s\\S]*?\\bYes\\b",
+    RegexOption.IGNORE_CASE,
+  )
+  private val scheduleRemoteRegex = Regex(
+    "<dt[^>]*>\\s*Schedule Type\\s*</dt>\\s*<dd[^>]*>[\\s\\S]*?\\bRemote\\b",
+    RegexOption.IGNORE_CASE,
+  )
+  private val ldJsonRegex = Regex(
+    "<script[^>]*type=\"application/ld\\+json\"[^>]*>([\\s\\S]*?)</script>",
+    RegexOption.IGNORE_CASE,
+  )
+  private val contentDivRegex = Regex(
+    "<div[^>]*class=\"[^\"]*iCIMS_JobContent[^\"]*\"[^>]*>([\\s\\S]*?)</div>\\s*</div>",
+    RegexOption.IGNORE_CASE,
+  )
   private val urlJobIdRegex = Regex("/jobs/(\\d+)/")
 
   /**
@@ -89,9 +101,7 @@ public object IcimsSearchSkill {
    * @param httpClient Ktor [HttpClient] instance.
    * @return Configured [PortalSkillDescriptor] for [SkillId.Search.ICIMS].
    */
-  public fun createDescriptor(
-    httpClient: HttpClient = SkillHttpClientFactory.create(),
-  ): PortalSkillDescriptor =
+  public fun createDescriptor(httpClient: HttpClient = SkillHttpClientFactory.create()): PortalSkillDescriptor =
     PortalSkillDescriptor(
       id = SkillId.Search.ICIMS,
       description = "Search enterprise career portals powered by iCIMS ATS",
@@ -103,10 +113,7 @@ public object IcimsSearchSkill {
       detailProvider = PortalDetailProvider { target, id -> detail(httpClient, target, id) },
     )
 
-  private suspend fun search(
-    client: HttpClient,
-    query: PortalSearchQuery,
-  ): PortalSearchResponseRecord =
+  private suspend fun search(client: HttpClient, query: PortalSearchQuery): PortalSearchResponseRecord =
     coroutineScope {
       val portals = query.targets.ifEmpty { DEFAULT_PORTALS }
       val keyword = query.query.trim().ifBlank { "Android" }
@@ -160,10 +167,7 @@ public object IcimsSearchSkill {
       .filter { posting -> locationLower.isEmpty() || locationLower in posting.location.raw.lowercase() }
   }
 
-  private fun parseIcimsRow(
-    block: String,
-    portalHost: String,
-  ): ScrapedPostingRecord? {
+  private fun parseIcimsRow(block: String, portalHost: String): ScrapedPostingRecord? {
     val anchor = anchorRegex.find(block) ?: return null
     val id = anchor.groupValues[ID_GROUP_INDEX]
     val slug = anchor.groupValues[SLUG_GROUP_INDEX]
@@ -240,10 +244,7 @@ public object IcimsSearchSkill {
     )
   }
 
-  private fun resolveDetailUrl(
-    target: String,
-    id: String?,
-  ): Triple<String, String, String> {
+  private fun resolveDetailUrl(target: String, id: String?): Triple<String, String, String> {
     val trimmed = target.trim()
     if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
       val uri = URI.create(trimmed)
@@ -289,10 +290,7 @@ public object IcimsSearchSkill {
     return joined.ifBlank { "See Posting" }
   }
 
-  private fun formatLocation(
-    rawLocation: String,
-    isRemote: Boolean,
-  ): String {
+  private fun formatLocation(rawLocation: String, isRemote: Boolean): String {
     val base = rawLocation.ifBlank { "See Posting" }
     if (!isRemote) return base
     return when {
@@ -303,11 +301,10 @@ public object IcimsSearchSkill {
     }
   }
 
-  private fun slugToTitle(slug: String): String =
-    slug.replace('-', ' ')
-      .split(' ')
-      .filter { it.isNotBlank() }
-      .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+  private fun slugToTitle(slug: String): String = slug.replace('-', ' ')
+    .split(' ')
+    .filter { it.isNotBlank() }
+    .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
 
   /**
    * Resolves a human-readable company name from an iCIMS portal hostname.
@@ -326,6 +323,5 @@ public object IcimsSearchSkill {
       .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
   }
 
-  private fun JsonObject.str(key: String): String =
-    this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+  private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 }

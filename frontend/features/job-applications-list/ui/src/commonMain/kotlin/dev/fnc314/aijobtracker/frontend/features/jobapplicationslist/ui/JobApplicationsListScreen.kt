@@ -28,11 +28,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,19 +42,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.designsystem.LocalWindowSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.WindowWidthSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.EmptyStateWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.JobApplicationCard
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.TooltipIconButton
 import dev.fnc314.aijobtracker.frontend.core.widgets.TopLevelCardSurfaceVariant
-import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.component.FilterMenu
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.component.JobApplicationsSectionHeader
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.component.JobApplicationsSummaryMenu
@@ -62,6 +63,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_error_prefix
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_jump_to_top_tooltip
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_tooltip_refresh
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -97,21 +99,27 @@ public fun JobApplicationsListScreen(
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current
 
   var lastContent by remember { mutableStateOf<JobApplicationsListUiState.Content?>(null) }
-  if (state is JobApplicationsListUiState.Content) {
-    lastContent = state as JobApplicationsListUiState.Content
+  LaunchedEffect(state) {
+    if (state is JobApplicationsListUiState.Content) {
+      lastContent = state as JobApplicationsListUiState.Content
+    }
   }
 
   // Publish summary content to the top app bar title dropdown when applications are loaded
-  val currentApplications = (state as? JobApplicationsListUiState.Content)?.applications
-    ?: lastContent?.applications
-  LaunchedEffect(currentApplications) {
-    if (currentApplications != null) {
+  val currentApplications =
+    (state as? JobApplicationsListUiState.Content)?.applications
+      ?: lastContent?.applications
+  val currentApps by rememberUpdatedState(currentApplications)
+  SideEffect {
+    if (currentApps != null) {
       titleSummarySlot.summary.value = { onDismiss ->
         JobApplicationsSummaryMenu(
-          applications = currentApplications,
+          applications = currentApps!!,
           onDismiss = onDismiss,
         )
       }
+    } else {
+      titleSummarySlot.summary.value = null
     }
   }
 
@@ -234,29 +242,32 @@ internal fun JobApplicationsListContent(
   }
 
   // Group applications into prioritized categories: 1=Interviewing, 2=In Draft, 3=Applied, 4=Rejected
-  val groupedApplications: Map<Int, List<JobApplicationItemUiModel>> = remember(content.applications) {
-    content.applications
-      .groupBy { it.status.sectionOrder }
-      .entries
-      .sortedBy { it.key }
-      .associate { it.key to it.value }
-  }
-  val activeSections = remember(groupedApplications) {
-    groupedApplications.keys.toList()
-  }
+  val groupedApplications: Map<Int, List<JobApplicationItemUiModel>> =
+    remember(content.applications) {
+      content.applications
+        .groupBy { it.status.sectionOrder }
+        .entries
+        .sortedBy { it.key }
+        .associate { it.key to it.value }
+    }
+  val activeSections =
+    remember(groupedApplications) {
+      groupedApplications.keys.toList()
+    }
 
   // Calculate item index offsets for jumping between sections
-  val sectionOffsets = remember(groupedApplications, collapsedSections) {
-    val offsets = mutableMapOf<Int, Int>()
-    var accumulated = 0
-    groupedApplications.forEach { (sectionOrder, apps) ->
-      offsets[sectionOrder] = accumulated
-      // 1 item for the header + (if expanded, N items for the application cards)
-      val sectionItemCount = if (sectionOrder in collapsedSections) 0 else apps.size
-      accumulated += 1 + sectionItemCount
+  val sectionOffsets =
+    remember(groupedApplications, collapsedSections) {
+      val offsets = mutableMapOf<Int, Int>()
+      var accumulated = 0
+      groupedApplications.forEach { (sectionOrder, apps) ->
+        offsets[sectionOrder] = accumulated
+        // 1 item for the header + (if expanded, N items for the application cards)
+        val sectionItemCount = if (sectionOrder in collapsedSections) 0 else apps.size
+        accumulated += 1 + sectionItemCount
+      }
+      offsets
     }
-    offsets
-  }
 
   Box(
     modifier = modifier.fillMaxSize(),
@@ -266,7 +277,8 @@ internal fun JobApplicationsListContent(
     ) {
       // Toolbar row: FilterMenu opposite SortMenu & Action buttons
       Row(
-        modifier = Modifier
+        modifier =
+        Modifier
           .fillMaxWidth()
           .padding(
             horizontal = MaterialTheme.spacing.medium,
@@ -315,12 +327,13 @@ internal fun JobApplicationsListContent(
             modifier = Modifier.fillMaxSize(),
           )
         } else {
-          val listPadding = PaddingValues(
-            start = MaterialTheme.spacing.medium,
-            top = MaterialTheme.spacing.small,
-            end = MaterialTheme.spacing.medium,
-            bottom = MaterialTheme.spacing.medium,
-          )
+          val listPadding =
+            PaddingValues(
+              start = MaterialTheme.spacing.medium,
+              top = MaterialTheme.spacing.small,
+              end = MaterialTheme.spacing.medium,
+              bottom = MaterialTheme.spacing.medium,
+            )
 
           when (windowSizeClass.widthSizeClass) {
             WindowWidthSizeClass.Compact -> {
@@ -341,11 +354,12 @@ internal fun JobApplicationsListContent(
                       count = apps.size,
                       isExpanded = isExpanded,
                       onToggleExpand = {
-                        collapsedSections = if (isExpanded) {
-                          collapsedSections + sectionOrder
-                        } else {
-                          collapsedSections - sectionOrder
-                        }
+                        collapsedSections =
+                          if (isExpanded) {
+                            collapsedSections + sectionOrder
+                          } else {
+                            collapsedSections - sectionOrder
+                          }
                       },
                     )
                   }
@@ -360,7 +374,8 @@ internal fun JobApplicationsListContent(
                         model = item.toCardUiModel(),
                         onApplicationClick = { onIntent(item.onClickIntent) },
                         modifier = Modifier,
-                        variant = when (sectionOrder) {
+                        variant =
+                        when (sectionOrder) {
                           1 -> TopLevelCardSurfaceVariant.Highlighted
                           2 -> TopLevelCardSurfaceVariant.FilledTonal
                           3 -> TopLevelCardSurfaceVariant.FilledTonal
@@ -396,11 +411,12 @@ internal fun JobApplicationsListContent(
                       count = apps.size,
                       isExpanded = isExpanded,
                       onToggleExpand = {
-                        collapsedSections = if (isExpanded) {
-                          collapsedSections + sectionOrder
-                        } else {
-                          collapsedSections - sectionOrder
-                        }
+                        collapsedSections =
+                          if (isExpanded) {
+                            collapsedSections + sectionOrder
+                          } else {
+                            collapsedSections - sectionOrder
+                          }
                       },
                     )
                   }
@@ -415,7 +431,8 @@ internal fun JobApplicationsListContent(
                         model = item.toCardUiModel(),
                         onApplicationClick = { onIntent(item.onClickIntent) },
                         modifier = Modifier,
-                        variant = when (sectionOrder) {
+                        variant =
+                        when (sectionOrder) {
                           1 -> TopLevelCardSurfaceVariant.Highlighted
                           2 -> TopLevelCardSurfaceVariant.FilledTonal
                           3 -> TopLevelCardSurfaceVariant.FilledTonal
@@ -451,11 +468,12 @@ internal fun JobApplicationsListContent(
                       count = apps.size,
                       isExpanded = isExpanded,
                       onToggleExpand = {
-                        collapsedSections = if (isExpanded) {
-                          collapsedSections + sectionOrder
-                        } else {
-                          collapsedSections - sectionOrder
-                        }
+                        collapsedSections =
+                          if (isExpanded) {
+                            collapsedSections + sectionOrder
+                          } else {
+                            collapsedSections - sectionOrder
+                          }
                       },
                     )
                   }
@@ -470,7 +488,8 @@ internal fun JobApplicationsListContent(
                         model = item.toCardUiModel(),
                         onApplicationClick = { onIntent(item.onClickIntent) },
                         modifier = Modifier,
-                        variant = when (sectionOrder) {
+                        variant =
+                        when (sectionOrder) {
                           1 -> TopLevelCardSurfaceVariant.Highlighted
                           2 -> TopLevelCardSurfaceVariant.FilledTonal
                           3 -> TopLevelCardSurfaceVariant.FilledTonal

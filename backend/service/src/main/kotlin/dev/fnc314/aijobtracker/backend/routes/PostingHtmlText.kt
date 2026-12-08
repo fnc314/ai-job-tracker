@@ -7,10 +7,7 @@ private const val DIV_CLOSE_TOKEN_LENGTH: Int = 6
  * Low-level HTML fragment extraction and entity-decoding utilities for job posting parsing.
  */
 internal object PostingHtmlText {
-  internal fun extractDivContent(
-    html: String,
-    className: String,
-  ): String? {
+  internal fun extractDivContent(html: String, className: String): String? {
     val escaped = Regex.escape(className)
     val openRe = Regex("<div[^>]*class=[\"'][^\"']*$escaped[^\"']*[\"'][^>]*>", RegexOption.IGNORE_CASE)
     val open = openRe.find(html) ?: return null
@@ -41,8 +38,14 @@ internal object PostingHtmlText {
     attrValue: String,
   ): String? {
     val escaped = Regex.escape(attrValue)
-    val forward = Regex("<meta[^>]+$attrName=[\"']$escaped[\"'][^>]+content=[\"']([^\"']*)[\"'][^>]*>", RegexOption.IGNORE_CASE)
-    val reverse = Regex("<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+$attrName=[\"']$escaped[\"'][^>]*>", RegexOption.IGNORE_CASE)
+    val forward = Regex(
+      "<meta[^>]+$attrName=[\"']$escaped[\"'][^>]+content=[\"']([^\"']*)[\"'][^>]*>",
+      RegexOption.IGNORE_CASE,
+    )
+    val reverse = Regex(
+      "<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+$attrName=[\"']$escaped[\"'][^>]*>",
+      RegexOption.IGNORE_CASE,
+    )
     return forward.find(html)?.groupValues?.getOrNull(1) ?: reverse.find(html)?.groupValues?.getOrNull(1)
   }
 
@@ -50,16 +53,15 @@ internal object PostingHtmlText {
     decodeHtmlEntities(fragment.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim())
       .takeIf { it.isNotBlank() }
 
-  internal fun cleanBlockHtml(fragment: String): String =
-    decodeHtmlEntities(
-      fragment
-        .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("</(p|li|ul|ol|div|h\\d)>", RegexOption.IGNORE_CASE), "\n")
-        .replace(Regex("<[^>]+>"), " ")
-        .replace(Regex("[ \\t]+"), " ")
-        .replace(Regex("\\n{3,}"), "\n\n")
-        .trim(),
-    )
+  internal fun cleanBlockHtml(fragment: String): String = decodeHtmlEntities(
+    fragment
+      .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
+      .replace(Regex("</(p|li|ul|ol|div|h\\d)>", RegexOption.IGNORE_CASE), "\n")
+      .replace(Regex("<[^>]+>"), " ")
+      .replace(Regex("[ \\t]+"), " ")
+      .replace(Regex("\\n{3,}"), "\n\n")
+      .trim(),
+  )
 
   internal fun decodeHtmlEntities(input: String): String = input
     .replace("&amp;", "&")
