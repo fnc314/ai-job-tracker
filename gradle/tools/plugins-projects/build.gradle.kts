@@ -52,6 +52,13 @@ dependencies {
   implementation(libs.kotlin.gradle.plugin)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.ksp.gradle.plugin)
+
+  constraints {
+    implementation(vulnerabilities.bcprov.jdk18on)
+    implementation(vulnerabilities.bcpkix.jdk18on)
+    implementation(vulnerabilities.commons.lang3)
+    implementation(vulnerabilities.httpclient)
+  }
 }
 
 gradlePlugin {

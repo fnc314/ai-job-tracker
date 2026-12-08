@@ -218,6 +218,8 @@ internal sealed interface CatalogTypes<out T> {
   enum class VulnerabilitiesLibraries(
     override val catalogKey: String,
   ) : LibraryEntry {
+    BCPKIX_JDK18ON(catalogKey = "bcpkix-jdk18on"),
+    BCPROV_JDK18ON(catalogKey = "bcprov-jdk18on"),
     COMMONS_LANG3(catalogKey = "commons-lang3"),
     HTTPCLIENT(catalogKey = "httpclient"),
     ;
