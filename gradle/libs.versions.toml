@@ -97,6 +97,7 @@
   compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
   compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
   compose-constraint = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "compose-constraint-layout" }
+compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose-multiplatform" }
   compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
   compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
   compose-icons-font-awesome-brands = { module = "com.composables:icons-font-awesome-brands-cmp", version.ref = "compose-icons" }

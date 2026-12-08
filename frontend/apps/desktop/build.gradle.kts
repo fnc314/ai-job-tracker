@@ -10,7 +10,7 @@ plugins {
 dependencies {
   implementation(projects.apps.core)
 
-  implementation(compose.desktop.common)
+  implementation(libs.compose.desktop)
   implementation(libs.kotlinx.coroutinesSwing)
 
   implementation(libs.compose.uiToolingPreview)
