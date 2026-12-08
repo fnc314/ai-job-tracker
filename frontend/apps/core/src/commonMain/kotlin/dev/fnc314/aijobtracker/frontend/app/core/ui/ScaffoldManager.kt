@@ -1,0 +1,78 @@
+package dev.fnc314.aijobtracker.frontend.app.core.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
+import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
+import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarConfig
+import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarActionsSlot
+import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarTitleSummarySlot
+
+/**
+ * Resolved scaffold presentation state produced by [rememberScaffoldManager] for [AppScaffold].
+ *
+ * @property destination Current active navigation destination, if any.
+ * @property config Resolved [ToolbarConfig] for [destination].
+ * @property showNavigationChrome Whether top-level navigation chrome should be shown.
+ * @property childActionsSlot Slot for dynamic screen-level top-bar actions.
+ * @property titleSummarySlot Slot for dynamic top-bar title summary dropdown content.
+ * @property isTitleDropdownExpanded Whether the title summary dropdown is currently expanded.
+ * @property onToggleTitleDropdown Callback to toggle [isTitleDropdownExpanded].
+ * @property onDismissTitleDropdown Callback to dismiss the title summary dropdown.
+ */
+internal class ScaffoldState(
+  val destination: JobApplicationsTrackerNavKey?,
+  val config: ToolbarConfig,
+  val showNavigationChrome: Boolean,
+  val childActionsSlot: TopBarActionsSlot,
+  val titleSummarySlot: TopBarTitleSummarySlot,
+  isTitleDropdownExpanded: Boolean,
+  val onToggleTitleDropdown: () -> Unit,
+  val onDismissTitleDropdown: () -> Unit,
+) {
+  var isTitleDropdownExpanded: Boolean = isTitleDropdownExpanded
+    private set
+}
+
+/**
+ * Observes [navigator] destination changes, resolves the matching [ToolbarConfig] from
+ * [toolbarRegistry], resets dynamic toolbar slots on navigation, and returns [ScaffoldState].
+ */
+@Composable
+internal fun rememberScaffoldManager(
+  navigator: Navigator,
+  isAuthenticated: Boolean,
+  toolbarRegistry: ToolbarRegistry,
+): ScaffoldState {
+  val currentDestination = navigator.backStack.lastOrNull() as? JobApplicationsTrackerNavKey
+  val config = remember(currentDestination, toolbarRegistry) {
+    toolbarRegistry.resolve(currentDestination)
+  }
+  val childActionsSlot = remember { TopBarActionsSlot() }
+  val titleSummarySlot = remember { TopBarTitleSummarySlot() }
+  var isTitleDropdownExpanded by remember { mutableStateOf(false) }
+
+  LaunchedEffect(currentDestination) {
+    if (!config.supportsCustomActions) {
+      childActionsSlot.render.value = {}
+    }
+    titleSummarySlot.summary.value = null
+    isTitleDropdownExpanded = false
+  }
+
+  return ScaffoldState(
+    destination = currentDestination,
+    config = config,
+    showNavigationChrome = isAuthenticated && config.showNavigationChrome,
+    childActionsSlot = childActionsSlot,
+    titleSummarySlot = titleSummarySlot,
+    isTitleDropdownExpanded = isTitleDropdownExpanded,
+    onToggleTitleDropdown = { isTitleDropdownExpanded = !isTitleDropdownExpanded },
+    onDismissTitleDropdown = { isTitleDropdownExpanded = false },
+  )
+}

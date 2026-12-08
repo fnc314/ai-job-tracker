@@ -46,37 +46,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
-import dev.fnc314.aijobtracker.frontend.core.designsystem.LocalWindowSizeClass
-import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
-import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
-import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
-import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarActions
-import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarActionsSlot
-import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarTitleSummarySlot
-import dev.fnc314.aijobtracker.frontend.core.widgets.TopBarTitleDropdown
-import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
-import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
-import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddApplicationRoute
-import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddLeadRoute
-import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplicationCompaniesRoute
-import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicationCompanyDetailsRoute
-import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
-import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
-import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
-import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
-import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_action_back
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_applications
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_applications_cd
+import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply
+import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_companies
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_companies_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_scrape
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_scrape_cd
-import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply
-import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_apply_cd
 import dev.fnc314.aijobtracker.frontend.apps_core.generated.resources.app_nav_settings_cd
+import dev.fnc314.aijobtracker.frontend.core.designsystem.LocalWindowSizeClass
+import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
+import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
+import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+import dev.fnc314.aijobtracker.frontend.core.widgets.TopBarTitleDropdown
+import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddApplicationRoute
+import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddLeadRoute
+import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
+import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplicationCompaniesRoute
+import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicationCompanyDetailsRoute
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
+import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
+import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,37 +82,34 @@ import org.jetbrains.compose.resources.stringResource
  * Data class carrying all UI metadata for a top-level destination.
  */
 private data class TopLevelDestinationInfo(
-    val enumValue: TopLevelDestination,
-    val route: JobApplicationsTrackerNavKey,
-    val labelRes: StringResource,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector,
-    val contentDescriptionRes: StringResource,
+  val enumValue: TopLevelDestination,
+  val route: JobApplicationsTrackerNavKey,
+  val labelRes: StringResource,
+  val selectedIcon: ImageVector,
+  val unselectedIcon: ImageVector,
+  val contentDescriptionRes: StringResource,
 )
 
 /**
  * Resolves the current [TopLevelDestination] from the active destination on the back stack.
  */
-private fun resolveTopLevelDestination(currentDestination: JobApplicationsTrackerNavKey?): TopLevelDestination? =
-    when {
-        currentDestination == JobApplicationListRoute -> TopLevelDestination.Applications
-        currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
-        currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
-        currentDestination is AiApplyRoute -> TopLevelDestination.Apply
-        currentDestination == dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute -> TopLevelDestination.Edits
-        currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
-        else -> null
-    }
+private fun resolveTopLevelDestination(currentDestination: JobApplicationsTrackerNavKey?): TopLevelDestination? = when {
+  currentDestination == JobApplicationListRoute -> TopLevelDestination.Applications
+  currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
+  currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
+  currentDestination is AiApplyRoute -> TopLevelDestination.Apply
+  currentDestination == dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute -> TopLevelDestination.Edits
+  currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
+  else -> null
+}
 
 /**
  * Returns true if the destination is a top-level bottom-nav target.
  */
-private fun isTopLevelDestination(key: JobApplicationsTrackerNavKey?): Boolean =
-    key == JobApplicationListRoute ||
-        key == JobApplicationCompaniesRoute ||
-        key == ScrapeRoute ||
-        key is AiApplyRoute
-
+private fun isTopLevelDestination(key: JobApplicationsTrackerNavKey?): Boolean = key == JobApplicationListRoute ||
+  key == JobApplicationCompaniesRoute ||
+  key == ScrapeRoute ||
+  key is AiApplyRoute
 
 /**
  * Responsive application scaffold adapting navigation chrome between mobile (bottom navigation bar)
@@ -133,6 +128,7 @@ public fun AppScaffold(
   navigator: Navigator,
   isAuthenticated: Boolean,
   snackbarHostState: SnackbarHostState,
+  toolbarRegistry: ToolbarRegistry = remember { ToolbarRegistry() },
   modifier: Modifier = Modifier,
   content: @Composable (PaddingValues) -> Unit,
 ) {
@@ -140,23 +136,18 @@ public fun AppScaffold(
   val isCompact = windowSizeClass.isCompact
   val appNavigator = LocalAppNavigator.current
 
-  val currentDestination: JobApplicationsTrackerNavKey? = navigator.backStack.lastOrNull() as? JobApplicationsTrackerNavKey
+  val scaffoldState = rememberScaffoldManager(
+    navigator = navigator,
+    isAuthenticated = isAuthenticated,
+    toolbarRegistry = toolbarRegistry,
+  )
+  val currentDestination = scaffoldState.destination
   val currentTopLevel = resolveTopLevelDestination(currentDestination)
-  val showNav = isAuthenticated && isTopLevelDestination(currentDestination)
-
-  // Resolve toolbar actions from the current route's declaration
-  val topBarActions: TopBarActions = currentDestination?.topBarActions ?: TopBarActions.None
-  val canNavigateBack = topBarActions.showBackButton && navigator.backStack.size > 1
-
-  // Title resolution: use JobApplicationsTrackerNavKey.titleRes for all routes
-  val titleText: String = when (currentDestination) {
-    is JobApplicationCompanyDetailsRoute -> stringResource(currentDestination.titleRes)
-    is JobApplicationDetailRoute -> stringResource(currentDestination.titleRes)
-    is JobApplicationAddApplicationRoute -> stringResource(JobApplicationAddApplicationRoute.titleRes)
-    is JobApplicationAddLeadRoute -> stringResource(JobApplicationAddLeadRoute.titleRes)
-    else -> currentDestination?.let { stringResource(it.titleRes) }
-      ?: stringResource(JobApplicationListRoute.titleRes)
-  }
+  val showNav = scaffoldState.showNavigationChrome
+  val config = scaffoldState.config
+  val canNavigateBack = config.showBackButton && navigator.backStack.size > 1
+  val titleText = config.title(currentDestination ?: JobApplicationListRoute)
+    .ifEmpty { stringResource(JobApplicationListRoute.titleRes) }
 
   val topLevelDestinations = remember {
     listOf(
@@ -195,23 +186,8 @@ public fun AppScaffold(
     )
   }
 
-  // Shared actions slot: child screens populate this via the content lambda,
-  // and the TopAppBar reads it.
-  val childActionsSlot = remember { TopBarActionsSlot() }
-
-  // Shared title summary slot: child screens populate summary content,
-  // and the TopAppBar title wraps with an animated chevron dropdown.
-  val titleSummarySlot = remember { TopBarTitleSummarySlot() }
-  var isTitleDropdownExpanded by remember { mutableStateOf(false) }
-
-  // Clear custom actions and summaries when the current route changes
-  LaunchedEffect(currentDestination) {
-    if (!topBarActions.hasCustomActions) {
-      childActionsSlot.render.value = {}
-    }
-    titleSummarySlot.summary.value = null
-    isTitleDropdownExpanded = false
-  }
+  val childActionsSlot = scaffoldState.childActionsSlot
+  val titleSummarySlot = scaffoldState.titleSummarySlot
 
   Scaffold(
     modifier = modifier,
@@ -223,11 +199,11 @@ public fun AppScaffold(
           if (summaryContent != null) {
             TopBarTitleDropdown(
               title = titleText,
-              isExpanded = isTitleDropdownExpanded,
-              onToggle = { isTitleDropdownExpanded = !isTitleDropdownExpanded },
-              onDismiss = { isTitleDropdownExpanded = false },
+              isExpanded = scaffoldState.isTitleDropdownExpanded,
+              onToggle = scaffoldState.onToggleTitleDropdown,
+              onDismiss = scaffoldState.onDismissTitleDropdown,
               dropdownContent = {
-                summaryContent { isTitleDropdownExpanded = false }
+                summaryContent(scaffoldState.onDismissTitleDropdown)
               },
             )
           } else {
@@ -248,12 +224,10 @@ public fun AppScaffold(
           }
         },
         actions = {
-          // Render custom actions when the current route declares them
-          if (topBarActions.hasCustomActions) {
+          if (config.supportsCustomActions) {
             childActionsSlot.render.value()
           }
-          // Render settings icon when the current route declares it
-          if (topBarActions.showSettingsIcon) {
+          if (config.showSettingsIcon) {
             IconButton(onClick = { appNavigator.navigateToSettings() }) {
               Icon(
                 imageVector = Icons.Filled.Settings,

@@ -21,6 +21,7 @@ This directory contains design and implementation plans for the `frontend` proje
 
 | Plan | Status | Scope / Focus Area |
 | :--- | :--- | :--- |
+| [`153402_toolbar-registry-and-scaffold-manager.md`](./2026-12-07/153402_toolbar-registry-and-scaffold-manager.md) | Completed | Introduce `ToolbarRegistry` and `ScaffoldManager` in `frontend/core/navigation` and `frontend/apps/core` to decouple route-to-toolbar configuration from `AppScaffold` |
 | [`142800_scrape-mobile-ui-and-navigation.md`](./2026-12-02/142800_scrape-mobile-ui-and-navigation.md) | Draft / Proposed | Implement `Scrape` TopLevelDestination (`Explore`), `FitTier` + `FitBadge` + `FitBadgeText`, split `features/scrape` (4-line card + plain-text Source, full-surface swipe reveal, ≥48dp `LaunchScrapeSheet`, full-page `ScrapeHistoryRoute` with Date sort & 3-beat CRT delete animation) and `features/scrape-result`, `AiApplyRoute` prefill handoff, Phase 0.5 `@Preview` suite, and HTML/image review gallery |
 | [`204022_jetlime-timeline-integration.md`](./2026-11-25/204022_jetlime-timeline-integration.md) | Completed | Integrate JetLime Compose Multiplatform timeline library into frontend:features:job-application-details:ui, replacing custom grid layout |
 | [`042907_compose-nav-graph-plugin.md`](./2026-11-24/042907_compose-nav-graph-plugin.md) | Completed | Integrate skydoves compose-nav-graph plugin to generate visual PNG and interactive HTML navigation graphs with representative previews |
