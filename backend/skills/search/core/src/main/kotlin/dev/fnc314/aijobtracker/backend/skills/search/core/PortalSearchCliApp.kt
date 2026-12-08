@@ -47,10 +47,7 @@ public object PortalSearchCliApp {
    * @param descriptor Portal skill descriptor providing search/detail behavior.
    * @param args Command-line arguments forwarded from `main(args)`.
    */
-  public fun run(
-    descriptor: PortalSkillDescriptor,
-    args: Array<String>,
-  ): Unit {
+  public fun run(descriptor: PortalSkillDescriptor, args: Array<String>) {
     val root = PortalRootCommand(descriptor)
     root.subcommands(
       SearchSubcommand(descriptor),
@@ -60,15 +57,12 @@ public object PortalSearchCliApp {
     root.main(args)
   }
 
-  private class PortalRootCommand(
-    descriptor: PortalSkillDescriptor,
-  ) : CliktCommand(name = descriptor.slug) {
+  private class PortalRootCommand(descriptor: PortalSkillDescriptor) : CliktCommand(name = descriptor.slug) {
     override fun run(): Unit = Unit
   }
 
-  private class SearchSubcommand(
-    private val descriptor: PortalSkillDescriptor,
-  ) : SkillCommand(commandName = "search", skillId = descriptor.id) {
+  private class SearchSubcommand(private val descriptor: PortalSkillDescriptor) :
+    SkillCommand(commandName = "search", skillId = descriptor.id) {
     private val query: String by option("-q", "--query", help = "Search keyword query").default("")
     private val location: String by option("-l", "--location", help = "Location filter").default("")
     private val targets: List<String> by option(
@@ -84,18 +78,41 @@ public object PortalSearchCliApp {
       "--account",
       help = "Comma-separated or repeated target boards/tenants",
     ).multiple()
-    private val limit: Int by option("--limit", help = "Maximum results to return").int().default(PortalSearchQuery.DEFAULT_LIMIT)
+    private val limit: Int by option(
+      "--limit",
+      help = "Maximum results to return",
+    ).int().default(PortalSearchQuery.DEFAULT_LIMIT)
     private val page: Int by option("--page", help = "1-based page number").int().default(1)
     private val jobAgeDays: Int? by option("--job-age", "--jobage", help = "Maximum job age in days").int()
-    private val workMode: String? by option("--work-mode", "--remote", help = "Work mode filter (remote, hybrid, onsite)")
+    private val workMode: String? by option(
+      "--work-mode",
+      "--remote",
+      help = "Work mode filter (remote, hybrid, onsite)",
+    )
     private val seniority: String? by option("--seniority", help = "Seniority facet filter")
     private val category: String? by option("--category", help = "Role category facet filter")
-    private val skills: List<String> by option("--skills", "--skill", help = "Comma-separated or repeated skill facets").multiple()
-    private val regions: List<String> by option("--regions", "--region", help = "Comma-separated or repeated region facets").multiple()
-    private val countries: List<String> by option("--countries", "--country", help = "Comma-separated or repeated country facets").multiple()
-    private val cities: List<String> by option("--cities", "--city", help = "Comma-separated or repeated city facets").multiple()
+    private val skills: List<String> by option(
+      "--skills",
+      "--skill",
+      help = "Comma-separated or repeated skill facets",
+    ).multiple()
+    private val regions: List<String> by option(
+      "--regions",
+      "--region",
+      help = "Comma-separated or repeated region facets",
+    ).multiple()
+    private val countries: List<String> by option(
+      "--countries",
+      "--country",
+      help = "Comma-separated or repeated country facets",
+    ).multiple()
+    private val cities: List<String> by option(
+      "--cities",
+      "--city",
+      help = "Comma-separated or repeated city facets",
+    ).multiple()
 
-    override fun run(): Unit {
+    override fun run() {
       val searchQuery = PortalSearchQuery(
         query = query,
         location = location,
@@ -127,23 +144,25 @@ public object PortalSearchCliApp {
       printSearchResponse(response, outputFormat(), pretty)
     }
 
-    private fun <T> executeSafely(block: () -> T): T =
-      try {
-        block()
-      } catch (clientErr: SkillRemoteClientException) {
-        emitErrorAndExit(code = "REMOTE_CLIENT_ERROR", message = clientErr.message ?: "Client error", retryable = false)
-      } catch (transportErr: SkillRemoteTransportException) {
-        emitErrorAndExit(code = "REMOTE_UNAVAILABLE", message = transportErr.message ?: "Remote unavailable", retryable = true)
-      } catch (argErr: IllegalArgumentException) {
-        emitErrorAndExit(code = "INVALID_ARGUMENT", message = argErr.message ?: "Invalid arguments", retryable = false)
-      } catch (stateErr: IllegalStateException) {
-        emitErrorAndExit(code = "EXECUTION_ERROR", message = stateErr.message ?: "Execution failed", retryable = true)
-      }
+    private fun <T> executeSafely(block: () -> T): T = try {
+      block()
+    } catch (clientErr: SkillRemoteClientException) {
+      emitErrorAndExit(code = "REMOTE_CLIENT_ERROR", message = clientErr.message ?: "Client error", retryable = false)
+    } catch (transportErr: SkillRemoteTransportException) {
+      emitErrorAndExit(
+        code = "REMOTE_UNAVAILABLE",
+        message = transportErr.message ?: "Remote unavailable",
+        retryable = true,
+      )
+    } catch (argErr: IllegalArgumentException) {
+      emitErrorAndExit(code = "INVALID_ARGUMENT", message = argErr.message ?: "Invalid arguments", retryable = false)
+    } catch (stateErr: IllegalStateException) {
+      emitErrorAndExit(code = "EXECUTION_ERROR", message = stateErr.message ?: "Execution failed", retryable = true)
+    }
   }
 
-  private class DetailSubcommand(
-    private val descriptor: PortalSkillDescriptor,
-  ) : SkillCommand(commandName = "detail", skillId = descriptor.id) {
+  private class DetailSubcommand(private val descriptor: PortalSkillDescriptor) :
+    SkillCommand(commandName = "detail", skillId = descriptor.id) {
     private val targetOption: String? by option(
       "-t",
       "--target",
@@ -161,7 +180,7 @@ public object PortalSearchCliApp {
     private val targetPos: String? by argument(name = "target", help = "Target board slug or posting URL").optional()
     private val idPos: String? by argument(name = "id", help = "Optional portal-native posting identifier").optional()
 
-    override fun run(): Unit {
+    override fun run() {
       val resolvedTarget = targetOption?.takeIf { it.isNotBlank() }
         ?: targetPos?.takeIf { it.isNotBlank() }
         ?: emitErrorAndExit(
@@ -192,16 +211,19 @@ public object PortalSearchCliApp {
       } catch (clientErr: SkillRemoteClientException) {
         emitErrorAndExit(code = "REMOTE_CLIENT_ERROR", message = clientErr.message ?: "Client error", retryable = false)
       } catch (transportErr: SkillRemoteTransportException) {
-        emitErrorAndExit(code = "REMOTE_UNAVAILABLE", message = transportErr.message ?: "Remote unavailable", retryable = true)
+        emitErrorAndExit(
+          code = "REMOTE_UNAVAILABLE",
+          message = transportErr.message ?: "Remote unavailable",
+          retryable = true,
+        )
       }
       printDetailResponse(response, outputFormat(), pretty)
     }
   }
 
-  private class HealthSubcommand(
-    private val descriptor: PortalSkillDescriptor,
-  ) : SkillCommand(commandName = "health", skillId = descriptor.id) {
-    override fun run(): Unit {
+  private class HealthSubcommand(private val descriptor: PortalSkillDescriptor) :
+    SkillCommand(commandName = "health", skillId = descriptor.id) {
+    override fun run() {
       val report = try {
         runWithMode(
           remoteCall = { baseUrl, token ->
@@ -212,7 +234,11 @@ public object PortalSearchCliApp {
       } catch (clientErr: SkillRemoteClientException) {
         emitErrorAndExit(code = "REMOTE_CLIENT_ERROR", message = clientErr.message ?: "Client error", retryable = false)
       } catch (transportErr: SkillRemoteTransportException) {
-        emitErrorAndExit(code = "REMOTE_UNAVAILABLE", message = transportErr.message ?: "Remote unavailable", retryable = true)
+        emitErrorAndExit(
+          code = "REMOTE_UNAVAILABLE",
+          message = transportErr.message ?: "Remote unavailable",
+          retryable = true,
+        )
       }
       println(SkillOutputRenderer.renderJson(report, PortalHealthReportRecord.serializer(), pretty = pretty))
     }
@@ -222,29 +248,27 @@ public object PortalSearchCliApp {
     url: String,
     apiKey: String?,
     body: Req,
-  ): Res =
-    withHttpClient { client ->
-      val response = client.post(url) {
-        contentType(ContentType.Application.Json)
-        apiKey?.takeIf { it.isNotBlank() }?.let { header(API_KEY_HEADER, it) }
-        setBody(body)
-      }
-      verifyRemoteResponse(response)
-      response.body()
+  ): Res = withHttpClient { client ->
+    val response = client.post(url) {
+      contentType(ContentType.Application.Json)
+      apiKey?.takeIf { it.isNotBlank() }?.let { header(API_KEY_HEADER, it) }
+      setBody(body)
     }
+    verifyRemoteResponse(response)
+    response.body()
+  }
 
   private suspend fun fetchRemoteHealth(
     baseUrl: String,
     apiKey: String?,
     slug: String,
-  ): PortalHealthReportRecord =
-    withHttpClient { client ->
-      val response = client.get("$baseUrl/skills/search/health?portal=$slug") {
-        apiKey?.takeIf { it.isNotBlank() }?.let { header(API_KEY_HEADER, it) }
-      }
-      verifyRemoteResponse(response)
-      response.body()
+  ): PortalHealthReportRecord = withHttpClient { client ->
+    val response = client.get("$baseUrl/skills/search/health?portal=$slug") {
+      apiKey?.takeIf { it.isNotBlank() }?.let { header(API_KEY_HEADER, it) }
     }
+    verifyRemoteResponse(response)
+    response.body()
+  }
 
   private suspend inline fun <T> withHttpClient(block: (HttpClient) -> T): T {
     val client = SkillHttpClientFactory.create()
@@ -273,6 +297,7 @@ public object PortalSearchCliApp {
     when (format) {
       SkillOutputFormat.JSON ->
         println(SkillOutputRenderer.renderJson(response, PortalSearchResponseRecord.serializer(), pretty))
+
       SkillOutputFormat.TABLE -> {
         val rows = response.results.map { posting ->
           listOf(
@@ -285,6 +310,7 @@ public object PortalSearchCliApp {
         }
         println(SkillOutputRenderer.renderTable(listOf("ID", "Company", "Title", "Location", "URL"), rows))
       }
+
       SkillOutputFormat.PLAIN -> {
         val blocks = response.results.map { posting ->
           listOf(
@@ -305,8 +331,10 @@ public object PortalSearchCliApp {
     pretty: Boolean,
   ) {
     when (format) {
-      SkillOutputFormat.JSON ->
+      SkillOutputFormat.JSON -> {
         println(SkillOutputRenderer.renderJson(response, PortalDetailResponseRecord.serializer(), pretty))
+      }
+
       SkillOutputFormat.TABLE, SkillOutputFormat.PLAIN -> {
         val p = response.posting
         val block = listOf(
@@ -315,7 +343,11 @@ public object PortalSearchCliApp {
             "Company" to p.company.name,
             "Location" to p.location.raw,
             "URL" to p.links.canonicalApply.ifBlank { p.links.source },
-            "Employment" to listOf(response.employment.type, response.employment.seniority, response.employment.department)
+            "Employment" to listOf(
+              response.employment.type,
+              response.employment.seniority,
+              response.employment.department,
+            )
               .filter { it.isNotBlank() }
               .joinToString(" | "),
             "Description" to p.description,
@@ -326,13 +358,11 @@ public object PortalSearchCliApp {
     }
   }
 
-  private fun splitCommaValues(raw: List<String>): List<String> =
-    raw.flatMap { entry -> entry.split(',') }
-      .map { it.trim() }
-      .filter { it.isNotEmpty() }
+  private fun splitCommaValues(raw: List<String>): List<String> = raw.flatMap { entry -> entry.split(',') }
+    .map { it.trim() }
+    .filter { it.isNotEmpty() }
 
-  internal fun serializeForTest(response: PortalSearchResponseRecord): String =
-    SkillToolJson.encodeToString(response)
+  internal fun serializeForTest(response: PortalSearchResponseRecord): String = SkillToolJson.encodeToString(response)
 
   internal fun exitCodeMarker(): ProgramResult = ProgramResult(0)
 }

@@ -49,17 +49,17 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 public fun SignInScreen(
-    viewModel: SignInViewModel,
-    onSignInSuccess: () -> Unit,
-    modifier: Modifier = Modifier,
-): Unit {
-    val uiState: SignInUiState by viewModel.uiState.collectAsState()
-    SignInScreen(
-        uiState = uiState,
-        onIntent = viewModel::onIntent,
-        onSignInSuccess = onSignInSuccess,
-        modifier = modifier,
-    )
+  viewModel: SignInViewModel,
+  onSignInSuccess: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val uiState: SignInUiState by viewModel.uiState.collectAsState()
+  SignInScreen(
+    uiState = uiState,
+    onIntent = viewModel::onIntent,
+    onSignInSuccess = onSignInSuccess,
+    modifier = modifier,
+  )
 }
 
 /**
@@ -72,114 +72,111 @@ public fun SignInScreen(
  */
 @Composable
 public fun SignInScreen(
-    uiState: SignInUiState,
-    onIntent: (SignInUiIntent) -> Unit,
-    onSignInSuccess: () -> Unit,
-    modifier: Modifier = Modifier,
-): Unit {
-    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+  uiState: SignInUiState,
+  onIntent: (SignInUiIntent) -> Unit,
+  onSignInSuccess: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(uiState) {
-        when (val state = uiState) {
-            is SignInUiState.Authenticated -> {
-                onSignInSuccess()
-            }
-            is SignInUiState.Error -> {
-                // Show error in the UI directly; don't auto-clear so the user can see it
-                snackbarHostState.showSnackbar(state.message)
-            }
-            else -> Unit
-        }
+  LaunchedEffect(uiState) {
+    when (val state = uiState) {
+      is SignInUiState.Authenticated -> onSignInSuccess()
+      is SignInUiState.Error -> snackbarHostState.showSnackbar(state.message)
+      else -> Unit
     }
+  }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(MaterialTheme.spacing.large),
-        contentAlignment = Alignment.Center,
+  Box(
+    modifier = modifier
+      .fillMaxSize()
+      .padding(MaterialTheme.spacing.large),
+    contentAlignment = Alignment.Center,
+  ) {
+    OutlinedCard(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(MaterialTheme.spacing.medium),
     ) {
-        OutlinedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(MaterialTheme.spacing.medium),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(MaterialTheme.spacing.large),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "Sign In",
-                    modifier = Modifier.size(MaterialTheme.iconSizes.avatar),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-
-                Text(
-                    text = stringResource(Res.string.sign_in_app_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-                Text(
-                    text = stringResource(Res.string.sign_in_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
-
-                when (uiState) {
-                    is SignInUiState.SigningIn -> {
-                        CircularProgressIndicator(modifier = Modifier.size(MaterialTheme.componentSizes.iconButtonSize))
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-                        Text(
-                            text = stringResource(Res.string.sign_in_progress),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    is SignInUiState.Error -> {
-                        Text(
-                            text = stringResource(Res.string.sign_in_failed, uiState.message),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.subMedium))
-                        Button(
-                            onClick = {
-                                onIntent(SignInUiIntent.ClearError)
-                                onIntent(SignInUiIntent.ClickSignIn)
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.sign_in_action_retry))
-                        }
-                    }
-                    else -> {
-                        Button(
-                            onClick = { onIntent(SignInUiIntent.ClickSignIn) },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text(stringResource(Res.string.sign_in_action_google))
-                        }
-                    }
-                }
-            }
-        }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(MaterialTheme.spacing.large),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+      ) {
+        Icon(
+          imageVector = Icons.Default.AccountCircle,
+          contentDescription = "Sign In",
+          modifier = Modifier.size(MaterialTheme.iconSizes.avatar),
+          tint = MaterialTheme.colorScheme.primary,
         )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+        Text(
+          text = stringResource(Res.string.sign_in_app_title),
+          style = MaterialTheme.typography.headlineMedium,
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+
+        Text(
+          text = stringResource(Res.string.sign_in_subtitle),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
+
+        when (uiState) {
+          is SignInUiState.SigningIn -> {
+            CircularProgressIndicator(modifier = Modifier.size(MaterialTheme.componentSizes.iconButtonSize))
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+            Text(
+              text = stringResource(Res.string.sign_in_progress),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+
+          is SignInUiState.Error -> {
+            Text(
+              text = stringResource(Res.string.sign_in_failed, uiState.message),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.error,
+              textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(MaterialTheme.spacing.subMedium))
+            Button(
+              onClick = {
+                onIntent(SignInUiIntent.ClearError)
+                onIntent(SignInUiIntent.ClickSignIn)
+              },
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(stringResource(Res.string.sign_in_action_retry))
+            }
+          }
+
+          else -> {
+            Button(
+              onClick = { onIntent(SignInUiIntent.ClickSignIn) },
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              Text(stringResource(Res.string.sign_in_action_google))
+            }
+          }
+        }
+      }
     }
+
+    SnackbarHost(
+      hostState = snackbarHostState,
+      modifier = Modifier.align(Alignment.BottomCenter),
+    )
+  }
 }

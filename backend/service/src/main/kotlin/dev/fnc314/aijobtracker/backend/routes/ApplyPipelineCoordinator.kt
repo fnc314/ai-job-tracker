@@ -156,34 +156,26 @@ public object ApplyPipelineCoordinator {
   internal var applicationStatusLookup: (String) -> String? = ArtifactJobRunner::fetchApplicationStatus
   internal var scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()
 
-  internal fun assertMutableForSubmissionArtifacts(
-    applicationId: String,
-    persistToRemote: Boolean,
-  ): Unit = ArtifactJobRunner.assertMutableForSubmissionArtifacts(applicationId, persistToRemote)
+  internal fun assertMutableForSubmissionArtifacts(applicationId: String, persistToRemote: Boolean): Unit =
+    ArtifactJobRunner.assertMutableForSubmissionArtifacts(applicationId, persistToRemote)
 
   internal fun resolveFetchUrl(rawUrl: String): String = PostingHtmlParser.resolveFetchUrl(rawUrl)
 
   /**
    * Resolves clean posting text from raw text or by fetching & parsing a remote URL.
    */
-  public fun fetchPostingTextIfUrl(
-    url: String?,
-    rawText: String?,
-  ): String = fetchAndParsePosting(url, rawText).postingText
+  public fun fetchPostingTextIfUrl(url: String?, rawText: String?): String =
+    fetchAndParsePosting(url, rawText).postingText
 
   /**
    * Visits a job posting URL (or parses raw text) and extracts structured company, role, location,
    * social/website links, and clean posting copy.
    */
-  public fun fetchAndParsePosting(
-    url: String?,
-    rawText: String?,
-  ): ParsedPostingData = PostingHtmlParser.fetchAndParsePosting(url, rawText)
+  public fun fetchAndParsePosting(url: String?, rawText: String?): ParsedPostingData =
+    PostingHtmlParser.fetchAndParsePosting(url, rawText)
 
-  internal fun parsePostingHtml(
-    html: String,
-    originalUrl: String,
-  ): ParsedPostingData = PostingHtmlParser.parsePostingHtml(html, originalUrl)
+  internal fun parsePostingHtml(html: String, originalUrl: String): ParsedPostingData =
+    PostingHtmlParser.parsePostingHtml(html, originalUrl)
 
   /**
    * Runs deterministic Tier 1 fit evaluation from a URL or raw posting text, performing
@@ -212,7 +204,9 @@ public object ApplyPipelineCoordinator {
       ?: (enrichedCompanyData["name"] as? String)?.takeIf { it.isNotBlank() }
       ?: initialCompany
 
-    val activeWeights = runCatching { scoringConfigRepository.getScoringConfig().weights }.getOrDefault(ScoringWeights.DEFAULT)
+    val activeWeights = runCatching { scoringConfigRepository.getScoringConfig().weights }.getOrDefault(
+      ScoringWeights.DEFAULT,
+    )
     val evaluated = RankScorer.evaluate(buildScoringInput(company, role, parsed, enrichedCompanyData), activeWeights)
     val proposedId = providedApplicationId?.takeIf { it.isNotBlank() } ?: DocumentIdGenerator.documentId(company, role)
     val gateResult = resolveGateZeroCollision(
@@ -224,8 +218,25 @@ public object ApplyPipelineCoordinator {
       persistToRemote = persistToRemote,
       resolution = resolution,
     )
-    val persisted = persistIfAllowed(persistToRemote, gateResult.blocked, gateResult.applicationId, company, role, url, parsed.location, evaluated)
-    return buildDeterministicResponse(gateResult.applicationId, company, role, evaluated, parsed.postingText, persisted, gateResult)
+    val persisted = persistIfAllowed(
+      persistToRemote,
+      gateResult.blocked,
+      gateResult.applicationId,
+      company,
+      role,
+      url,
+      parsed.location,
+      evaluated,
+    )
+    return buildDeterministicResponse(
+      gateResult.applicationId,
+      company,
+      role,
+      evaluated,
+      parsed.postingText,
+      persisted,
+      gateResult,
+    )
   }
 
   private fun enrichCompanyIfNeeded(
@@ -290,10 +301,26 @@ public object ApplyPipelineCoordinator {
     }
 
     return when (resolution) {
-      null, DuplicateResolution.SKIP -> GateZeroResult(applicationId = proposedId, blocked = true, similar = similar)
-      DuplicateResolution.MERGE -> GateZeroResult(applicationId = similar.first().candidate.id, blocked = false, similar = similar)
+      null, DuplicateResolution.SKIP ->
+        GateZeroResult(applicationId = proposedId, blocked = true, similar = similar)
+
+      DuplicateResolution.MERGE -> {
+        GateZeroResult(
+        applicationId = similar.first().candidate.id,
+        blocked = false,
+        similar = similar,
+      )
+      }
+
       DuplicateResolution.NEW -> {
-        val nextId = if (similar.any { it.candidate.id == proposedId }) "$proposedId--${LocalDate.now()}" else proposedId
+        val nextId = if (similar.any {
+            it.candidate.id == proposedId
+          }
+        ) {
+            "$proposedId--${LocalDate.now()}"
+          } else {
+            proposedId
+          }
         GateZeroResult(applicationId = nextId, blocked = false, similar = similar)
       }
     }
@@ -330,32 +357,31 @@ public object ApplyPipelineCoordinator {
     postingText: String,
     persisted: Boolean,
     gateResult: GateZeroResult,
-  ): DeterministicApplyResponse =
-    DeterministicApplyResponse(
-      applicationId = applicationId,
-      company = company,
-      role = role,
-      score = evaluated.overall,
-      verdict = evaluated.verdict,
-      isAiEvaluated = false,
-      strengths = evaluated.strengths,
-      gaps = evaluated.gaps,
-      dealBreakers = evaluated.dealBreakers,
-      locationVerdict = evaluated.locationVerdict,
-      rankResult = evaluated.copy(company = company, role = role),
-      postingText = postingText,
-      persisted = persisted,
-      blockedForReview = gateResult.blocked,
-      similarApplications = gateResult.similar.map {
-        SimilarApplicationSummary(
-          applicationId = it.candidate.id,
-          role = it.candidate.role,
-          status = it.candidate.status,
-          score = it.score,
-          reason = it.reason,
-        )
-      },
-    )
+  ): DeterministicApplyResponse = DeterministicApplyResponse(
+    applicationId = applicationId,
+    company = company,
+    role = role,
+    score = evaluated.overall,
+    verdict = evaluated.verdict,
+    isAiEvaluated = false,
+    strengths = evaluated.strengths,
+    gaps = evaluated.gaps,
+    dealBreakers = evaluated.dealBreakers,
+    locationVerdict = evaluated.locationVerdict,
+    rankResult = evaluated.copy(company = company, role = role),
+    postingText = postingText,
+    persisted = persisted,
+    blockedForReview = gateResult.blocked,
+    similarApplications = gateResult.similar.map {
+      SimilarApplicationSummary(
+        applicationId = it.candidate.id,
+        role = it.candidate.role,
+        status = it.candidate.status,
+        score = it.score,
+        reason = it.reason,
+      )
+    },
+  )
 
   /**
    * Runs Tier 2 AI semantic ranking calibration and updates Firestore fit metadata.

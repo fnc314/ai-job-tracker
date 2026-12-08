@@ -27,33 +27,33 @@ import java.util.concurrent.ExecutionException
  * or inbound push notifications) from Composio/PubSub and triggers
  * the corresponding logic in BackendService.
  */
-public fun Route.emailWebhookRoute(): Route =
-  post("/webhook/composio") {
-    BackendRouteErrors.executeRoute(
-      call = call,
-      onErrorPayload = { error ->
-        System.err.println("Error processing Composio webhook (${error::class.simpleName}): ${error.message}")
-        BackendRouteErrors.defaultErrorJson(error)
-      },
-    ) {
-      val bodyText = call.receiveText()
-      val jsonElement = Json.parseToJsonElement(bodyText).jsonObject
-      val payloadToProcess = unwrapPubSubPayload(jsonElement)
-      val triggerName = payloadToProcess["trigger_name"]?.jsonPrimitive?.contentOrNull
+public fun Route.emailWebhookRoute(): Route = post("/webhook/composio") {
+  BackendRouteErrors.executeRoute(
+    call = call,
+    onErrorPayload = { error ->
+      System.err.println("Error processing Composio webhook (${error::class.simpleName}): ${error.message}")
+      BackendRouteErrors.defaultErrorJson(error)
+    },
+  ) {
+    val bodyText = call.receiveText()
+    val jsonElement = Json.parseToJsonElement(bodyText).jsonObject
+    val payloadToProcess = unwrapPubSubPayload(jsonElement)
+    val triggerName = payloadToProcess["trigger_name"]?.jsonPrimitive?.contentOrNull
 
-      when (triggerName) {
-        "GMAIL_EMAIL_SENT_TRIGGER" -> handleEmailSentTrigger(call, payloadToProcess)
-        else -> {
-          println("Received generic Composio webhook. Trigger: ${triggerName ?: "UNKNOWN"}")
-          call.respondText(
-            """{"status":"OK","message":"Trigger received but no specific handler implemented yet."}""",
-            ContentType.Application.Json,
-            status = HttpStatusCode.OK,
-          )
-        }
+    when (triggerName) {
+      "GMAIL_EMAIL_SENT_TRIGGER" -> handleEmailSentTrigger(call, payloadToProcess)
+
+      else -> {
+        println("Received generic Composio webhook. Trigger: ${triggerName ?: "UNKNOWN"}")
+        call.respondText(
+          """{"status":"OK","message":"Trigger received but no specific handler implemented yet."}""",
+          ContentType.Application.Json,
+          status = HttpStatusCode.OK,
+        )
       }
     }
   }
+}
 
 private fun unwrapPubSubPayload(jsonElement: JsonObject): JsonObject {
   if (!jsonElement.containsKey("message")) return jsonElement
@@ -63,10 +63,7 @@ private fun unwrapPubSubPayload(jsonElement: JsonObject): JsonObject {
   return Json.parseToJsonElement(decodedData).jsonObject
 }
 
-private suspend fun handleEmailSentTrigger(
-  call: ApplicationCall,
-  payload: JsonObject,
-) {
+private suspend fun handleEmailSentTrigger(call: ApplicationCall, payload: JsonObject) {
   val payloadData = payload["payload"]?.jsonObject ?: payload
   val threadId = payloadData["thread_id"]?.jsonPrimitive?.contentOrNull
   val messageId = payloadData["message_id"]?.jsonPrimitive?.contentOrNull
@@ -107,27 +104,26 @@ private suspend fun handleEmailSentTrigger(
   }
 }
 
-private fun stageCandidateSafely(candidate: BackendService.DiscoveryCandidate): Int? =
-  try {
-    val result = BackendService.stageDiscoveryProposals(listOf(candidate))
-    (result["staged"] as? Number)?.toInt() ?: 0
-  } catch (e: FirestoreException) {
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  } catch (e: FirebaseException) {
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  } catch (e: ExecutionException) {
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  } catch (e: InterruptedException) {
-    Thread.currentThread().interrupt()
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  } catch (e: IllegalArgumentException) {
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  } catch (e: IllegalStateException) {
-    System.err.println("Error staging proposals for outbound email: ${e.message}")
-    null
-  }
+private fun stageCandidateSafely(candidate: BackendService.DiscoveryCandidate): Int? = try {
+  val result = BackendService.stageDiscoveryProposals(listOf(candidate))
+  (result["staged"] as? Number)?.toInt() ?: 0
+} catch (e: FirestoreException) {
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+} catch (e: FirebaseException) {
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+} catch (e: ExecutionException) {
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+} catch (e: InterruptedException) {
+  Thread.currentThread().interrupt()
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+} catch (e: IllegalArgumentException) {
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+} catch (e: IllegalStateException) {
+  System.err.println("Error staging proposals for outbound email: ${e.message}")
+  null
+}

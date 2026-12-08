@@ -82,8 +82,16 @@ internal fun ScrapeHistoryScreen(
   }
 
   when (val current = state) {
-    ScrapeHistoryUiState.Loading -> Text("Loading scrape history…", modifier = modifier.padding(MaterialTheme.spacing.medium))
-    is ScrapeHistoryUiState.Error -> Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+    ScrapeHistoryUiState.Loading -> {
+      Text(
+      "Loading scrape history…",
+      modifier = modifier.padding(MaterialTheme.spacing.medium),
+    )
+    }
+
+    is ScrapeHistoryUiState.Error ->
+      Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+
     is ScrapeHistoryUiState.Content -> {
       val sessions = current.sessions.sortedBy { it.createdAtIso.substringBefore('T') }.let { ordered ->
         if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) ordered.reversed() else ordered
@@ -185,11 +193,20 @@ private fun CrtDismissibleHistoryCard(
           verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro),
         ) {
           Text("${session.discoveredCount} discovered", style = MaterialTheme.typography.bodySmall)
-          FitBadgeText(tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary, text = "· ${session.highFitCount} High")
+          FitBadgeText(
+            tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary,
+            text = "· ${session.highFitCount} High",
+          )
           Text("|", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-          FitBadgeText(tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary, text = "${session.mediumFitCount} Medium")
+          FitBadgeText(
+            tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary,
+            text = "${session.mediumFitCount} Medium",
+          )
           Text("|", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-          FitBadgeText(tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error, text = "${session.lowFitCount} Low")
+          FitBadgeText(
+            tier = dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error,
+            text = "${session.lowFitCount} Low",
+          )
         }
       }
     }
@@ -205,7 +222,11 @@ private fun DeleteScrapeConfirmDialog(
   AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text("Delete scrape session?") },
-    text = { Text("The ${formatSessionTimestamp(session.createdAtIso)} run will be removed from your active history.") },
+    text = {
+      Text(
+        "The ${formatSessionTimestamp(session.createdAtIso)} run will be removed from your active history.",
+      )
+    },
     confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
     dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
   )
@@ -278,7 +299,10 @@ private fun HistoryPreviewCard(session: ScrapeSessionSummary) {
       FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {
         Text("${session.discoveredCount} discovered")
         FitBadgeText(dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary, "· ${session.highFitCount} High")
-        FitBadgeText(dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary, "| ${session.mediumFitCount} Medium")
+        FitBadgeText(
+          dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary,
+          "| ${session.mediumFitCount} Medium",
+        )
         FitBadgeText(dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error, "| ${session.lowFitCount} Low")
       }
     }

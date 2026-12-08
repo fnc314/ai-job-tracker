@@ -68,8 +68,12 @@ internal fun ScrapeScreen(
   }
 
   when (val current = state) {
-    ScrapeUiState.Loading -> Text("Loading scraped roles…", modifier = modifier.padding(MaterialTheme.spacing.medium))
-    is ScrapeUiState.Error -> Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+    ScrapeUiState.Loading ->
+      Text("Loading scraped roles…", modifier = modifier.padding(MaterialTheme.spacing.medium))
+
+    is ScrapeUiState.Error ->
+      Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
+
     is ScrapeUiState.Content -> {
       val postings = current.postings.filter { posting ->
         posting.status != dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus.Ignored &&
@@ -88,8 +92,14 @@ internal fun ScrapeScreen(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Column(modifier = Modifier.weight(1f)) {
-            Text("${current.sessions.firstOrNull()?.discoveredCount ?: 0} roles discovered", style = MaterialTheme.typography.titleMedium)
-            Text("Cached results · ${current.sessions.firstOrNull()?.portalCount ?: 0} portals", style = MaterialTheme.typography.bodySmall)
+            Text(
+              "${current.sessions.firstOrNull()?.discoveredCount ?: 0} roles discovered",
+              style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+              "Cached results · ${current.sessions.firstOrNull()?.portalCount ?: 0} portals",
+              style = MaterialTheme.typography.bodySmall,
+            )
           }
           Button(onClick = { showLaunchSheet = true }) {
             Text("+ New Scrape")
@@ -120,7 +130,11 @@ internal fun ScrapeScreen(
             items(postings, key = { it.postingId }) { posting ->
               SwipeRevealPostingCard(
                 posting = posting,
-                onAction = { action -> viewModel.onIntent(ScrapeUiIntent.ApplyPostingAction(posting.postingId, action)) },
+                onAction = { action ->
+                  viewModel.onIntent(
+                    ScrapeUiIntent.ApplyPostingAction(posting.postingId, action),
+                  )
+                },
                 onInvestigate = { onInvestigate(posting.postingId) },
                 onApply = {
                   viewModel.onIntent(ScrapeUiIntent.ApplyPostingAction(posting.postingId, PostingAction.Apply))
@@ -155,7 +169,10 @@ private fun ScrapeSessionSummaryMenu(
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
   ) {
     Text("Latest scrape", style = MaterialTheme.typography.titleSmall)
-    Text("${session.discoveredCount} discovered · ${session.portalCount} portals", style = MaterialTheme.typography.bodySmall)
+    Text(
+      "${session.discoveredCount} discovered · ${session.portalCount} portals",
+      style = MaterialTheme.typography.bodySmall,
+    )
     Button(onClick = onDismiss) { Text("Close") }
   }
 }
@@ -203,15 +220,20 @@ public fun ScrapeEmptyStatePreviewContent(modifier: Modifier = Modifier) {
   }
 }
 
-private fun previewPosting(role: String, employer: String, location: String, score: Int, source: String) =
-  ScrapedPostingCard(
-    postingId = role,
-    role = role,
-    employer = employer,
-    location = location,
-    fitScore = score,
-    source = source,
-    isNew = true,
-    url = "https://jobs.example.com/preview",
-    description = "Fixture posting preview.",
-  )
+private fun previewPosting(
+  role: String,
+  employer: String,
+  location: String,
+  score: Int,
+  source: String,
+) = ScrapedPostingCard(
+  postingId = role,
+  role = role,
+  employer = employer,
+  location = location,
+  fitScore = score,
+  source = source,
+  isNew = true,
+  url = "https://jobs.example.com/preview",
+  description = "Fixture posting preview.",
+)

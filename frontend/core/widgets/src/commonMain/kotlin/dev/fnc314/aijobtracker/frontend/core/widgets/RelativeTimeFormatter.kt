@@ -13,9 +13,9 @@ import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.time_mo
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.time_week_single
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.time_weeks_ago
 import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.time_weeks_days_ago
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
-import org.jetbrains.compose.resources.stringResource
 
 private const val SECONDS_PER_MINUTE = 60L
 private const val MINUTES_PER_HOUR = 60L
@@ -34,37 +34,47 @@ private const val DAYS_PER_MONTH = 30L
  */
 @Composable
 @Suppress("CyclomaticComplexMethod")
-public fun formatRelativeInstant(
-    instant: Instant,
-    now: Instant = Clock.System.now(),
-): String? {
-    if (instant == Instant.DISTANT_PAST) return null
-    val totalSeconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
-    val totalMinutes = totalSeconds / SECONDS_PER_MINUTE
-    val totalHours = totalMinutes / MINUTES_PER_HOUR
-    val totalDays = totalHours / HOURS_PER_DAY
+public fun formatRelativeInstant(instant: Instant, now: Instant = Clock.System.now()): String? {
+  if (instant == Instant.DISTANT_PAST) return null
+  val totalSeconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
+  val totalMinutes = totalSeconds / SECONDS_PER_MINUTE
+  val totalHours = totalMinutes / MINUTES_PER_HOUR
+  val totalDays = totalHours / HOURS_PER_DAY
 
-    return when {
-        totalMinutes <= 0L -> stringResource(Res.string.time_just_now)
-        totalMinutes == 1L -> stringResource(Res.string.time_minute_single)
-        totalHours < 1L -> stringResource(Res.string.time_minutes_ago, totalMinutes)
-        totalHours == 1L -> stringResource(Res.string.time_hour_single)
-        totalHours < HOURS_PER_DAY -> stringResource(Res.string.time_hours_ago, totalHours)
-        totalDays == 1L -> stringResource(Res.string.time_day_single)
-        totalDays < DAYS_PER_WEEK -> stringResource(Res.string.time_days_ago, totalDays)
-        totalDays < DAYS_PER_FOUR_WEEKS -> {
-            val weeks = totalDays / DAYS_PER_WEEK
-            val remainingDays = totalDays % DAYS_PER_WEEK
-            when {
-                remainingDays != 0L -> stringResource(Res.string.time_weeks_days_ago, weeks, remainingDays)
-                weeks == 1L -> stringResource(Res.string.time_week_single)
-                else -> stringResource(Res.string.time_weeks_ago, weeks)
-            }
-        }
-        else -> stringResource(
-            Res.string.time_months_ago,
-            instant.toString().substringBefore('T'),
-            totalDays / DAYS_PER_MONTH,
-        )
+  return when {
+    totalMinutes <= 0L -> stringResource(Res.string.time_just_now)
+    totalMinutes == 1L -> stringResource(Res.string.time_minute_single)
+    totalHours < 1L -> stringResource(Res.string.time_minutes_ago, totalMinutes)
+    totalHours == 1L -> stringResource(Res.string.time_hour_single)
+
+    totalHours < HOURS_PER_DAY -> {
+      stringResource(Res.string.time_hours_ago, totalHours)
     }
+
+    totalDays == 1L -> {
+      stringResource(Res.string.time_day_single)
+    }
+
+    totalDays < DAYS_PER_WEEK -> {
+      stringResource(Res.string.time_days_ago, totalDays)
+    }
+
+    totalDays < DAYS_PER_FOUR_WEEKS -> {
+      val weeks = totalDays / DAYS_PER_WEEK
+      val remainingDays = totalDays % DAYS_PER_WEEK
+      when {
+        remainingDays != 0L -> stringResource(Res.string.time_weeks_days_ago, weeks, remainingDays)
+        weeks == 1L -> stringResource(Res.string.time_week_single)
+        else -> stringResource(Res.string.time_weeks_ago, weeks)
+      }
+    }
+
+    else -> {
+      stringResource(
+      Res.string.time_months_ago,
+      instant.toString().substringBefore('T'),
+      totalDays / DAYS_PER_MONTH,
+    )
+    }
+  }
 }
