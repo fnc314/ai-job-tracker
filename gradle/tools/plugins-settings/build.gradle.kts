@@ -48,5 +48,11 @@ gradlePlugin {
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.RepositorySettingsPlugin"
       displayName = "Repository Settings Convention"
     }
+    create("settings-vulnerabilities") {
+      id = "dev.fnc314.aijobtracker.gradletools.settings.vulnerabilities"
+      description = "Settings convention plugin enforcing gradle/vulnerabilities.versions.toml constraints across buildscript and project classpaths"
+      implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.VulnerabilityConstraintsSettingsPlugin"
+      displayName = "Vulnerability Constraints Settings Convention"
+    }
   }
 }

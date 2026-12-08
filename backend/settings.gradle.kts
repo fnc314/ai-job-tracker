@@ -12,6 +12,7 @@ plugins {
   id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
   id("dev.fnc314.aijobtracker.gradletools.settings.repositories")
   id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")
+  id("dev.fnc314.aijobtracker.gradletools.settings.vulnerabilities")
   id("dev.fnc314.gradle.plugins.settings.project-collections-gradle-settings-plugin") version "5.4.0"
 }
 

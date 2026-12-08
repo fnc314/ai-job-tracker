@@ -23,6 +23,7 @@
   # Settings plugins (dev.fnc314.aijobtracker.gradletools.settings.*)
   settings-build-cache = { id = "dev.fnc314.aijobtracker.gradletools.settings.build-cache" }
   settings-repositories = { id = "dev.fnc314.aijobtracker.gradletools.settings.repositories" }
+  settings-vulnerabilities = { id = "dev.fnc314.aijobtracker.gradletools.settings.vulnerabilities" }
 
   # Project convention plugins (dev.fnc314.aijobtracker.gradletools.projects.*)
   projects-multiplatform-library = { id = "dev.fnc314.aijobtracker.gradletools.projects.multiplatform-library" }

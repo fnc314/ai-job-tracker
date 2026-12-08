@@ -42,6 +42,12 @@ updates:
       - "dependencies"
       - "gradle"
     groups:
+      gradle-plugins:
+        patterns:
+          - "com.android.tools.build*"
+          - "org.jetbrains.dokka*"
+          - "com.gradle.develocity*"
+          - "org.gradle.toolchains*"
       kotlin-and-compose:
         patterns:
           - "org.jetbrains.kotlin*"
