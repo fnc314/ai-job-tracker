@@ -74,6 +74,7 @@ import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicatio
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
 import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
+import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -98,9 +99,7 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
   currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
   currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
   currentDestination is AiApplyRoute -> TopLevelDestination.Apply
-  currentDestination ==
-    dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute ->
-    TopLevelDestination.Edits
+  currentDestination == JobApplicationEditsRoute -> TopLevelDestination.Edits
   currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
   else -> null
 }

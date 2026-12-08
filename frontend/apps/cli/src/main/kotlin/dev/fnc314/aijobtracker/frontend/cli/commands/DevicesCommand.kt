@@ -104,6 +104,9 @@ internal class PurgeDevicesCommand : CliktCommand(name = "purge") {
       purgedCount++
     }
 
+    t.println(green("✓ Successfully purged $purgedCount registered installation(s)."))
+  }
+
   private companion object {
     const val INSTALLATION_ID_PREVIEW_LENGTH = 24
     const val TOKEN_PREVIEW_LENGTH = 16
