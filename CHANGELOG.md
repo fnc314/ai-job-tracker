@@ -2,6 +2,11 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.6.0 (2026-12-08)
+
+- web-app builds; docs for SignInViewModel
+- feat(frontend): integrate Google Auth on Web via Firebase signInWithPopup (024700_web-google-auth-integration)
+
 ## version/5.5.1 (2026-12-08)
 
 - fix(docs): provide Google Services config during Dokka generation
