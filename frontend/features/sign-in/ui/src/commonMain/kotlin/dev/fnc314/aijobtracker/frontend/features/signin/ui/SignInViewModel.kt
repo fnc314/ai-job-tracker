@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Timeout used in [kotlinx.coroutines.flow.Flow.stateIn] */
+private const val STOP_TIMEOUT_MILLIS = 5000L
+
 /**
  * Presentation ViewModel managing authentication flows and session monitoring.
  *
@@ -20,38 +23,36 @@ import kotlinx.coroutines.launch
  * @param signOutUseCase Use case clearing authenticated credentials.
  * @param observeAuthStateUseCase Use case observing realtime session states.
  */
-private const val STOP_TIMEOUT_MILLIS = 5000L
-
 public class SignInViewModel(
   private val signInUseCase: SignInUseCase,
   private val signOutUseCase: SignOutUseCase,
   observeAuthStateUseCase: ObserveAuthStateUseCase,
 ) : ViewModel() {
-
   private val isSigningIn: MutableStateFlow<Boolean> = MutableStateFlow(false)
   private val errorMessage: MutableStateFlow<String?> = MutableStateFlow(null)
 
   /**
    * Observable stream of [SignInUiState] reflecting current session credentials, in-progress signs, and errors.
    */
-  public val uiState: StateFlow<SignInUiState> = combine(
-    observeAuthStateUseCase(),
-    isSigningIn,
-    errorMessage,
-  ) { authState, isSigningIn, errorMessage ->
-    when {
-      isSigningIn -> SignInUiState.SigningIn
-      errorMessage != null -> SignInUiState.Error(errorMessage)
-      authState is AuthState.Authenticated -> SignInUiState.Authenticated(authState.user.toUiModel())
-      authState is AuthState.Error -> SignInUiState.Error(authState.message)
-      authState is AuthState.Loading -> SignInUiState.SigningIn
-      else -> SignInUiState.Unauthenticated
-    }
-  }.stateIn(
-    scope = viewModelScope,
-    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-    initialValue = SignInUiState.Unauthenticated,
-  )
+  public val uiState: StateFlow<SignInUiState> =
+    combine(
+      observeAuthStateUseCase(),
+      isSigningIn,
+      errorMessage,
+    ) { authState, isSigningIn, errorMessage ->
+      when {
+        isSigningIn -> SignInUiState.SigningIn
+        errorMessage != null -> SignInUiState.Error(errorMessage)
+        authState is AuthState.Authenticated -> SignInUiState.Authenticated(authState.user.toUiModel())
+        authState is AuthState.Error -> SignInUiState.Error(authState.message)
+        authState is AuthState.Loading -> SignInUiState.SigningIn
+        else -> SignInUiState.Unauthenticated
+      }
+    }.stateIn(
+      scope = viewModelScope,
+      started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+      initialValue = SignInUiState.Unauthenticated,
+    )
 
   /**
    * Dispatches a user intent to be processed by this ViewModel.
