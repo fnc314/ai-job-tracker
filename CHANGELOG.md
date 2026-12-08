@@ -2,6 +2,23 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.5.0 (2026-12-08)
+
+- refactor(detekt): remove all @Suppress annotations with proper refactors and tests
+- style(detekt): resolve remaining detekt and ktlint violations repo-wide
+- fix(detekt): restore DevicesCommand closing brace and import JobApplicationEditsRoute in AppScaffold
+- style(detekt): eradicate remaining style, complexity, compose, and exception violations
+- style(detekt): eradicate formatting and naming violations
+- style(detekt): eradicate MagicNumber violations
+- style(detekt): eradicate BracesOnWhenStatements violations
+- style(detekt): eradicate MaximumLineLength violations
+- style(detekt): eradicate DataClassShouldBeImmutable violations
+- build(detekt): unify detekt mise tasks under dev:detekt with --fix and aggregate plugin (230417_unify-detekt-mise-tasks)
+- build(settings): add BuildCacheSettingsPlugin and adopt settings plugins (211714_build-cache-settings-plugin)
+- feat(frontend): add ToolbarRegistry and ScaffoldManager (153402_toolbar-registry-and-scaffold-manager)
+- build(settings): add RepositorySettingsPlugin (143140_settings-repositories-plugin)
+- mise toml file
+
 ## version/5.4.0 (2026-12-05)
 
 - feat(artifacts,scrape): add /artifacts/content proxy, history tap navigation, and default DRAFTED linking
