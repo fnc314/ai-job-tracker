@@ -1,0 +1,8 @@
+window.__firebaseConfig = {
+  apiKey: "AIza###################################",
+  authDomain: "example-firebase-project.firebaseapp.com",
+  projectId: "example-firebase-project",
+  storageBucket: "example-firebase-project.firebasestorage.app",
+  messagingSenderId: "123456789000",
+  appId: "1:123456789000:web:abcdef0123456789"
+};

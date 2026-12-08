@@ -27,6 +27,7 @@ public class RepositorySettingsPlugin : Plugin<Settings> {
       drm.repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
       drm.repositories { repos ->
         repos.addDefaultRepos()
+        repos.addJsToolingRepos()
       }
     }
   }
@@ -42,4 +43,31 @@ private fun RepositoryHandler.addDefaultRepos() {
   }
   mavenCentral()
   gradlePluginPortal()
+}
+
+private fun RepositoryHandler.addJsToolingRepos() {
+  ivy { repo ->
+    repo.url = java.net.URI.create("https://nodejs.org/dist/")
+    repo.patternLayout { layout ->
+      layout.artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]")
+    }
+    repo.metadataSources { sources ->
+      sources.artifact()
+    }
+    repo.content { content ->
+      content.includeModule("org.nodejs", "node")
+    }
+  }
+  ivy { repo ->
+    repo.url = java.net.URI.create("https://github.com/yarnpkg/yarn/releases/download/")
+    repo.patternLayout { layout ->
+      layout.artifact("v[revision]/[artifact](-v[revision]).[ext]")
+    }
+    repo.metadataSources { sources ->
+      sources.artifact()
+    }
+    repo.content { content ->
+      content.includeModule("com.yarnpkg", "yarn")
+    }
+  }
 }
