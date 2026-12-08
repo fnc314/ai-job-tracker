@@ -60,10 +60,8 @@ internal fun ScrapeScreen(
       }
     }
     val session = (state as? ScrapeUiState.Content)?.sessions?.firstOrNull()
-    summarySlot.summary.value = if (session == null) {
-      null
-    } else {
-      { onDismiss -> ScrapeSessionSummaryMenu(session, onDismiss) }
+    summarySlot.summary.value = session?.let {
+      { onDismiss -> ScrapeSessionSummaryMenu(it, onDismiss) }
     }
   }
 

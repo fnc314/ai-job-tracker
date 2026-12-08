@@ -54,8 +54,8 @@ private const val FIRST_MONTH_INDEX = 0
 
 @Composable
 internal fun ScrapeHistoryScreen(
-  onSelectSession: (String) -> Unit = {},
   modifier: Modifier = Modifier,
+  onSelectSession: (String) -> Unit = {},
   viewModel: ScrapeHistoryViewModel = koinViewModel(),
 ) {
   val state by viewModel.uiState.collectAsState()

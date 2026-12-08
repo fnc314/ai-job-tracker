@@ -130,8 +130,8 @@ public fun AppScaffold(
   navigator: Navigator,
   isAuthenticated: Boolean,
   snackbarHostState: SnackbarHostState,
-  toolbarRegistry: ToolbarRegistry = remember { ToolbarRegistry() },
   modifier: Modifier = Modifier,
+  toolbarRegistry: ToolbarRegistry = remember { ToolbarRegistry() },
   content: @Composable (PaddingValues) -> Unit,
 ) {
   val windowSizeClass = LocalWindowSizeClass.current

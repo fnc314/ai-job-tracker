@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifactKind
 import dev.fnc314.aijobtracker.frontend.core.data.factory.Factory
 import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationChannel
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
+import dev.fnc314.aijobtracker.frontend.core.data.model.CompanyMetrics
 import dev.fnc314.aijobtracker.frontend.core.data.model.Confidence
 import dev.fnc314.aijobtracker.frontend.core.data.model.DerivedFrom
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
@@ -21,42 +22,53 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.MapRemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.source.RemoteJobApplicationDetailsDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
-import dev.fnc314.aijobtracker.frontend.core.data.model.CompanyMetrics
 
 @Suppress("TooManyFunctions")
-internal class RemoteJobApplicationDetailsDataSourceImpl(
-  private val remoteDataSource: RemoteDataSource,
-) : RemoteJobApplicationDetailsDataSource {
+internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
+  RemoteJobApplicationDetailsDataSource {
 
   override suspend fun getJobApplication(id: String): JobApplication? = withContext(Dispatchers.Default) {
+    AppLogger.d(TAG) { "getJobApplication id=$id" }
     val record = remoteDataSource.getDocument("applications", id)
     if (record != null) {
-      return@withContext mapRecordToJobApplication(record)
+      return@withContext mapRecordToJobApplication(record).also {
+        AppLogger.d(TAG) { "getJobApplication hit direct doc id=$id" }
+      }
     }
     val all = remoteDataSource.getCollection("applications")
     val fallback = all.find { it.id == id || it.getString("slugId") == id || it.getString("uuid") == id }
+    if (fallback == null) {
+      AppLogger.w(TAG) { "getJobApplication not found id=$id (scanned ${all.size} docs)" }
+    } else {
+      AppLogger.d(TAG) { "getJobApplication hit fallback id=$id docId=${fallback.id}" }
+    }
     fallback?.let(::mapRecordToJobApplication)
   }
 
   override suspend fun getCompanies(): List<Company> = withContext(Dispatchers.Default) {
-    remoteDataSource.getCollection("companies").map(::mapRecordToCompany)
+    remoteDataSource.getCollection("companies").map(::mapRecordToCompany).also {
+      AppLogger.d(TAG) { "getCompanies loaded count=${it.size}" }
+    }
   }
 
-  override suspend fun getEvents(applicationId: String): List<TrackerEvent> =
-    withContext(Dispatchers.Default) {
-      val collectionPath = "applications/$applicationId/events"
-      remoteDataSource.getCollection(collectionPath).map(::mapRecordToTrackerEvent)
+  override suspend fun getEvents(applicationId: String): List<TrackerEvent> = withContext(Dispatchers.Default) {
+    val collectionPath = "applications/$applicationId/events"
+    remoteDataSource.getCollection(collectionPath).map(::mapRecordToTrackerEvent).also {
+      AppLogger.d(TAG) { "getEvents applicationId=$applicationId count=${it.size}" }
     }
+  }
 
-  override suspend fun getArtifacts(applicationId: String): List<TrackerArtifact> =
-    withContext(Dispatchers.Default) {
-      val collectionPath = "applications/$applicationId/artifacts"
-      remoteDataSource.getCollection(collectionPath).map { mapRecordToTrackerArtifact(it, applicationId) }
+  override suspend fun getArtifacts(applicationId: String): List<TrackerArtifact> = withContext(Dispatchers.Default) {
+    val collectionPath = "applications/$applicationId/artifacts"
+    remoteDataSource.getCollection(collectionPath).map { mapRecordToTrackerArtifact(it, applicationId) }.also {
+      AppLogger.d(TAG) { "getArtifacts applicationId=$applicationId count=${it.size}" }
     }
+  }
 
   override suspend fun updateStatus(
     id: String,
@@ -132,8 +144,10 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
       jobUrl = record.getString("jobUrl"),
       description = record.getString("description"),
       tags = tags,
-      fitRating = (record.getLong("fitScore")
-        ?: record.getLong("fitRating"))?.toInt(),
+      fitRating = (
+        record.getLong("fitScore")
+        ?: record.getLong("fitRating")
+      )?.toInt(),
       timeline = timeline,
       notesRendered = record.getString("notesRendered"),
       createdAt = createdAt,
@@ -150,17 +164,25 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
       ?: emptyList()
     val logoMap = record.fields["logo"] as? Map<*, *>
     val logoUrl = (logoMap?.get("url") as? String) ?: record.getString("logoUrl")
-    val logoFormatStr = ((logoMap?.get("format") as? String)
-      ?: record.getString("logoFormat")).orEmpty().uppercase()
-    val logoShapeStr = ((logoMap?.get("shape") as? String)
-      ?: record.getString("logoShape")).orEmpty().uppercase()
+    val logoFormatStr = (
+      (logoMap?.get("format") as? String)
+      ?: record.getString("logoFormat")
+    ).orEmpty().uppercase()
+    val logoShapeStr = (
+      (logoMap?.get("shape") as? String)
+      ?: record.getString("logoShape")
+    ).orEmpty().uppercase()
 
     val logoFormat = runCatching { LogoFormat.valueOf(logoFormatStr) }.getOrDefault(LogoFormat.UNKNOWN)
     val logoShape = runCatching { LogoShape.valueOf(logoShapeStr) }.getOrDefault(LogoShape.UNKNOWN)
-    val logoWidth = ((logoMap?.get("width") as? Number)?.toInt()
-      ?: record.getLong("logoWidth")?.toInt()) ?: 0
-    val logoHeight = ((logoMap?.get("height") as? Number)?.toInt()
-      ?: record.getLong("logoHeight")?.toInt()) ?: 0
+    val logoWidth = (
+      (logoMap?.get("width") as? Number)?.toInt()
+      ?: record.getLong("logoWidth")?.toInt()
+    ) ?: 0
+    val logoHeight = (
+      (logoMap?.get("height") as? Number)?.toInt()
+      ?: record.getLong("logoHeight")?.toInt()
+    ) ?: 0
     val logoFetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"])
 
     return Factory.createCompany(
@@ -201,8 +223,12 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
         map["lastActivityAt"]
           ?: map["last_activity_at"],
       ),
-      daysSinceActivity = ((map["daysSinceActivity"]
-        ?: map["days_since_activity"]) as? Number)?.toInt()
+      daysSinceActivity = (
+        (
+          map["daysSinceActivity"]
+        ?: map["days_since_activity"]
+        ) as? Number
+      )?.toInt()
         ?: 0,
       nextFollowUpAt = InstantParser.parse(
         map["nextFollowUpAt"]
@@ -223,7 +249,11 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
     }
   }
 
-  private fun resolveUpdatedAt(record: RemoteRecord, timeline: Timeline?, createdAt: Instant): Instant {
+  private fun resolveUpdatedAt(
+    record: RemoteRecord,
+    timeline: Timeline?,
+    createdAt: Instant,
+  ): Instant {
     val rawUpdatedAt = InstantParser.parse(
       record.fields["updatedAt"]
         ?: record.fields["updated_at"],
@@ -251,8 +281,7 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
     return if (confirmedAt != Instant.DISTANT_PAST) confirmedAt else null
   }
 
-  private fun RemoteRecord.nonBlankString(key: String): String? =
-    getString(key)?.takeIf { it.isNotBlank() }
+  private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.takeIf { it.isNotBlank() }
 
   private fun mapRecordToTrackerEvent(record: RemoteRecord): TrackerEvent {
     // Firestore event documents use "ts" (write timestamp) and "date" (event date),
@@ -260,10 +289,8 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
     val createdAtRaw = record.fields["ts"] ?: record.fields["date"]
     val createdAt = InstantParser.parse(createdAtRaw)
     val scheduledAtRaw = record.fields["scheduledAt"]
-    val scheduledAt = if (scheduledAtRaw != null) {
-      InstantParser.parse(scheduledAtRaw).takeIf { it != Instant.DISTANT_PAST }
-    } else {
-      null
+    val scheduledAt = scheduledAtRaw?.let {
+      InstantParser.parse(it).takeIf { ts -> ts != Instant.DISTANT_PAST }
     }
     val rawType = record.getString("type") ?: record.getString("eventType")
     return Factory.createTrackerEvent(
@@ -282,19 +309,22 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
     )
   }
 
-  private fun mapRecordToTrackerArtifact(record: RemoteRecord, fallbackApplicationId: String): TrackerArtifact {
-    val storageMap = record.fields["storage"] as? Map<*, *>
-    val storage = if (storageMap != null) {
+  private fun resolveMappedStorage(record: RemoteRecord): ArtifactStorage? =
+    (record.fields["storage"] as? Map<*, *>)?.let { storageMap ->
       val bucket = storageMap["bucket"] as? String ?: ""
       val path = storageMap["path"] as? String ?: ""
-      if (bucket.isNotBlank() && path.isNotBlank()) {
-        ArtifactStorage(bucket = bucket, path = path)
-      } else {
-        null
-      }
-    } else {
-      null
+      ArtifactStorage(bucket = bucket, path = path).takeIf { bucket.isNotBlank() && path.isNotBlank() }
     }
+
+  private fun mapRecordToTrackerArtifact(record: RemoteRecord, fallbackApplicationId: String): TrackerArtifact {
+    val mappedStorage = resolveMappedStorage(record)
+    val remoteUrl = record.getString("remoteUrl")
+    val pdfRemoteUrl = record.getString("pdfRemoteUrl")
+    val explicitExternalUrl = record.getString("externalUrl")
+    val storage = mappedStorage
+      ?: ArtifactFactory.parseStorageUrl(remoteUrl.orEmpty())
+      ?: ArtifactFactory.parseStorageUrl(pdfRemoteUrl.orEmpty())
+      ?: ArtifactFactory.parseStorageUrl(explicitExternalUrl.orEmpty())
 
     val createdAtRaw = record.fields["createdAt"] ?: record.fields["created_at"]
     val createdAt = InstantParser.parse(createdAtRaw).takeIf { it != Instant.DISTANT_PAST }
@@ -310,8 +340,14 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(
       storage = storage,
       localPath = record.getString("localPath") ?: record.getString("driveUrl"),
       content = record.getString("content"),
-      externalUrl = record.getString("externalUrl"),
+      externalUrl = pdfRemoteUrl?.takeIf { it.isNotBlank() }
+        ?: explicitExternalUrl?.takeUnless { it.startsWith("gs://") }
+        ?: remoteUrl?.takeUnless { it.startsWith("gs://") },
       createdAt = createdAt,
     )
+  }
+
+  private companion object {
+    const val TAG = "RemoteJobAppDetailsDS"
   }
 }
