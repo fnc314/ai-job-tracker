@@ -351,7 +351,7 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
       docData["createdAt"] = now
     }
     appRef.collection("artifacts").document(artifactId).set(docData, SetOptions.merge()).get()
-    if (artifactKind in SINGLETON_ARTIFACT_KINDS) {
+    if (artifactKind in singletonArtifactKinds) {
       appRef.collection("artifacts")
         .whereEqualTo("kind", artifactKind)
         .get()
@@ -362,7 +362,7 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     }
   }
 
-  private val SINGLETON_ARTIFACT_KINDS = setOf(
+  private val singletonArtifactKinds = setOf(
     "artifact:outcome",
     "artifact:cover-letter",
     "artifact:cv",

@@ -28,16 +28,16 @@ public class SignInViewModel(
   observeAuthStateUseCase: ObserveAuthStateUseCase,
 ) : ViewModel() {
 
-  private val _isSigningIn: MutableStateFlow<Boolean> = MutableStateFlow(false)
-  private val _errorMessage: MutableStateFlow<String?> = MutableStateFlow(null)
+  private val isSigningIn: MutableStateFlow<Boolean> = MutableStateFlow(false)
+  private val errorMessage: MutableStateFlow<String?> = MutableStateFlow(null)
 
   /**
    * Observable stream of [SignInUiState] reflecting current session credentials, in-progress signs, and errors.
    */
   public val uiState: StateFlow<SignInUiState> = combine(
     observeAuthStateUseCase(),
-    _isSigningIn,
-    _errorMessage,
+    isSigningIn,
+    errorMessage,
   ) { authState, isSigningIn, errorMessage ->
     when {
       isSigningIn -> SignInUiState.SigningIn
@@ -69,17 +69,17 @@ public class SignInViewModel(
   private fun handleSignIn() {
     println("[SignInViewModel] handleSignIn: Starting sign-in")
     viewModelScope.launch {
-      _isSigningIn.value = true
-      _errorMessage.value = null
+      isSigningIn.value = true
+      errorMessage.value = null
       val result = signInUseCase()
       result.onSuccess { user ->
         println("[SignInViewModel] handleSignIn: Success - ${user.displayName ?: user.email}")
       }
       result.onFailure { error ->
         println("[SignInViewModel] handleSignIn: Failed - ${error.message}")
-        _errorMessage.value = error.message ?: "Sign-in failed"
+        errorMessage.value = error.message ?: "Sign-in failed"
       }
-      _isSigningIn.value = false
+      isSigningIn.value = false
     }
   }
 
@@ -92,6 +92,6 @@ public class SignInViewModel(
   }
 
   private fun clearError() {
-    _errorMessage.value = null
+    errorMessage.value = null
   }
 }
