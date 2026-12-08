@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>API_KEY</key>
-	<string>AIzaSyDummyApiKeyPlaceholder0000000000</string>
+	<string>AIza###################################</string>
 	<key>GCM_SENDER_ID</key>
 	<string>123456789000</string>
 	<key>PLIST_VERSION</key>
