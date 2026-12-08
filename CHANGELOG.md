@@ -2,6 +2,15 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.7.0 (2026-12-08)
+
+- fixes some poor hanging edits; tweaks tests/build.gradle.kts
+- New email to use; fixes some compilation issues; general enhancements
+- ci(deps): bump the actions group with 3 updates (#4)
+- build(gradle): pull plugin IDs from tools catalog in plugins-docs and plugins-settings
+- feat(build): add settings-vulnerabilities plugin and Dependabot audit workflow (121700_settings-vulnerabilities-plugin-and-dependabot-sunset)
+- chore(frontend): gitignore and untrack kotlin-js-store yarn.lock files
+
 ## version/5.6.0 (2026-12-08)
 
 - web-app builds; docs for SignInViewModel
