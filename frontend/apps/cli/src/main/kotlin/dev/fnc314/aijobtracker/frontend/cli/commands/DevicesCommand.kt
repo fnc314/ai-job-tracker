@@ -81,6 +81,8 @@ internal class ListDevicesCommand : CliktCommand(name = "list") {
 
   private companion object {
     private const val UPDATED_AT_DISPLAY_LENGTH = 19
+    private const val INSTALLATION_ID_PREVIEW_LENGTH = 24
+    private const val TOKEN_PREVIEW_LENGTH = 16
   }
 }
 
@@ -105,10 +107,5 @@ internal class PurgeDevicesCommand : CliktCommand(name = "purge") {
     }
 
     t.println(green("✓ Successfully purged $purgedCount registered installation(s)."))
-  }
-
-  private companion object {
-    const val INSTALLATION_ID_PREVIEW_LENGTH = 24
-    const val TOKEN_PREVIEW_LENGTH = 16
   }
 }

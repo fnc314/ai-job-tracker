@@ -39,7 +39,7 @@ Read `AGENTS.md` for candidate profile and shared workflow rules, then read and 
 All application artifacts (CV, cover letter, outcome.md) are stored under:
 
 ```
-job-applications/<company>/<role>/<YYYY-MM-DD>/
+job-applications/<YYYY-MM-DD>/<company>/<role>/
 ```
 
 - **Company and role** use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`)

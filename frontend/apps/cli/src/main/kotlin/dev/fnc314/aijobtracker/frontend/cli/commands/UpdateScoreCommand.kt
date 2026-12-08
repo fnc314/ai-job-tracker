@@ -20,9 +20,6 @@ internal class UpdateScoreCommand : CliktCommand(name = "score") {
     if (score !in 0..MAX_SCORE) {
       t.println(red("Score must be between 0 and 100 inclusive. Received: $score"))
       return
-      private companion object {
-        const val MAX_SCORE = 100
-      }
     }
 
     val db = RemoteDataSourceProvider.remote
@@ -32,9 +29,6 @@ internal class UpdateScoreCommand : CliktCommand(name = "score") {
     if (!snap.exists()) {
       t.println(red("Application not found: $applicationId"))
       return
-      private companion object {
-        const val MAX_SCORE = 100
-      }
     }
 
     val prevScore = snap.getLong("fitRating")?.toInt() ?: -1
@@ -60,11 +54,9 @@ internal class UpdateScoreCommand : CliktCommand(name = "score") {
     ).get()
 
     t.println(green("✓ Successfully updated $applicationId fit rating: $prevScore -> $score"))
-    private companion object {
-      const val MAX_SCORE = 100
-    }
   }
+
   private companion object {
-    const val MAX_SCORE = 100
+    private const val MAX_SCORE = 100
   }
 }

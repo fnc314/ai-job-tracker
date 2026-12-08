@@ -76,7 +76,7 @@ flowchart TD
 - Firestore `applications/{id}.artifacts` must contain the populated references with `remoteUrl` and `pdfRemoteUrl`.
 - If upload fails, the application remains in `DRAFTING`.
 - **Pre-Submission & Post-Submission Re-Sync Invariant:**
-  - Whenever `/apply` is re-invoked on an existing application, or when the user mentions that they have submitted the application (advancing status to `SUBMITTED`), or when email reconciliation detects submission confirmation, the local application artifact folder (`job-applications/<company>/<role>/...`) MUST be scanned and all matching artifacts (`.pdf`, `.md`, `.tex`, `.txt`) **re-uploaded to GCS and synchronized in Firestore**.
+  - Whenever `/apply` is re-invoked on an existing application, or when the user mentions that they have submitted the application (advancing status to `SUBMITTED`), or when email reconciliation detects submission confirmation, the local application artifact folder (`job-applications/<YYYY-MM-DD>/<company>/<role>/...`) MUST be scanned and all matching artifacts (`.pdf`, `.md`, `.tex`, `.txt`) **re-uploaded to GCS and synchronized in Firestore**.
   - This ensures any manual edits, custom responses (e.g. application form questionnaire answers), updated CV/cover letter tweaks, or supplemental attachments crafted outside of the automated flow are immediately captured in the remote source of truth and rendered in consuming UIs.
 
 ### Gate 3: Submission Exclusivity & Out-of-Band Asset Reconciliation

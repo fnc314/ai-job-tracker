@@ -81,11 +81,11 @@ Include:
 - **`NOTE TO SELF` blocks** for scope reminders and prepared answers to questions the content invites — clearly marked as *not for pasting into the form*
 - A dates quick-reference, so date fields stay consistent without re-deriving them
 
-Once portal/application question responses are finalized for submission, archive the exact prompt and submitted response verbatim in a dedicated HR-visible artifact **`application_answers.md`** (`artifact:application-answers` / `APPLICATION_ANSWERS`) inside `job-applications/<company>/<role>/<YYYY-MM-DD>/` using the standard below.
+Once portal/application question responses are finalized for submission, archive the exact prompt and submitted response verbatim in a dedicated HR-visible artifact **`application_answers.md`** (`artifact:application-answers` / `APPLICATION_ANSWERS`) inside `job-applications/<YYYY-MM-DD>/<company>/<role>/` using the standard below.
 
 ## Recording Submitted Responses (Standard & Post-Submission Immutability)
 
-All submitted portal and free-text application question answers MUST be recorded inside `job-applications/<company>/<role>/<YYYY-MM-DD>/application_answers.md` using this canonical Markdown structure:
+All submitted portal and free-text application question answers MUST be recorded inside `job-applications/<YYYY-MM-DD>/<company>/<role>/application_answers.md` using this canonical Markdown structure:
 
 ```markdown
 # Application Answers: <Company> — <Role>

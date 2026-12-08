@@ -98,18 +98,18 @@ internal class AiApplyDataModuleTest {
     assertEquals("cv_bjak_android_software_engineer", spec.cvArtifactId)
     assertEquals("main_bjak_android_software_engineer.tex", spec.cvFilename)
     assertEquals(
-      "job-applications/bjak/android-software-engineer/2026-11-18/main_bjak_android_software_engineer.tex",
+      "job-applications/2026-11-18/bjak/android-software-engineer/main_bjak_android_software_engineer.tex",
       spec.cvPath,
     )
     assertEquals("cover_bjak_android_software_engineer", spec.coverArtifactId)
     assertEquals("cover_bjak_android_software_engineer.tex", spec.coverFilename)
     assertEquals(
-      "job-applications/bjak/android-software-engineer/2026-11-18/cover_bjak_android_software_engineer.tex",
+      "job-applications/2026-11-18/bjak/android-software-engineer/cover_bjak_android_software_engineer.tex",
       spec.coverPath,
     )
     assertEquals("outcome_bjak_android_software_engineer", spec.outcomeArtifactId)
     assertEquals("outcome.md", spec.outcomeFilename)
-    assertEquals("job-applications/bjak/android-software-engineer/2026-11-18/outcome.md", spec.outcomePath)
+    assertEquals("job-applications/2026-11-18/bjak/android-software-engineer/outcome.md", spec.outcomePath)
   }
 
   @Test

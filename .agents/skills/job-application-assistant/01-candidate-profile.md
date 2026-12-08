@@ -15,7 +15,7 @@ framework_version: 1.0.0
 - **LinkedIn:** linkedin.com/in/fnc314
 - **GitHub:** github.com/fnc314
 - **Portfolio:** <www.fnc314.dev> | blog.fnc314.dev
-- **Email:** <fnc314@gmail.com>
+- **Email:** <fnc314@fnc314.dev>
 - **Phone:** 412-721-9550
 
 ## Education

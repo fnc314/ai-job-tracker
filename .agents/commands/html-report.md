@@ -25,7 +25,7 @@ Read in parallel:
 
 1. **The tracker store** — the primary source. Read it with `mise run tracker list`, which returns one JSON document per application with `date`, `company`, `sector`, `role`, `roleType`, `channel`, `status`, `contactPerson`, `fitRating`, `notesRendered`, `source`, plus `artifacts` via `mise run tracker get <id>` for the CV and cover-letter paths. `mise run report` already does this and is what `/html-report` should regenerate from.
 
-2. **`job-applications/*/*/outcome.md`** — for each resolved application, read the outcome file to get the exact interview stages reached (the checkboxes) and any notes. Merge this into the matching tracker document by company+role fuzzy match (lowercase, ignore punctuation). If an archive exists for a row but there is no match, attach it as extra context anyway.
+2. **`job-applications/*/*/*/outcome.md`** — for each resolved application, read the outcome file to get the exact interview stages reached (the checkboxes) and any notes. Merge this into the matching tracker document by company+role fuzzy match (lowercase, ignore punctuation). If an archive exists for a row but there is no match, attach it as extra context anyway.
 
 Status normalisation — map tracker values to five canonical buckets before computing stats:
 

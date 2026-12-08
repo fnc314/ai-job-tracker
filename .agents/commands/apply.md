@@ -67,8 +67,8 @@ Present the evaluation to the user with:
 
 Once the fit is calculated in Step 1, even before drafting begins, creating `outcome.md` is **mandatory** (never skipped) so evaluation data is persisted immediately if the session is interrupted.
 
-1. **Application Folder**: Create `job-applications/<company>/<role>/<YYYY-MM-DD>/` if it doesn't exist (use today's date). Company and role names use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`).
-2. **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score) to `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md`. The file MUST use the following canonical structure (add `## Artifacts Generated` once drafts compile in Step 5f, while HR-visible submitted portal answers live separately in `application_answers.md` per `08-application-forms.md`):
+1. **Application Folder**: Create `job-applications/<YYYY-MM-DD>/<company>/<role>/` if it doesn't exist (use today's date). Company and role names use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`).
+2. **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score) to `job-applications/<YYYY-MM-DD>/<Company>/<Role>/outcome.md`. The file MUST use the following canonical structure (add `## Artifacts Generated` once drafts compile in Step 5f, while HR-visible submitted portal answers live separately in `application_answers.md` per `08-application-forms.md`):
 
    ```markdown
    # Job Application: <Company> — <Role>
@@ -153,7 +153,7 @@ Also read the most recent existing CV and cover letter files for concrete struct
 - **Engage nice-to-haves by name** where the profile supports honest adjacency (e.g. "conceptually aligned with <named tool>"), and use the posting's own term over a synonym wherever it is truthfully applicable - including in CV section headings (a posting hiring for "MLOps" should find a heading containing "MLOps", not only a paraphrase).
 - **Address stated logistics and prerequisites** in the cover letter where the posting raises them: security clearance willingness, start date or availability, commute or location fit, and the posting's reference/job ID where one exists. When the employer operates across several countries, a truthful language-capabilities sentence mapped to their footprint is high-value targeting.
 
-### CV (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role><CV_EXT>`)
+### CV (`job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<company>_<role><CV_EXT>`)
 
 - In the **CV language from the profile** (the `CV language:` line in CLAUDE.md's Identity section). When the profile does not set one, default to **English**. Never switch language per posting - the CV language is a profile-level choice, so all CVs stay consistent and reusable
 - Follow the moderncv/banking format from `05-cv-templates.md`
@@ -162,7 +162,7 @@ Also read the most recent existing CV and cover letter files for concrete struct
 - Keep to 2 pages
 - **Grounding Audit:** Before writing to disk, audit all tailored bullet points against the union of three sources: `.agents/skills/job-application-assistant/01-candidate-profile.md` + the master CV (`templates/cv/main_example.tex`) + `CLAUDE.md`'s Candidate Profile section to verify that all dates, roles, and metrics match exactly (zero profile drift or fabrication).
 
-### Cover Letter (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role><COVER_EXT>`)
+### Cover Letter (`job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<company>_<role><COVER_EXT>`)
 
 - **Match the language of the job posting** (Danish posting -> Danish cover letter, English posting -> English cover letter)
 - Follow the structure from `06-cover-letter-templates.md`
@@ -214,11 +214,11 @@ Compare every date, employer, job title, and quantitative metric in both drafts 
 ### 4. Drafts to Review
 Both drafts are provided inline below. Do NOT use the Read tool on the draft files — use these exact texts.
 
-<CV_DRAFT file="job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<COMPANY>_<ROLE><CV_EXT>">
+<CV_DRAFT file="job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<COMPANY>_<ROLE><CV_EXT>">
 <INSERT_CV_DRAFT_HERE>
 </CV_DRAFT>
 
-<COVER_LETTER_DRAFT file="job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<COMPANY>_<ROLE><COVER_EXT>">
+<COVER_LETTER_DRAFT file="job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<COMPANY>_<ROLE><COVER_EXT>">
 <INSERT_COVER_LETTER_DRAFT_HERE>
 </COVER_LETTER_DRAFT>
 
@@ -235,7 +235,7 @@ Return your feedback in **two parts**:
 A JSON array of concrete edits the drafter can apply directly without re-reading the files. Each edit is an object:
 ```json
 {
-  "file": "job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<COMPANY>_<ROLE><CV_EXT>" | "job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<COMPANY>_<ROLE><COVER_EXT>",
+  "file": "job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<COMPANY>_<ROLE><CV_EXT>" | "job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<COMPANY>_<ROLE><COVER_EXT>",
   "old_string": "<exact text currently in the draft>",
   "new_string": "<replacement text>",
   "reason": "<one-line rationale: keyword match / company angle / reframing / style / grounding>"
@@ -302,14 +302,14 @@ If either compile fails, fix the error and re-compile until clean.
 
 Read both PDFs via the Read tool and verify:
 
-**CV (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role>.pdf`):**
+**CV (`job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<company>_<role>.pdf`):**
 
 - [ ] Exactly 2 pages (not 1, not 3)
 - [ ] No orphaned `\cventry` titles — a job/education title line must never sit alone at the bottom of page 1 with its bullets on page 2. This is the most common failure.
 - [ ] Section headings are not isolated at the top of page 2 with only 1-2 lines below
 - [ ] No awkward whitespace gaps
 
-**Cover letter (`job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role>.pdf`):**
+**Cover letter (`job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<company>_<role>.pdf`):**
 
 - [ ] Exactly 1 page
 - [ ] Signature block visible, not cut off or pushed to a second page
@@ -372,7 +372,7 @@ After the final clean compile, delete intermediate build files the compile comma
 **Never skip this step.** Before presenting the final output:
 
 1. **Populate `## Artifacts Generated` in `outcome.md`:**
-   Update `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md` with exact relative filenames:
+   Update `job-applications/<YYYY-MM-DD>/<Company>/<Role>/outcome.md` with exact relative filenames:
 
    ```markdown
    ## Artifacts Generated
@@ -433,9 +433,9 @@ Always present the job posting URL so the user can revisit the original posting:
 
 List the files written:
 
-- `job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role><CV_EXT>`
-- `job-applications/<Company>/<Role>/<YYYY-MM-DD>/cover_<company>_<role><COVER_EXT>`
-- `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md`
+- `job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<company>_<role><CV_EXT>`
+- `job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<company>_<role><COVER_EXT>`
+- `job-applications/<YYYY-MM-DD>/<Company>/<Role>/outcome.md`
 
 Tell the user: "Both files are ready for your review. Open them to check the final output before compiling."
 
@@ -445,7 +445,7 @@ Check whether the posting or the portal it came from asks for free-text fields t
 
 > "This posting has free-text application fields I can draft too — [name the specific fields, e.g. a self-introduction paragraph and structured project entries]. Want those drafted?"
 
-**Only on yes**, read `08-application-forms.md` and draft the fields per its rules, grounded against the same three-source union as the CV and cover letter. Save pre-submission drafts per that file's "Output format" section. **On no, or when the posting has no such fields, say nothing further and move on** — this is an optional addition and never changes the default two-document output. Before marking the application `SUBMITTED`, record any final portal answers verbatim in `job-applications/<Company>/<Role>/<YYYY-MM-DD>/application_answers.md` per `08-application-forms.md`, update `01-candidate-profile.md` if any new global fact surfaced (never back-propagating into submitted apps), and upload via `TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --kind artifact:application-answers --path <path/to/application_answers.md>`. Once `SUBMITTED`, `application_answers.md` is frozen alongside the CV and cover letter.
+**Only on yes**, read `08-application-forms.md` and draft the fields per its rules, grounded against the same three-source union as the CV and cover letter. Save pre-submission drafts per that file's "Output format" section. **On no, or when the posting has no such fields, say nothing further and move on** — this is an optional addition and never changes the default two-document output. Before marking the application `SUBMITTED`, record any final portal answers verbatim in `job-applications/<YYYY-MM-DD>/<Company>/<Role>/application_answers.md` per `08-application-forms.md`, update `01-candidate-profile.md` if any new global fact surfaced (never back-propagating into submitted apps), and upload via `TRACKER_ALLOW_WRITES=1 mise run artifacts:add <applicationId> --kind artifact:application-answers --path <path/to/application_answers.md>`. Once `SUBMITTED`, `application_answers.md` is frozen alongside the CV and cover letter.
 
 ### Next Steps
 

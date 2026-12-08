@@ -342,7 +342,7 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
         \pagestyle{empty}
         \begin{document}
         {\ttfamily\Huge\color{color1} FRANCO N. COLAIZZI}\\
-        Pittsburgh, PA $\mid$ \href{mailto:fnc314@gmail.com}{\uline{fnc314@gmail.com}} $\mid$ \href{https://linkedin.com/in/fnc314}{\uline{linkedin.com/in/fnc314}} $\mid$ \href{https://github.com/fnc314}{\uline{github.com/fnc314}}
+        Pittsburgh, PA $\mid$ \href{mailto:fnc314@fnc314.dev}{\uline{fnc314@fnc314.dev}} $\mid$ \href{https://linkedin.com/in/fnc314}{\uline{linkedin.com/in/fnc314}} $\mid$ \href{https://github.com/fnc314}{\uline{github.com/fnc314}}
 
         {\ttfamily\large\bfseries\color{color1} TARGET: $safeRole --- $safeCompany}
 
@@ -371,7 +371,7 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
         \pagestyle{empty}
         \begin{document}
         {\ttfamily\Large\color{color1} FRANCO N. COLAIZZI}\\
-        Pittsburgh, PA $\mid$ \href{mailto:fnc314@gmail.com}{\uline{fnc314@gmail.com}}
+        Pittsburgh, PA $\mid$ \href{mailto:fnc314@fnc314.dev}{\uline{fnc314@fnc314.dev}}
 
         \vspace{12pt}
         Dear $safeCompany Hiring Team,
