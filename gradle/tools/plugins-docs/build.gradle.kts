@@ -47,19 +47,19 @@ dependencies {
 gradlePlugin {
   plugins {
     create("docs-root") {
-      id = "dev.fnc314.aijobtracker.gradletools.docs.root"
+      id = tools.plugins.docs.root.map { it.pluginId }.get()
       description = "Dokka Root Convention Plugin - Configures aggregated repository-wide documentation"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.docs.RootDocsConventionPlugin"
       displayName = "Docs Root Convention"
     }
     create("docs-node") {
-      id = "dev.fnc314.aijobtracker.gradletools.docs.node"
+      id = tools.plugins.docs.node.map { it.pluginId }.get()
       description = "Dokka Node Convention Plugin - Aggregates child leaf and node documentation bundles"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.docs.NodeDocsConventionPlugin"
       displayName = "Docs Node Convention"
     }
     create("docs-leaf") {
-      id = "dev.fnc314.aijobtracker.gradletools.docs.leaf"
+      id = tools.plugins.docs.leaf.map { it.pluginId }.get()
       description = "Dokka Leaf Convention Plugin - Generates documentation and binds API links for leaf projects"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.docs.LeafDocsConventionPlugin"
       displayName = "Docs Leaf Convention"

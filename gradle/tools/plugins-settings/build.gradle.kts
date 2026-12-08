@@ -37,19 +37,19 @@ dependencies {
 gradlePlugin {
   plugins {
     create("settings-build-cache") {
-      id = "dev.fnc314.aijobtracker.gradletools.settings.build-cache"
+      id = tools.plugins.settings.build.cache.map { it.pluginId }.get()
       description = "Settings convention plugin configuring the local Gradle build cache per settings directory"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.BuildCacheSettingsPlugin"
       displayName = "Build Cache Settings Convention"
     }
     create("settings-repositories") {
-      id = "dev.fnc314.aijobtracker.gradletools.settings.repositories"
+      id = tools.plugins.settings.repositories.map { it.pluginId }.get()
       description = "Settings convention plugin configuring default repositories, RepositoriesMode.PREFER_SETTINGS, and TYPESAFE_PROJECT_ACCESSORS"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.RepositorySettingsPlugin"
       displayName = "Repository Settings Convention"
     }
     create("settings-vulnerabilities") {
-      id = "dev.fnc314.aijobtracker.gradletools.settings.vulnerabilities"
+      id = tools.plugins.settings.vulnerabilities.map { it.pluginId }.get()
       description = "Settings convention plugin enforcing gradle/vulnerabilities.versions.toml constraints across buildscript and project classpaths"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.VulnerabilityConstraintsSettingsPlugin"
       displayName = "Vulnerability Constraints Settings Convention"
