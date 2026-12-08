@@ -20,6 +20,7 @@ versionCatalogsBuilder {
   catalog("libs")
   catalog("local")
   catalog("tools")
+  catalog("vulnerabilities")
   catalog("docsLibs", "gradle/tools/plugins-docs/gradle/docsLibs.versions.toml")
 }
 

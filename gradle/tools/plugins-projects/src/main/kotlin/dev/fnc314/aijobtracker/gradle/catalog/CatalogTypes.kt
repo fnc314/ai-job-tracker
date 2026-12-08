@@ -17,6 +17,7 @@ internal enum class CatalogSource(
   LIBS("libs", "gradle/libs.versions.toml"),
   TOOLS("tools", "gradle/tools.versions.toml"),
   LOCAL("local", "gradle/local.versions.toml"),
+  VULNERABILITIES("vulnerabilities", "gradle/vulnerabilities.versions.toml"),
   ;
 
   fun resolve(project: Project): VersionCatalog =
@@ -211,6 +212,17 @@ internal sealed interface CatalogTypes<out T> {
     ;
 
     override val source: CatalogSource get() = CatalogSource.LOCAL
+  }
+
+  /** Strongly-typed security constraint coordinates from `gradle/vulnerabilities.versions.toml`. */
+  enum class VulnerabilitiesLibraries(
+    override val catalogKey: String,
+  ) : LibraryEntry {
+    COMMONS_LANG3(catalogKey = "commons-lang3"),
+    HTTPCLIENT(catalogKey = "httpclient"),
+    ;
+
+    override val source: CatalogSource get() = CatalogSource.VULNERABILITIES
   }
 }
 

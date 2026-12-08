@@ -21,6 +21,7 @@ versionCatalogsBuilder {
   catalog("libs")
   catalog("local")
   catalog("tools")
+  catalog("vulnerabilities")
 }
 
 dependencyResolutionManagement {

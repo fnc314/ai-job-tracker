@@ -14,6 +14,7 @@ versionCatalogsBuilder {
   catalog("libs")
   catalog("local")
   catalog("tools")
+  catalog("vulnerabilities")
 }
 
 rootProject.name = "ai-job-tracker_tests"

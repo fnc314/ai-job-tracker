@@ -1,0 +1,7 @@
+[versions]
+  commons-lang3 = "3.18.0"
+  httpclient = "4.5.14"
+
+[libraries]
+  commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commons-lang3" }
+  httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpclient" }

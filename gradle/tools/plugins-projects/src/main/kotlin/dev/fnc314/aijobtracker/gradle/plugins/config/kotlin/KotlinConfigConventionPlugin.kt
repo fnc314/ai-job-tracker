@@ -36,6 +36,13 @@ internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
                         optIns = optIns,
                         furtherConfig = furtherConfig
                     )
+                    target.configurations.matching {
+                        it.name == "implementation" || it.name == "commonMainImplementation"
+                    }.configureEach { config ->
+                        CatalogTypes.VulnerabilitiesLibraries.entries.forEach { entry ->
+                            target.dependencies.constraints.add(config.name, entry.fromCatalog(target))
+                        }
+                    }
                 }
             }
         }
