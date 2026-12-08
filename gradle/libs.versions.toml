@@ -182,6 +182,7 @@
   pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
   protobuf-bom = { group = "com.google.protobuf", name = "protobuf-bom", version.ref = "protobuf" }
   protobuf-kotlin = { group = "com.google.protobuf", name = "protobuf-kotlin", version.ref = "protobuf" }
+  protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }
   slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
   version-catalogs-builder-gradle-plugin = { group = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", name = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin.gradle.plugin", version.ref = "version-catalogs-builder" }
   wrappers-browser = { group = "org.jetbrains.kotlin-wrappers", name = "kotlin-browser", version.ref = "kotlin-wrappers" }
