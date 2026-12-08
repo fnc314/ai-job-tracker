@@ -7,6 +7,6 @@ plugins {
 tasks.register("test") {
   group = "verification"
   description = "Runs all test suites across tests subprojects"
-  dependsOn(gradle.includedBuild("tests").task(":architecture:test"))
-  dependsOn(gradle.includedBuild("tests").task(":standards:test"))
+  dependsOn(":architecture:test")
+  dependsOn(":standards:test")
 }

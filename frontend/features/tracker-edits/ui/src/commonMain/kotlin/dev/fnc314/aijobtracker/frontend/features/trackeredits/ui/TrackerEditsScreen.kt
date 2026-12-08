@@ -295,9 +295,7 @@ internal fun SwipeableEditCard(
         dismissState.snapTo(SwipeToDismissBoxValue.Settled)
       }
 
-      SwipeToDismissBoxValue.Settled -> {
-        Unit
-      }
+      SwipeToDismissBoxValue.Settled -> {}
     }
   }
 

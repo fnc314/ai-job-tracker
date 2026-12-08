@@ -210,9 +210,7 @@ public class SettingsViewModel(
         scoringDraftStatus.value = scoringDraftStatus.value.copy(error = null, savedBanner = false)
       }
 
-      else -> {
-        Unit
-      }
+      else -> {}
     }
   }
 
@@ -238,9 +236,7 @@ public class SettingsViewModel(
         notificationStatus.value = DeviceNotificationUiState.PermissionDenied
       }
 
-      else -> {
-        Unit
-      }
+      else -> {}
     }
   }
 
