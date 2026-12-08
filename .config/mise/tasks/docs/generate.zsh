@@ -3,4 +3,10 @@
 #MISE alias="docs:generate"
 set -eu
 
-exec "${MISE_PROJECT_ROOT}/gradlew" :dokkaGenerateHtml --stacktrace "$@"
+google_services_json="${MISE_PROJECT_ROOT}/frontend/apps/android/google-services.json"
+if [[ ! -f "$google_services_json" ]]; then
+  trap 'rm -f "$google_services_json"' EXIT
+  cp "${google_services_json}.example" "$google_services_json"
+fi
+
+"${MISE_PROJECT_ROOT}/gradlew" :dokkaGenerateHtml --stacktrace "$@"
