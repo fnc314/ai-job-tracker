@@ -1,10 +1,25 @@
 [versions]
   bouncycastle = "1.85"
   commons-lang3 = "3.18.0"
+  guava = "33.7.2-jre"
   httpclient = "4.5.14"
+  jackson = "2.22.3"
+  jdom2 = "2.0.6.1"
+  jose4j = "0.9.6"
+  opentelemetry = "1.67.0"
 
 [libraries]
   bcprov-jdk18on = { group = "org.bouncycastle", name = "bcprov-jdk18on", version.ref = "bouncycastle" }
   bcpkix-jdk18on = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncycastle" }
   commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commons-lang3" }
+  guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
   httpclient = { group = "org.apache.httpcomponents", name = "httpclient", version.ref = "httpclient" }
+  jackson-core = { group = "com.fasterxml.jackson.core", name = "jackson-core", version.ref = "jackson" }
+  jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref = "jackson" }
+  jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "jdom2" }
+  jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
+  opentelemetry-api = { group = "io.opentelemetry", name = "opentelemetry-api", version.ref = "opentelemetry" }
+
+[bundles]
+  bouncycastle = ["bcprov-jdk18on", "bcpkix-jdk18on"]
+  jackson = ["jackson-core", "jackson-databind"]

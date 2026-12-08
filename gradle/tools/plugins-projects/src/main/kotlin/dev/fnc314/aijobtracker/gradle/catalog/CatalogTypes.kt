@@ -221,7 +221,13 @@ internal sealed interface CatalogTypes<out T> {
     BCPKIX_JDK18ON(catalogKey = "bcpkix-jdk18on"),
     BCPROV_JDK18ON(catalogKey = "bcprov-jdk18on"),
     COMMONS_LANG3(catalogKey = "commons-lang3"),
+    GUAVA(catalogKey = "guava"),
     HTTPCLIENT(catalogKey = "httpclient"),
+    JACKSON_CORE(catalogKey = "jackson-core"),
+    JACKSON_DATABIND(catalogKey = "jackson-databind"),
+    JDOM2(catalogKey = "jdom2"),
+    JOSE4J(catalogKey = "jose4j"),
+    OPENTELEMETRY_API(catalogKey = "opentelemetry-api"),
     ;
 
     override val source: CatalogSource get() = CatalogSource.VULNERABILITIES

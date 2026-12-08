@@ -54,10 +54,14 @@ dependencies {
   implementation(libs.ksp.gradle.plugin)
 
   constraints {
-    implementation(vulnerabilities.bcprov.jdk18on)
-    implementation(vulnerabilities.bcpkix.jdk18on)
+    vulnerabilities.bundles.bouncycastle.get().forEach { implementation(it) }
+    vulnerabilities.bundles.jackson.get().forEach { implementation(it) }
     implementation(vulnerabilities.commons.lang3)
+    implementation(vulnerabilities.guava)
     implementation(vulnerabilities.httpclient)
+    implementation(vulnerabilities.jdom2)
+    implementation(vulnerabilities.jose4j)
+    implementation(vulnerabilities.opentelemetry.api)
   }
 }
 

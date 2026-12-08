@@ -38,6 +38,10 @@ dependencies {
   api(libs.dokka.gradle.plugin)
   compileOnly(docsLibs.dokka.core)
   compileOnly(docsLibs.dokka.base)
+
+  constraints {
+    vulnerabilities.bundles.jackson.get().forEach { implementation(it) }
+  }
 }
 
 gradlePlugin {
