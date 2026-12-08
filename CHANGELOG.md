@@ -2,6 +2,20 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.5.1 (2026-12-08)
+
+- fix(docs): provide Google Services config during Dokka generation
+- build(records): move protoc coordinate to libs.versions.toml (4.36.2)
+- fix(security): constrain remaining vulnerable transitive dependencies (015600_fix-remaining-dependabot-alerts-final)
+- ci(deps): add .github/dependabot.yml configuration
+- fix(security): constrain Bouncy Castle 1.85 and plugins-projects classpath (013900_fix-bouncycastle-security-alerts-batch-2)
+- fix(security): gitignore firebase.js, add example template, and sanitize example API keys
+- fix(security): fix mise-docs-all permissions and constrain commons-lang3 & httpclient (011747_fix-medium-security-alerts-batch-1)
+- chore(archive): compress legacy archive into archive/20261208.zip
+- refactor(catalog): bind CatalogTypes enums to CatalogSource and rename Libs*
+- build(catalog): migrate local plugins from libs.versions.toml to tools.versions.toml (005345_migrate-local-plugins-to-tools-catalog)
+- build(desktop): replace deprecated compose.desktop.common with libs.compose.desktop
+
 ## version/5.5.0 (2026-12-08)
 
 - refactor(detekt): remove all @Suppress annotations with proper refactors and tests
