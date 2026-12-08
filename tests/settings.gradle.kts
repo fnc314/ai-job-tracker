@@ -1,14 +1,19 @@
 pluginManagement {
-  repositories {
-    google()
-    mavenCentral()
-    gradlePluginPortal()
-  }
   includeBuild("../gradle/tools/plugins-settings")
+  includeBuild("../gradle/tools/plugins-projects")
+  includeBuild("../gradle/tools/plugins-docs")
 }
 
 plugins {
-  id("dev.fnc314.aijobtracker.gradletools.settings.subsystem")
+  id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+  id("dev.fnc314.aijobtracker.gradletools.settings.repositories")
+  id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")
+}
+
+versionCatalogsBuilder {
+  catalog("libs")
+  catalog("local")
+  catalog("tools")
 }
 
 rootProject.name = "ai-job-tracker_tests"

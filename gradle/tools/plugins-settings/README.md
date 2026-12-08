@@ -1,45 +1,32 @@
-# Subsystem Settings Plugin (`gradletools.settings.subsystem`)
+# Settings Convention Plugins (`gradletools.settings.*`)
 
-Convention settings plugin for multi-subsystem Gradle builds in this repository.
+Settings convention plugins for the root and subsystem Gradle builds (`backend`, `frontend`, `internal`, `records`, `tests`).
 
-## Overview
+## Available Plugins
 
-When building multi-composite or multi-repo Gradle architectures, sub-builds often need access to centralized version catalogs (`libs`, `local`, `tools`) and shared convention plugins. This plugin orchestrates:
+### `dev.fnc314.aijobtracker.gradletools.settings.repositories` (`RepositorySettingsPlugin`)
 
-1. Automatic resolution of the monorepo / project root.
-2. Configuration of plugin and dependency resolution repositories (`google()`, `mavenCentral()`, `gradlePluginPortal()`).
-3. Loading of requested Version Catalogs into `dependencyResolutionManagement`.
-4. Inclusion of shared tool builds into `pluginManagement`.
+- Enables `TYPESAFE_PROJECT_ACCESSORS`.
+- Configures `pluginManagement.repositories` and `dependencyResolutionManagement.repositories` with:
+  - `google()` (filtered to `androidx`, `com.android`, `com.google`)
+  - `mavenCentral()`
+  - `gradlePluginPortal()`
+- Locks `dependencyResolutionManagement.repositoriesMode` to `RepositoriesMode.PREFER_SETTINGS`.
 
-## Usage in `settings.gradle.kts`
+### `dev.fnc314.aijobtracker.gradletools.settings.build-cache` (`BuildCacheSettingsPlugin`)
+
+- Configures the local Gradle build cache (`isEnabled = true`, `isPush = true`) at:
+  - `<GRADLE_USER_HOME>/build-cache/ai-job-tracker/<settingsDir.name>`
+
+## Usage
 
 ```kotlin
-plugins {
-    id("dev.fnc314.aijobtracker.gradletools.settings.subsystem") version "3.4.2"
+pluginManagement {
+  includeBuild("gradle/tools/plugins-settings")
 }
 
-subsystemSettings {
-    // Optional override. By default, auto-resolved via:
-    // 1. GRADLE_DOCS_ROOT environment variable
-    // 2. WORKSPACE_ROOT environment variable
-    // 3. Upwards filesystem traversal for gradle/wrapper/gradle-wrapper.properties
-    // projectRoot.set(file("/path/to/root"))
-
-    catalogs {
-        // Abbreviated syntax: register("name") implicitly maps to "gradle/name.versions.toml"
-        register("libs")
-        register("local")
-        register("tools")
-    }
-
-    toolBuilds {
-        include("gradle/tools/plugins-projects")
-        include("gradle/tools/plugins-docs")
-    }
+plugins {
+  id("dev.fnc314.aijobtracker.gradletools.settings.repositories")
+  id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")
 }
 ```
-
-## Environment Variables
-
-- `GRADLE_DOCS_ROOT`: Primary path override for standalone extraction and documentation pipelines.
-- `WORKSPACE_ROOT`: Standard continuous integration workspace path override.

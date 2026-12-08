@@ -4,13 +4,13 @@
 
 [libraries]
   # Plugin dependencies
-  tools-settings-subsystem = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
+  tools-plugins-settings = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
   tools-plugins-projects = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-projects", version.ref = "version" }
   tools-plugins-docs = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
 
 [bundles]
   plugins = [
-    "tools-settings-subsystem",
+    "tools-plugins-settings",
     "tools-plugins-projects",
     "tools-plugins-docs",
   ]
@@ -22,7 +22,8 @@
   docs-leaf = { id = "dev.fnc314.aijobtracker.gradletools.docs.leaf" }
 
   # Settings plugins (dev.fnc314.aijobtracker.gradletools.settings.*)
-  settings-subsystem = { id = "dev.fnc314.aijobtracker.gradletools.settings.subsystem" }
+  settings-build-cache = { id = "dev.fnc314.aijobtracker.gradletools.settings.build-cache" }
+  settings-repositories = { id = "dev.fnc314.aijobtracker.gradletools.settings.repositories" }
 
   # Project convention plugins (dev.fnc314.aijobtracker.gradletools.projects.*)
   projects-multiplatform-library = { id = "dev.fnc314.aijobtracker.gradletools.projects.multiplatform-library" }
@@ -33,6 +34,7 @@
   projects-kotlin-jvm = { id = "dev.fnc314.aijobtracker.gradletools.projects.kotlin-jvm" }
   projects-detekt = { id = "dev.fnc314.aijobtracker.gradletools.projects.detekt" }
   projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
+  projects-coordinates = { id = "dev.fnc314.aijobtracker.gradletools.projects.coordinates" }
 
   # Project dependency convention plugins
   projects-dependencies-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.dependencies.compose" }

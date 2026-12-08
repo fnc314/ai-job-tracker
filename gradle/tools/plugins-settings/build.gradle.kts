@@ -32,16 +32,21 @@ kotlin {
 
 dependencies {
   gradleApi()
-  implementation(libs.version.catalogs.builder.gradle.plugin)
 }
 
 gradlePlugin {
   plugins {
-    create("settings-subsystem") {
-      id = "dev.fnc314.aijobtracker.gradletools.settings.subsystem"
-      description = "Settings convention plugin orchestrating workspace root discovery, catalog loading, and tool build inclusion"
-      implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.SubsystemSettingsPlugin"
-      displayName = "Subsystem Settings Convention"
+    create("settings-build-cache") {
+      id = "dev.fnc314.aijobtracker.gradletools.settings.build-cache"
+      description = "Settings convention plugin configuring the local Gradle build cache per settings directory"
+      implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.BuildCacheSettingsPlugin"
+      displayName = "Build Cache Settings Convention"
+    }
+    create("settings-repositories") {
+      id = "dev.fnc314.aijobtracker.gradletools.settings.repositories"
+      description = "Settings convention plugin configuring default repositories, RepositoriesMode.PREFER_SETTINGS, and TYPESAFE_PROJECT_ACCESSORS"
+      implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.RepositorySettingsPlugin"
+      displayName = "Repository Settings Convention"
     }
   }
 }

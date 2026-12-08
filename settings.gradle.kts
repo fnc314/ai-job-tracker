@@ -1,14 +1,9 @@
 @file:Suppress("UnstableApiUsage")
 
-import org.gradle.api.initialization.resolve.RepositoriesMode
-
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-
 pluginManagement {
-  repositories {
-    google()
-    mavenCentral()
-    gradlePluginPortal()
+  plugins {
+    id("dev.fnc314.gradle.plugins.settings.project-collections-gradle-settings-plugin") version "5.4.0"
+    id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
   }
   includeBuild("gradle/tools/plugins-projects")
   includeBuild("gradle/tools/plugins-docs")
@@ -18,29 +13,14 @@ pluginManagement {
 plugins {
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
   id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+  id("dev.fnc314.aijobtracker.gradletools.settings.repositories")
+  id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")
 }
 
 versionCatalogsBuilder {
   catalog("libs")
   catalog("local")
   catalog("tools")
-}
-
-dependencyResolutionManagement {
-  repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-  repositories {
-    google()
-    mavenCentral()
-    gradlePluginPortal()
-  }
-}
-
-buildCache {
-  local {
-    isEnabled = true
-    isPush = true
-    directory = gradle.gradleUserHomeDir.resolve("build-caches")
-  }
 }
 
 rootProject.name = "ai-job-tracker"
