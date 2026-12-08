@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.features.scraperesult.data.source.impl
 
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.core.network.RemoteNetworkConfig
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.data.source.ScrapeResultDataSource
@@ -21,6 +22,8 @@ import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+
+private const val MAX_FIT_SCORE = 100
 
 internal class NetworkScrapeResultDataSourceImpl(
   private val client: HttpClient,
@@ -67,7 +70,9 @@ internal class NetworkScrapeResultDataSourceImpl(
 
 private suspend fun HttpResponse.requireSuccess() {
   if (!status.isSuccess()) {
-    throw IllegalStateException("Scrape API request failed (${status.value}): ${bodyAsText()}")
+    val body = bodyAsText()
+    AppLogger.e("NetScrapeResultDS") { "Scrape API request failed (${status.value}): $body" }
+    throw IllegalStateException("Scrape API request failed (${status.value}): $body")
   }
 }
 
@@ -82,7 +87,7 @@ private fun ScrapePostingDto.toDetail(): ScrapePostingDetail {
       .filterNotNull()
       .distinct()
       .joinToString(" · "),
-    fitScore = evaluation.fitRating.coerceIn(0, 100),
+    fitScore = evaluation.fitRating.coerceIn(0, MAX_FIT_SCORE),
     source = displayName(source.portal),
     url = links.linksUrl,
     recruiters = listOfNotNull(recruiterLink),
@@ -102,9 +107,12 @@ private fun String.toPostingLink(label: String): ScrapePostingLink? =
 
 private fun ScrapedPostingStatus.toApiStatus(): String = when (this) {
   ScrapedPostingStatus.New -> "NEW"
+
   ScrapedPostingStatus.ToApply,
   ScrapedPostingStatus.Investigating,
-  ScrapedPostingStatus.Ranked -> "REVIEWED"
+  ScrapedPostingStatus.Ranked,
+  -> "REVIEWED"
+
   ScrapedPostingStatus.Ignored -> "IGNORED"
 }
 
@@ -114,24 +122,16 @@ private fun displayName(portalId: String): String = portalId
   .joinToString(" ") { segment -> segment.replaceFirstChar(Char::uppercase) }
 
 @Serializable
-private data class PortalDetailResponseDto(
-  @SerialName("posting") val posting: ScrapePostingDto,
-)
+private data class PortalDetailResponseDto(@SerialName("posting") val posting: ScrapePostingDto)
 
 @Serializable
-private data class ScrapeRankRequestDto(
-  @SerialName("useAi") val useAi: Boolean,
-)
+private data class ScrapeRankRequestDto(@SerialName("useAi") val useAi: Boolean)
 
 @Serializable
-private data class ScrapeRankResponseDto(
-  @SerialName("posting") val posting: ScrapePostingDto,
-)
+private data class ScrapeRankResponseDto(@SerialName("posting") val posting: ScrapePostingDto)
 
 @Serializable
-private data class ScrapeStatusPatchDto(
-  @SerialName("status") val status: String,
-)
+private data class ScrapeStatusPatchDto(@SerialName("status") val status: String)
 
 @Serializable
 private data class ScrapePostingDto(
@@ -148,14 +148,10 @@ private data class ScrapePostingDto(
 )
 
 @Serializable
-private data class ScrapeRoleDto(
-  @SerialName("title") val title: String = "",
-)
+private data class ScrapeRoleDto(@SerialName("title") val title: String = "")
 
 @Serializable
-private data class ScrapeCompanyDto(
-  @SerialName("name") val name: String = "",
-)
+private data class ScrapeCompanyDto(@SerialName("name") val name: String = "")
 
 @Serializable
 private data class ScrapeLocationDto(
@@ -171,9 +167,7 @@ private data class ScrapeEvaluationDto(
 )
 
 @Serializable
-private data class ScrapeSourceDto(
-  @SerialName("portal") val portal: String = "",
-)
+private data class ScrapeSourceDto(@SerialName("portal") val portal: String = "")
 
 @Serializable
 private data class ScrapeLinksDto(

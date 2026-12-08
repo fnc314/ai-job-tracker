@@ -48,123 +48,123 @@ private const val MODERATE_FIT_THRESHOLD = 55
 private const val RATIONALE_STRENGTHS_LIMIT = 3
 
 private val jsonCodec = Json {
-    ignoreUnknownKeys = true
-    isLenient = true
+  ignoreUnknownKeys = true
+  isLenient = true
 }
 
 internal object GeminiRestTransport {
-    private val httpClient: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(HTTP_CONNECT_TIMEOUT_SECONDS))
-        .build()
+  private val httpClient: HttpClient = HttpClient.newBuilder()
+    .connectTimeout(Duration.ofSeconds(HTTP_CONNECT_TIMEOUT_SECONDS))
+    .build()
 
-    internal fun resolveApiKey(): String? {
-        return System.getenv("GEMINI_API_KEY")?.takeIf { it.isNotBlank() }
-            ?: System.getenv("GOOGLE_API_KEY")?.takeIf { it.isNotBlank() }
+  internal fun resolveApiKey(): String? = System.getenv("GEMINI_API_KEY")?.takeIf { it.isNotBlank() }
+    ?: System.getenv("GOOGLE_API_KEY")?.takeIf { it.isNotBlank() }
+
+  internal fun generateText(prompt: String, model: String = DEFAULT_GEMINI_MODEL): String? {
+    val apiKey = resolveApiKey() ?: return null
+    val endpoint = URI.create(
+      "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey",
+    )
+    val bodyJson = buildJsonObject {
+      put(
+        "contents",
+        JsonArray(
+          listOf(
+            buildJsonObject {
+              put(
+                "parts",
+                JsonArray(listOf(buildJsonObject { put("text", prompt) })),
+              )
+            },
+          ),
+        ),
+      )
+      put(
+        "generationConfig",
+        buildJsonObject {
+          put("temperature", GENERATION_TEMPERATURE)
+          put("responseMimeType", "application/json")
+        },
+      )
     }
+    val request = HttpRequest.newBuilder(endpoint)
+      .timeout(Duration.ofSeconds(HTTP_TIMEOUT_SECONDS))
+      .header("Content-Type", "application/json")
+      .POST(HttpRequest.BodyPublishers.ofString(jsonCodec.encodeToString(bodyJson)))
+      .build()
 
-    internal fun generateText(prompt: String, model: String = DEFAULT_GEMINI_MODEL): String? {
-        val apiKey = resolveApiKey() ?: return null
-        val endpoint = URI.create(
-            "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
-        )
-        val bodyJson = buildJsonObject {
-            put(
-                "contents",
-                JsonArray(
-                    listOf(
-                        buildJsonObject {
-                            put(
-                                "parts",
-                                JsonArray(listOf(buildJsonObject { put("text", prompt) }))
-                            )
-                        }
-                    )
-                )
-            )
-            put(
-                "generationConfig",
-                buildJsonObject {
-                    put("temperature", GENERATION_TEMPERATURE)
-                    put("responseMimeType", "application/json")
-                }
-            )
-        }
-        val request = HttpRequest.newBuilder(endpoint)
-            .timeout(Duration.ofSeconds(HTTP_TIMEOUT_SECONDS))
-            .header("Content-Type", "application/json")
-            .POST(HttpRequest.BodyPublishers.ofString(jsonCodec.encodeToString(bodyJson)))
-            .build()
+    val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+    if (response.statusCode() != HTTP_OK) return null
 
-        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-        if (response.statusCode() != HTTP_OK) return null
-
-        val root = jsonCodec.parseToJsonElement(response.body()).jsonObject
-        val candidates = root["candidates"]?.jsonArray ?: return null
-        val firstCandidate = candidates.firstOrNull()?.jsonObject ?: return null
-        val content = firstCandidate["content"]?.jsonObject ?: return null
-        val parts = content["parts"]?.jsonArray ?: return null
-        return parts.firstOrNull()?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull
-    }
+    val root = jsonCodec.parseToJsonElement(response.body()).jsonObject
+    val candidates = root["candidates"]?.jsonArray ?: return null
+    val firstCandidate = candidates.firstOrNull()?.jsonObject ?: return null
+    val content = firstCandidate["content"]?.jsonObject ?: return null
+    val parts = content["parts"]?.jsonArray ?: return null
+    return parts.firstOrNull()?.jsonObject?.get("text")?.jsonPrimitive?.contentOrNull
+  }
 }
 
 internal class DefaultAiRankingService : AiRankingService {
-    override suspend operator fun invoke(request: AiRankingRequest): Result<AiRankingResponse> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val activeWeights = request.scoringWeights ?: ScoringWeights.DEFAULT
-                val deterministic = RankScorer.evaluate(request.postingText, activeWeights)
-                val baselineScore = if (request.deterministicScore > 0) {
-                    request.deterministicScore
-                } else {
-                    deterministic.overall
-                }
-                val baselineStrengths = request.strengths.ifEmpty { deterministic.strengths }
-                val baselineGaps = request.gaps.ifEmpty { deterministic.gaps }
-                val baselineDealBreakers = request.dealBreakers.ifEmpty { deterministic.dealBreakers }
-
-                val prompt = buildRankingPrompt(request, activeWeights, baselineScore, baselineStrengths, baselineGaps)
-                val rawResponse = runCatching { GeminiRestTransport.generateText(prompt) }.getOrNull()
-
-                if (!rawResponse.isNullOrBlank()) {
-                    parseAiRankingResponse(
-                        rawJson = rawResponse,
-                        fallbackScore = baselineScore,
-                        fallbackVerdict = deterministic.verdict,
-                        fallbackStrengths = baselineStrengths,
-                        fallbackGaps = baselineGaps,
-                        fallbackDealBreakers = baselineDealBreakers,
-                    )
-                } else {
-                    synthesizeProfileCalibration(
-                        request = request,
-                        baselineScore = baselineScore,
-                        baselineVerdict = deterministic.verdict,
-                        strengths = baselineStrengths,
-                        gaps = baselineGaps,
-                        dealBreakers = baselineDealBreakers,
-                    )
-                }
-            }
-        }
-
-    private fun buildRankingPrompt(
-        request: AiRankingRequest,
-        weights: ScoringWeights,
-        baselineScore: Int,
-        strengths: List<String>,
-        gaps: List<String>,
-    ): String {
-        val excerpt = request.postingText.take(MAX_POSTING_CHARS)
-        val dimSummary = "tech=${(weights.dimensions.technical * 100).toInt()}%, " +
-            "exp=${(weights.dimensions.experience * 100).toInt()}%, " +
-            "behav=${(weights.dimensions.behavioral * 100).toInt()}%, " +
-            "career=${(weights.dimensions.career * 100).toInt()}%"
-        val locPolicy = if (weights.location.override || weights.multipliers.location == 0.0) {
-            "OVERRIDDEN (0% location impact)"
+  override suspend operator fun invoke(request: AiRankingRequest): Result<AiRankingResponse> =
+    withContext(Dispatchers.IO) {
+      runCatching {
+        val activeWeights = request.scoringWeights ?: ScoringWeights.DEFAULT
+        val deterministic = RankScorer.evaluate(request.postingText, activeWeights)
+        val baselineScore = if (request.deterministicScore > 0) {
+          request.deterministicScore
         } else {
-            "maxPenalty=-${weights.location.maxPenalty} pts, tier1=${weights.location.tiers.tier1.take(TIER_PREVIEW_LIMIT).joinToString()}"
+          deterministic.overall
         }
-        return """
+        val baselineStrengths = request.strengths.ifEmpty { deterministic.strengths }
+        val baselineGaps = request.gaps.ifEmpty { deterministic.gaps }
+        val baselineDealBreakers = request.dealBreakers.ifEmpty { deterministic.dealBreakers }
+
+        val prompt = buildRankingPrompt(request, activeWeights, baselineScore, baselineStrengths, baselineGaps)
+        val rawResponse = runCatching { GeminiRestTransport.generateText(prompt) }.getOrNull()
+
+        if (!rawResponse.isNullOrBlank()) {
+          parseAiRankingResponse(
+            rawJson = rawResponse,
+            fallbackScore = baselineScore,
+            fallbackVerdict = deterministic.verdict,
+            fallbackStrengths = baselineStrengths,
+            fallbackGaps = baselineGaps,
+            fallbackDealBreakers = baselineDealBreakers,
+          )
+        } else {
+          synthesizeProfileCalibration(
+            request = request,
+            baselineScore = baselineScore,
+            baselineVerdict = deterministic.verdict,
+            strengths = baselineStrengths,
+            gaps = baselineGaps,
+            dealBreakers = baselineDealBreakers,
+          )
+        }
+      }
+    }
+
+  private fun buildRankingPrompt(
+    request: AiRankingRequest,
+    weights: ScoringWeights,
+    baselineScore: Int,
+    strengths: List<String>,
+    gaps: List<String>,
+  ): String {
+    val excerpt = request.postingText.take(MAX_POSTING_CHARS)
+    val dimSummary = "tech=${(weights.dimensions.technical * PERCENT_MULTIPLIER).toInt()}%, " +
+      "exp=${(weights.dimensions.experience * PERCENT_MULTIPLIER).toInt()}%, " +
+      "behav=${(weights.dimensions.behavioral * PERCENT_MULTIPLIER).toInt()}%, " +
+      "career=${(weights.dimensions.career * PERCENT_MULTIPLIER).toInt()}%"
+    val locPolicy = if (weights.location.override || weights.multipliers.location == 0.0) {
+      "OVERRIDDEN (0% location impact)"
+    } else {
+      "maxPenalty=-${weights.location.maxPenalty} pts, tier1=${weights.location.tiers.tier1.take(
+        TIER_PREVIEW_LIMIT,
+      ).joinToString()}"
+    }
+    return """
             Evaluate fit for Principal Android Software Engineer Franco N. Colaizzi (10+ years Kotlin, Java, Jetpack Compose, 3.5M+ MAU mobile banking architecture at PNC via CGI, 70% Gradle build-time reduction, 10M+ user auth migration, FIDO/MFA/Knox security, remote/Pittsburgh/NYC-DC $200k+).
             Deal-breakers: consulting agencies, hybrid-first roles (React Native/Flutter primary), pure people management, comp < $150k remote or < $200k HCOL.
             Active Rubric Weights: $dimSummary | Location Policy: $locPolicy
@@ -176,117 +176,119 @@ internal class DefaultAiRankingService : AiRankingService {
             $excerpt
 
             Return strict JSON: {"score": Int (0-100), "verdict": String, "aiRationale": String, "strengths": [String], "gaps": [String], "dealBreakers": [String], "salaryEstimate": String}
-        """.trimIndent()
-    }
+    """.trimIndent()
+  }
 
-    private fun parseAiRankingResponse(
-        rawJson: String,
-        fallbackScore: Int,
-        fallbackVerdict: String,
-        fallbackStrengths: List<String>,
-        fallbackGaps: List<String>,
-        fallbackDealBreakers: List<String>,
-    ): AiRankingResponse {
-        return runCatching {
-            val cleaned = rawJson.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
-            val obj = jsonCodec.parseToJsonElement(cleaned).jsonObject
-            val score = (obj["score"]?.jsonPrimitive?.intOrNull ?: fallbackScore).coerceIn(MIN_SCORE, MAX_SCORE)
-            val verdict = obj["verdict"]?.jsonPrimitive?.contentOrNull ?: fallbackVerdict
-            val rationale = obj["aiRationale"]?.jsonPrimitive?.contentOrNull
-                ?: "AI calibration refined alignment from baseline $fallbackScore to $score."
-            val strengths = obj["strengths"].toStringList().ifEmpty { fallbackStrengths }
-            val gaps = obj["gaps"].toStringList().ifEmpty { fallbackGaps }
-            val dealBreakers = obj["dealBreakers"].toStringList().ifEmpty { fallbackDealBreakers }
-            val salaryEstimate = obj["salaryEstimate"]?.jsonPrimitive?.contentOrNull ?: ""
-            AiRankingResponse(
-                score = score,
-                verdict = verdict,
-                isAiEvaluated = true,
-                aiRationale = rationale,
-                strengths = strengths,
-                gaps = gaps,
-                dealBreakers = dealBreakers,
-                salaryEstimate = salaryEstimate,
-            )
-        }.getOrElse {
-            AiRankingResponse(
-                score = fallbackScore,
-                verdict = fallbackVerdict,
-                isAiEvaluated = true,
-                aiRationale = "Calibrated deterministic baseline ($fallbackScore) against candidate profile.",
-                strengths = fallbackStrengths,
-                gaps = fallbackGaps,
-                dealBreakers = fallbackDealBreakers,
-            )
-        }
-    }
+  private fun parseAiRankingResponse(
+    rawJson: String,
+    fallbackScore: Int,
+    fallbackVerdict: String,
+    fallbackStrengths: List<String>,
+    fallbackGaps: List<String>,
+    fallbackDealBreakers: List<String>,
+  ): AiRankingResponse = runCatching {
+    val cleaned = rawJson.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+    val obj = jsonCodec.parseToJsonElement(cleaned).jsonObject
+    val score = (obj["score"]?.jsonPrimitive?.intOrNull ?: fallbackScore).coerceIn(MIN_SCORE, MAX_SCORE)
+    val verdict = obj["verdict"]?.jsonPrimitive?.contentOrNull ?: fallbackVerdict
+    val rationale = obj["aiRationale"]?.jsonPrimitive?.contentOrNull
+      ?: "AI calibration refined alignment from baseline $fallbackScore to $score."
+    val strengths = obj["strengths"].toStringList().ifEmpty { fallbackStrengths }
+    val gaps = obj["gaps"].toStringList().ifEmpty { fallbackGaps }
+    val dealBreakers = obj["dealBreakers"].toStringList().ifEmpty { fallbackDealBreakers }
+    val salaryEstimate = obj["salaryEstimate"]?.jsonPrimitive?.contentOrNull ?: ""
+    AiRankingResponse(
+      score = score,
+      verdict = verdict,
+      isAiEvaluated = true,
+      aiRationale = rationale,
+      strengths = strengths,
+      gaps = gaps,
+      dealBreakers = dealBreakers,
+      salaryEstimate = salaryEstimate,
+    )
+  }.getOrElse {
+    AiRankingResponse(
+      score = fallbackScore,
+      verdict = fallbackVerdict,
+      isAiEvaluated = true,
+      aiRationale = "Calibrated deterministic baseline ($fallbackScore) against candidate profile.",
+      strengths = fallbackStrengths,
+      gaps = fallbackGaps,
+      dealBreakers = fallbackDealBreakers,
+    )
+  }
 
-    private fun synthesizeProfileCalibration(
-        request: AiRankingRequest,
-        baselineScore: Int,
-        baselineVerdict: String,
-        strengths: List<String>,
-        gaps: List<String>,
-        dealBreakers: List<String>,
-    ): AiRankingResponse {
-        val lower = (request.title + " " + request.postingText).lowercase()
-        var delta = 0
-        if ("compose" in lower || "kotlin" in lower) delta += TECHNICAL_ALIGNMENT_BONUS
-        if ("principal" in lower || "staff" in lower || "architect" in lower) delta += SENIORITY_ALIGNMENT_BONUS
-        if ("fintech" in lower || "payment" in lower || "security" in lower || "auth" in lower) delta += DOMAIN_ALIGNMENT_BONUS
-        if (dealBreakers.isNotEmpty()) delta -= DEAL_BREAKER_PENALTY
-        val calibrated = (baselineScore + delta).coerceIn(MIN_SCORE, MAX_SCORE)
-        val verdict = when {
-            calibrated >= STRONG_MATCH_THRESHOLD -> "STRONG_MATCH"
-            calibrated >= GOOD_FIT_THRESHOLD -> "GOOD_FIT"
-            calibrated >= MODERATE_FIT_THRESHOLD -> "MODERATE_FIT"
-            else -> "STRETCH"
-        }
-        val rationale = buildString {
-            append("Semantic calibration for ")
-            append(request.company.ifBlank { "target employer" })
-            append(": baseline ")
-            append(baselineScore)
-            append(" adjusted to ")
-            append(calibrated)
-            if (strengths.isNotEmpty()) {
-                append(" based on strong alignment in ")
-                append(strengths.take(RATIONALE_STRENGTHS_LIMIT).joinToString(", "))
-            }
-            append(".")
-        }
-        return AiRankingResponse(
-            score = calibrated,
-            verdict = verdict.ifBlank { baselineVerdict },
-            isAiEvaluated = true,
-            aiRationale = rationale,
-            strengths = strengths,
-            gaps = gaps,
-            dealBreakers = dealBreakers,
-        )
+  private fun synthesizeProfileCalibration(
+    request: AiRankingRequest,
+    baselineScore: Int,
+    baselineVerdict: String,
+    strengths: List<String>,
+    gaps: List<String>,
+    dealBreakers: List<String>,
+  ): AiRankingResponse {
+    val lower = (request.title + " " + request.postingText).lowercase()
+    var delta = 0
+    if ("compose" in lower || "kotlin" in lower) delta += TECHNICAL_ALIGNMENT_BONUS
+    if ("principal" in lower || "staff" in lower || "architect" in lower) delta += SENIORITY_ALIGNMENT_BONUS
+    if ("fintech" in lower || "payment" in lower || "security" in lower ||
+      "auth" in lower
+    ) {
+        delta += DOMAIN_ALIGNMENT_BONUS
+      }
+    if (dealBreakers.isNotEmpty()) delta -= DEAL_BREAKER_PENALTY
+    val calibrated = (baselineScore + delta).coerceIn(MIN_SCORE, MAX_SCORE)
+    val verdict = when {
+      calibrated >= STRONG_MATCH_THRESHOLD -> "STRONG_MATCH"
+      calibrated >= GOOD_FIT_THRESHOLD -> "GOOD_FIT"
+      calibrated >= MODERATE_FIT_THRESHOLD -> "MODERATE_FIT"
+      else -> "STRETCH"
     }
+    val rationale = buildString {
+      append("Semantic calibration for ")
+      append(request.company.ifBlank { "target employer" })
+      append(": baseline ")
+      append(baselineScore)
+      append(" adjusted to ")
+      append(calibrated)
+      if (strengths.isNotEmpty()) {
+        append(" based on strong alignment in ")
+        append(strengths.take(RATIONALE_STRENGTHS_LIMIT).joinToString(", "))
+      }
+      append(".")
+    }
+    return AiRankingResponse(
+      score = calibrated,
+      verdict = verdict.ifBlank { baselineVerdict },
+      isAiEvaluated = true,
+      aiRationale = rationale,
+      strengths = strengths,
+      gaps = gaps,
+      dealBreakers = dealBreakers,
+    )
+  }
 
-    private fun JsonElement?.toStringList(): List<String> =
-        (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) } ?: emptyList()
+  private fun JsonElement?.toStringList(): List<String> =
+    (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) } ?: emptyList()
 }
 
 internal class DefaultArtifactDraftingService : ArtifactDraftingService {
-    override suspend operator fun invoke(request: DraftingRequest): Result<DraftingResponse> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val prompt = buildDraftingPrompt(request)
-                val rawResponse = runCatching { GeminiRestTransport.generateText(prompt) }.getOrNull()
-                if (!rawResponse.isNullOrBlank()) {
-                    parseDraftingResponse(rawResponse, request)
-                } else {
-                    groundedFallbackDrafts(request)
-                }
-            }
+  override suspend operator fun invoke(request: DraftingRequest): Result<DraftingResponse> =
+    withContext(Dispatchers.IO) {
+      runCatching {
+        val prompt = buildDraftingPrompt(request)
+        val rawResponse = runCatching { GeminiRestTransport.generateText(prompt) }.getOrNull()
+        if (!rawResponse.isNullOrBlank()) {
+          parseDraftingResponse(rawResponse, request)
+        } else {
+          groundedFallbackDrafts(request)
         }
+      }
+    }
 
-    private fun buildDraftingPrompt(request: DraftingRequest): String {
-        val excerpt = request.postingText.take(MAX_POSTING_CHARS)
-        return """
+  private fun buildDraftingPrompt(request: DraftingRequest): String {
+    val excerpt = request.postingText.take(MAX_POSTING_CHARS)
+    return """
             Draft a tailored 2-page max LaTeX CV and 1-page max LaTeX cover letter for Franco N. Colaizzi targeting ${request.role} at ${request.company}.
             Strict grounding rules: use ONLY verified facts (CGI 08/2014-01/2026; PNC 3.5M+ MAU flagship Android Lead Architect, 70% Gradle build reduction, 80% onboarding reduction, 10M+ user auth migration, 98% mobile fraud avenues secured, Zelle admin portal; Samsung FIDO/Knox; PPG deployment streamlining; B.S. Math Pitt 2011; Freelance 01/2026-Present; blog "Taming the Elephant Herd" at blog.fnc314.dev).
             Strict styling: Inconsolata headings, sans-serif body, color1=#2F5597, 0.5in margins, no page numbers, \uline links.
@@ -294,36 +296,36 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
             $excerpt
 
             Return strict JSON: {"cvTex": String, "coverLetterTex": String}
-        """.trimIndent()
-    }
+    """.trimIndent()
+  }
 
-    private fun parseDraftingResponse(rawJson: String, request: DraftingRequest): DraftingResponse {
-        val cleaned = rawJson.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
-        val parsed = runCatching { jsonCodec.parseToJsonElement(cleaned).jsonObject }.getOrNull()
-        val cvTex = parsed?.get("cvTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
-        val coverTex = parsed?.get("coverLetterTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
-        return if (cvTex != null && coverTex != null) {
-            DraftingResponse(
-                cvTex = cvTex,
-                coverLetterTex = coverTex,
-                modelUsed = DEFAULT_GEMINI_MODEL,
-            )
-        } else {
-            groundedFallbackDrafts(request)
-        }
+  private fun parseDraftingResponse(rawJson: String, request: DraftingRequest): DraftingResponse {
+    val cleaned = rawJson.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+    val parsed = runCatching { jsonCodec.parseToJsonElement(cleaned).jsonObject }.getOrNull()
+    val cvTex = parsed?.get("cvTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
+    val coverTex = parsed?.get("coverLetterTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
+    return if (cvTex != null && coverTex != null) {
+      DraftingResponse(
+        cvTex = cvTex,
+        coverLetterTex = coverTex,
+        modelUsed = DEFAULT_GEMINI_MODEL,
+      )
+    } else {
+      groundedFallbackDrafts(request)
     }
+  }
 
-    private fun groundedFallbackDrafts(request: DraftingRequest): DraftingResponse {
-        val safeCompany = escapeLatex(request.company.ifBlank { "Hiring Team" })
-        val safeRole = escapeLatex(request.role.ifBlank { "Principal Android Software Engineer" })
-        return DraftingResponse(
-            cvTex = buildFallbackCvTex(safeCompany, safeRole),
-            coverLetterTex = buildFallbackCoverTex(safeCompany, safeRole),
-            modelUsed = "profile-template-fallback",
-        )
-    }
+  private fun groundedFallbackDrafts(request: DraftingRequest): DraftingResponse {
+    val safeCompany = escapeLatex(request.company.ifBlank { "Hiring Team" })
+    val safeRole = escapeLatex(request.role.ifBlank { "Principal Android Software Engineer" })
+    return DraftingResponse(
+      cvTex = buildFallbackCvTex(safeCompany, safeRole),
+      coverLetterTex = buildFallbackCoverTex(safeCompany, safeRole),
+      modelUsed = "profile-template-fallback",
+    )
+  }
 
-    private fun buildFallbackCvTex(safeCompany: String, safeRole: String): String = """
+  private fun buildFallbackCvTex(safeCompany: String, safeRole: String): String = """
         \documentclass[10pt,letterpaper]{article}
         \usepackage[margin=0.5in]{geometry}
         \usepackage[T1]{fontenc}
@@ -350,9 +352,9 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
         \item \textbf{Freelance Developer --- Independent (01/2026--Present):} Built cross-platform mobile software with Firebase/GCP and authored ``Taming the Elephant Herd'' at blog.fnc314.dev.
         \end{itemize}
         \end{document}
-    """.trimIndent()
+  """.trimIndent()
 
-    private fun buildFallbackCoverTex(safeCompany: String, safeRole: String): String = """
+  private fun buildFallbackCoverTex(safeCompany: String, safeRole: String): String = """
         \documentclass[11pt,letterpaper]{article}
         \usepackage[margin=0.5in]{geometry}
         \usepackage[T1]{fontenc}
@@ -381,13 +383,14 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
         Sincerely,\\
         Franco N. Colaizzi
         \end{document}
-    """.trimIndent()
+  """.trimIndent()
 
-    private fun escapeLatex(value: String): String =
-        value.replace("\\", "\\textbackslash{}")
-            .replace("&", "\\&")
-            .replace("%", "\\%")
-            .replace("$", "\\$")
-            .replace("#", "\\#")
-            .replace("_", "\\_")
+  private fun escapeLatex(value: String): String = value.replace("\\", "\\textbackslash{}")
+    .replace("&", "\\&")
+    .replace("%", "\\%")
+    .replace("$", "\\$")
+    .replace("#", "\\#")
+  private companion object {
+    const val PERCENT_MULTIPLIER = 100
+  }
 }

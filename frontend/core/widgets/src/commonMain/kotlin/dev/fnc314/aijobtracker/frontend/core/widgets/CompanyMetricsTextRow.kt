@@ -123,6 +123,8 @@ public fun CompanyMetricsTextRow(
   }
 }
 
+private const val PERCENT_MULTIPLIER = 100
+
 private data class MetricItem(
   val label: String,
   val count: Int,
@@ -130,6 +132,6 @@ private data class MetricItem(
   val content: Color,
   val container: Color = Color.Transparent,
 ) {
-  val percent: String = "${(percentage * 100).roundToInt()}%"
-  val display: String = "$count (${percent})"
+  val percent: String = "${(percentage * PERCENT_MULTIPLIER).roundToInt()}%"
+  val display: String = "$count ($percent)"
 }

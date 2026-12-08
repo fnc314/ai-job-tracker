@@ -70,6 +70,7 @@ public data class JobInfo(
  * calibration rules, and deal-breaker penalties.
  */
 public object RankScorer {
+  private const val MAX_SCORE_PERCENT = 100
   // === Scoring Weights & Constants ===
 
   private const val WEIGHT_TECHNICAL: Double = 0.30
@@ -271,17 +272,14 @@ public object RankScorer {
    * Score a dimension based on keyword matches in the job text.
    * Normalizes to 0-100, capped at keyword_count * 0.3 threshold.
    */
-  public fun scoreDimension(
-    text: String,
-    keywords: List<String>,
-  ): Int {
+  public fun scoreDimension(text: String, keywords: List<String>): Int {
     if (keywords.isEmpty() || text.isBlank()) {
       return 0
     }
     val textLower = text.lowercase()
     val matches = keywords.count { kw -> kw.lowercase() in textLower }
     val score = (matches / maxOf(keywords.size * KEYWORD_SATURATION_RATIO, 1.0)).coerceAtMost(1.0)
-    return (score * 100).toInt()
+    return (score * MAX_SCORE_PERCENT).toInt()
   }
 
   /**
@@ -349,7 +347,7 @@ public object RankScorer {
           experienceScore * WEIGHTS["experience"]!! +
           behavioralScore * WEIGHTS["behavioral"]!! +
           careerScore * WEIGHTS["career"]!!
-      ).toInt()
+        ).toInt()
 
     val dealBreakers = checkDealBreakers(text)
     val jobInfo = extractJobInfo(text)
@@ -378,14 +376,13 @@ public object RankScorer {
     )
   }
 
-  private fun resolveVerdict(overall: Int): String =
-    when {
-      overall >= VERDICT_STRONG_FIT -> "Strong Fit"
-      overall >= VERDICT_GOOD_FIT -> "Good Fit"
-      overall >= VERDICT_MODERATE_FIT -> "Moderate Fit"
-      overall >= VERDICT_WEAK_FIT -> "Weak Fit"
-      else -> "Poor Fit"
-    }
+  private fun resolveVerdict(overall: Int): String = when {
+    overall >= VERDICT_STRONG_FIT -> "Strong Fit"
+    overall >= VERDICT_GOOD_FIT -> "Good Fit"
+    overall >= VERDICT_MODERATE_FIT -> "Moderate Fit"
+    overall >= VERDICT_WEAK_FIT -> "Weak Fit"
+    else -> "Poor Fit"
+  }
 
   private fun collectStrengthsAndGaps(
     adjustedTechnical: Int,
@@ -442,10 +439,7 @@ public object RankScorer {
   /**
    * Format results as a markdown summary.
    */
-  public fun formatMarkdown(
-    result: RankResult,
-    trackerRecord: Map<String, Any>?,
-  ): String {
+  public fun formatMarkdown(result: RankResult, trackerRecord: Map<String, Any>?): String {
     val lines = mutableListOf<String>()
     lines.add("## Job Fit Evaluation")
     lines.add("")
@@ -499,10 +493,7 @@ public object RankScorer {
   /**
    * Format results as JSON.
    */
-  public fun formatJson(
-    result: RankResult,
-    trackerRecord: Map<String, Any>?,
-  ): String {
+  public fun formatJson(result: RankResult, trackerRecord: Map<String, Any>?): String {
     val json =
       Json {
         prettyPrint = true
