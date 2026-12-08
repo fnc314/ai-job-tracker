@@ -393,7 +393,6 @@ internal object RoadmapDetailView {
     t.print(brightBlue("${item.id} > "))
   }
 
-  @Suppress("LongMethod")
   private fun dispatchDetailCommand(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -446,55 +445,33 @@ internal object RoadmapDetailView {
       runFieldUpdate { RoadmapEditors.markCancelled(t, roadmapFile, item) }
     }
 
-    "o", "objective" -> {
-      runFieldUpdate {
-        RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, "Objective", "objective")
-      }
-    }
-
-    "g", "scope" -> {
-      runFieldUpdate {
-        RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, "Scope", "scope")
-      }
-    }
-
-    "a", "acceptance" -> {
-      runFieldUpdate {
-        RoadmapMultiLineEditor.updateMultiLineField(
-          t,
-          session,
-          repoRoot,
-          roadmapFile,
-          item,
-          "Acceptance Criteria",
-          "acceptanceCriteria",
-        )
-      }
-    }
-
-    "n", "notes" -> {
-      runFieldUpdate {
-        RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, "Notes", "notes")
-      }
-    }
-
-    "l", "dependencies" -> {
-      runFieldUpdate {
-        RoadmapMultiLineEditor.updateMultiLineField(
-          t,
-          session,
-          repoRoot,
-          roadmapFile,
-          item,
-          "Dependencies",
-          "dependencies",
-        )
-      }
+    "o", "objective", "g", "scope", "a", "acceptance", "n", "notes", "l", "dependencies" -> {
+      dispatchMultiLineFieldCommand(t, session, repoRoot, roadmapFile, item, line)
     }
 
     else -> {
       t.println(red("Unknown command. See edit commands above."))
       "detail"
+    }
+  }
+
+  private fun dispatchMultiLineFieldCommand(
+    t: Terminal,
+    session: RoadmapTerminalInput.RawSession,
+    repoRoot: File,
+    roadmapFile: File,
+    item: RoadmapItem,
+    line: String,
+  ): String {
+    val (label, fieldKey) = when (line) {
+      "o", "objective" -> "Objective" to "objective"
+      "g", "scope" -> "Scope" to "scope"
+      "a", "acceptance" -> "Acceptance Criteria" to "acceptanceCriteria"
+      "n", "notes" -> "Notes" to "notes"
+      else -> "Dependencies" to "dependencies"
+    }
+    return runFieldUpdate {
+      RoadmapMultiLineEditor.updateMultiLineField(t, session, repoRoot, roadmapFile, item, label, fieldKey)
     }
   }
 

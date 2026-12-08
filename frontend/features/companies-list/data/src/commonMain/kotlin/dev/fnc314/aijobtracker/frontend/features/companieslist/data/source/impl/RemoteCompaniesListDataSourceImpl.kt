@@ -141,14 +141,21 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
     )
   }
 
-  @Suppress("CyclomaticComplexMethod")
-  @Suppress("LongMethod")
-  private fun mapRecordToCompany(record: RemoteRecord): Company {
-    val aliases = (record.fields["aliases"] as? List<*>)
-      ?.mapNotNull { it?.toString()?.trim() }
-      ?.filter { it.isNotEmpty() }
-      ?: emptyList()
+  private data class ParsedCompanyLogo(
+    val url: String?,
+    val format: LogoFormat,
+    val width: Int,
+    val height: Int,
+    val shape: LogoShape,
+    val fetchedAt: kotlin.time.Instant,
+  )
 
+  private fun parseCompanyAliases(record: RemoteRecord): List<String> = (record.fields["aliases"] as? List<*>)
+    ?.mapNotNull { it?.toString()?.trim() }
+    ?.filter { it.isNotEmpty() }
+    ?: emptyList()
+
+  private fun parseCompanyLogo(record: RemoteRecord): ParsedCompanyLogo {
     val logoMap = record.fields["logo"] as? Map<*, *>
     val logoUrl = (logoMap?.get("url") as? String) ?: record.getString("logoUrl")
     val logoFormatStr = (
@@ -162,20 +169,26 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
         ?: record.getString("logo_shape")
       ).orEmpty().uppercase()
 
-    val logoFormat = runCatching { LogoFormat.valueOf(logoFormatStr) }.getOrDefault(LogoFormat.UNKNOWN)
-    val logoShape = runCatching { LogoShape.valueOf(logoShapeStr) }.getOrDefault(LogoShape.UNKNOWN)
-    val logoWidth = (
-      (logoMap?.get("width") as? Number)?.toInt()
-        ?: (record.getLong("logoWidth") ?: record.getLong("logo_width"))?.toInt()
-      ) ?: 0
-    val logoHeight = (
-      (logoMap?.get("height") as? Number)?.toInt()
-        ?: (record.getLong("logoHeight") ?: record.getLong("logo_height"))?.toInt()
-      ) ?: 0
-    val logoFetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"])
+    return ParsedCompanyLogo(
+      url = logoUrl,
+      format = runCatching { LogoFormat.valueOf(logoFormatStr) }.getOrDefault(LogoFormat.UNKNOWN),
+      width = (
+        (logoMap?.get("width") as? Number)?.toInt()
+          ?: (record.getLong("logoWidth") ?: record.getLong("logo_width"))?.toInt()
+        ) ?: 0,
+      height = (
+        (logoMap?.get("height") as? Number)?.toInt()
+          ?: (record.getLong("logoHeight") ?: record.getLong("logo_height"))?.toInt()
+        ) ?: 0,
+      shape = runCatching { LogoShape.valueOf(logoShapeStr) }.getOrDefault(LogoShape.UNKNOWN),
+      fetchedAt = InstantParser.parse(logoMap?.get("fetchedAt") ?: record.fields["logoFetchedAt"]),
+    )
+  }
 
-    val metricsMap = record.fields["metrics"] as? Map<*, *>
-    val metrics = CompanyMetrics.fromMap(metricsMap)
+  private fun mapRecordToCompany(record: RemoteRecord): Company {
+    val aliases = parseCompanyAliases(record)
+    val logo = parseCompanyLogo(record)
+    val metrics = CompanyMetrics.fromMap(record.fields["metrics"] as? Map<*, *>)
 
     return Factory.createCompany(
       id = record.id,
@@ -191,12 +204,12 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
       updatedAt = InstantParser.parse(
         record.fields["updatedAt"] ?: record.fields["updated_at"],
       ),
-      logoUrl = logoUrl,
-      logoFormat = logoFormat,
-      logoWidth = logoWidth,
-      logoHeight = logoHeight,
-      logoShape = logoShape,
-      logoFetchedAt = logoFetchedAt,
+      logoUrl = logo.url,
+      logoFormat = logo.format,
+      logoWidth = logo.width,
+      logoHeight = logo.height,
+      logoShape = logo.shape,
+      logoFetchedAt = logo.fetchedAt,
       metrics = metrics,
       linkedinUrl = record.getString("linkedinUrl"),
       hunterIoId = record.getString("hunterIoId"),

@@ -99,24 +99,34 @@ internal object CompanyGarbageClassifier {
   ): String? {
     val nameLower = name.lowercase()
     return when {
-      urlPattern.matches(name) -> "URL"
-      hashPattern.matches(docId) -> "Hash ID"
-      numberSuffixPattern.containsMatchIn(name) && !fourDigitsPattern.containsMatchIn(name) -> "Number suffix"
-      nonEmployerKeywords.any { nameLower.contains(it) } -> "Recruitment agency"
-    }
+      urlPattern.matches(name) -> {
+        "URL"
+      }
 
-    anonymousPostingPattern.containsMatchIn(nameLower) -> {
-      "Anonymous posting"
-    }
+      hashPattern.matches(docId) -> {
+        "Hash ID"
+      }
 
-    corporateSuffixes.any { name.contains(it) } -> {
-      "Corporate suffix"
-    }
+      numberSuffixPattern.containsMatchIn(name) && !fourDigitsPattern.containsMatchIn(name) -> {
+        "Number suffix"
+      }
 
-    else -> {
-      keywordReasons.firstOrNull { (token, _) -> nameLower.contains(token) }?.second
-        ?: suffixReasons.firstOrNull { (suffix, _) -> nameLower.endsWith(suffix) }?.second
+      nonEmployerKeywords.any { nameLower.contains(it) } -> {
+        "Recruitment agency"
+      }
+
+      anonymousPostingPattern.containsMatchIn(nameLower) -> {
+        "Anonymous posting"
+      }
+
+      corporateSuffixes.any { name.contains(it) } -> {
+        "Corporate suffix"
+      }
+
+      else -> {
+        keywordReasons.firstOrNull { (token, _) -> nameLower.contains(token) }?.second
+          ?: suffixReasons.firstOrNull { (suffix, _) -> nameLower.endsWith(suffix) }?.second
+      }
     }
   }
-}
 }

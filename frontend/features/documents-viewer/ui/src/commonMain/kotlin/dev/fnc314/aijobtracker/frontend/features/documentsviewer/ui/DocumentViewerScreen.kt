@@ -50,10 +50,26 @@ import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.r
 import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.resources.artifact_previewer_loading
 import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.resources.artifact_previewer_save_error
 import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.resources.artifact_previewer_save_success
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.io.IOException
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+
+private fun mapLoadErrorRes(e: Throwable): StringResource = when {
+  e.message?.contains("not found", ignoreCase = true) == true -> {
+    Res.string.artifact_previewer_error_not_found
+  }
+
+  e.message?.contains("No content", ignoreCase = true) == true -> {
+    Res.string.artifact_previewer_error_no_content
+  }
+
+  else -> {
+    Res.string.artifact_previewer_error_fetch
+  }
+}
 
 /**
  * Full-page immersive Markdown preview screen.
@@ -95,24 +111,12 @@ public fun DocumentViewerScreen(
             LoadArtifactContentUseCase.Params(applicationId, artifactId),
           )
       }
-    } catch (
-      @Suppress("TooGenericExceptionCaught")
-      e: Exception,
-    ) {
-      errorRes =
-        when {
-          e.message?.contains("not found", ignoreCase = true) == true -> {
-            Res.string.artifact_previewer_error_not_found
-          }
-
-          e.message?.contains("No content", ignoreCase = true) == true -> {
-            Res.string.artifact_previewer_error_no_content
-          }
-
-          else -> {
-            Res.string.artifact_previewer_error_fetch
-          }
-        }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: IOException) {
+      errorRes = mapLoadErrorRes(e)
+    } catch (e: IllegalStateException) {
+      errorRes = mapLoadErrorRes(e)
     } finally {
       isLoading = false
     }

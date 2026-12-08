@@ -147,7 +147,6 @@ public class SettingsViewModel(
    *
    * @param intent The [SettingsUiIntent] to process.
    */
-  @Suppress("LongMethod")
   public fun onIntent(intent: SettingsUiIntent) {
     val updatedDraft = draftDelegate.applyDraftIntent(currentDraft(), intent)
     if (updatedDraft != null) {
@@ -182,24 +181,11 @@ public class SettingsViewModel(
         }
       }
 
-      SettingsUiIntent.DeregisterNotifications -> {
-        updateNotificationRegistration(
-          pendingState = DeviceNotificationUiState.Deregistering,
-          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_DEREGISTERED,
-          failureMessage = "Deregistration failed",
-        ) { deregisterDeviceNotificationsUseCase() }
-      }
-
-      SettingsUiIntent.RegisterNotifications -> {
-        updateNotificationRegistration(
-          pendingState = DeviceNotificationUiState.Registering,
-          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_ACTIVE,
-          failureMessage = "Registration failed",
-        ) { registerDeviceNotificationsUseCase() }
-      }
-
-      SettingsUiIntent.NotificationPermissionDenied -> {
-        notificationStatus.value = DeviceNotificationUiState.PermissionDenied
+      SettingsUiIntent.DeregisterNotifications,
+      SettingsUiIntent.RegisterNotifications,
+      SettingsUiIntent.NotificationPermissionDenied,
+      -> {
+        handleNotificationIntent(intent)
       }
 
       SettingsUiIntent.ClickSignOut -> {
@@ -222,6 +208,34 @@ public class SettingsViewModel(
 
       SettingsUiIntent.DismissWeightsFeedback -> {
         scoringDraftStatus.value = scoringDraftStatus.value.copy(error = null, savedBanner = false)
+      }
+
+      else -> {
+        Unit
+      }
+    }
+  }
+
+  private fun handleNotificationIntent(intent: SettingsUiIntent) {
+    when (intent) {
+      SettingsUiIntent.DeregisterNotifications -> {
+        updateNotificationRegistration(
+          pendingState = DeviceNotificationUiState.Deregistering,
+          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_DEREGISTERED,
+          failureMessage = "Deregistration failed",
+        ) { deregisterDeviceNotificationsUseCase() }
+      }
+
+      SettingsUiIntent.RegisterNotifications -> {
+        updateNotificationRegistration(
+          pendingState = DeviceNotificationUiState.Registering,
+          settledStatus = DeviceRegistrationStatus.DEVICE_REGISTRATION_STATUS_ACTIVE,
+          failureMessage = "Registration failed",
+        ) { registerDeviceNotificationsUseCase() }
+      }
+
+      SettingsUiIntent.NotificationPermissionDenied -> {
+        notificationStatus.value = DeviceNotificationUiState.PermissionDenied
       }
 
       else -> {

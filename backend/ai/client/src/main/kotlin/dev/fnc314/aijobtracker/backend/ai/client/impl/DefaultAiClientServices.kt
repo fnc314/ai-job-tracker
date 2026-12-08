@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.backend.ai.client.impl
 
+
 import dev.fnc314.aijobtracker.backend.ai.client.AiRankingRequest
 import dev.fnc314.aijobtracker.backend.ai.client.AiRankingResponse
 import dev.fnc314.aijobtracker.backend.ai.client.AiRankingService
@@ -28,6 +29,8 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+
+private const val PERCENT_MULTIPLIER = 100
 
 private const val DEFAULT_GEMINI_MODEL = "gemini-2.0-flash-lite"
 private const val HTTP_CONNECT_TIMEOUT_SECONDS = 10L

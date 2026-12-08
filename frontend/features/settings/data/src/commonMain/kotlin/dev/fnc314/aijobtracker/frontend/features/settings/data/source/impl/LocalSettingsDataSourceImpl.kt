@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.source.LocalDataSource
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.settings.data.source.LocalSettingsDataSource
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 internal class LocalSettingsDataSourceImpl(private val localDataSource: LocalDataSource) : LocalSettingsDataSource {
@@ -19,11 +20,11 @@ internal class LocalSettingsDataSourceImpl(private val localDataSource: LocalDat
     } else {
       AppSettings()
     }
-  } catch (
-    @Suppress("TooGenericExceptionCaught")
-    e: Exception,
-  ) {
+  } catch (e: SerializationException) {
     AppLogger.e(TAG, e) { "Failed to decode settings, returning defaults" }
+    AppSettings()
+  } catch (e: IllegalArgumentException) {
+    AppLogger.e(TAG, e) { "Invalid settings payload, returning defaults" }
     AppSettings()
   }
 
@@ -32,11 +33,10 @@ internal class LocalSettingsDataSourceImpl(private val localDataSource: LocalDat
       val encoded = json.encodeToString(AppSettings.serializer(), settings)
       localDataSource.putString(KEY_SETTINGS, encoded)
       AppLogger.d(TAG) { "Saved settings" }
-    } catch (
-      @Suppress("TooGenericExceptionCaught")
-      e: Exception,
-    ) {
+    } catch (e: SerializationException) {
       AppLogger.e(TAG, e) { "Failed to save settings" }
+    } catch (e: IllegalArgumentException) {
+      AppLogger.e(TAG, e) { "Invalid settings payload" }
     }
   }
 

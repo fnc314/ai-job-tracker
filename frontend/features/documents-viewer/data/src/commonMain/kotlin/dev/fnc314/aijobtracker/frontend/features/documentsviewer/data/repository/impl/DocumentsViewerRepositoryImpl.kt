@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.network.RemoteNetworkConfig
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.repository.DocumentsViewerRepository
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.CancellationException
+import kotlinx.io.IOException
 
 internal class DocumentsViewerRepositoryImpl(private val networkDataSource: NetworkDataSource) :
   DocumentsViewerRepository {
@@ -22,10 +23,10 @@ internal class DocumentsViewerRepositoryImpl(private val networkDataSource: Netw
       }
     } catch (e: CancellationException) {
       throw e
-    } catch (
-      @Suppress("TooGenericExceptionCaught")
-      e: Exception,
-    ) {
+    } catch (e: IOException) {
+      AppLogger.e(TAG, e) { "Failed to load document url=$url target=$target" }
+      null
+    } catch (e: IllegalStateException) {
       AppLogger.e(TAG, e) { "Failed to load document url=$url target=$target" }
       null
     }

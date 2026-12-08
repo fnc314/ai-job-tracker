@@ -170,7 +170,24 @@ internal object EmailSyncService {
     return messageToApp
   }
 
-  @Suppress("CyclomaticComplexMethod")
+  internal fun isNoiseEmail(
+    subject: String,
+    sender: String,
+    snippet: String,
+    combinedLower: String,
+  ): Boolean {
+    val hasJobSignals = jobSignalPhrases.any { combinedLower.contains(it) } ||
+      atsSenderDomains.any { sender.lowercase().contains(it) }
+    return !hasJobSignals && noisePatterns.any { it.containsMatchIn("$subject $snippet") }
+  }
+
+  internal fun classifyInterviewStatus(combinedLower: String): String =
+    if (combinedLower.contains("confirmed") || combinedLower.contains("calendar")) {
+      "INTERVIEW_CONFIRMATION"
+    } else {
+      "INTERVIEW_REQUEST"
+    }
+
   private fun classifyInitialStatus(
     subject: String,
     sender: String,
@@ -178,24 +195,13 @@ internal object EmailSyncService {
     matchedAppId: String?,
   ): String {
     val combinedLower = "$subject $sender $snippet".lowercase()
-    val hasJobSignals = jobSignalPhrases.any { combinedLower.contains(it) } ||
-      atsSenderDomains.any { sender.lowercase().contains(it) }
-    val isNoise = !hasJobSignals && noisePatterns.any { it.containsMatchIn("$subject $snippet") }
-
     return when {
-      isNoise -> {
+      isNoiseEmail(subject, sender, snippet, combinedLower) -> {
         "NOISE"
       }
 
       combinedLower.contains("interview") || combinedLower.contains("phone screen") -> {
-        if (combinedLower.contains(
-            "confirmed",
-          ) || combinedLower.contains("calendar")
-        ) {
-          "INTERVIEW_CONFIRMATION"
-        } else {
-          "INTERVIEW_REQUEST"
-        }
+        classifyInterviewStatus(combinedLower)
       }
 
       combinedLower.contains("offer") -> {

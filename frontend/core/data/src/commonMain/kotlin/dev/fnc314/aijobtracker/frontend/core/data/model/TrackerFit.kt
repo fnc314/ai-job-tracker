@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.time.Instant
 
+private const val PERCENT_MULTIPLIER = 100
+
 private const val WEIGHT_SUM_TOLERANCE: Double = 0.01
 private const val MIN_MULTIPLIER: Double = 0.0
 private const val MAX_MULTIPLIER: Double = 3.0
@@ -22,8 +24,6 @@ private const val DEFAULT_SMALL_CITY_HIGH_COL_PENALTY: Int = -8
  * @property career Weight for career alignment keyword matching (default `0.30`).
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class DimensionWeights(
   public val technical: Double = 0.30,
@@ -55,8 +55,6 @@ public data class DimensionWeights(
  * @property location Multiplier for location alignment bonuses and penalties (default `1.0`).
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class BonusMultipliers(
   public val roleLevel: Double = 1.0,
@@ -84,8 +82,6 @@ public data class BonusMultipliers(
  * @property tier3 Bonus points for Tier 3 progressive/large metros.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationBonuses(
   public val tier1: Int = 8,
@@ -112,8 +108,6 @@ public data class LocationBonuses(
  * @property smallCityHighCol Penalty for full-time onsite roles in standalone small high-CoL cities.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationPenalties(
   public val moderateConservative: Int = DEFAULT_MODERATE_CONSERVATIVE_PENALTY,
@@ -146,8 +140,6 @@ public data class LocationPenalties(
  * @property colIndex Relative cost-of-living index (`100.0` = Pittsburgh).
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationBaseline(
   public val population: Int = 303_255,
@@ -174,8 +166,6 @@ public data class LocationBaseline(
  * @property tier3 Lowercase Tier 3 progressive/major metros.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationTiers(
   public val tier1: List<String> = LocationScoringConfig.DEFAULT_TIER1_DESTINATIONS,
@@ -191,8 +181,6 @@ public data class LocationTiers(
  * @property strongConservativeStates Two-letter state codes receiving strong conservative penalty.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationRegions(
   public val progressiveIslands: List<String> = LocationScoringConfig.DEFAULT_PROGRESSIVE_ISLANDS,
@@ -214,8 +202,6 @@ public data class LocationRegions(
  * @property customCityAdjustments Optional per-city explicit point overrides keyed by lowercase city name.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class LocationScoringConfig(
   public val override: Boolean = false,
@@ -395,8 +381,6 @@ public data class LocationScoringConfig(
  * @property location Multi-factor location parameters and editable destination tiers ([LocationScoringConfig]).
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class ScoringWeights(
   public val dimensions: DimensionWeights = DimensionWeights(),
@@ -432,8 +416,6 @@ public data class ScoringWeights(
  * @property updatedAt ISO-8601 timestamp string of the latest persisted update.
  */
 @Immutable
-private const val PERCENT_MULTIPLIER = 100
-
 @Serializable
 public data class ScoringConfigRecord(
   public val weights: ScoringWeights = ScoringWeights.DEFAULT,
