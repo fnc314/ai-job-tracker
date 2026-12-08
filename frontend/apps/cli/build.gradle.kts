@@ -16,7 +16,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
 plugins {
-  alias(libs.plugins.local.kotlin.jvm)
+  alias(tools.plugins.projects.kotlin.jvm)
   application
 }
 

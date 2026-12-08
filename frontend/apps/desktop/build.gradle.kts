@@ -1,8 +1,8 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-  alias(libs.plugins.local.kotlin.jvm)
-  alias(libs.plugins.local.dependencies.compose)
+  alias(tools.plugins.projects.kotlin.jvm)
+  alias(tools.plugins.projects.dependencies.compose)
   alias(libs.plugins.composeMultiplatform)
   alias(libs.plugins.composeCompiler)
 }

@@ -1,8 +1,8 @@
 plugins {
-  alias(libs.plugins.local.kotlin.multiplatform)
-  alias(libs.plugins.local.android.kmp.library)
-  alias(libs.plugins.local.dependencies.koin)
-  alias(libs.plugins.local.dependencies.navigation)
+  alias(tools.plugins.projects.kotlin.multiplatform)
+  alias(tools.plugins.projects.android.kmp.library)
+  alias(tools.plugins.projects.dependencies.koin)
+  alias(tools.plugins.projects.dependencies.navigation)
 }
 
 kotlin {

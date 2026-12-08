@@ -1,5 +1,5 @@
 plugins {
-  alias(libs.plugins.local.kotlin.jvm)
+  alias(tools.plugins.projects.kotlin.jvm)
 }
 
 dependencies {

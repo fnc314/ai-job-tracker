@@ -5,7 +5,7 @@ plugins {
   alias(libs.plugins.protobuf) apply false
   alias(libs.plugins.dokka) apply false
   alias(libs.plugins.detekt) apply false
-  alias(libs.plugins.local.detekt.aggregate)
-  alias(libs.plugins.local.kotlin.jvm) apply false
+  alias(tools.plugins.projects.detekt.aggregate)
+  alias(tools.plugins.projects.kotlin.jvm) apply false
 }
 

@@ -57,97 +57,97 @@ dependencies {
 gradlePlugin {
   plugins {
     create("multiplatform-library") {
-      id = libs.plugins.local.multiplatform.library.map { it.pluginId }.get()
+      id = tools.plugins.projects.multiplatform.library.map { it.pluginId }.get()
       description = "Applies Android Kotlin Multiplatform Library Plugin"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.MultiplatformLibrary"
       displayName = "Multiplatform Library"
     }
     create("kotlin-multiplatform") {
-      id = libs.plugins.local.kotlin.multiplatform.map { it.pluginId }.get()
+      id = tools.plugins.projects.kotlin.multiplatform.map { it.pluginId }.get()
       description = "Applies Kotlin Multiplatform toolchains and target conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.KotlinMultiplatformConventionPlugin"
       displayName = "Kotlin Multiplatform Convention"
     }
     create("android-application") {
-      id = libs.plugins.local.android.application.map { it.pluginId }.get()
+      id = tools.plugins.projects.android.application.map { it.pluginId }.get()
       description = "Applies Android Application plugin and SDK conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.AndroidApplicationConventionPlugin"
       displayName = "Android KMP Library Convention"
     }
     create("android-kmp-library") {
-      id = libs.plugins.local.android.kmp.library.map { it.pluginId }.get()
+      id = tools.plugins.projects.android.kmp.library.map { it.pluginId }.get()
       description = "Applies Android KMP Library toolchain and SDK conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.AndroidKmpLibraryConventionPlugin"
       displayName = "Android KMP Library Convention"
     }
     create("compose") {
-      id = libs.plugins.local.compose.map { it.pluginId }.get()
+      id = tools.plugins.projects.compose.map { it.pluginId }.get()
       description = "Applies Compose Multiplatform and Compose Compiler plugins"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.ComposeConventionPlugin"
       displayName = "Compose Multiplatform Convention"
     }
     create("dependencies-compose") {
-      id = libs.plugins.local.dependencies.compose.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.compose.map { it.pluginId }.get()
       description = "Applies Compose UI and tooling dependency bundles"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.ComposeDependenciesConventionPlugin"
       displayName = "Compose Dependencies Convention"
     }
     create("dependencies-firebase") {
-      id = libs.plugins.local.dependencies.firebase.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.firebase.map { it.pluginId }.get()
       description = "Configures Firebase dependencies"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.RemoteDependenciesConventionPlugin"
       displayName = "Firebase Dependencies Convention"
     }
     create("dependencies-serialization") {
-      id = libs.plugins.local.dependencies.serialization.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.serialization.map { it.pluginId }.get()
       description = "Applies Kotlin Serialization plugin and runtime library"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.SerializationDependenciesConventionPlugin"
       displayName = "Serialization Dependencies Convention"
     }
     create("dependencies-di") {
-      id = libs.plugins.local.dependencies.di.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.di.map { it.pluginId }.get()
       description = "Applies DI dependency bundles"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.KoinDependenciesConventionPlugin"
       displayName = "DI Dependencies Convention"
     }
     create("dependencies-koin") {
-      id = libs.plugins.local.dependencies.koin.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.koin.map { it.pluginId }.get()
       description = "Applies DI dependency bundles (legacy alias)"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.KoinDependenciesConventionPlugin"
       displayName = "Koin Dependencies Convention"
     }
     create("dependencies-navigation") {
-      id = libs.plugins.local.dependencies.navigation.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.navigation.map { it.pluginId }.get()
       description = "Applies Compose Navigation and Serialization dependencies"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.NavigationDependenciesConventionPlugin"
       displayName = "Navigation Dependencies Convention"
     }
     create("dependencies-datasource") {
-      id = libs.plugins.local.dependencies.datasource.map { it.pluginId }.get()
+      id = tools.plugins.projects.dependencies.datasource.map { it.pluginId }.get()
       description = "Applies Room and SQLite data source dependency bundles across targets"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DataSourceDependenciesConventionPlugin"
       displayName = "Data Source Dependencies Convention"
     }
     create("kotlin-jvm") {
-      id = libs.plugins.local.kotlin.jvm.map { it.pluginId }.get()
+      id = tools.plugins.projects.kotlin.jvm.map { it.pluginId }.get()
       description = "Applies Kotlin/JVM toolchain, explicit API, Detekt, testing, and Dokka conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.KotlinJvmConventionPlugin"
       displayName = "Kotlin JVM Convention"
     }
     create("detekt") {
-      id = libs.plugins.local.detekt.asProvider().map { it.pluginId }.get()
+      id = tools.plugins.projects.detekt.asProvider().map { it.pluginId }.get()
       description = "Applies Detekt static analysis and formatting conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DetektConventionPlugin"
       displayName = "Detekt Static Analysis Convention"
     }
     create("detekt-aggregate") {
-      id = libs.plugins.local.detekt.aggregate.map { it.pluginId }.get()
+      id = tools.plugins.projects.detekt.aggregate.map { it.pluginId }.get()
       description = "Registers an aggregate detekt task across subsystem modules"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DetektAggregateConventionPlugin"
       displayName = "Detekt Aggregate Convention"
     }
     create("backend-service") {
-      id = libs.plugins.local.backend.service.map { it.pluginId }.get()
+      id = tools.plugins.projects.backend.service.map { it.pluginId }.get()
       description = "Applies backend service conventions (Ktor, Firebase, Kotlin/JVM)"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.BackendServiceConventionPlugin"
       displayName = "Backend Service Convention"

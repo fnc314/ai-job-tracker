@@ -72,83 +72,83 @@
 
 [libraries]
   android-gradle-plugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
-  androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
-  androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
-  androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
-  androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "androidx-credentials" }
-  androidx-credentials-play-services-auth = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "androidx-credentials" }
-  androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
-  androidx-security-crypto = { module = "androidx.security:security-crypto", version.ref = "androidx-security-crypto" }
-  encrypted-datastore-preferences = { module = "io.github.osipxd:security-crypto-datastore-preferences", version.ref = "encrypted-datastore" }
-  androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
-  androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
-  androidx-lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
-  androidx-room3-common = { module = "androidx.room3:room3-common", version.ref = "androidx-room3" }
-  androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "androidx-room3" }
-  androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "androidx-room3" }
-  androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "androidx-sqlite" }
-  androidx-sqlite-web = { module = "androidx.sqlite:sqlite-web", version.ref = "androidx-sqlite" }
-  androidx-testExt-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext" }
-  androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
-  clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
-  coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
-  coil-core = { module = "io.coil-kt.coil3:coil-core", version.ref = "coil" }
-  coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
-  compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
-  compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
-  compose-constraint = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "compose-constraint-layout" }
-compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose-multiplatform" }
-  compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
-  compose-gradle-plugin = { module = "org.jetbrains.compose:compose-gradle-plugin", version.ref = "compose-multiplatform" }
-  compose-icons-font-awesome-brands = { module = "com.composables:icons-font-awesome-brands-cmp", version.ref = "compose-icons" }
-  compose-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "compose-material-icons" }
-  compose-material-icons-extended = { module = "org.jetbrains.compose.material:material-icons-extended", version.ref = "compose-material-icons" }
-  compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
-  compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "compose-material3-adaptive" }
-  compose-material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "compose-material3-adaptive" }
-  compose-material3-adaptive-navigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "compose-material3-adaptive" }
-  compose-material3-adaptive-navigationsuite = { module = "org.jetbrains.compose.material3:material3-adaptive-navigation-suite", version.ref = "material3" }
-  compose-rules-detekt = { module = "io.nlopez.compose.rules:detekt", version.ref = "compose-rules" }
-  compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
-  compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
-  compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
-  compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
-  desugaring = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
-  detekt-rules-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
-  detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
-  dokka-gradle-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
-  firebase-admin = { module = "com.google.firebase:firebase-admin", version.ref = "firebase-admin" }
-  firebase-auth = { module = "com.google.firebase:firebase-auth", version.ref = "firebase-auth" }
-  firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
-  firebase-firestore = { module = "com.google.firebase:firebase-firestore", version.ref = "firebase-firestore" }
-  firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
-  firebase-remote-config = { module = "com.google.firebase:firebase-config-ktx" }
-  google-id = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "google-id" }
-  jetlime = { module = "io.github.pushpalroy:jetlime", version.ref = "jetlime" }
-  junit = { module = "junit:junit", version.ref = "junit" }
-  kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
-  kmp-inspector = { module = "io.github.waqas028:kmp-inspector", version.ref = "kmp-inspector" }
-  kmp-inspector-ktor = { module = "io.github.waqas028:kmp-inspector-ktor", version.ref = "kmp-inspector" }
-  kmp-inspector-noop = { module = "io.github.waqas028:kmp-inspector-no-op", version.ref = "kmp-inspector" }
-  kmp-inspector-room3 = { module = "io.github.waqas028:kmp-inspector-room3", version.ref = "kmp-inspector" }
-  koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin" }
-  koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
-  koin-compiler-gradle-plugin = { module = "io.insert-koin:koin-compiler-gradle-plugin", version.ref = "koin-compiler" }
-  koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
-  koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
-  koin-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
-  konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
-  kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-  kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
-  kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+  androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "androidx-activity" }
+  androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidx-appcompat" }
+  androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidx-core" }
+  androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "androidx-credentials" }
+  androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "androidx-credentials" }
+  androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "androidx-datastore" }
+  androidx-security-crypto = { group = "androidx.security", name = "security-crypto", version.ref = "androidx-security-crypto" }
+  encrypted-datastore-preferences = { group = "io.github.osipxd", name = "security-crypto-datastore-preferences", version.ref = "encrypted-datastore" }
+  androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "androidx-espresso" }
+  androidx-lifecycle-runtimeCompose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+  androidx-lifecycle-viewmodelCompose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
+  androidx-room3-common = { group = "androidx.room3", name = "room3-common", version.ref = "androidx-room3" }
+  androidx-room3-compiler = { group = "androidx.room3", name = "room3-compiler", version.ref = "androidx-room3" }
+  androidx-room3-runtime = { group = "androidx.room3", name = "room3-runtime", version.ref = "androidx-room3" }
+  androidx-sqlite-bundled = { group = "androidx.sqlite", name = "sqlite-bundled", version.ref = "androidx-sqlite" }
+  androidx-sqlite-web = { group = "androidx.sqlite", name = "sqlite-web", version.ref = "androidx-sqlite" }
+  androidx-testExt-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test-ext" }
+  androidx-testRunner = { group = "androidx.test", name = "runner", version.ref = "androidx-test-runner" }
+  clikt = { group = "com.github.ajalt.clikt", name = "clikt", version.ref = "clikt" }
+  coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+  coil-core = { group = "io.coil-kt.coil3", name = "coil-core", version.ref = "coil" }
+  coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
+  compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
+  compose-components-resources = { group = "org.jetbrains.compose.components", name = "components-resources", version.ref = "compose-multiplatform" }
+  compose-constraint = { group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "compose-constraint-layout" }
+  compose-desktop = { group = "org.jetbrains.compose.desktop", name = "desktop", version.ref = "compose-multiplatform" }
+  compose-foundation = { group = "org.jetbrains.compose.foundation", name = "foundation", version.ref = "compose-multiplatform" }
+  compose-gradle-plugin = { group = "org.jetbrains.compose", name = "compose-gradle-plugin", version.ref = "compose-multiplatform" }
+  compose-icons-font-awesome-brands = { group = "com.composables", name = "icons-font-awesome-brands-cmp", version.ref = "compose-icons" }
+  compose-material-icons-core = { group = "org.jetbrains.compose.material", name = "material-icons-core", version.ref = "compose-material-icons" }
+  compose-material-icons-extended = { group = "org.jetbrains.compose.material", name = "material-icons-extended", version.ref = "compose-material-icons" }
+  compose-material3 = { group = "org.jetbrains.compose.material3", name = "material3", version.ref = "material3" }
+  compose-material3-adaptive = { group = "org.jetbrains.compose.material3.adaptive", name = "adaptive", version.ref = "compose-material3-adaptive" }
+  compose-material3-adaptive-layout = { group = "org.jetbrains.compose.material3.adaptive", name = "adaptive-layout", version.ref = "compose-material3-adaptive" }
+  compose-material3-adaptive-navigation3 = { group = "org.jetbrains.compose.material3.adaptive", name = "adaptive-navigation3", version.ref = "compose-material3-adaptive" }
+  compose-material3-adaptive-navigationsuite = { group = "org.jetbrains.compose.material3", name = "material3-adaptive-navigation-suite", version.ref = "material3" }
+  compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "compose-rules" }
+  compose-runtime = { group = "org.jetbrains.compose.runtime", name = "runtime", version.ref = "compose-multiplatform" }
+  compose-ui = { group = "org.jetbrains.compose.ui", name = "ui", version.ref = "compose-multiplatform" }
+  compose-uiTooling = { group = "org.jetbrains.compose.ui", name = "ui-tooling", version.ref = "compose-multiplatform" }
+  compose-uiToolingPreview = { group = "org.jetbrains.compose.ui", name = "ui-tooling-preview", version.ref = "compose-multiplatform" }
+  desugaring = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar" }
+  detekt-rules-ktlint-wrapper = { group = "dev.detekt", name = "detekt-rules-ktlint-wrapper", version.ref = "detekt" }
+  detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+  dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "dokka-gradle-plugin", version.ref = "dokka" }
+  firebase-admin = { group = "com.google.firebase", name = "firebase-admin", version.ref = "firebase-admin" }
+  firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebase-auth" }
+  firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
+  firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebase-firestore" }
+  firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebase-messaging" }
+  firebase-remote-config = { group = "com.google.firebase", name = "firebase-config-ktx" }
+  google-id = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "google-id" }
+  jetlime = { group = "io.github.pushpalroy", name = "jetlime", version.ref = "jetlime" }
+  junit = { group = "junit", name = "junit", version.ref = "junit" }
+  kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
+  kmp-inspector = { group = "io.github.waqas028", name = "kmp-inspector", version.ref = "kmp-inspector" }
+  kmp-inspector-ktor = { group = "io.github.waqas028", name = "kmp-inspector-ktor", version.ref = "kmp-inspector" }
+  kmp-inspector-noop = { group = "io.github.waqas028", name = "kmp-inspector-no-op", version.ref = "kmp-inspector" }
+  kmp-inspector-room3 = { group = "io.github.waqas028", name = "kmp-inspector-room3", version.ref = "kmp-inspector" }
+  koin-annotations = { group = "io.insert-koin", name = "koin-annotations", version.ref = "koin" }
+  koin-bom = { group = "io.insert-koin", name = "koin-bom", version.ref = "koin" }
+  koin-compiler-gradle-plugin = { group = "io.insert-koin", name = "koin-compiler-gradle-plugin", version.ref = "koin-compiler" }
+  koin-compose = { group = "io.insert-koin", name = "koin-compose", version.ref = "koin" }
+  koin-core = { group = "io.insert-koin", name = "koin-core", version.ref = "koin" }
+  koin-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel", version.ref = "koin" }
+  konsist = { group = "com.lemonappdev", name = "konsist", version.ref = "konsist" }
+  kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+  kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
+  kotlin-testJunit = { group = "org.jetbrains.kotlin", name = "kotlin-test-junit", version.ref = "kotlin" }
   kotlinx-collections-immutable = { group = "org.jetbrains.kotlinx", name = "kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
-  kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
-  kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
-  kotlinx-coroutinesPlayServices = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines" }
-  kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
-  kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
-  kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
-  ksp-gradle-plugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
+  kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+  kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+  kotlinx-coroutinesPlayServices = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-play-services", version.ref = "kotlinx-coroutines" }
+  kotlinx-coroutinesSwing = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
+  kotlinx-datetime = { group = "org.jetbrains.kotlinx", name = "kotlinx-datetime", version.ref = "kotlinx-datetime" }
+  kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+  ksp-gradle-plugin = { group = "com.google.devtools.ksp", name = "symbol-processing-gradle-plugin", version.ref = "ksp" }
   ktlint-cli = { group = "io.github.ktlint.core", name = "ktlint-cli", version.ref = "ktlint" }
   ktlint-cli-reporter-baseline = { group = "io.github.ktlint.core", name = "ktlint-cli-reporter-baseline", version.ref = "ktlint" }
   ktlint-cli-reporter-checkstyle = { group = "io.github.ktlint.core", name = "ktlint-cli-reporter-checkstyle", version.ref = "ktlint" }
@@ -159,32 +159,32 @@ compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.re
   ktlint-cli-reporter-plain = { group = "io.github.ktlint.core", name = "ktlint-cli-reporter-plain", version.ref = "ktlint" }
   ktlint-cli-reporter-plain-summary = { group = "io.github.ktlint.core", name = "ktlint-cli-reporter-plain-summary", version.ref = "ktlint" }
   ktlint-cli-reporter-sarif = { group = "io.github.ktlint.core", name = "ktlint-cli-reporter-sarif", version.ref = "ktlint" }
-  ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
-  ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
-  ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
-  ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
-  ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
-  ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
-  ktor-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
-  ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
-  ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
-  ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
-  ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
-  markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "markdown-renderer" }
-  materialKolor-core = { module = "com.materialkolor:material-kolor-core", version.ref = "materialKolor" }
-  mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-  mordant = { module = "com.github.ajalt.mordant:mordant", version.ref = "mordant" }
-  mordant-jna = { module = "com.github.ajalt.mordant:mordant-jvm-jna", version.ref = "mordant" }
-  navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
-  navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
-  navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
-  compose-navgraph-annotations = { module = "com.github.skydoves.navgraph:annotations", version.ref = "navgraph" }
-  pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
-  protobuf-bom = { module = "com.google.protobuf:protobuf-bom", version.ref = "protobuf" }
-  protobuf-kotlin = { module = "com.google.protobuf:protobuf-kotlin", version.ref = "protobuf" }
-  slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4j" }
-  version-catalogs-builder-gradle-plugin = { module = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin:dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin.gradle.plugin", version.ref = "version-catalogs-builder" }
-  wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }
+  ktor-client-cio = { group = "io.ktor", name = "ktor-client-cio", version.ref = "ktor" }
+  ktor-client-core = { group = "io.ktor", name = "ktor-client-core", version.ref = "ktor" }
+  ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.ref = "ktor" }
+  ktor-client-js = { group = "io.ktor", name = "ktor-client-js", version.ref = "ktor" }
+  ktor-client-mock = { group = "io.ktor", name = "ktor-client-mock", version.ref = "ktor" }
+  ktor-client-okhttp = { group = "io.ktor", name = "ktor-client-okhttp", version.ref = "ktor" }
+  ktor-content-negotiation = { group = "io.ktor", name = "ktor-client-content-negotiation", version.ref = "ktor" }
+  ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
+  ktor-server-core = { group = "io.ktor", name = "ktor-server-core", version.ref = "ktor" }
+  ktor-server-netty = { group = "io.ktor", name = "ktor-server-netty", version.ref = "ktor" }
+  ktor-server-test-host = { group = "io.ktor", name = "ktor-server-test-host", version.ref = "ktor" }
+  markdown-renderer-m3 = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-m3", version.ref = "markdown-renderer" }
+  materialKolor-core = { group = "com.materialkolor", name = "material-kolor-core", version.ref = "materialKolor" }
+  mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+  mordant = { group = "com.github.ajalt.mordant", name = "mordant", version.ref = "mordant" }
+  mordant-jna = { group = "com.github.ajalt.mordant", name = "mordant-jvm-jna", version.ref = "mordant" }
+  navigation-compose = { group = "org.jetbrains.androidx.navigation", name = "navigation-compose", version.ref = "navigation-compose" }
+  navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "navigation3" }
+  navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "navigation3" }
+  compose-navgraph-annotations = { group = "com.github.skydoves.navgraph", name = "annotations", version.ref = "navgraph" }
+  pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
+  protobuf-bom = { group = "com.google.protobuf", name = "protobuf-bom", version.ref = "protobuf" }
+  protobuf-kotlin = { group = "com.google.protobuf", name = "protobuf-kotlin", version.ref = "protobuf" }
+  slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
+  version-catalogs-builder-gradle-plugin = { group = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", name = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin.gradle.plugin", version.ref = "version-catalogs-builder" }
+  wrappers-browser = { group = "org.jetbrains.kotlin-wrappers", name = "kotlin-browser", version.ref = "kotlin-wrappers" }
 
 [bundles]
   androidx-lifecycle-compose = [
@@ -320,26 +320,5 @@ compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.re
   kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
   ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
   navgraph = { id = "com.github.skydoves.navgraph", version.ref = "navgraph" }
-  local-detekt = { id = "dev.fnc314.aijobtracker.detekt" }
-local-detekt-aggregate = { id = "dev.fnc314.aijobtracker.detekt.aggregate" }
-  local-multiplatform-library = { id = "dev.fnc314.aijobtracker.multiplatform-library" }
   protobuf = { id = "com.google.protobuf", version.ref = "protobuf-gradle-plugin" }
-
-  # Local Functional Cause Plugins
-  local-android-application = { id = "dev.fnc314.aijobtracker.android-application" }
-  local-android-kmp-library = { id = "dev.fnc314.aijobtracker.android-kmp-library" }
-  local-backend-service = { id = "dev.fnc314.aijobtracker.backend-service" }
-  local-compose = { id = "dev.fnc314.aijobtracker.compose" }
-  local-kotlin-jvm = { id = "dev.fnc314.aijobtracker.kotlin-jvm" }
-  local-kotlin-multiplatform = { id = "dev.fnc314.aijobtracker.kotlin-multiplatform" }
   version-catalogs-builder = { id = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", version.ref = "version-catalogs-builder" }
-
-  # Local Configuration Concern Plugins
-  local-dependencies-compose = { id = "dev.fnc314.aijobtracker.dependencies.compose" }
-  local-dependencies-datasource = { id = "dev.fnc314.aijobtracker.dependencies.datasource" }
-  local-dependencies-di = { id = "dev.fnc314.aijobtracker.dependencies.di" }
-  local-dependencies-firebase = { id = "dev.fnc314.aijobtracker.dependencies.firebase" }
-  local-dependencies-koin = { id = "dev.fnc314.aijobtracker.dependencies.koin" }
-  local-dependencies-ktor = { id = "dev.fnc314.aijobtracker.dependencies.ktor" }
-  local-dependencies-navigation = { id = "dev.fnc314.aijobtracker.dependencies.navigation" }
-  local-dependencies-serialization = { id = "dev.fnc314.aijobtracker.dependencies.serialization" }

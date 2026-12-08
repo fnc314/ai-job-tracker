@@ -1,11 +1,11 @@
 plugins {
-  alias(libs.plugins.local.kotlin.multiplatform)
-  alias(libs.plugins.local.android.kmp.library)
-  alias(libs.plugins.local.compose)
-  alias(libs.plugins.local.dependencies.compose)
-  alias(libs.plugins.local.dependencies.di)
-  alias(libs.plugins.local.dependencies.navigation)
-  alias(libs.plugins.local.dependencies.serialization)
+  alias(tools.plugins.projects.kotlin.multiplatform)
+  alias(tools.plugins.projects.android.kmp.library)
+  alias(tools.plugins.projects.compose)
+  alias(tools.plugins.projects.dependencies.compose)
+  alias(tools.plugins.projects.dependencies.di)
+  alias(tools.plugins.projects.dependencies.navigation)
+  alias(tools.plugins.projects.dependencies.serialization)
 }
 
 kotlin {

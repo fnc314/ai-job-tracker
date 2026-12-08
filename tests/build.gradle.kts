@@ -1,7 +1,7 @@
 // Root project for tests subsystem aggregating all test subprojects
 
 plugins {
-  alias(libs.plugins.local.detekt.aggregate)
+  alias(tools.plugins.projects.detekt.aggregate)
 }
 
 tasks.register("test") {

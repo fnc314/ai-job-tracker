@@ -1,6 +1,6 @@
 plugins {
-  alias(libs.plugins.local.android.application)
-  alias(libs.plugins.local.dependencies.firebase)
+  alias(tools.plugins.projects.android.application)
+  alias(tools.plugins.projects.dependencies.firebase)
   alias(libs.plugins.composeCompiler)
   alias(libs.plugins.google.play.services)
   alias(libs.plugins.kotlinSerialization)

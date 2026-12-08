@@ -5,9 +5,9 @@ plugins {
   alias(libs.plugins.kotlinSerialization) apply false
   alias(libs.plugins.dokka) apply false
   alias(libs.plugins.detekt) apply false
-  alias(libs.plugins.local.detekt.aggregate)
-  alias(libs.plugins.local.kotlin.jvm) apply false
-  alias(libs.plugins.local.backend.service) apply false
+  alias(tools.plugins.projects.detekt.aggregate)
+  alias(tools.plugins.projects.kotlin.jvm) apply false
+  alias(tools.plugins.projects.backend.service) apply false
   alias(tools.plugins.projects.skill.tool) apply false
 }
 

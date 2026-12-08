@@ -1,5 +1,5 @@
 plugins {
-  alias(libs.plugins.local.backend.service)
+  alias(tools.plugins.projects.backend.service)
   alias(libs.plugins.kotlinSerialization)
   application
 }

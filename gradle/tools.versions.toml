@@ -3,10 +3,9 @@
   gradle-plugin-publish = "2.1.1"
 
 [libraries]
-  # Plugin dependencies
-  tools-plugins-settings = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
-  tools-plugins-projects = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-projects", version.ref = "version" }
-  tools-plugins-docs = { module = "dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
+  tools-plugins-settings = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
+  tools-plugins-projects = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-projects", version.ref = "version" }
+  tools-plugins-docs = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
 
 [bundles]
   plugins = [
@@ -33,6 +32,8 @@
   projects-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.compose" }
   projects-kotlin-jvm = { id = "dev.fnc314.aijobtracker.gradletools.projects.kotlin-jvm" }
   projects-detekt = { id = "dev.fnc314.aijobtracker.gradletools.projects.detekt" }
+  projects-detekt-aggregate = { id = "dev.fnc314.aijobtracker.gradletools.projects.detekt.aggregate" }
+  projects-backend-service = { id = "dev.fnc314.aijobtracker.gradletools.projects.backend-service" }
   projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
   projects-coordinates = { id = "dev.fnc314.aijobtracker.gradletools.projects.coordinates" }
 

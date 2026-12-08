@@ -147,10 +147,6 @@ internal sealed interface CatalogTypes<out T> {
     KOIN_COMPILER("koin-compiler"),
     KSP("ksp"),
     DETEKT("detekt"),
-    LOCAL_DETEKT("local-detekt"),
-    LOCAL_DETEKT_AGGREGATE("local-detekt-aggregate"),
-    LOCAL_BACKEND_SERVICE("local-backend-service"),
-    LOCAL_KOTLIN_JVM("local-kotlin-jvm"),
     GOOGLE_PLAY_SERVICES("google-play-services"),
     ;
 
@@ -166,6 +162,10 @@ internal sealed interface CatalogTypes<out T> {
   ) : CatalogTypes<Provider<PluginDependency>> {
     DOCS_LEAF("docs-leaf"),
     PROJECTS_SKILL_TOOL("projects-skill-tool"),
+    PROJECTS_DETEKT("projects-detekt"),
+    PROJECTS_DETEKT_AGGREGATE("projects-detekt-aggregate"),
+    PROJECTS_BACKEND_SERVICE("projects-backend-service"),
+    PROJECTS_KOTLIN_JVM("projects-kotlin-jvm"),
     ;
 
     override fun fromCatalog(project: Project): Provider<PluginDependency> =
