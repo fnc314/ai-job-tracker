@@ -1,0 +1,77 @@
+version: 2
+updates:
+  # 1. GitHub Actions workflows (.github/workflows/*.yml)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "00:00"
+      timezone: "America/New_York"
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # 2. Gradle (root + included builds sharing gradle/*.versions.toml)
+  - package-ecosystem: "gradle"
+    directories:
+      - "/"
+      - "/backend"
+      - "/frontend"
+      - "/internal"
+      - "/records"
+      - "/tests"
+      - "/gradle/tools/plugins-docs"
+      - "/gradle/tools/plugins-projects"
+      - "/gradle/tools/plugins-settings"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "00:00"
+      timezone: "America/New_York"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "build(deps)"
+    labels:
+      - "dependencies"
+      - "gradle"
+    groups:
+      kotlin-and-compose:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "org.jetbrains.kotlinx*"
+          - "org.jetbrains.compose*"
+      ktor:
+        patterns:
+          - "io.ktor*"
+      androidx-and-android:
+        patterns:
+          - "androidx.*"
+          - "com.android.*"
+      google-and-firebase:
+        patterns:
+          - "com.google.*"
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # 3. Backend Cloud Run container (backend/Dockerfile)
+  - package-ecosystem: "docker"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "00:00"
+      timezone: "America/New_York"
+    commit-message:
+      prefix: "build(docker)"
+    labels:
+      - "dependencies"
+      - "docker"
