@@ -97,7 +97,9 @@ class LocationScorerTest {
     val res =
       LocationScorer.evaluate(
         locationHeader = null,
-        fullText = "Work in a modern Kotlin environment. Looking for strong Android skills in or out of fintech, it is ok to ask questions.",
+        fullText =
+          "Work in a modern Kotlin environment. Looking for strong Android skills in or out of fintech, " +
+          "it is ok to ask questions.",
       )
     assertNull(res.matchedState, "Prose words 'in', 'or', 'ok' must not false-match IN/OR/OK")
     assertEquals(0, res.points)
@@ -158,13 +160,13 @@ class LocationScorerTest {
     val movedDenverToTier1 =
       ScoringWeights(
         location =
-          LocationScoringConfig.DEFAULT.copy(
-            tiers =
-              LocationTiers(
-                tier1 = LocationScoringConfig.DEFAULT_TIER1_DESTINATIONS + "denver",
-                tier2 = LocationScoringConfig.DEFAULT_TIER2_DESTINATIONS.filterNot { it == "denver" },
-              ),
+        LocationScoringConfig.DEFAULT.copy(
+          tiers =
+          LocationTiers(
+            tier1 = LocationScoringConfig.DEFAULT_TIER1_DESTINATIONS + "denver",
+            tier2 = LocationScoringConfig.DEFAULT_TIER2_DESTINATIONS.filterNot { it == "denver" },
           ),
+        ),
       )
     val denverResult = LocationScorer.evaluate("Denver, CO", "On-site", movedDenverToTier1)
     assertEquals(8, denverResult.points)
@@ -173,12 +175,12 @@ class LocationScorerTest {
     val addedRaleighIsland =
       ScoringWeights(
         location =
-          LocationScoringConfig.DEFAULT.copy(
-            regions =
-              LocationScoringConfig.DEFAULT.regions.copy(
-                progressiveIslands = LocationScoringConfig.DEFAULT_PROGRESSIVE_ISLANDS + "raleigh",
-              ),
+        LocationScoringConfig.DEFAULT.copy(
+          regions =
+          LocationScoringConfig.DEFAULT.regions.copy(
+            progressiveIslands = LocationScoringConfig.DEFAULT_PROGRESSIVE_ISLANDS + "raleigh",
           ),
+        ),
       )
     val raleighResult = LocationScorer.evaluate("Raleigh, NC", "On-site", addedRaleighIsland)
     assertEquals(0, raleighResult.points)
@@ -187,9 +189,9 @@ class LocationScorerTest {
     val customCity =
       ScoringWeights(
         location =
-          LocationScoringConfig.DEFAULT.copy(
-            customCityAdjustments = mapOf("zurich" to 4),
-          ),
+        LocationScoringConfig.DEFAULT.copy(
+          customCityAdjustments = mapOf("zurich" to 4),
+        ),
       )
     val zurichResult = LocationScorer.evaluate("Zurich, Switzerland", "On-site", customCity)
     assertEquals(4, zurichResult.points)

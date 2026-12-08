@@ -59,7 +59,9 @@ public object PortalHealthEvaluator {
       report(
         descriptor = descriptor,
         status = PortalHealthStatus.BROKEN,
-        reason = "Returned zero results for both sentinel '${descriptor.sentinelQuery}' and retry '${descriptor.retryWord}'.",
+        reason =
+          "Returned zero results for both sentinel '${descriptor.sentinelQuery}' " +
+          "and retry '${descriptor.retryWord}'.",
         probeQuery = descriptor.retryWord,
         sampleCount = 0,
       )
@@ -72,38 +74,36 @@ public object PortalHealthEvaluator {
     }
   }
 
-  private suspend fun runProbe(
-    descriptor: PortalSkillDescriptor,
-    queryText: String,
-  ): ProbeOutcome =
-    try {
-      val response = descriptor.searchProvider(
-        PortalSearchQuery(
-          query = queryText,
-          targets = descriptor.defaultTargets,
-          limit = PROBE_LIMIT,
-        ),
-      )
-      ProbeOutcome(items = response.results)
-    } catch (rateOrServer: ResponseException) {
-      val code = rateOrServer.response.status
-      val blocked =
-        code == HttpStatusCode.TooManyRequests ||
-          code == HttpStatusCode.Forbidden ||
-          code == HttpStatusCode.Unauthorized
-      val reasonPrefix = if (blocked) "Rate-limited or blocked by portal" else "HTTP probe failure"
-      ProbeOutcome(inconclusiveReason = "$reasonPrefix (HTTP ${code.value}): ${rateOrServer.message}")
-    } catch (ioError: IOException) {
-      ProbeOutcome(inconclusiveReason = "Network transport error during probe: ${ioError.message}")
-    } catch (stateError: IllegalStateException) {
-      val msg = stateError.message.orEmpty()
-      val inconclusive = msg.contains("429") || msg.contains("rate", ignoreCase = true) || msg.contains("captcha", ignoreCase = true)
-      if (inconclusive) {
-        ProbeOutcome(inconclusiveReason = "Blocked or rate-limited probe: $msg")
-      } else {
-        throw stateError
-      }
+  private suspend fun runProbe(descriptor: PortalSkillDescriptor, queryText: String): ProbeOutcome = try {
+    val response = descriptor.searchProvider(
+      PortalSearchQuery(
+        query = queryText,
+        targets = descriptor.defaultTargets,
+        limit = PROBE_LIMIT,
+      ),
+    )
+    ProbeOutcome(items = response.results)
+  } catch (rateOrServer: ResponseException) {
+    val code = rateOrServer.response.status
+    val blocked =
+      code == HttpStatusCode.TooManyRequests ||
+        code == HttpStatusCode.Forbidden ||
+        code == HttpStatusCode.Unauthorized
+    val reasonPrefix = if (blocked) "Rate-limited or blocked by portal" else "HTTP probe failure"
+    ProbeOutcome(inconclusiveReason = "$reasonPrefix (HTTP ${code.value}): ${rateOrServer.message}")
+  } catch (ioError: IOException) {
+    ProbeOutcome(inconclusiveReason = "Network transport error during probe: ${ioError.message}")
+  } catch (stateError: IllegalStateException) {
+    val msg = stateError.message.orEmpty()
+    val inconclusive = msg.contains(
+      "429",
+    ) || msg.contains("rate", ignoreCase = true) || msg.contains("captcha", ignoreCase = true)
+    if (inconclusive) {
+      ProbeOutcome(inconclusiveReason = "Blocked or rate-limited probe: $msg")
+    } else {
+      throw stateError
     }
+  }
 
   private fun classifySamples(
     descriptor: PortalSkillDescriptor,
@@ -139,14 +139,13 @@ public object PortalHealthEvaluator {
     reason: String,
     probeQuery: String,
     sampleCount: Int,
-  ): PortalHealthReportRecord =
-    PortalHealthReportRecord(
-      skillId = descriptor.id,
-      status = status.wireKey,
-      reason = reason,
-      probeQuery = probeQuery,
-      sampleCount = sampleCount,
-    )
+  ): PortalHealthReportRecord = PortalHealthReportRecord(
+    skillId = descriptor.id,
+    status = status.wireKey,
+    reason = reason,
+    probeQuery = probeQuery,
+    sampleCount = sampleCount,
+  )
 
   private data class ProbeOutcome(
     val items: List<ScrapedPostingRecord> = emptyList(),

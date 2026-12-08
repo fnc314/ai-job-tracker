@@ -1,8 +1,8 @@
 package dev.fnc314.aijobtracker.records.parser
 
 import dev.fnc314.aijobtracker.records.TrackerEvent
-import java.security.MessageDigest
 import dev.fnc314.aijobtracker.records.TrackerStatus
+import java.security.MessageDigest
 import java.time.Instant
 
 /**
@@ -30,7 +30,8 @@ public object EventChainVerifier {
     statusTo: String?,
     actor: String,
   ): String {
-    val payload = "$sequenceNumber|$prevEventHash|$eventId|$applicationId|$eventType|$timestampIso|${statusTo ?: ""}|$actor"
+    val payload =
+      "$sequenceNumber|$prevEventHash|$eventId|$applicationId|$eventType|$timestampIso|${statusTo ?: ""}|$actor"
     val md = MessageDigest.getInstance("SHA-256")
     val bytes = md.digest(payload.toByteArray(Charsets.UTF_8))
     return bytes.joinToString("") { "%02x".format(it) }
@@ -70,13 +71,13 @@ public object EventChainVerifier {
           eventType = event.type.name,
           timestampIso = tsIso,
           statusTo =
-            if (event.statusTo !=
-              TrackerStatus.TRACKER_STATUS_UNSPECIFIED
-            ) {
-              event.statusTo.name
-            } else {
-              null
-            },
+          if (event.statusTo !=
+            TrackerStatus.TRACKER_STATUS_UNSPECIFIED
+          ) {
+            event.statusTo.name
+          } else {
+            null
+          },
           actor = event.actor.name,
         )
 

@@ -98,7 +98,9 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
   currentDestination == JobApplicationCompaniesRoute -> TopLevelDestination.Companies
   currentDestination == ScrapeRoute -> TopLevelDestination.Scrape
   currentDestination is AiApplyRoute -> TopLevelDestination.Apply
-  currentDestination == dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute -> TopLevelDestination.Edits
+  currentDestination ==
+    dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute ->
+    TopLevelDestination.Edits
   currentDestination == JobApplicationSettingsRoute -> TopLevelDestination.Settings
   else -> null
 }
