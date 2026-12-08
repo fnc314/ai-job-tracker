@@ -18,11 +18,11 @@ style:
     active: true
     ignoreSealedClasses: false
   BracesOnIfStatements:
-    active: false
+    active: true
     multiLine: "always"
     singleLine: "never"
   BracesOnWhenStatements:
-    active: false
+    active: true
     multiLine: "consistent"
     singleLine: "necessary"
   # ─────────────────────────────────────────────────────────────────────────────
@@ -76,7 +76,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#dataclassshouldbeimmutable
   # ─────────────────────────────────────────────────────────────────────────────
   DataClassShouldBeImmutable:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: DestructuringDeclarationWithTooManyEntries
   # ELI5: Discourages destructuring more than 3 entries from a tuple or data class at once.
@@ -113,7 +113,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#explicitcollectionelementaccessmethod
   # ─────────────────────────────────────────────────────────────────────────────
   ExplicitCollectionElementAccessMethod:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ExplicitItLambdaParameter
   # ELI5: Flags explicitly writing '{ it -> ... }' when 'it' is already the implicit default name.
@@ -270,16 +270,6 @@ style:
       - "0"
       - "1"
       - "2"
-      - "8"
-      - "16"
-      - "24"
-      - "32"
-      - "48"
-      - "60"
-      - "100"
-      - "500"
-      - "1000"
-      - "5000"
     ignorePropertyDeclaration: false
     ignoreRanges: false
   # ─────────────────────────────────────────────────────────────────────────────
@@ -289,7 +279,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#mandatorybracesloops
   # ─────────────────────────────────────────────────────────────────────────────
   MandatoryBracesLoops:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: MaxChainedCallsOnSameLine
   # ELI5: Limits the number of chained method calls written on a single line of code.
@@ -345,7 +335,7 @@ style:
   NestedClassesVisibility:
     active: true
   NewLineAtEndOfFile:
-    active: true
+    active: false
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NoTabs
   # ELI5: Forbids tab characters in source files; enforces spaces for indentation.
@@ -353,7 +343,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#notabs
   # ─────────────────────────────────────────────────────────────────────────────
   NoTabs:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: NullableBooleanCheck
   # ELI5: Catches confusing 'if (boolean == true)' checks on nullable booleans.
@@ -361,7 +351,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#nullablebooleancheck
   # ─────────────────────────────────────────────────────────────────────────────
   NullableBooleanCheck:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ObjectLiteralToLambda
   # ELI5: Encourages replacing anonymous SAM object expressions with a clean trailing lambda.
@@ -401,7 +391,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#rangeuntilinsteadofrangeto
   # ─────────────────────────────────────────────────────────────────────────────
   RangeUntilInsteadOfRangeTo:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: RedundantExplicitType
   # ELI5: Flags explicit type declarations like 'val x: String = "hello"' that the compiler infers cleanly.
@@ -477,7 +467,7 @@ style:
   # Docs: https://detekt.dev/docs/rules/style#trailingwhitespace
   # ─────────────────────────────────────────────────────────────────────────────
   TrailingWhitespace:
-    active: false
+    active: true
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: UnderscoresInNumericLiterals
   # ELI5: Encourages separating long numbers with underscores (e.g., '1_000_000') for readability.

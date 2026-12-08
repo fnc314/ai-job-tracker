@@ -36,6 +36,9 @@ public class DetektConventionPlugin : Plugin<Project>, BaseConventionPlugin {
       detekt.buildUponDefaultConfig.set(false)
       detekt.allRules.set(false)
       detekt.parallel.set(true)
+      detekt.autoCorrect.set(
+        providers.gradleProperty("detekt.autoCorrect").map(String::toBoolean).orElse(false),
+      )
     }
 
     dependencies.add(

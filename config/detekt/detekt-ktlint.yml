@@ -1,0 +1,767 @@
+ktlint:
+  active: true
+  code_style: "intellij_idea"
+  indentStyle: "space"
+  autoCorrect: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: AnnotationOnSeparateLine
+  # ELI5: Enforces ktlint annotation on separate line formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#annotationonseparateline
+  # ─────────────────────────────────────────────────────────────────────────────
+  AnnotationOnSeparateLine:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: AnnotationSpacing
+  # ELI5: Enforces ktlint annotation spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#annotationspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  AnnotationSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ArgumentListWrapping
+  # ELI5: Enforces ktlint argument list wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#argumentlistwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ArgumentListWrapping:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    ignoreRuleParameterThreshold: 8
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: BackingPropertyNaming
+  # ELI5: Enforces ktlint backing property naming formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#backingpropertynaming
+  # ─────────────────────────────────────────────────────────────────────────────
+  BackingPropertyNaming:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: BinaryExpressionWrapping
+  # ELI5: Enforces ktlint binary expression wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#binaryexpressionwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  BinaryExpressionWrapping:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: BlankLineBeforeDeclaration
+  # ELI5: Enforces ktlint blank line before declaration formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#blanklinebeforedeclaration
+  # ─────────────────────────────────────────────────────────────────────────────
+  BlankLineBeforeDeclaration:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: BlankLineBetweenWhenConditions
+  # ELI5: Enforces ktlint blank line between when conditions formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#blanklinebetweenwhenconditions
+  # ─────────────────────────────────────────────────────────────────────────────
+  BlankLineBetweenWhenConditions:
+    active: true
+    lineBreakAfterWhenEntries: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: BlockCommentInitialStarAlignment
+  # ELI5: Enforces ktlint block comment initial star alignment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#blockcommentinitialstaralignment
+  # ─────────────────────────────────────────────────────────────────────────────
+  BlockCommentInitialStarAlignment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ChainMethodContinuation
+  # ELI5: Enforces ktlint chain method continuation formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#chainmethodcontinuation
+  # ─────────────────────────────────────────────────────────────────────────────
+  ChainMethodContinuation:
+    active: false
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    forceMultilineWhenChainOperatorCountGreaterOrEqualThan: "3"
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ChainWrapping
+  # ELI5: Enforces ktlint chain wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#chainwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ChainWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ClassName
+  # ELI5: Enforces ktlint class name formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#classname
+  # ─────────────────────────────────────────────────────────────────────────────
+  ClassName:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ClassSignature
+  # ELI5: Enforces ktlint class signature formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#classsignature
+  # ─────────────────────────────────────────────────────────────────────────────
+  ClassSignature:
+    active: true
+    forceMultilineWhenParameterCountGreaterOrEqualThan: "3"
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: CommentSpacing
+  # ELI5: Enforces ktlint comment spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#commentspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  CommentSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: CommentWrapping
+  # ELI5: Enforces ktlint comment wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#commentwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  CommentWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ContextParameterListWrapping
+  # ELI5: Enforces ktlint context parameter list wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#contextparameterlistwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ContextParameterListWrapping:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ContextReceiverMapping
+  # ELI5: Enforces ktlint context receiver mapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#contextreceivermapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ContextReceiverMapping:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: EnumEntryNameCase
+  # ELI5: Enforces ktlint enum entry name case formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#enumentrynamecase
+  # ─────────────────────────────────────────────────────────────────────────────
+  EnumEntryNameCase:
+    active: true
+    aliases: ["EnumEntryName"]
+    enumEntryNameCasing: "upper_or_camel_cases"
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: EnumWrapping
+  # ELI5: Enforces ktlint enum wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#enumwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  EnumWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ExpressionOperandWrapping
+  # ELI5: Enforces ktlint expression operand wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#expressionoperandwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ExpressionOperandWrapping:
+    active: false
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: Filename
+  # ELI5: Enforces ktlint filename formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#filename
+  # ─────────────────────────────────────────────────────────────────────────────
+  Filename:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FinalNewline
+  # ELI5: Enforces ktlint final newline formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#finalnewline
+  # ─────────────────────────────────────────────────────────────────────────────
+  FinalNewline:
+    active: true
+    insertFinalNewLine: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunKeywordSpacing
+  # ELI5: Enforces ktlint fun keyword spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#funkeywordspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunKeywordSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionExpressionBody
+  # ELI5: Enforces ktlint function expression body formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionexpressionbody
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionExpressionBody:
+    active: true
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionLiteral
+  # ELI5: Enforces ktlint function literal formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionliteral
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionLiteral:
+    active: true
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionName
+  # ELI5: Enforces ktlint function name formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionname
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionName:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionReturnTypeSpacing
+  # ELI5: Enforces ktlint function return type spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionreturntypespacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionReturnTypeSpacing:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionSignature
+  # ELI5: Enforces ktlint function signature formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionsignature
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionSignature:
+    active: true
+    forceMultilineWhenParameterCountGreaterOrEqualThan: 3
+    functionBodyExpressionWrapping: "default"
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionStartOfBodySpacing
+  # ELI5: Enforces ktlint function start of body spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functionstartofbodyspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionStartOfBodySpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionTypeModifierSpacing
+  # ELI5: Enforces ktlint function type modifier spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functiontypemodifierspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionTypeModifierSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: FunctionTypeReferenceSpacing
+  # ELI5: Enforces ktlint function type reference spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#functiontypereferencespacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  FunctionTypeReferenceSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: IfElseBracing
+  # ELI5: Enforces ktlint if else bracing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#ifelsebracing
+  # ─────────────────────────────────────────────────────────────────────────────
+  IfElseBracing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: IfElseWrapping
+  # ELI5: Enforces ktlint if else wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#ifelsewrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  IfElseWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ImportOrdering
+  # ELI5: Enforces ktlint import ordering formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#importordering
+  # ─────────────────────────────────────────────────────────────────────────────
+  ImportOrdering:
+    active: true
+    # layout: If the 'code_style' ruleset property is set to 'android', the default is '*', otherwise '*,java.**,javax.**,kotlin.**,^'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: Indentation
+  # ELI5: Enforces ktlint indentation formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#indentation
+  # ─────────────────────────────────────────────────────────────────────────────
+  Indentation:
+    active: true
+    indentSize: 2
+    indentWhenArrowOnNewLine: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: Kdoc
+  # ELI5: Enforces ktlint kdoc formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#kdoc
+  # ─────────────────────────────────────────────────────────────────────────────
+  Kdoc:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: KdocWrapping
+  # ELI5: Enforces ktlint kdoc wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#kdocwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  KdocWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MaximumLineLength
+  # ELI5: Enforces ktlint maximum line length formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#maximumlinelength
+  # ─────────────────────────────────────────────────────────────────────────────
+  MaximumLineLength:
+    active: true
+    aliases: ["MaxLineLength"]
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    ignoreBackTickedIdentifier: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MixedConditionOperators
+  # ELI5: Enforces ktlint mixed condition operators formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#mixedconditionoperators
+  # ─────────────────────────────────────────────────────────────────────────────
+  MixedConditionOperators:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ModifierListSpacing
+  # ELI5: Enforces ktlint modifier list spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#modifierlistspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  ModifierListSpacing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ModifierOrdering
+  # ELI5: Enforces ktlint modifier ordering formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#modifierordering
+  # ─────────────────────────────────────────────────────────────────────────────
+  ModifierOrdering:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MultiLineIfElse
+  # ELI5: Enforces ktlint multi line if else formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#multilineifelse
+  # ─────────────────────────────────────────────────────────────────────────────
+  MultiLineIfElse:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MultilineExpressionWrapping
+  # ELI5: Enforces ktlint multiline expression wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#multilineexpressionwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  MultilineExpressionWrapping:
+    active: false
+    functionBodyExpressionWrapping: "multiline"
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: MultilineLoop
+  # ELI5: Enforces ktlint multiline loop formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#multilineloop
+  # ─────────────────────────────────────────────────────────────────────────────
+  MultilineLoop:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoBlankLineBeforeRbrace
+  # ELI5: Enforces ktlint no blank line before rbrace formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noblanklinebeforerbrace
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoBlankLineBeforeRbrace:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoBlankLineInList
+  # ELI5: Enforces ktlint no blank line in list formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noblanklineinlist
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoBlankLineInList:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoBlankLinesInChainedMethodCalls
+  # ELI5: Enforces ktlint no blank lines in chained method calls formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noblanklinesinchainedmethodcalls
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoBlankLinesInChainedMethodCalls:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoConsecutiveBlankLines
+  # ELI5: Enforces ktlint no consecutive blank lines formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noconsecutiveblanklines
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoConsecutiveBlankLines:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoConsecutiveComments
+  # ELI5: Enforces ktlint no consecutive comments formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noconsecutivecomments
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoConsecutiveComments:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoEmptyClassBody
+  # ELI5: Enforces ktlint no empty class body formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noemptyclassbody
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoEmptyClassBody:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoEmptyFile
+  # ELI5: Enforces ktlint no empty file formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noemptyfile
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoEmptyFile:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoEmptyFirstLineInClassBody
+  # ELI5: Enforces ktlint no empty first line in class body formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noemptyfirstlineinclassbody
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoEmptyFirstLineInClassBody:
+    active: false
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoEmptyFirstLineInMethodBlock
+  # ELI5: Enforces ktlint no empty first line in method block formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#noemptyfirstlineinmethodblock
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoEmptyFirstLineInMethodBlock:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoLineBreakAfterElse
+  # ELI5: Enforces ktlint no line break after else formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nolinebreakafterelse
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoLineBreakAfterElse:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoLineBreakBeforeAssignment
+  # ELI5: Enforces ktlint no line break before assignment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nolinebreakbeforeassignment
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoLineBreakBeforeAssignment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoMultipleSpaces
+  # ELI5: Enforces ktlint no multiple spaces formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nomultiplespaces
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoMultipleSpaces:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoSemicolons
+  # ELI5: Enforces ktlint no semicolons formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nosemicolons
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoSemicolons:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoSingleLineBlockComment
+  # ELI5: Enforces ktlint no single line block comment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nosinglelineblockcomment
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoSingleLineBlockComment:
+    active: false
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoTrailingSpaces
+  # ELI5: Enforces ktlint no trailing spaces formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#notrailingspaces
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoTrailingSpaces:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoUnitReturn
+  # ELI5: Enforces ktlint no unit return formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nounitreturn
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoUnitReturn:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoUnusedImports
+  # ELI5: Enforces ktlint no unused imports formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nounusedimports
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoUnusedImports:
+    active: false
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NoWildcardImports
+  # ELI5: Enforces ktlint no wildcard imports formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nowildcardimports
+  # ─────────────────────────────────────────────────────────────────────────────
+  NoWildcardImports:
+    active: true
+    packagesToUseImportOnDemandProperty: "java.util.*,kotlinx.android.synthetic.**"
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: NullableTypeSpacing
+  # ELI5: Enforces ktlint nullable type spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#nullabletypespacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  NullableTypeSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: PackageName
+  # ELI5: Enforces ktlint package name formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#packagename
+  # ─────────────────────────────────────────────────────────────────────────────
+  PackageName:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ParameterListSpacing
+  # ELI5: Enforces ktlint parameter list spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#parameterlistspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  ParameterListSpacing:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ParameterListWrapping
+  # ELI5: Enforces ktlint parameter list wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#parameterlistwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ParameterListWrapping:
+    active: true
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ParameterWrapping
+  # ELI5: Enforces ktlint parameter wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#parameterwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  ParameterWrapping:
+    active: true
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: PropertyName
+  # ELI5: Enforces ktlint property name formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#propertyname
+  # ─────────────────────────────────────────────────────────────────────────────
+  PropertyName:
+    active: true
+    constantNamingStyle: "screaming_snake_case"
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: PropertyWrapping
+  # ELI5: Enforces ktlint property wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#propertywrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  PropertyWrapping:
+    active: true
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundAngleBrackets
+  # ELI5: Enforces ktlint spacing around angle brackets formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundanglebrackets
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundAngleBrackets:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundColon
+  # ELI5: Enforces ktlint spacing around colon formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundcolon
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundColon:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundComma
+  # ELI5: Enforces ktlint spacing around comma formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundcomma
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundComma:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundCurly
+  # ELI5: Enforces ktlint spacing around curly formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundcurly
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundCurly:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundDot
+  # ELI5: Enforces ktlint spacing around dot formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingarounddot
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundDot:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundDoubleColon
+  # ELI5: Enforces ktlint spacing around double colon formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingarounddoublecolon
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundDoubleColon:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundKeyword
+  # ELI5: Enforces ktlint spacing around keyword formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundkeyword
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundKeyword:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundOperators
+  # ELI5: Enforces ktlint spacing around operators formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundoperators
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundOperators:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundParens
+  # ELI5: Enforces ktlint spacing around parens formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundparens
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundParens:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundRangeOperator
+  # ELI5: Enforces ktlint spacing around range operator formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundrangeoperator
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundRangeOperator:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundSquareBrackets
+  # ELI5: Enforces ktlint spacing around square brackets formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundsquarebrackets
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundSquareBrackets:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingAroundUnaryOperator
+  # ELI5: Enforces ktlint spacing around unary operator formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingaroundunaryoperator
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingAroundUnaryOperator:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingBetweenDeclarationsWithAnnotations
+  # ELI5: Enforces ktlint spacing between declarations with annotations formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingbetweendeclarationswithannotations
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingBetweenDeclarationsWithAnnotations:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingBetweenDeclarationsWithComments
+  # ELI5: Enforces ktlint spacing between declarations with comments formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingbetweendeclarationswithcomments
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingBetweenDeclarationsWithComments:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: SpacingBetweenFunctionNameAndOpeningParenthesis
+  # ELI5: Enforces ktlint spacing between function name and opening parenthesis formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#spacingbetweenfunctionnameandopeningparenthesis
+  # ─────────────────────────────────────────────────────────────────────────────
+  SpacingBetweenFunctionNameAndOpeningParenthesis:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: StatementWrapping
+  # ELI5: Enforces ktlint statement wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#statementwrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  StatementWrapping:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: StringTemplate
+  # ELI5: Enforces ktlint string template formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#stringtemplate
+  # ─────────────────────────────────────────────────────────────────────────────
+  StringTemplate:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: StringTemplateIndent
+  # ELI5: Enforces ktlint string template indent formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#stringtemplateindent
+  # ─────────────────────────────────────────────────────────────────────────────
+  StringTemplateIndent:
+    active: false
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ThenSpacing
+  # ELI5: Enforces ktlint then spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#thenspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  ThenSpacing:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TrailingCommaOnCallSite
+  # ELI5: Enforces ktlint trailing comma on call site formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#trailingcommaoncallsite
+  # ─────────────────────────────────────────────────────────────────────────────
+  TrailingCommaOnCallSite:
+    active: true
+    useTrailingCommaOnCallSite: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TrailingCommaOnDeclarationSite
+  # ELI5: Enforces ktlint trailing comma on declaration site formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#trailingcommaondeclarationsite
+  # ─────────────────────────────────────────────────────────────────────────────
+  TrailingCommaOnDeclarationSite:
+    active: true
+    useTrailingCommaOnDeclarationSite: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TryCatchFinallySpacing
+  # ELI5: Enforces ktlint try catch finally spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#trycatchfinallyspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  TryCatchFinallySpacing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TypeArgumentComment
+  # ELI5: Enforces ktlint type argument comment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#typeargumentcomment
+  # ─────────────────────────────────────────────────────────────────────────────
+  TypeArgumentComment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TypeArgumentListSpacing
+  # ELI5: Enforces ktlint type argument list spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#typeargumentlistspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  TypeArgumentListSpacing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TypeParameterComment
+  # ELI5: Enforces ktlint type parameter comment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#typeparametercomment
+  # ─────────────────────────────────────────────────────────────────────────────
+  TypeParameterComment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: TypeParameterListSpacing
+  # ELI5: Enforces ktlint type parameter list spacing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#typeparameterlistspacing
+  # ─────────────────────────────────────────────────────────────────────────────
+  TypeParameterListSpacing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: UnnecessaryParenthesesBeforeTrailingLambda
+  # ELI5: Enforces ktlint unnecessary parentheses before trailing lambda formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#unnecessaryparenthesesbeforetrailinglambda
+  # ─────────────────────────────────────────────────────────────────────────────
+  UnnecessaryParenthesesBeforeTrailingLambda:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ValueArgumentComment
+  # ELI5: Enforces ktlint value argument comment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#valueargumentcomment
+  # ─────────────────────────────────────────────────────────────────────────────
+  ValueArgumentComment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: ValueParameterComment
+  # ELI5: Enforces ktlint value parameter comment formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#valueparametercomment
+  # ─────────────────────────────────────────────────────────────────────────────
+  ValueParameterComment:
+    active: true
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: WhenEntryBracing
+  # ELI5: Enforces ktlint when entry bracing formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#whenentrybracing
+  # ─────────────────────────────────────────────────────────────────────────────
+  WhenEntryBracing:
+    active: true
+    indentSize: 2
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Rule: Wrapping
+  # ELI5: Enforces ktlint wrapping formatting.
+  # Docs: https://detekt.dev/docs/rules/ktlint#wrapping
+  # ─────────────────────────────────────────────────────────────────────────────
+  Wrapping:
+    active: true
+    indentSize: 2
+    # maxLineLength: If the 'code_style' ruleset property is set to 'android', the default is '100', otherwise '120'.

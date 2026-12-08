@@ -1,16 +1,36 @@
 #!/usr/bin/env zsh
 #MISE description="Run Detekt static analysis across records, backend, internal, tests, and frontend"
 #MISE alias="detekt"
+#USAGE arg "[target]" help="Subsystem to check (all, records, backend, internal, tests, frontend)" default="all"
+#USAGE flag "-f --fix" help="Auto-correct supported formatting and style violations" default="false"
 set -eu
 
 cd "${MISE_PROJECT_ROOT}"
-set +e
-"${MISE_PROJECT_ROOT}/gradlew" :records:detekt :backend:detekt :internal:detekt :tests:common:detekt :tests:architecture:detekt :tests:standards:detekt "$@"
-subsystem_status=$?
-mise run frontend:detekt "$@"
-frontend_status=$?
-set -e
 
-if (( subsystem_status != 0 || frontend_status != 0 )); then
-  exit 1
+target="${usage_target:-all}"
+TASKS=()
+case "${target}" in
+  all)
+    TASKS=(:records:detekt :backend:detekt :internal:detekt :tests:detekt :frontend:detekt)
+    ;;
+  records|backend|internal|tests|frontend)
+    TASKS=(":${target}:detekt")
+    ;;
+  *)
+    echo "Unknown detekt target: '${target}'. Expected one of: all, records, backend, internal, tests, frontend." >&2
+    exit 1
+    ;;
+esac
+
+GRADLE_ARGS=()
+if [ "${usage_fix:-false}" = "true" ]; then
+  GRADLE_ARGS+=("-Pdetekt.autoCorrect=true")
 fi
+for arg in "$@"; do
+  case "$arg" in
+    -f|--fix|"${target}") ;;
+    *) GRADLE_ARGS+=("$arg") ;;
+  esac
+done
+
+exec "${MISE_PROJECT_ROOT}/gradlew" "${TASKS[@]}" "${GRADLE_ARGS[@]}"

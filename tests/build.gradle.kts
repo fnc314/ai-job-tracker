@@ -1,5 +1,9 @@
 // Root project for tests subsystem aggregating all test subprojects
 
+plugins {
+  alias(libs.plugins.local.detekt.aggregate)
+}
+
 tasks.register("test") {
   group = "verification"
   description = "Runs all test suites across tests subprojects"

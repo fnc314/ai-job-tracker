@@ -135,10 +135,16 @@ gradlePlugin {
       displayName = "Kotlin JVM Convention"
     }
     create("detekt") {
-      id = libs.plugins.local.detekt.map { it.pluginId }.get()
+      id = libs.plugins.local.detekt.asProvider().map { it.pluginId }.get()
       description = "Applies Detekt static analysis and formatting conventions"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DetektConventionPlugin"
       displayName = "Detekt Static Analysis Convention"
+    }
+    create("detekt-aggregate") {
+      id = libs.plugins.local.detekt.aggregate.map { it.pluginId }.get()
+      description = "Registers an aggregate detekt task across subsystem modules"
+      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.DetektAggregateConventionPlugin"
+      displayName = "Detekt Aggregate Convention"
     }
     create("backend-service") {
       id = libs.plugins.local.backend.service.map { it.pluginId }.get()
@@ -151,6 +157,12 @@ gradlePlugin {
       description = "Applies Kotlin/JVM skill CLI conventions and cacheable skillJar fat-JAR packaging"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.SkillToolConventionPlugin"
       displayName = "Skill Tool Convention"
+    }
+    create("project-coordinates") {
+      id = tools.plugins.projects.coordinates.map { it.pluginId }.get()
+      description = "Dynamically determines project group from project path and version from local.versions.toml"
+      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.ProjectCoordinatesConventionPlugin"
+      displayName = "Project Coordinates Convention"
     }
   }
 }

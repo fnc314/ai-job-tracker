@@ -5,20 +5,10 @@ plugins {
   alias(libs.plugins.kotlinSerialization) apply false
   alias(libs.plugins.dokka) apply false
   alias(libs.plugins.detekt) apply false
+  alias(libs.plugins.local.detekt.aggregate)
   alias(libs.plugins.local.kotlin.jvm) apply false
   alias(libs.plugins.local.backend.service) apply false
   alias(tools.plugins.projects.skill.tool) apply false
-}
-
-val backendVersion = local.versions.version.get()
-
-subprojects {
-  group = when {
-    path.startsWith(":skills:search:") -> "dev.fnc314.aijobtracker.backend.skills.search"
-    path.startsWith(":skills:") -> "dev.fnc314.aijobtracker.backend.skills"
-    else -> "dev.fnc314.aijobtracker.backend"
-  }
-  version = backendVersion
 }
 
 val assembleAllSkillJars = tasks.register("assembleAllSkillJars") {
@@ -54,13 +44,4 @@ tasks.register("jar") {
   dependsOn(":service:jar")
 }
 
-tasks.register("detekt") {
-  group = "verification"
-  description = "Runs Detekt across backend leaf modules"
-  dependsOn(
-    subprojects
-      .filter { it.childProjects.isEmpty() }
-      .map { "${it.path}:detekt" },
-  )
-}
 

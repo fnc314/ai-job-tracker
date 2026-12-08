@@ -148,6 +148,7 @@ internal sealed interface CatalogTypes<out T> {
     KSP("ksp"),
     DETEKT("detekt"),
     LOCAL_DETEKT("local-detekt"),
+    LOCAL_DETEKT_AGGREGATE("local-detekt-aggregate"),
     LOCAL_BACKEND_SERVICE("local-backend-service"),
     LOCAL_KOTLIN_JVM("local-kotlin-jvm"),
     GOOGLE_PLAY_SERVICES("google-play-services"),
