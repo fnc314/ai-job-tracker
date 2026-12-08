@@ -26,7 +26,7 @@ public class AndroidKmpLibraryConventionPlugin :
 
   override fun Project.configurePlugin() {
     plugins.apply(
-      CatalogTypes.Plugins
+      CatalogTypes.LibsPlugins
         .ANDROID_MULTIPLATFORM_LIBRARY(this)
         .get()
         .pluginId,
@@ -38,9 +38,9 @@ public class AndroidKmpLibraryConventionPlugin :
 
     val extAware = kotlin as ExtensionAware
     extAware.extensions.configure(KotlinMultiplatformAndroidLibraryTarget::class.java) { android ->
-      android.buildToolsVersion = CatalogTypes.Versions.ANDROID_BUILD_TOOLS.asString(project)
-      android.compileSdk = CatalogTypes.Versions.ANDROID_COMPILE_SDK.asInt(project)
-      android.minSdk = CatalogTypes.Versions.ANDROID_MIN_SDK.asInt(project)
+      android.buildToolsVersion = CatalogTypes.LibsVersions.ANDROID_BUILD_TOOLS.asString(project)
+      android.compileSdk = CatalogTypes.LibsVersions.ANDROID_COMPILE_SDK.asInt(project)
+      android.minSdk = CatalogTypes.LibsVersions.ANDROID_MIN_SDK.asInt(project)
       if (android.namespace == null) {
         val relative = projectDir.relativeTo(rootDir).invariantSeparatorsPath
         val sanitized =

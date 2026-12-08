@@ -17,7 +17,7 @@ public class ComposeDependenciesConventionPlugin : Plugin<Project>, BaseConventi
     }
 
     override fun Project.configurePlugin() {
-        if (plugins.hasPlugin(CatalogTypes.Plugins.KOTLIN_MULTIPLATFORM(this).get().pluginId)) {
+        if (plugins.hasPlugin(CatalogTypes.LibsPlugins.KOTLIN_MULTIPLATFORM(this).get().pluginId)) {
             pluginManager.apply(KotlinConfigConventionPlugin.ComposeUI::class.java)
         }
 

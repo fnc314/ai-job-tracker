@@ -34,9 +34,9 @@ public class KotlinJvmConventionPlugin :
   }
 
   override fun Project.configurePlugin() {
-    plugins.apply(CatalogTypes.Plugins.KOTLIN_JVM(this).get().pluginId)
+    plugins.apply(CatalogTypes.LibsPlugins.KOTLIN_JVM(this).get().pluginId)
 
-    val jvmVersionString = CatalogTypes.Versions.JVM_TOOLCHAIN.asString(this)
+    val jvmVersionString = CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asString(this)
     val jvmVersionInt = jvmVersionString.toInt()
     val javaVersion = JavaVersion.toVersion(jvmVersionString)
     val kotlinVersion = this.kotlinApiAndLanguageVersion

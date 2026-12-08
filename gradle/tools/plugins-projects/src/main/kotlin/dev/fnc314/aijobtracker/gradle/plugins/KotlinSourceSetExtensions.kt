@@ -43,20 +43,20 @@ internal inline fun Project.kotlinMultiplatform(crossinline configure: KotlinMul
 internal val Project.hasKotlinPlugin: Boolean
   get() = plugins.let {
     it.hasPlugin(
-      CatalogTypes.Plugins.KOTLIN_JVM(this).get().pluginId,
+      CatalogTypes.LibsPlugins.KOTLIN_JVM(this).get().pluginId,
     ) ||
       it.hasPlugin(
-        CatalogTypes.Plugins.KOTLIN_MULTIPLATFORM(this).get().pluginId,
+        CatalogTypes.LibsPlugins.KOTLIN_MULTIPLATFORM(this).get().pluginId,
       )
   }
 
 internal val Project.hasAndroidPlugin: Boolean
   get() = plugins.let {
     it.hasPlugin(
-      CatalogTypes.Plugins.ANDROID_APPLICATION(this).get().pluginId,
+      CatalogTypes.LibsPlugins.ANDROID_APPLICATION(this).get().pluginId,
     ) ||
       it.hasPlugin(
-        CatalogTypes.Plugins.ANDROID_MULTIPLATFORM_LIBRARY(this).get().pluginId,
+        CatalogTypes.LibsPlugins.ANDROID_MULTIPLATFORM_LIBRARY(this).get().pluginId,
       )
   }
 
@@ -85,7 +85,7 @@ internal inline fun Project.configureKotlinMultiplatformExtension(
       )
     }
     jvmToolchain(
-      CatalogTypes.Versions.JVM_TOOLCHAIN.asInt(project = this@configureKotlinMultiplatformExtension),
+      CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asInt(project = this@configureKotlinMultiplatformExtension),
     )
     compilerOptions {
       verbose.set(true)
@@ -104,6 +104,6 @@ internal inline fun Project.configureKotlinMultiplatformExtension(
 }
 
 internal val Project.kotlinApiAndLanguageVersion: KotlinVersion
-  get() = CatalogTypes.Versions.KOTLIN.asString(project = this).let {
+  get() = CatalogTypes.LibsVersions.KOTLIN.asString(project = this).let {
     KotlinVersion.fromVersion(it.substringBeforeLast("."))
   }

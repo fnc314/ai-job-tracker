@@ -21,8 +21,8 @@ public class KoinDependenciesConventionPlugin :
     kotlinMultiplatform {
       commonMain {
         dependencies {
-          implementation(CatalogTypes.Bundles.KOIN(project))
-          implementation(CatalogTypes.Bundles.KOIN_COMPILER(project))
+          implementation(CatalogTypes.LibsBundles.KOIN(project))
+          implementation(CatalogTypes.LibsBundles.KOIN_COMPILER(project))
         }
       }
     }

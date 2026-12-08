@@ -26,14 +26,14 @@ public class RemoteDependenciesConventionPlugin :
   override fun Project.configurePlugin() {
     if (
       plugins.hasPlugin(
-        CatalogTypes.Plugins
+        CatalogTypes.LibsPlugins
           .ANDROID_APPLICATION(this)
           .get()
           .pluginId,
       )
     ) {
       plugins.apply(
-        CatalogTypes.Plugins
+        CatalogTypes.LibsPlugins
           .GOOGLE_PLAY_SERVICES(this)
           .get()
           .pluginId,
@@ -41,28 +41,28 @@ public class RemoteDependenciesConventionPlugin :
     }
 
     if (hasKotlinPlugin) {
-      CatalogTypes.Bundles.FIREBASE_ANDROID(this).get().forEach {
+      CatalogTypes.LibsBundles.FIREBASE_ANDROID(this).get().forEach {
         dependencies.add("androidMainImplementation", it)
       }
       kotlinMultiplatform {
         sourceSets.jvmMain.dependencies {
-          CatalogTypes.Bundles.FIREBASE_JVM(this@configurePlugin).get().forEach {
+          CatalogTypes.LibsBundles.FIREBASE_JVM(this@configurePlugin).get().forEach {
             implementation(it)
           }
         }
       }
     } else if (hasAndroidPlugin) {
       dependencies.enforcedPlatform(
-        CatalogTypes.Libraries.FIREBASE_BOM(this),
+        CatalogTypes.LibsLibraries.FIREBASE_BOM(this),
       )
-      CatalogTypes.Bundles.FIREBASE_ANDROID(this).get().forEach {
+      CatalogTypes.LibsBundles.FIREBASE_ANDROID(this).get().forEach {
         dependencies.add("implementation", it)
       }
     } else {
       dependencies.enforcedPlatform(
-        CatalogTypes.Libraries.FIREBASE_BOM(this),
+        CatalogTypes.LibsLibraries.FIREBASE_BOM(this),
       )
-      CatalogTypes.Bundles.FIREBASE_JVM(this).get().forEach {
+      CatalogTypes.LibsBundles.FIREBASE_JVM(this).get().forEach {
         dependencies.add("implementation", it)
       }
     }

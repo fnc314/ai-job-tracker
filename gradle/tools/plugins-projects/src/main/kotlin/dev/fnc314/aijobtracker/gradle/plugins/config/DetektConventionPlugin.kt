@@ -19,14 +19,14 @@ public class DetektConventionPlugin : Plugin<Project>, BaseConventionPlugin {
   }
 
   override fun Project.configurePlugin(): Unit {
-    pluginManager.apply(CatalogTypes.Plugins.DETEKT(this).get().pluginId)
+    pluginManager.apply(CatalogTypes.LibsPlugins.DETEKT(this).get().pluginId)
 
     extensions.configure(DetektExtension::class.java) { detekt ->
       val configDir = rootProject.file("../../config/detekt").takeIf { it.exists() }
         ?: rootProject.file("../config/detekt").takeIf { it.exists() }
         ?: rootProject.file("config/detekt")
 
-      detekt.toolVersion.set(CatalogTypes.Versions.DETEKT.asString(this))
+      detekt.toolVersion.set(CatalogTypes.LibsVersions.DETEKT.asString(this))
       detekt.source.setFrom(
         fileTree("src").include("*/kotlin/**/*.kt", "*/kotlin/**/*.kts"),
       )
@@ -43,11 +43,11 @@ public class DetektConventionPlugin : Plugin<Project>, BaseConventionPlugin {
 
     dependencies.add(
       "detektPlugins",
-      CatalogTypes.Libraries.DETEKT_RULES_KTLINT_WRAPPER(this).get(),
+      CatalogTypes.LibsLibraries.DETEKT_RULES_KTLINT_WRAPPER(this).get(),
     )
     dependencies.add(
       "detektPlugins",
-      CatalogTypes.Libraries.COMPOSE_RULES_DETEKT(this).get(),
+      CatalogTypes.LibsLibraries.COMPOSE_RULES_DETEKT(this).get(),
     )
   }
 }

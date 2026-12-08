@@ -48,8 +48,8 @@ internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
             get() = {
                 val project = contextOf<Project>()
                 project.logger.lifecycle("Configuring Compose dependencies for project ${project.name}...")
-                project.pluginManager.apply(CatalogTypes.Plugins.COMPOSE_MULTIPLATFORM(project).get().pluginId)
-                project.pluginManager.apply(CatalogTypes.Plugins.COMPOSE_COMPILER(project).get().pluginId)
+                project.pluginManager.apply(CatalogTypes.LibsPlugins.COMPOSE_MULTIPLATFORM(project).get().pluginId)
+                project.pluginManager.apply(CatalogTypes.LibsPlugins.COMPOSE_COMPILER(project).get().pluginId)
                 project.extensions.configure(org.jetbrains.compose.ComposeExtension::class.java) { compose ->
                     compose.extensions.configure(DependencyCompatibilityExtension::class.java) {
                         it.exclude("io.coil-kt.coil3")
@@ -63,13 +63,13 @@ internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
                 }
 
                 sourceSets.getByName("commonMain").dependencies {
-                    implementation(CatalogTypes.Bundles.COMPOSE_UI(project))
-                    implementation(CatalogTypes.Bundles.COIL(project))
-                    implementation(CatalogTypes.Bundles.MATERIAL3_ADAPTIVE(project))
+                    implementation(CatalogTypes.LibsBundles.COMPOSE_UI(project))
+                    implementation(CatalogTypes.LibsBundles.COIL(project))
+                    implementation(CatalogTypes.LibsBundles.MATERIAL3_ADAPTIVE(project))
                 }
 
-                project.dependencies.add("androidMainImplementation", CatalogTypes.Bundles.COMPOSE_TOOLING(project))
-                project.dependencies.add("androidMainImplementation", CatalogTypes.Bundles.COMPOSE_BOM(project))
+                project.dependencies.add("androidMainImplementation", CatalogTypes.LibsBundles.COMPOSE_TOOLING(project))
+                project.dependencies.add("androidMainImplementation", CatalogTypes.LibsBundles.COMPOSE_BOM(project))
             }
         override val optIns: Set<String> = KOTLIN_OPT_INS + setOf(
             "androidx.compose.ui.ExperimentalComposeUiApi",

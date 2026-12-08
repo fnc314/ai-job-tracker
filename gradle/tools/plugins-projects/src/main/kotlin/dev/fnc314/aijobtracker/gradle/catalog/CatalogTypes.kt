@@ -9,8 +9,23 @@ import org.gradle.api.artifacts.VersionConstraint
 import org.gradle.api.provider.Provider
 import org.gradle.plugin.use.PluginDependency
 
+/** Explicit binding between a Gradle version catalog name and its backing TOML file. */
+internal enum class CatalogSource(
+  val catalogName: String,
+  val tomlFile: String,
+) {
+  LIBS("libs", "gradle/libs.versions.toml"),
+  TOOLS("tools", "gradle/tools.versions.toml"),
+  LOCAL("local", "gradle/local.versions.toml"),
+  ;
+
+  fun resolve(project: Project): VersionCatalog =
+    project.extensions.getByType(VersionCatalogsExtension::class.java).named(catalogName)
+}
+
 /** Base typed contract for catalog entry lookups. Kept internal to prevent leaking to consuming buildscripts. */
 internal sealed interface CatalogTypes<out T> {
+  val source: CatalogSource
   val catalogKey: String
 
   fun fromCatalog(project: Project): T
@@ -23,8 +38,8 @@ internal sealed interface CatalogTypes<out T> {
       dependencies.addProvider(
         config,
         when (this@CatalogTypes) {
-          is Versions, is Plugins, is ToolsPlugins -> project.provider { null }
-          is Libraries, is Bundles, is LocalLibraries -> fromCatalog(project)
+          is VersionEntry, is PluginEntry -> project.provider { null }
+          is LibraryEntry, is BundleEntry -> fromCatalog(project)
         },
       )
     }
@@ -32,10 +47,44 @@ internal sealed interface CatalogTypes<out T> {
 
   operator fun invoke(project: Project): T = fromCatalog(project)
 
-  /** Strongly-typed version constraints from libs.versions.toml */
-  enum class Versions(
+  sealed interface VersionEntry : CatalogTypes<VersionConstraint> {
+    override fun fromCatalog(project: Project): VersionConstraint =
+      source.resolve(project).findVersion(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing version '$catalogKey' in ${source.tomlFile}")
+      }
+
+    /** Returns the version string defined in the catalog. */
+    fun asString(project: Project): String = fromCatalog(project).requiredVersion
+
+    /** Returns the version parsed as an integer (e.g. for compileSdk, JVM target). */
+    fun asInt(project: Project): Int = asString(project).toInt()
+  }
+
+  sealed interface LibraryEntry : CatalogTypes<Provider<MinimalExternalModuleDependency>> {
+    override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
+      source.resolve(project).findLibrary(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing library '$catalogKey' in ${source.tomlFile}")
+      }
+  }
+
+  sealed interface BundleEntry : CatalogTypes<Provider<ExternalModuleDependencyBundle>> {
+    override fun fromCatalog(project: Project): Provider<ExternalModuleDependencyBundle> =
+      source.resolve(project).findBundle(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing bundle '$catalogKey' in ${source.tomlFile}")
+      }
+  }
+
+  sealed interface PluginEntry : CatalogTypes<Provider<PluginDependency>> {
+    override fun fromCatalog(project: Project): Provider<PluginDependency> =
+      source.resolve(project).findPlugin(catalogKey).orElseThrow {
+        IllegalArgumentException("Missing plugin '$catalogKey' in ${source.tomlFile}")
+      }
+  }
+
+  /** Strongly-typed version constraints from `gradle/libs.versions.toml`. */
+  enum class LibsVersions(
     override val catalogKey: String,
-  ) : CatalogTypes<VersionConstraint> {
+  ) : VersionEntry {
     JVM_TOOLCHAIN(catalogKey = "jvm-toolchain"),
     ANDROID_BUILD_TOOLS(catalogKey = "android-build-tools"),
     ANDROID_COMPILE_SDK(catalogKey = "android-compile-sdk"),
@@ -48,22 +97,13 @@ internal sealed interface CatalogTypes<out T> {
     DETEKT(catalogKey = "detekt"),
     ;
 
-    override fun fromCatalog(project: Project): VersionConstraint =
-      project.versionCatalog.findVersion(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing version '$catalogKey' in catalog")
-      }
-
-    /** Returns the version string defined in the catalog. */
-    internal fun asString(project: Project): String = fromCatalog(project).requiredVersion
-
-    /** Returns the version parsed as an integer (e.g. for compileSdk, JVM target). */
-    internal fun asInt(project: Project): Int = asString(project).toInt()
+    override val source: CatalogSource get() = CatalogSource.LIBS
   }
 
-  /** Strongly-typed library coordinates from libs.versions.toml */
-  enum class Libraries(
+  /** Strongly-typed library coordinates from `gradle/libs.versions.toml`. */
+  enum class LibsLibraries(
     override val catalogKey: String,
-  ) : CatalogTypes<Provider<MinimalExternalModuleDependency>> {
+  ) : LibraryEntry {
     KOTLINX_COROUTINES_CORE(catalogKey = "kotlinx-coroutines-core"),
     KOTLINX_DATETIME(catalogKey = "kotlinx-datetime"),
     KOTLINX_SERIALIZATION_JSON(catalogKey = "kotlinx-serialization-json"),
@@ -96,16 +136,13 @@ internal sealed interface CatalogTypes<out T> {
     PROTOBUF_KOTLIN(catalogKey = "protobuf-kotlin"),
     ;
 
-    override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
-      project.versionCatalog.findLibrary(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing library '$catalogKey' in catalog")
-      }
+    override val source: CatalogSource get() = CatalogSource.LIBS
   }
 
-  /** Strongly-typed dependency bundles from libs.versions.toml */
-  enum class Bundles(
+  /** Strongly-typed dependency bundles from `gradle/libs.versions.toml`. */
+  enum class LibsBundles(
     override val catalogKey: String,
-  ) : CatalogTypes<Provider<ExternalModuleDependencyBundle>> {
+  ) : BundleEntry {
     COMPOSE_UI("compose-ui"),
     COMPOSE_TOOLING("compose-tooling"),
     KTOR_CLIENT("ktor-client"),
@@ -127,16 +164,13 @@ internal sealed interface CatalogTypes<out T> {
     COMPOSE_BOM("compose-bom"),
     ;
 
-    override fun fromCatalog(project: Project): Provider<ExternalModuleDependencyBundle> =
-      project.versionCatalog.findBundle(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing bundle '$catalogKey' in catalog")
-      }
+    override val source: CatalogSource get() = CatalogSource.LIBS
   }
 
-  /** Strongly-typed plugin dependencies from libs.versions.toml */
-  enum class Plugins(
+  /** Strongly-typed plugin dependencies from `gradle/libs.versions.toml`. */
+  enum class LibsPlugins(
     override val catalogKey: String,
-  ) : CatalogTypes<Provider<PluginDependency>> {
+  ) : PluginEntry {
     KOTLIN_MULTIPLATFORM("kotlinMultiplatform"),
     KOTLIN_JVM("kotlinJvm"),
     KOTLIN_SERIALIZATION("kotlinSerialization"),
@@ -150,16 +184,13 @@ internal sealed interface CatalogTypes<out T> {
     GOOGLE_PLAY_SERVICES("google-play-services"),
     ;
 
-    override fun fromCatalog(project: Project): Provider<PluginDependency> =
-      project.versionCatalog.findPlugin(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing plugin '$catalogKey' in catalog")
-      }
+    override val source: CatalogSource get() = CatalogSource.LIBS
   }
 
   /** Strongly-typed plugin declarations from `gradle/tools.versions.toml`. */
   enum class ToolsPlugins(
     override val catalogKey: String,
-  ) : CatalogTypes<Provider<PluginDependency>> {
+  ) : PluginEntry {
     DOCS_LEAF("docs-leaf"),
     PROJECTS_SKILL_TOOL("projects-skill-tool"),
     PROJECTS_DETEKT("projects-detekt"),
@@ -168,38 +199,32 @@ internal sealed interface CatalogTypes<out T> {
     PROJECTS_KOTLIN_JVM("projects-kotlin-jvm"),
     ;
 
-    override fun fromCatalog(project: Project): Provider<PluginDependency> =
-      project.toolsVersionCatalog.findPlugin(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing plugin '$catalogKey' in tools catalog")
-      }
+    override val source: CatalogSource get() = CatalogSource.TOOLS
   }
 
   /** Strongly-typed local module coordinates from `gradle/local.versions.toml`. */
   enum class LocalLibraries(
     override val catalogKey: String,
-  ) : CatalogTypes<Provider<MinimalExternalModuleDependency>> {
+  ) : LibraryEntry {
     RECORDS_PROTO(catalogKey = "records-proto"),
     RECORDS_PARSER(catalogKey = "records-parser"),
     ;
 
-    override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
-      project.localVersionCatalog.findLibrary(catalogKey).orElseThrow {
-        IllegalArgumentException("Missing library '$catalogKey' in local catalog")
-      }
+    override val source: CatalogSource get() = CatalogSource.LOCAL
   }
 }
 
-/** Extension to retrieve the default 'libs' VersionCatalog (internal) */
-internal val Project.versionCatalog: VersionCatalog
-  get() = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
+/** Extension to retrieve the 'libs' VersionCatalog (internal). */
+internal val Project.libsVersionCatalog: VersionCatalog
+  get() = CatalogSource.LIBS.resolve(this)
 
 /** Extension to retrieve the 'tools' VersionCatalog (internal). */
 internal val Project.toolsVersionCatalog: VersionCatalog
-  get() = extensions.getByType(VersionCatalogsExtension::class.java).named("tools")
+  get() = CatalogSource.TOOLS.resolve(this)
 
 /** Extension to retrieve the 'local' VersionCatalog (internal). */
 internal val Project.localVersionCatalog: VersionCatalog
-  get() = extensions.getByType(VersionCatalogsExtension::class.java).named("local")
+  get() = CatalogSource.LOCAL.resolve(this)
 
-/** Convenience lookup extension on Project (internal) */
+/** Convenience lookup extension on Project (internal). */
 internal fun <T> Project.fromCatalog(catalogType: CatalogTypes<T>): T = catalogType.fromCatalog(this)

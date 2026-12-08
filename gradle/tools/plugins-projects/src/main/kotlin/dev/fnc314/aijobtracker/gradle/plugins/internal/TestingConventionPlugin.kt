@@ -46,29 +46,29 @@ internal class TestingConventionPlugin : Plugin<Project>, BaseConventionPlugin {
         }
 
         // 2. Configure Kotlin Multiplatform test source set dependencies via bundles
-        pluginManager.withPlugin(CatalogTypes.Plugins.KOTLIN_MULTIPLATFORM(this).get().pluginId) {
+        pluginManager.withPlugin(CatalogTypes.LibsPlugins.KOTLIN_MULTIPLATFORM(this).get().pluginId) {
             kotlinMultiplatform {
                 commonTest {
                     dependencies {
-                        implementation(CatalogTypes.Bundles.TESTING(project))
+                        implementation(CatalogTypes.LibsBundles.TESTING(project))
                     }
                 }
                 sourceSets.matching { it.name == "jvmTest" }.configureEach { jvmTest ->
                     jvmTest.dependencies {
-                        implementation(CatalogTypes.Bundles.TESTING_JVM(project))
+                        implementation(CatalogTypes.LibsBundles.TESTING_JVM(project))
                     }
                 }
             }
         }
 
         // 3. Configure Android Multiplatform host tests if android KMP library is applied
-        pluginManager.withPlugin(CatalogTypes.Plugins.ANDROID_MULTIPLATFORM_LIBRARY(this).get().pluginId) {
+        pluginManager.withPlugin(CatalogTypes.LibsPlugins.ANDROID_MULTIPLATFORM_LIBRARY(this).get().pluginId) {
             val kotlin = extensions.findByType(KotlinMultiplatformExtension::class.java)
             val extAware = kotlin as? ExtensionAware
             extAware?.extensions?.configure(KotlinMultiplatformAndroidLibraryTarget::class.java) { android ->
                 android.withHostTest {}
             }
-            dependencies.add("androidHostTestImplementation", CatalogTypes.Bundles.TESTING_ANDROID(this@configurePlugin))
+            dependencies.add("androidHostTestImplementation", CatalogTypes.LibsBundles.TESTING_ANDROID(this@configurePlugin))
         }
     }
 }

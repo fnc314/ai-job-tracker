@@ -16,27 +16,27 @@ public class DataSourceDependenciesConventionPlugin : Plugin<Project>, BaseConve
     }
 
     override fun Project.configurePlugin(): Unit {
-        pluginManager.withPlugin(CatalogTypes.Plugins.KOTLIN_MULTIPLATFORM(this).get().pluginId) {
+        pluginManager.withPlugin(CatalogTypes.LibsPlugins.KOTLIN_MULTIPLATFORM(this).get().pluginId) {
             kotlinMultiplatform {
                 commonMain {
                     dependencies {
-                        implementation(CatalogTypes.Bundles.ROOM(project))
+                        implementation(CatalogTypes.LibsBundles.ROOM(project))
                     }
                 }
                 sourceSets.matching { it.name == "iosMain" }.configureEach { sourceSet ->
                     sourceSet.dependencies {
-                        implementation(CatalogTypes.Bundles.SQLITE_BUNDLED(project))
+                        implementation(CatalogTypes.LibsBundles.SQLITE_BUNDLED(project))
                     }
                 }
                 sourceSets.matching { it.name == "jvmMain" }.configureEach { sourceSet ->
                     sourceSet.dependencies {
-                        implementation(CatalogTypes.Bundles.SQLITE_BUNDLED(project))
+                        implementation(CatalogTypes.LibsBundles.SQLITE_BUNDLED(project))
                     }
                 }
-                dependencies.add("androidMainImplementation", CatalogTypes.Bundles.SQLITE_BUNDLED(this@configurePlugin))
+                dependencies.add("androidMainImplementation", CatalogTypes.LibsBundles.SQLITE_BUNDLED(this@configurePlugin))
                 sourceSets.matching { it.name == "wasmJsMain" || it.name == "jsMain" }.configureEach { sourceSet ->
                     sourceSet.dependencies {
-                        implementation(CatalogTypes.Bundles.SQLITE_WEB(project))
+                        implementation(CatalogTypes.LibsBundles.SQLITE_WEB(project))
                     }
                 }
             }

@@ -25,26 +25,26 @@ public class AndroidApplicationConventionPlugin :
         versionCode = 1
         versionName = "1.0.0"
         buildToolsVersion =
-          CatalogTypes.Versions.ANDROID_BUILD_TOOLS.asString(project = this@configureDefaultConfig)
+          CatalogTypes.LibsVersions.ANDROID_BUILD_TOOLS.asString(project = this@configureDefaultConfig)
         minSdk {
           release(
-            version = CatalogTypes.Versions.ANDROID_MIN_SDK.asInt(project = this@configureDefaultConfig),
+            version = CatalogTypes.LibsVersions.ANDROID_MIN_SDK.asInt(project = this@configureDefaultConfig),
           )
         }
         compileSdk {
           release(
             version =
-              CatalogTypes.Versions.ANDROID_COMPILE_SDK.asInt(
+              CatalogTypes.LibsVersions.ANDROID_COMPILE_SDK.asInt(
                 project = this@configureDefaultConfig,
               ),
           ) {
             minorApiLevel =
-              CatalogTypes.Versions.ANDROID_COMPILE_SDK_MINOR.asInt(project = this@configureDefaultConfig)
+              CatalogTypes.LibsVersions.ANDROID_COMPILE_SDK_MINOR.asInt(project = this@configureDefaultConfig)
           }
         }
         targetSdk {
           release(
-            version = CatalogTypes.Versions.ANDROID_TARGET_SDK.asInt(project = this@configureDefaultConfig),
+            version = CatalogTypes.LibsVersions.ANDROID_TARGET_SDK.asInt(project = this@configureDefaultConfig),
           )
         }
       }
@@ -62,7 +62,7 @@ public class AndroidApplicationConventionPlugin :
 
   override fun Project.configurePlugin() {
     plugins.apply(
-      CatalogTypes.Plugins
+      CatalogTypes.LibsPlugins
         .ANDROID_APPLICATION(this)
         .get()
         .pluginId,
@@ -99,19 +99,19 @@ public class AndroidApplicationConventionPlugin :
 
     dependencies.addProvider(
       "debugImplementation",
-      CatalogTypes.Bundles.KMP_INSPECTOR(this),
+      CatalogTypes.LibsBundles.KMP_INSPECTOR(this),
     )
     dependencies.addProvider(
       "releaseImplementation",
-      CatalogTypes.Libraries.KMP_INSPECTOR_NOOP(this),
+      CatalogTypes.LibsLibraries.KMP_INSPECTOR_NOOP(this),
     )
     dependencies.addProvider(
       "coreLibraryDesugaring",
-      CatalogTypes.Libraries.DESUGARING(this),
+      CatalogTypes.LibsLibraries.DESUGARING(this),
     )
 
     extensions.configure(KotlinBaseExtension::class.java) { kotlin ->
-      kotlin.jvmToolchain(CatalogTypes.Versions.JVM_TOOLCHAIN.asInt(this))
+      kotlin.jvmToolchain(CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asInt(this))
     }
 
     plugins.apply(DetektConventionPlugin::class.java)

@@ -28,7 +28,7 @@ public class KotlinMultiplatformConventionPlugin :
 
   override fun Project.configurePlugin() {
     plugins.apply(
-      CatalogTypes.Plugins
+      CatalogTypes.LibsPlugins
         .KOTLIN_MULTIPLATFORM(this)
         .get()
         .pluginId,
@@ -43,7 +43,7 @@ public class KotlinMultiplatformConventionPlugin :
         compilerOptions {
           jvmTarget.set(
             JvmTarget.fromTarget(
-              CatalogTypes.Versions.JVM_TOOLCHAIN.asString(this@configurePlugin),
+              CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asString(this@configurePlugin),
             ),
           )
         }
@@ -63,7 +63,7 @@ public class KotlinMultiplatformConventionPlugin :
       sourceSets.apply {
         commonMain.dependencies {
           implementation(
-            CatalogTypes.Libraries.KOTLINX_DATETIME(project),
+            CatalogTypes.LibsLibraries.KOTLINX_DATETIME(project),
           )
         }
       }

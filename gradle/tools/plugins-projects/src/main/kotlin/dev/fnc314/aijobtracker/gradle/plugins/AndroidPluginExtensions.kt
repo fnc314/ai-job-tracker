@@ -74,14 +74,14 @@ internal fun Lint.configure() {
   checkDependencies = true
   // targetSdk version used when generating a lint report for a library.
   // Must be equal or higher than main target SDK. Must be set for libraries only.
-  targetSdk = CatalogTypes.Versions.ANDROID_TARGET_SDK.asInt(project = project)
+  targetSdk = CatalogTypes.LibsVersions.ANDROID_TARGET_SDK.asInt(project = project)
 }
 
 context(project: Project)
 internal fun CompileOptions.configure() {
   val javaVersion =
     CatalogTypes
-      .Versions
+      .LibsVersions
       .JVM_TOOLCHAIN
       .asString(project = project)
       .let { JavaVersion.toVersion(it) }

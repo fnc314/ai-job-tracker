@@ -45,7 +45,7 @@ public class SkillToolConventionPlugin @Inject constructor(
 
   override fun Project.configurePlugin() {
     plugins.apply(KotlinJvmConventionPlugin::class.java)
-    plugins.apply(CatalogTypes.Plugins.KOTLIN_SERIALIZATION(this).get().pluginId)
+    plugins.apply(CatalogTypes.LibsPlugins.KOTLIN_SERIALIZATION(this).get().pluginId)
     plugins.apply(ApplicationPlugin::class.java)
 
     val uniqueArchiveName = path.removePrefix(":").replace(":", "-").ifBlank { name }
@@ -55,10 +55,10 @@ public class SkillToolConventionPlugin @Inject constructor(
 
     CatalogTypes.LocalLibraries.RECORDS_PROTO.applyToConfig(this, "implementation")
     CatalogTypes.LocalLibraries.RECORDS_PARSER.applyToConfig(this, "implementation")
-    CatalogTypes.Libraries.PROTOBUF_KOTLIN.applyToConfig(this, "implementation")
-    CatalogTypes.Libraries.CLIKT.applyToConfig(this, "implementation")
-    CatalogTypes.Libraries.KOTLINX_COROUTINES_CORE.applyToConfig(this, "implementation")
-    CatalogTypes.Libraries.KOTLINX_SERIALIZATION_JSON.applyToConfig(this, "implementation")
+    CatalogTypes.LibsLibraries.PROTOBUF_KOTLIN.applyToConfig(this, "implementation")
+    CatalogTypes.LibsLibraries.CLIKT.applyToConfig(this, "implementation")
+    CatalogTypes.LibsLibraries.KOTLINX_COROUTINES_CORE.applyToConfig(this, "implementation")
+    CatalogTypes.LibsLibraries.KOTLINX_SERIALIZATION_JSON.applyToConfig(this, "implementation")
 
     val skillToolExt = extensions.create("skillTool", SkillToolExtension::class.java)
     SkillToolId.fromGradlePath(path)?.let { inferredId ->

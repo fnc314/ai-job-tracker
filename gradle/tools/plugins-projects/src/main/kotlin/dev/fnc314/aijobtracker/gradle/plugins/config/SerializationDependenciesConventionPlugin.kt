@@ -15,11 +15,11 @@ public class SerializationDependenciesConventionPlugin : Plugin<Project>, BaseCo
     }
 
     override fun Project.configurePlugin(): Unit {
-        plugins.apply(CatalogTypes.Plugins.KOTLIN_SERIALIZATION(this).get().pluginId)
+        plugins.apply(CatalogTypes.LibsPlugins.KOTLIN_SERIALIZATION(this).get().pluginId)
 
         val kotlin = extensions.getByType(KotlinMultiplatformExtension::class.java)
         kotlin.sourceSets.getByName("commonMain").dependencies {
-            implementation(CatalogTypes.Libraries.KOTLINX_SERIALIZATION_JSON(project))
+            implementation(CatalogTypes.LibsLibraries.KOTLINX_SERIALIZATION_JSON(project))
         }
     }
 }

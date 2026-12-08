@@ -38,8 +38,8 @@ public class NavigationDependenciesConventionPlugin :
     kotlinMultiplatform {
       commonMain {
         dependencies {
-          implementation(CatalogTypes.Libraries.KOTLINX_SERIALIZATION_JSON(project))
-          implementation(CatalogTypes.Bundles.NAVIGATION3(project))
+          implementation(CatalogTypes.LibsLibraries.KOTLINX_SERIALIZATION_JSON(project))
+          implementation(CatalogTypes.LibsBundles.NAVIGATION3(project))
         }
       }
     }

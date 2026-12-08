@@ -27,11 +27,11 @@ public class BackendServiceConventionPlugin : Plugin<Project>, BaseConventionPlu
     plugins.apply(KotlinJvmConventionPlugin::class.java)
 
     // Add common dependencies
-    dependencies.add("implementation", CatalogTypes.Libraries.KTOR_SERVER_CORE(project))
-    dependencies.add("implementation", CatalogTypes.Libraries.KTOR_SERVER_NETTY(project))
-    dependencies.add("implementation", CatalogTypes.Libraries.FIREBASE_ADMIN(project))
-    dependencies.add("implementation", CatalogTypes.Libraries.KOTLINX_COROUTINES_CORE(project))
-    dependencies.add("implementation", CatalogTypes.Libraries.KOTLINX_DATETIME(project))
-    dependencies.add("implementation", CatalogTypes.Libraries.KOTLINX_SERIALIZATION_JSON(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.KTOR_SERVER_CORE(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.KTOR_SERVER_NETTY(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.FIREBASE_ADMIN(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.KOTLINX_COROUTINES_CORE(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.KOTLINX_DATETIME(project))
+    dependencies.add("implementation", CatalogTypes.LibsLibraries.KOTLINX_SERIALIZATION_JSON(project))
   }
 }
