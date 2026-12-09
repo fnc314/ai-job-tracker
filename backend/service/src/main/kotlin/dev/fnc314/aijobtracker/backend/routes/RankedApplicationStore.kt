@@ -109,7 +109,20 @@ internal object RankedApplicationStore {
       "updatedAt" to now,
     )
     if (!url.isNullOrBlank()) payload["jobUrl"] = url
-    if (!location.isNullOrBlank()) payload["location"] = mapOf("raw" to location)
+    if (!location.isNullOrBlank()) {
+      val trimmed = location.trim()
+      val lower = trimmed.lowercase()
+      val roleLocation = when {
+        "hybrid" in lower -> "HYBRID"
+        "remote" in lower -> "REMOTE"
+        "onsite" in lower || "on-site" in lower -> "ONSITE"
+        else -> null
+      }
+      payload["location"] = buildMap<String, Any> {
+        put("city", trimmed)
+        if (roleLocation != null) put("roleLocation", roleLocation)
+      }
+    }
     docRef.set(payload, SetOptions.merge()).get()
     db.collection("companies").document(companyId).set(
       mapOf("companyId" to companyId, "name" to company, "updatedAt" to now),

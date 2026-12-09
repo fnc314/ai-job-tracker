@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.StateFlow
 
 internal class SettingsRepositoryImpl(
   private val appSettingsRepository: AppSettingsRepository,
-  private val localDataSource: LocalSettingsDataSource? = null,
+  private val localDataSource: LocalSettingsDataSource,
 ) : SettingsRepository {
   override val settings: StateFlow<AppSettings> = appSettingsRepository.settings
 
   override fun updateSettings(newSettings: AppSettings) {
     appSettingsRepository.updateSettings(newSettings)
-    localDataSource?.saveSettings(newSettings)
+    localDataSource.saveSettings(newSettings)
   }
 }
 

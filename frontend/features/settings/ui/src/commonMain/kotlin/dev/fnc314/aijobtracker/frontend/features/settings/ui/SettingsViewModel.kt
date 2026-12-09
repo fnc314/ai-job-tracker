@@ -41,22 +41,10 @@ public class SettingsViewModel(
   private val signOutUseCase: SignOutUseCase,
   private val deregisterDeviceNotificationsUseCase: DeregisterDeviceNotificationsUseCase,
   private val registerDeviceNotificationsUseCase: RegisterDeviceNotificationsUseCase,
-  private val observeScoringWeightsUseCase: ObserveScoringWeightsUseCase =
-    ObserveScoringWeightsUseCase {
-      MutableStateFlow(ScoringWeights.DEFAULT)
-    },
-  private val updateScoringWeightsUseCase: UpdateScoringWeightsUseCase =
-    UpdateScoringWeightsUseCase {
-      Result.success(it)
-    },
-  private val resetScoringWeightsUseCase: ResetScoringWeightsUseCase =
-    ResetScoringWeightsUseCase {
-      Result.success(ScoringWeights.DEFAULT)
-    },
-  private val refreshScoringWeightsUseCase: RefreshScoringWeightsUseCase =
-    RefreshScoringWeightsUseCase {
-      Result.success(ScoringWeights.DEFAULT)
-    },
+  private val observeScoringWeightsUseCase: ObserveScoringWeightsUseCase,
+  private val updateScoringWeightsUseCase: UpdateScoringWeightsUseCase,
+  private val resetScoringWeightsUseCase: ResetScoringWeightsUseCase,
+  private val refreshScoringWeightsUseCase: RefreshScoringWeightsUseCase,
 ) : ViewModel() {
   private val draftDelegate = ScoringWeightsDraftDelegate()
   private val isNavigatingBack: MutableStateFlow<Boolean> = MutableStateFlow(false)

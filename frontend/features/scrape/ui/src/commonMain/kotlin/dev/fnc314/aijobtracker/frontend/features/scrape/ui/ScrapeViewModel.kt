@@ -38,7 +38,7 @@ internal class ScrapeViewModel(
   private val launchScrape: LaunchScrapeUseCase,
   private val updatePostingStatus: UpdatePostingStatusUseCase,
   private val rankPosting: RankPostingUseCase,
-  private val sessionSelector: ScrapeSessionSelector = ScrapeSessionSelector(),
+  private val sessionSelector: ScrapeSessionSelector,
 ) : ViewModel() {
   private val _uiState: MutableStateFlow<ScrapeUiState> = MutableStateFlow(ScrapeUiState.Loading)
   val uiState: StateFlow<ScrapeUiState> = _uiState.asStateFlow()

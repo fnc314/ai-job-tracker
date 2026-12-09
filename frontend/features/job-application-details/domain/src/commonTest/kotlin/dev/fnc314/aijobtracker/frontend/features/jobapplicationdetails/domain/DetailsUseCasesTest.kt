@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.Confidence
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEventType
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
@@ -17,6 +18,7 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.domain.us
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class DetailsUseCasesTest {
@@ -43,19 +45,21 @@ class DetailsUseCasesTest {
       status: TrackerStatus,
       date: String?,
       note: String?,
-    ): JobApplication {
+    ): OperationResult<JobApplication> {
       updatedStatusCall = StatusCallParams(id, status, date, note)
-      return Factory.createJobApplication(
-        id = id,
-        company = "Test Corp",
-        status = status,
-        notesRendered = note,
+      return OperationResult.Success(
+        Factory.createJobApplication(
+          id = id,
+          company = "Test Corp",
+          status = status,
+          notesRendered = note,
+        ),
       )
     }
 
-    override suspend fun recordEvent(event: TrackerEvent): String {
+    override suspend fun recordEvent(event: TrackerEvent): OperationResult<String> {
       lastRecordedEvent = event
-      return event.id
+      return OperationResult.Success(event.id)
     }
   }
 
@@ -76,7 +80,8 @@ class DetailsUseCasesTest {
     assertEquals(TrackerStatus.INTERVIEW, repo.updatedStatusCall?.status)
     assertNull(repo.updatedStatusCall?.date)
     assertNull(repo.updatedStatusCall?.note)
-    assertEquals(TrackerStatus.INTERVIEW, result.status)
+    assertIs<OperationResult.Success<JobApplication>>(result)
+    assertEquals(TrackerStatus.INTERVIEW, result.value.status)
   }
 
   @Test
@@ -95,8 +100,9 @@ class DetailsUseCasesTest {
     assertEquals("app-audit", repo.updatedStatusCall?.id)
     assertEquals("2026-11-04", repo.updatedStatusCall?.date)
     assertEquals("Technical Screen passed: Strong Android architecture performance", repo.updatedStatusCall?.note)
-    assertEquals(TrackerStatus.INTERVIEW, result.status)
-    assertEquals("Technical Screen passed: Strong Android architecture performance", result.notesRendered)
+    assertIs<OperationResult.Success<JobApplication>>(result)
+    assertEquals(TrackerStatus.INTERVIEW, result.value.status)
+    assertEquals("Technical Screen passed: Strong Android architecture performance", result.value.notesRendered)
   }
 
   @Test
@@ -114,7 +120,8 @@ class DetailsUseCasesTest {
     )
     assertEquals("", repo.updatedStatusCall?.note)
     assertNull(repo.updatedStatusCall?.date)
-    assertEquals(TrackerStatus.APPLIED, result.status)
+    assertIs<OperationResult.Success<JobApplication>>(result)
+    assertEquals(TrackerStatus.APPLIED, result.value.status)
   }
 
   @Test
@@ -131,7 +138,8 @@ class DetailsUseCasesTest {
     )
     assertEquals(TrackerStatus.APPLIED, repo.updatedStatusCall?.status)
     assertEquals("Re-confirmed submission via company portal", repo.updatedStatusCall?.note)
-    assertEquals(TrackerStatus.APPLIED, result.status)
+    assertIs<OperationResult.Success<JobApplication>>(result)
+    assertEquals(TrackerStatus.APPLIED, result.value.status)
   }
 
   @Test
@@ -147,7 +155,8 @@ class DetailsUseCasesTest {
       ),
     )
     assertEquals(TrackerStatus.REJECTED, repo.updatedStatusCall?.status)
-    assertEquals(TrackerStatus.REJECTED, result.status)
+    assertIs<OperationResult.Success<JobApplication>>(result)
+    assertEquals(TrackerStatus.REJECTED, result.value.status)
   }
 
   // --- RecordEventUseCase Tests (5 Tests) ---
@@ -163,7 +172,8 @@ class DetailsUseCasesTest {
     )
 
     val resultId = useCase(RecordEventUseCase.Params(event))
-    assertEquals("evt-standard", resultId)
+    assertIs<OperationResult.Success<String>>(resultId)
+    assertEquals("evt-standard", resultId.value)
     assertEquals("evt-standard", repo.lastRecordedEvent?.id)
     assertEquals(TrackerEventType.APPLY, repo.lastRecordedEvent?.type)
   }
@@ -180,7 +190,8 @@ class DetailsUseCasesTest {
     )
 
     val resultId = useCase(RecordEventUseCase.Params(event))
-    assertEquals("evt-email", resultId)
+    assertIs<OperationResult.Success<String>>(resultId)
+    assertEquals("evt-email", resultId.value)
     assertEquals("msg_18b2c8a9f0e1d2c3", repo.lastRecordedEvent?.emailMessageId)
   }
 

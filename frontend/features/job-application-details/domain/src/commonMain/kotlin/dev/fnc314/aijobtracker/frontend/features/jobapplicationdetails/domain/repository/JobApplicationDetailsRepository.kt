@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.domain.r
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 
@@ -41,22 +42,22 @@ public interface JobApplicationDetailsRepository {
    * @param status The new [TrackerStatus] to apply.
    * @param date Optional effective ISO date string.
    * @param note Optional context notes explaining the status change.
-   * @return The updated [JobApplication] instance.
+   * @return [OperationResult.Success] with the updated [JobApplication], or [OperationResult.Failure] on error.
    */
   public suspend fun updateStatus(
     id: String,
     status: TrackerStatus,
     date: String?,
     note: String?,
-  ): JobApplication
+  ): OperationResult<JobApplication>
 
   /**
    * Appends an immutable audit event to the application's timeline subcollection.
    *
    * @param event The [TrackerEvent] to record.
-   * @return The generated event identifier.
+   * @return [OperationResult.Success] with the generated event identifier, or [OperationResult.Failure] on error.
    */
-  public suspend fun recordEvent(event: TrackerEvent): String
+  public suspend fun recordEvent(event: TrackerEvent): OperationResult<String>
 
   /**
    * Requests a time-limited signed download URL for an artifact stored in Google Cloud Storage.

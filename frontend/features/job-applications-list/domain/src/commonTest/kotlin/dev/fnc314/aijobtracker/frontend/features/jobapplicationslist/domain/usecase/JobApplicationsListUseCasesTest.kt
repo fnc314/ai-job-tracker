@@ -2,20 +2,22 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.use
 
 import dev.fnc314.aijobtracker.frontend.core.data.factory.Factory
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.impl.LoadAllJobApplicationsUseCaseImpl
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 class JobApplicationsListUseCasesTest {
 
   private class FakeJobApplicationsListRepository(private val apps: List<JobApplication>) :
     JobApplicationsListRepository {
     var lastForceRefresh: Boolean? = null
-    override suspend operator fun invoke(forceRefresh: Boolean): List<JobApplication> {
+    override suspend operator fun invoke(forceRefresh: Boolean): OperationResult<List<JobApplication>> {
       lastForceRefresh = forceRefresh
-      return apps
+      return OperationResult.Success(apps)
     }
   }
 
@@ -26,9 +28,10 @@ class JobApplicationsListUseCasesTest {
     val useCase = LoadAllJobApplicationsUseCaseImpl(repo)
 
     val result = useCase(LoadAllJobApplicationsUseCase.Params())
-    assertEquals(1, result.size)
-    assertEquals("app-repo", result.first().id)
-    assertEquals("Meta", result.first().company)
+    assertIs<OperationResult.Success<List<JobApplication>>>(result)
+    assertEquals(1, result.value.size)
+    assertEquals("app-repo", result.value.first().id)
+    assertEquals("Meta", result.value.first().company)
     assertEquals(false, repo.lastForceRefresh)
   }
 
@@ -39,7 +42,8 @@ class JobApplicationsListUseCasesTest {
     val useCase = LoadAllJobApplicationsUseCaseImpl(repo)
 
     val result = useCase(LoadAllJobApplicationsUseCase.Params(forceRefresh = true))
-    assertEquals(1, result.size)
+    assertIs<OperationResult.Success<List<JobApplication>>>(result)
+    assertEquals(1, result.value.size)
     assertEquals(true, repo.lastForceRefresh)
   }
 }

@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.DataResult
 import dev.fnc314.aijobtracker.frontend.core.data.source.MapRemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
+import dev.fnc314.aijobtracker.frontend.core.network.createPlatformHttpClient
 import dev.fnc314.aijobtracker.frontend.features.settings.data.repository.impl.ScoringWeightsRepositoryImpl
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -46,10 +47,13 @@ class ScoringWeightsRepositoryTest {
     }
   }
 
+  private fun createTestRepository(remote: FakeRemoteDataSource): ScoringWeightsRepositoryImpl =
+    ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = createPlatformHttpClient())
+
   @Test
   fun refreshReturnsDefaultsWhenMetaDocumentMissing() = runTest {
     val remote = FakeRemoteDataSource()
-    val repo = ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = null)
+    val repo = createTestRepository(remote)
 
     val result = repo.refresh()
     assertTrue(result.isSuccess)
@@ -60,7 +64,7 @@ class ScoringWeightsRepositoryTest {
   @Test
   fun updateWeightsPersistsBucketedDocumentAndRefreshesCleanly() = runTest {
     val remote = FakeRemoteDataSource()
-    val repo = ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = null)
+    val repo = createTestRepository(remote)
 
     val updated =
       ScoringWeights(
@@ -82,7 +86,7 @@ class ScoringWeightsRepositoryTest {
     assertEquals(15, stored?.fields?.get("schemaVersion"))
     assertTrue(stored?.fields?.get("weights") is Map<*, *>)
 
-    val readerRepo = ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = null)
+    val readerRepo = createTestRepository(remote)
     val refreshed = readerRepo.refresh()
     assertTrue(refreshed.isSuccess)
     assertEquals(0.40, refreshed.getOrThrow().dimensions.technical)
@@ -98,7 +102,7 @@ class ScoringWeightsRepositoryTest {
   @Test
   fun updateWeightsRejectsInvalidDimensionSum() = runTest {
     val remote = FakeRemoteDataSource()
-    val repo = ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = null)
+    val repo = createTestRepository(remote)
 
     val invalid =
       ScoringWeights(
@@ -113,7 +117,7 @@ class ScoringWeightsRepositoryTest {
   @Test
   fun resetToDefaultsRestoresDefaultBucketedWeights() = runTest {
     val remote = FakeRemoteDataSource()
-    val repo = ScoringWeightsRepositoryImpl(remoteDataSource = remote, httpClient = null)
+    val repo = createTestRepository(remote)
 
     val modified =
       ScoringWeights(

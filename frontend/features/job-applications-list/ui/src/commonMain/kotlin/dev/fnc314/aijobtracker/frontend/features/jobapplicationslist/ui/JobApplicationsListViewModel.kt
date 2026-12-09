@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase.ApplicationAge
@@ -95,6 +96,24 @@ public class JobApplicationsListViewModel(
 
       JobApplicationsListUiIntent.ResetNavigation -> {
         lastContentState?.let { _uiState.value = it }
+        revalidateCacheIfStale()
+      }
+    }
+  }
+
+  private fun revalidateCacheIfStale() {
+    viewModelScope.launch {
+      when (val result = loadAll(LoadAllJobApplicationsUseCase.Params(forceRefresh = false))) {
+        is OperationResult.Success -> {
+          rawApplications = result.value
+          applyFilterAndSort(isRefreshing = false)
+        }
+
+        is OperationResult.Failure -> {
+          if (lastContentState == null) {
+            _uiState.value = JobApplicationsListUiState.Error(message = result.message)
+          }
+        }
       }
     }
   }
@@ -109,15 +128,15 @@ public class JobApplicationsListViewModel(
           _uiState.value = current.copy(isRefreshing = true)
         }
       }
-      try {
-        val apps = loadAll(LoadAllJobApplicationsUseCase.Params(forceRefresh = isRefresh))
-        rawApplications = apps
-        applyFilterAndSort(isRefreshing = false)
-      } catch (e: Exception) {
-        _uiState.value = JobApplicationsListUiState.Error(
-          message = e.message
-            ?: "Failed to load applications",
-        )
+      when (val result = loadAll(LoadAllJobApplicationsUseCase.Params(forceRefresh = isRefresh))) {
+        is OperationResult.Success -> {
+          rawApplications = result.value
+          applyFilterAndSort(isRefreshing = false)
+        }
+
+        is OperationResult.Failure -> {
+          _uiState.value = JobApplicationsListUiState.Error(message = result.message)
+        }
       }
     }
   }

@@ -9,6 +9,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.Confidence
 import dev.fnc314.aijobtracker.frontend.core.data.model.DerivedFrom
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEventType
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
@@ -146,8 +147,8 @@ public class JobApplicationDetailViewModel(
     val currentContent = _uiState.value as? JobApplicationDetailUiState.Content ?: return
     _uiState.value = currentContent.copy(isUpdating = true)
     viewModelScope.launch {
-      try {
-        val updated = updateStatusUseCase(
+      when (
+        val result = updateStatusUseCase(
           UpdateApplicationStatusUseCase.Params(
             id = app.id,
             status = newStatus,
@@ -155,21 +156,26 @@ public class JobApplicationDetailViewModel(
             note = note,
           ),
         )
-        currentApplication = updated
-        val updatedModel = createJobApplicationDetailUiModel(
-          app = updated,
-          company = currentCompany,
-          events = currentEvents,
-          artifacts = currentArtifacts,
-        )
-        _uiState.value = JobApplicationDetailUiState.Content(
-          model = updatedModel,
-          isUpdating = false,
-        )
-      } catch (e: Exception) {
-        _uiState.value = JobApplicationDetailUiState.Error(
-          message = e.message ?: "Failed to update status",
-        )
+      ) {
+        is OperationResult.Success -> {
+          currentApplication = result.value
+          val updatedModel = createJobApplicationDetailUiModel(
+            app = result.value,
+            company = currentCompany,
+            events = currentEvents,
+            artifacts = currentArtifacts,
+          )
+          _uiState.value = JobApplicationDetailUiState.Content(
+            model = updatedModel,
+            isUpdating = false,
+          )
+        }
+
+        is OperationResult.Failure -> {
+          _uiState.value = JobApplicationDetailUiState.Error(
+            message = result.message,
+          )
+        }
       }
     }
   }
@@ -198,23 +204,26 @@ public class JobApplicationDetailViewModel(
       scheduledAt = scheduledAt,
     )
     viewModelScope.launch {
-      try {
-        recordEventUseCase(RecordEventUseCase.Params(event = event))
-        currentEvents = currentEvents + event
-        val updatedModel = createJobApplicationDetailUiModel(
-          app = app,
-          company = currentCompany,
-          events = currentEvents,
-          artifacts = currentArtifacts,
-        )
-        _uiState.value = JobApplicationDetailUiState.Content(
-          model = updatedModel,
-          isUpdating = false,
-        )
-      } catch (e: Exception) {
-        _uiState.value = JobApplicationDetailUiState.Error(
-          message = e.message ?: "Failed to record event",
-        )
+      when (val result = recordEventUseCase(RecordEventUseCase.Params(event = event))) {
+        is OperationResult.Success -> {
+          currentEvents = currentEvents + event
+          val updatedModel = createJobApplicationDetailUiModel(
+            app = app,
+            company = currentCompany,
+            events = currentEvents,
+            artifacts = currentArtifacts,
+          )
+          _uiState.value = JobApplicationDetailUiState.Content(
+            model = updatedModel,
+            isUpdating = false,
+          )
+        }
+
+        is OperationResult.Failure -> {
+          _uiState.value = JobApplicationDetailUiState.Error(
+            message = result.message,
+          )
+        }
       }
     }
   }

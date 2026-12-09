@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationChannel
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEventType
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
@@ -87,20 +88,25 @@ internal class JobApplicationDetailViewModelTest {
     override suspend fun invoke(params: LoadCompaniesUseCase.Params): List<Company> = companies
   }
 
-  private class FakeUpdateApplicationStatusUseCase(var updatedApplication: JobApplication? = null) :
-    UpdateApplicationStatusUseCase {
+  private class FakeUpdateApplicationStatusUseCase(
+    var updatedApplication: JobApplication? = null,
+    var failureMessage: String? = null,
+  ) : UpdateApplicationStatusUseCase {
     var lastParams: UpdateApplicationStatusUseCase.Params? = null
-    override suspend fun invoke(params: UpdateApplicationStatusUseCase.Params): JobApplication {
+    override suspend fun invoke(params: UpdateApplicationStatusUseCase.Params): OperationResult<JobApplication> {
       lastParams = params
-      return updatedApplication ?: throw IllegalStateException("Not configured")
+      failureMessage?.let { return OperationResult.Failure(it) }
+      val updated = updatedApplication ?: return OperationResult.Failure("Not configured")
+      return OperationResult.Success(updated)
     }
   }
 
-  private class FakeRecordEventUseCase : RecordEventUseCase {
+  private class FakeRecordEventUseCase(var failureMessage: String? = null) : RecordEventUseCase {
     var lastRecordedEventId: String? = null
-    override suspend fun invoke(params: RecordEventUseCase.Params): String {
+    override suspend fun invoke(params: RecordEventUseCase.Params): OperationResult<String> {
+      failureMessage?.let { return OperationResult.Failure(it) }
       lastRecordedEventId = params.event.id
-      return params.event.id
+      return OperationResult.Success(params.event.id)
     }
   }
 
@@ -216,6 +222,28 @@ internal class JobApplicationDetailViewModelTest {
     assertEquals("Interview", state.model.statusDisplayText)
     assertEquals(TrackerStatus.INTERVIEW, updateStatusUseCase.lastParams?.status)
     assertEquals("Passed screening", updateStatusUseCase.lastParams?.note)
+  }
+
+  @Test
+  fun updateStatusIntentFailureEmitsErrorWithoutThrowing(): Unit = runTest(testDispatcher) {
+    backgroundScope.launch { viewModel.uiState.collect() }
+
+    viewModel.onIntent(JobApplicationDetailUiIntent.Load("app_1"))
+    advanceUntilIdle()
+
+    updateStatusUseCase.failureMessage = "PERMISSION_DENIED: invalid location field"
+    viewModel.onIntent(
+      JobApplicationDetailUiIntent.UpdateStatus(
+        newStatus = TrackerStatus.INTERVIEW,
+        date = null,
+        note = "Should fail explicitly",
+      ),
+    )
+    advanceUntilIdle()
+
+    val state = viewModel.uiState.value
+    assertIs<JobApplicationDetailUiState.Error>(state)
+    assertEquals("PERMISSION_DENIED: invalid location field", state.message)
   }
 
   @Test

@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.core.data.di
 
+import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
 import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
 import dev.fnc314.aijobtracker.frontend.core.data.database.createLocalDatabase
 import dev.fnc314.aijobtracker.frontend.core.data.json.globalJson
@@ -41,6 +42,7 @@ public val coreDataModule: Module = module {
   single<Json> { globalJson }
   single<SettingsStorage> { createSettingsStorage() }
   single<AppSettingsRepository>()
+  single { CacheFreshnessTracker() }
   single<PlatformFileOpener>()
   single { DatabaseHolder(createLocalDatabase()) }
   single<LocalDataSourceImpl>() bind LocalDataSource::class

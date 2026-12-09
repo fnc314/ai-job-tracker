@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
+import dev.fnc314.aijobtracker.frontend.core.data.util.RemoteLocationParser
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.RemoteJobApplicationsListDataSource
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +40,7 @@ internal class RemoteJobApplicationsListDataSourceImpl(private val remoteDataSou
       id = record.id,
       company = record.nonBlankString("company") ?: record.nonBlankString("name") ?: "Unknown Company",
       role = record.nonBlankString("role") ?: record.nonBlankString("title"),
-      location = record.nonBlankString("location"),
+      location = RemoteLocationParser.formatDisplayString(record.fields["location"]),
       status = TrackerStatus.fromRemote(record.getString("status")),
       channel = ApplicationChannel.fromRemote(record.getString("channel")),
       jobId = record.getString("jobId"),

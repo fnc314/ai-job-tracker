@@ -21,7 +21,7 @@ public val BearerAuthPlugin: io.ktor.client.plugins.api.ClientPlugin<BearerAuthC
   createClientPlugin("BearerAuthPlugin", ::BearerAuthConfig) {
     val tokenProvider = pluginConfig.tokenProvider
     onRequest { request, _ ->
-      val token = tokenProvider?.getIdToken()
+      val token = tokenProvider.getIdToken()
       if (!token.isNullOrBlank()) {
         request.header("Authorization", "Bearer $token")
       } else {
@@ -39,40 +39,31 @@ public val BearerAuthPlugin: io.ktor.client.plugins.api.ClientPlugin<BearerAuthC
  */
 public class BearerAuthConfig {
   /**
-   * Optional provider supplying bearer tokens on HTTP requests.
+   * Provider supplying bearer tokens on HTTP requests.
    */
-  public var tokenProvider: AuthTokenProvider? = null
+  public lateinit var tokenProvider: AuthTokenProvider
 }
 
 /**
  * Creates and configures a multiplatform JSON-enabled [HttpClient] with content negotiation
  * and automatic Firebase ID token / API key authentication.
+ *
+ * @param tokenProvider Platform [AuthTokenProvider] supplying Firebase ID tokens when authenticated.
  */
-public fun createJsonHttpClient(tokenProvider: AuthTokenProvider? = null): HttpClient =
-  createPlatformHttpClient().config {
-    install(ContentNegotiation) {
-      json(
-        Json {
-          ignoreUnknownKeys = true
-          prettyPrint = true
-          isLenient = true
-        },
-      )
-    }
-    install(DefaultRequest)
-    if (tokenProvider != null) {
-      install(BearerAuthPlugin) {
-        this.tokenProvider = tokenProvider
-      }
-    } else {
-      install(DefaultRequest) {
-        RemoteNetworkConfig.apiKey?.let { key ->
-          if (key.isNotBlank()) {
-            header(RemoteNetworkConfig.API_KEY_HEADER, key)
-          }
-        }
-      }
-    }
-    installInspector()
+public fun createJsonHttpClient(tokenProvider: AuthTokenProvider): HttpClient = createPlatformHttpClient().config {
+  install(ContentNegotiation) {
+    json(
+      Json {
+        ignoreUnknownKeys = true
+        prettyPrint = true
+        isLenient = true
+      },
+    )
   }
+  install(DefaultRequest)
+  install(BearerAuthPlugin) {
+    this.tokenProvider = tokenProvider
+  }
+  installInspector()
+}
 

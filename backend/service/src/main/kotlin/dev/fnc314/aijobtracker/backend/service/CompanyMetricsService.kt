@@ -171,8 +171,26 @@ internal object CompanyMetricsService {
       recordFitRating(app)
       recordCompensation(app)
       recordChannel(app)
-      val loc = (app["location"] as? String)?.trim()
+      val loc = extractLocationString(app["location"])
       if (!loc.isNullOrBlank()) locations.add(loc)
+    }
+
+    private fun extractLocationString(raw: Any?): String? = when (raw) {
+      is String -> raw.trim().takeIf { it.isNotBlank() }
+      is Map<*, *> -> extractLocationMapString(raw)
+      else -> null
+    }
+
+    private fun extractLocationMapString(raw: Map<*, *>): String? {
+      val parts = listOfNotNull(
+        (raw["city"] as? String)?.trim()?.takeIf { it.isNotBlank() },
+        (raw["region"] as? String)?.trim()?.takeIf { it.isNotBlank() },
+        (raw["country"] as? String)?.trim()?.takeIf { it.isNotBlank() },
+      ).distinct()
+      return parts.joinToString(", ").ifBlank {
+        (raw["raw"] as? String)?.trim()?.takeIf { it.isNotBlank() }
+          ?: (raw["roleLocation"] as? String)?.trim()?.takeIf { it.isNotBlank() }
+      }
     }
 
     private fun recordStatus(status: String) {

@@ -115,7 +115,9 @@ internal class UpsertCommand : CliktCommand(name = "upsert") {
     }
     json["jobUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobUrl"] = it }
     json["jobApplicationUrl"]?.jsonPrimitive?.contentOrNull?.let { docData["jobApplicationUrl"] = it }
-    json["location"]?.jsonPrimitive?.contentOrNull?.let { docData["location"] = it }
+    json["location"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }?.let { rawLocation ->
+      docData["location"] = parseLocationMap(rawLocation)
+    }
     json["channel"]?.jsonPrimitive?.contentOrNull?.let { docData["channel"] = it }
 
     docRef.set(docData, SetOptions.merge()).get()
@@ -138,6 +140,21 @@ internal class UpsertCommand : CliktCommand(name = "upsert") {
       t.println(green("✓ Successfully created application: $id ($company - $role)"))
     } else {
       t.println(green("✓ Successfully updated application: $id ($company - $role)"))
+    }
+  }
+
+  private fun parseLocationMap(raw: String): Map<String, Any> {
+    val trimmed = raw.trim()
+    val lower = trimmed.lowercase()
+    val roleLocation = when {
+      "hybrid" in lower -> "HYBRID"
+      "remote" in lower -> "REMOTE"
+      "onsite" in lower || "on-site" in lower -> "ONSITE"
+      else -> null
+    }
+    return buildMap {
+      put("city", trimmed)
+      if (roleLocation != null) put("roleLocation", roleLocation)
     }
   }
 

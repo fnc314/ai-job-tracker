@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.DataResult
 import dev.fnc314.aijobtracker.frontend.core.data.source.LocalDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
+import dev.fnc314.aijobtracker.frontend.core.network.createPlatformHttpClient
 import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.LocalApplyAssistantDataSource
 import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.NetworkApplyAssistantDataSource
 import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.RemoteApplyAssistantDataSource
@@ -27,8 +28,10 @@ internal class AiApplyDataModuleTest {
 
   @Test
   fun testAiApplyDataModule_resolvesDependenciesWithDatabaseHolder() {
+    val httpClient = createPlatformHttpClient()
     val testCoreDataModule = module {
       single { DatabaseHolder(null) }
+      single { httpClient }
       single<LocalDataSource> {
         object : LocalDataSource {
           override fun getString(key: String): String? = null
@@ -74,6 +77,7 @@ internal class AiApplyDataModuleTest {
       assertNotNull(app.koin.getOrNull<EvaluateJobPostingUseCase>(), "EvaluateJobPostingUseCase must resolve")
     } finally {
       app.close()
+      httpClient.close()
     }
   }
 

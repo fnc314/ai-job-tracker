@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui
 
 import dev.fnc314.aijobtracker.frontend.core.data.factory.Factory
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase.ApplicationAge
@@ -48,10 +49,10 @@ internal class JobApplicationsListViewModelTest {
   private val fakeLoadAll = object : LoadAllJobApplicationsUseCase {
     var shouldFail: Boolean = false
     var lastParams: LoadAllJobApplicationsUseCase.Params? = null
-    override suspend fun invoke(params: LoadAllJobApplicationsUseCase.Params): List<JobApplication> {
+    override suspend fun invoke(params: LoadAllJobApplicationsUseCase.Params): OperationResult<List<JobApplication>> {
       lastParams = params
-      if (shouldFail) throw IllegalStateException("Load failed")
-      return sampleApps
+      if (shouldFail) return OperationResult.Failure("Load failed")
+      return OperationResult.Success(sampleApps)
     }
   }
 

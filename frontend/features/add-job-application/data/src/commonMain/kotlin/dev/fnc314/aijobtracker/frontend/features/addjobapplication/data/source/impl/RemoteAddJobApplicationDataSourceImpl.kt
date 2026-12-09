@@ -7,7 +7,7 @@ import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.RemoteAddJobApplicationDataSource
 
 @Suppress("UnusedPrivateProperty")
-internal class RemoteAddJobApplicationDataSourceImpl(private val remoteDataSource: RemoteDataSource? = null) :
+internal class RemoteAddJobApplicationDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteAddJobApplicationDataSource {
   override suspend fun saveJobApplication(application: JobApplication): String = application.id.also {
     AppLogger.d(TAG) { "saveJobApplication id=$it" }

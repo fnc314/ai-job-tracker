@@ -10,7 +10,7 @@ import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.RemoteTrackerEditsDataSource
 
 @Suppress("UnusedPrivateProperty")
-internal class RemoteTrackerEditsDataSourceImpl(private val remoteDataSource: RemoteDataSource? = null) :
+internal class RemoteTrackerEditsDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteTrackerEditsDataSource {
   override suspend fun getPendingEdits(): List<TrackerEdit> = emptyList<TrackerEdit>().also {
     AppLogger.d(TAG) { "getPendingEdits count=0" }

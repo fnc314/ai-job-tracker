@@ -165,7 +165,20 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
     )
     input.jobUrl?.let { docData["jobUrl"] = it }
     input.jobApplicationUrl?.let { docData["jobApplicationUrl"] = it }
-    input.location?.let { docData["location"] = it }
+    input.location?.takeIf { it.isNotBlank() }?.let { rawLocation ->
+      val trimmed = rawLocation.trim()
+      val lower = trimmed.lowercase()
+      val roleLocation = when {
+        "hybrid" in lower -> "HYBRID"
+        "remote" in lower -> "REMOTE"
+        "onsite" in lower || "on-site" in lower -> "ONSITE"
+        else -> null
+      }
+      docData["location"] = buildMap<String, Any> {
+        put("city", trimmed)
+        if (roleLocation != null) put("roleLocation", roleLocation)
+      }
+    }
     input.channel?.let { docData["channel"] = it }
 
     docRef.set(docData).get()

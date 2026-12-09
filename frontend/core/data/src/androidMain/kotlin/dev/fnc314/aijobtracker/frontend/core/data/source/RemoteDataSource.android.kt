@@ -40,7 +40,11 @@ private class AndroidRemoteDataSource(private val firebase: FirebaseApp = Fireba
   }
 
   override suspend fun getDocument(collectionPath: String, documentId: String): RemoteRecord? {
-    val doc = firestore.collection(collectionPath).document(documentId).get().await()
+    val doc = try {
+      firestore.collection(collectionPath).document(documentId).get(Source.SERVER).await()
+    } catch (_: Throwable) {
+      firestore.collection(collectionPath).document(documentId).get().await()
+    }
     if (!doc.exists()) return null
     return MapRemoteRecord(id = doc.id, fields = sanitizeFirestoreMap(doc.data ?: emptyMap()))
   }

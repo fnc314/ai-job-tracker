@@ -15,12 +15,12 @@ import kotlinx.serialization.json.put
 
 internal class NotificationRemoteDataSourceImpl(
   private val networkDataSource: NetworkDataSource,
-  private val authTokenProvider: AuthTokenProvider? = null,
+  private val authTokenProvider: AuthTokenProvider,
 ) : NotificationRemoteDataSource {
 
   private suspend fun headers(): Map<String, String> {
     val result = mutableMapOf<String, String>()
-    val token = authTokenProvider?.getIdToken()
+    val token = authTokenProvider.getIdToken()
     if (!token.isNullOrBlank()) {
       result["Authorization"] = "Bearer $token"
     } else {

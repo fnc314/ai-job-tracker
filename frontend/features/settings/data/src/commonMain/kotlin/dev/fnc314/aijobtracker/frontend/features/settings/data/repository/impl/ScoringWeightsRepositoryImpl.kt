@@ -43,8 +43,8 @@ private const val SCORING_WEIGHTS_DOC = "scoring-weights"
 private const val CURRENT_SCHEMA_VERSION = 15
 
 internal class ScoringWeightsRepositoryImpl(
-  private val remoteDataSource: RemoteDataSource? = null,
-  private val httpClient: HttpClient? = null,
+  private val remoteDataSource: RemoteDataSource,
+  private val httpClient: HttpClient,
 ) : ScoringWeightsRepository {
   private val jsonCodec: Json =
     Json {
@@ -85,8 +85,7 @@ internal class ScoringWeightsRepositoryImpl(
     return runWithErrorState(flag = _isSaving, defaultErrorMessage = "Failed to save scoring weights") {
       val persisted =
         saveViaRemoteDocument(weights) ||
-          saveViaBackendHttp(weights) ||
-          (remoteDataSource == null && (httpClient == null || RemoteNetworkConfig.baseUrl.isBlank()))
+          saveViaBackendHttp(weights)
 
       if (!persisted) {
         error("Failed to persist scoring weights to Firestore or backend")
@@ -131,10 +130,9 @@ internal class ScoringWeightsRepositoryImpl(
   override suspend fun resetToDefaults(): Result<ScoringWeights> = updateWeights(ScoringWeights.DEFAULT)
 
   private suspend fun fetchFromRemoteDocument(): ScoringWeights? {
-    val source = remoteDataSource ?: return null
     val doc: RemoteRecord =
       runCatching {
-        source.getDocument(META_COLLECTION, SCORING_WEIGHTS_DOC)
+        remoteDataSource.getDocument(META_COLLECTION, SCORING_WEIGHTS_DOC)
       }.getOrNull() ?: return null
 
     val rawWeights = (doc.fields["weights"] as? Map<*, *>) ?: doc.fields
@@ -146,13 +144,12 @@ internal class ScoringWeightsRepositoryImpl(
   }
 
   private suspend fun fetchFromBackendHttp(): ScoringWeights? {
-    val client = httpClient ?: return null
     val baseUrl = RemoteNetworkConfig.baseUrl
     if (baseUrl.isBlank()) return null
 
     return runCatching {
       val response =
-        client.get("$baseUrl/settings/scoring-weights") {
+        httpClient.get("$baseUrl/settings/scoring-weights") {
           RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let { key ->
             header(RemoteNetworkConfig.API_KEY_HEADER, key)
           }
@@ -165,7 +162,6 @@ internal class ScoringWeightsRepositoryImpl(
   }
 
   private suspend fun saveViaRemoteDocument(weights: ScoringWeights): Boolean {
-    val source = remoteDataSource ?: return false
     val nowIso = Clock.System.now().toString()
     val weightsJson = jsonCodec.encodeToJsonElement(weights).jsonObject
     val payload =
@@ -175,7 +171,7 @@ internal class ScoringWeightsRepositoryImpl(
         "updatedAt" to nowIso,
       )
     return runCatching {
-      source.setDocument(
+      remoteDataSource.setDocument(
         META_COLLECTION,
         SCORING_WEIGHTS_DOC,
         MapRemoteRecord(id = SCORING_WEIGHTS_DOC, fields = payload),
@@ -184,7 +180,6 @@ internal class ScoringWeightsRepositoryImpl(
   }
 
   private suspend fun saveViaBackendHttp(weights: ScoringWeights): Boolean {
-    val client = httpClient ?: return false
     val baseUrl = RemoteNetworkConfig.baseUrl
     if (baseUrl.isBlank()) return false
 
@@ -199,7 +194,7 @@ internal class ScoringWeightsRepositoryImpl(
       )
     return runCatching {
       val response =
-        client.put("$baseUrl/settings/scoring-weights") {
+        httpClient.put("$baseUrl/settings/scoring-weights") {
           contentType(ContentType.Application.Json)
           RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let { key ->
             header(RemoteNetworkConfig.API_KEY_HEADER, key)

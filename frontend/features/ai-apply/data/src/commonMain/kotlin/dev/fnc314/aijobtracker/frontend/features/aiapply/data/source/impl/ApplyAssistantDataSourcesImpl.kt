@@ -37,7 +37,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -460,14 +459,14 @@ internal object CanonicalArtifactHelper {
 private fun kotlinx.serialization.json.JsonElement.toStringList(): List<String> =
   (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) }.orEmpty()
 
-internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: DatabaseHolder? = null) :
+internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalApplyAssistantDataSource {
 
   private val memorySession = MutableStateFlow<ApplySessionState?>(null)
 
   @OptIn(ExperimentalCoroutinesApi::class)
   override fun observeLatestSession(): Flow<ApplySessionState?> {
-    val dao = databaseHolder?.database?.applyAssistantDao() ?: return memorySession
+    val dao = databaseHolder.database?.applyAssistantDao() ?: return memorySession
     return dao.observeLatestSession().flatMapLatest { sessionEntity ->
       if (sessionEntity == null) {
         flowOf(null)
@@ -480,7 +479,7 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
   }
 
   override suspend fun getLatestSession(): ApplySessionState? {
-    val dao = databaseHolder?.database?.applyAssistantDao() ?: return memorySession.value
+    val dao = databaseHolder.database?.applyAssistantDao() ?: return memorySession.value
     val session = dao.getLatestSession() ?: return null
     return session.toDomain(emptyList())
   }
@@ -488,14 +487,14 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
   override suspend fun getSession(sessionId: String): ApplySessionState? {
     val memory = memorySession.value
     if (memory?.id == sessionId) return memory
-    val dao = databaseHolder?.database?.applyAssistantDao() ?: return null
+    val dao = databaseHolder.database?.applyAssistantDao() ?: return null
     return dao.getSession(sessionId)?.toDomain(emptyList())
   }
 
   override suspend fun saveSession(session: ApplySessionState) {
     memorySession.value = session
     AppLogger.d("LocalApplyAssistantDS") { "saveSession id=${session.id} messages=${session.messages.size}" }
-    val dao = databaseHolder?.database?.applyAssistantDao() ?: return
+    val dao = databaseHolder.database?.applyAssistantDao() ?: return
     dao.upsertSession(session.toEntity())
     session.messages.forEach { msg ->
       dao.upsertMessage(msg.toEntity(session.id))
@@ -505,7 +504,7 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
   override suspend fun clearSessions() {
     memorySession.value = null
     AppLogger.d("LocalApplyAssistantDS") { "clearSessions" }
-    val dao = databaseHolder?.database?.applyAssistantDao() ?: return
+    val dao = databaseHolder.database?.applyAssistantDao() ?: return
     dao.clearMessages()
     dao.clearSessions()
   }
@@ -643,7 +642,7 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
   }
 }
 
-internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpClient? = null) :
+internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpClient) :
   NetworkApplyAssistantDataSource {
 
   private val localFallbackJobs = mutableMapOf<String, ApplyArtifactJobState>()
@@ -786,11 +785,10 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
   }
 
   private suspend fun postJson(path: String, reqBody: String): JsonObject? {
-    val client = httpClient ?: return null
     val baseUrl = RemoteNetworkConfig.baseUrl
     if (baseUrl.isBlank()) return null
     return runCatching {
-      val response = client.post("$baseUrl$path") {
+      val response = httpClient.post("$baseUrl$path") {
         contentType(ContentType.Application.Json)
         RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let {
           header(RemoteNetworkConfig.API_KEY_HEADER, it)
@@ -854,11 +852,10 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
 
   override suspend fun getArtifactJob(jobId: String): ApplyArtifactJobState? {
     localFallbackJobs[jobId]?.let { return it }
-    val client = httpClient
     val baseUrl = RemoteNetworkConfig.baseUrl
-    if (client == null || baseUrl.isBlank()) return localFallbackJobs[jobId]
+    if (baseUrl.isBlank()) return localFallbackJobs[jobId]
     val fetched = runCatching {
-      val response = client.get("$baseUrl/artifacts/jobs/$jobId") {
+      val response = httpClient.get("$baseUrl/artifacts/jobs/$jobId") {
         RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let {
           header(RemoteNetworkConfig.API_KEY_HEADER, it)
         }
@@ -882,12 +879,11 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
   }
 }
 
-internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: RemoteDataSource? = null) :
+internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteApplyAssistantDataSource {
 
-  override fun observeArtifactJob(jobId: String): Flow<ApplyArtifactJobState?> {
-    val source = remoteDataSource ?: return emptyFlow()
-    return source.observeCollection("artifact_jobs")
+  override fun observeArtifactJob(jobId: String): Flow<ApplyArtifactJobState?> =
+    remoteDataSource.observeCollection("artifact_jobs")
       .map { records ->
         records.firstOrNull { it.id == jobId || it.getString("jobId") == jobId }?.let { doc ->
           ApplyArtifactJobState(
@@ -905,7 +901,6 @@ internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: 
         }
       }
       .catch { emit(null) }
-  }
 
   override suspend fun syncApplicationStatus(
     applicationId: String,
@@ -918,8 +913,7 @@ internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: 
     evaluation: ApplyEvaluationResult?,
     artifactJob: ApplyArtifactJobState?,
   ) {
-    val source = remoteDataSource ?: return
-    val existing = runCatching { source.getDocument("applications", applicationId) }.getOrNull()
+    val existing = runCatching { remoteDataSource.getDocument("applications", applicationId) }.getOrNull()
     val nowIso = Clock.System.now().toString()
     val fields = mutableMapOf<String, Any?>(
       "id" to applicationId,
@@ -936,12 +930,16 @@ internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: 
     try {
       if (existing == null) {
         fields["createdAt"] = nowIso
-        source.setDocument("applications", applicationId, MapRemoteRecord(id = applicationId, fields = fields))
+        remoteDataSource.setDocument(
+          collectionPath = "applications",
+          documentId = applicationId,
+          record = MapRemoteRecord(id = applicationId, fields = fields),
+        )
       } else {
-        source.updateDocument(
-          "applications",
-          applicationId,
-          MapRemoteRecord(id = applicationId, fields = fields),
+        remoteDataSource.updateDocument(
+          collectionPath = "applications",
+          documentId = applicationId,
+          record = MapRemoteRecord(id = applicationId, fields = fields),
         )
       }
     } catch (e: CancellationException) {
@@ -950,7 +948,16 @@ internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: 
       // Best-effort application metadata update.
     }
     if (status == TrackerStatus.DRAFTED) {
-      writeDraftArtifactMetadata(source, applicationId, company, role, evaluation, artifactJob, jobUrl, nowIso)
+      writeDraftArtifactMetadata(
+        source = remoteDataSource,
+        applicationId = applicationId,
+        company = company,
+        role = role,
+        evaluation = evaluation,
+        artifactJob = artifactJob,
+        jobUrl = jobUrl,
+        nowIso = nowIso,
+      )
     }
   }
 

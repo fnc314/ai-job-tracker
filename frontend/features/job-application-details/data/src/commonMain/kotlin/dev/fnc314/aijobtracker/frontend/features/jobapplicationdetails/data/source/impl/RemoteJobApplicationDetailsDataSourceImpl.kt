@@ -14,14 +14,17 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.LogoFormat
 import dev.fnc314.aijobtracker.frontend.core.data.model.LogoShape
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.Timeline
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEventType
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
+import dev.fnc314.aijobtracker.frontend.core.data.source.DataResult
 import dev.fnc314.aijobtracker.frontend.core.data.source.MapRemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
+import dev.fnc314.aijobtracker.frontend.core.data.util.RemoteLocationParser
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.source.RemoteJobApplicationDetailsDataSource
 import kotlinx.coroutines.Dispatchers
@@ -75,28 +78,42 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     status: TrackerStatus,
     date: String?,
     note: String?,
-  ): JobApplication = withContext(Dispatchers.Default) {
+  ): OperationResult<JobApplication> = withContext(Dispatchers.Default) {
     val fields = mutableMapOf<String, Any?>(
       "status" to status.toRemote(),
     )
     if (date != null) fields["statusDate"] = date
     if (note != null) fields["statusNote"] = note
 
-    remoteDataSource.updateDocument(
-      collectionPath = "applications",
-      documentId = id,
-      record = MapRemoteRecord(id = id, fields = fields),
-    )
-    getJobApplication(id)
-      ?: Factory.createJobApplication(
-        id = id,
-        company = "",
-        status = status,
-        notesRendered = note,
+    when (
+      val writeResult = remoteDataSource.updateDocument(
+        collectionPath = "applications",
+        documentId = id,
+        record = MapRemoteRecord(id = id, fields = fields),
       )
+    ) {
+      is DataResult.Failure -> {
+        AppLogger.e(TAG, writeResult.error) { "updateStatus failed id=$id status=$status" }
+        OperationResult.Failure(
+          message = writeResult.error.message ?: "Failed to update application status",
+          cause = writeResult.error,
+        )
+      }
+
+      DataResult.Success -> {
+        val refreshed = getJobApplication(id)
+          ?: Factory.createJobApplication(
+            id = id,
+            company = "",
+            status = status,
+            notesRendered = note,
+          )
+        OperationResult.Success(refreshed)
+      }
+    }
   }
 
-  override suspend fun recordEvent(event: TrackerEvent): String = withContext(Dispatchers.Default) {
+  override suspend fun recordEvent(event: TrackerEvent): OperationResult<String> = withContext(Dispatchers.Default) {
     val fields = mutableMapOf<String, Any?>(
       "applicationId" to event.applicationId,
       "type" to event.type.toRemote(),
@@ -111,12 +128,25 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     event.emailMessageId?.let { fields["emailMessageId"] = it }
     event.scheduledAt?.let { fields["scheduledAt"] = it.toString() }
 
-    remoteDataSource.setDocument(
-      collectionPath = "applications/${event.applicationId}/events",
-      documentId = event.id,
-      record = MapRemoteRecord(id = event.id, fields = fields),
-    )
-    event.id
+    when (
+      val writeResult = remoteDataSource.setDocument(
+        collectionPath = "applications/${event.applicationId}/events",
+        documentId = event.id,
+        record = MapRemoteRecord(id = event.id, fields = fields),
+      )
+    ) {
+      is DataResult.Failure -> {
+        AppLogger.e(TAG, writeResult.error) { "recordEvent failed appId=${event.applicationId} eventId=${event.id}" }
+        OperationResult.Failure(
+          message = writeResult.error.message ?: "Failed to record timeline event",
+          cause = writeResult.error,
+        )
+      }
+
+      DataResult.Success -> {
+        OperationResult.Success(event.id)
+      }
+    }
   }
 
   private fun mapRecordToJobApplication(record: RemoteRecord): JobApplication {
@@ -137,7 +167,7 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
         ?: "Unknown Company",
       role = record.nonBlankString("role")
         ?: record.nonBlankString("title"),
-      location = record.nonBlankString("location"),
+      location = RemoteLocationParser.formatDisplayString(record.fields["location"]),
       status = TrackerStatus.fromRemote(record.getString("status")),
       channel = ApplicationChannel.fromRemote(record.getString("channel")),
       jobId = record.getString("jobId"),

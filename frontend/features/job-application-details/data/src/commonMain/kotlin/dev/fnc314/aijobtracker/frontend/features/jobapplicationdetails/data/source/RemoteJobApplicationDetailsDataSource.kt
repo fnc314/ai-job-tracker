@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.sou
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 
@@ -16,6 +17,6 @@ internal interface RemoteJobApplicationDetailsDataSource {
     status: TrackerStatus,
     date: String?,
     note: String?,
-  ): JobApplication
-  suspend fun recordEvent(event: TrackerEvent): String
+  ): OperationResult<JobApplication>
+  suspend fun recordEvent(event: TrackerEvent): OperationResult<String>
 }

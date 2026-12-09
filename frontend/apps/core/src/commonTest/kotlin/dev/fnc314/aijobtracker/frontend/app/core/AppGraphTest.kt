@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.app.core.di.initApp
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.ArtifactsRepository
 import dev.fnc314.aijobtracker.frontend.core.auth.AuthTokenProvider
 import dev.fnc314.aijobtracker.frontend.core.auth.repository.AuthRepository
+import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
 import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.settings.SettingsStorage
@@ -125,6 +126,7 @@ internal class AppGraphTest {
     try {
       val koin = app.koin
       assertNotNull(koin.getOrNull<SavedStateConfiguration>(), "SavedStateConfiguration must resolve")
+      assertNotNull(koin.getOrNull<CacheFreshnessTracker>(), "CacheFreshnessTracker must resolve")
       assertNotNull(koin.getOrNull<AppSettingsRepository>(), "AppSettingsRepository must resolve")
       assertNotNull(koin.getOrNull<AuthRepository>(), "AuthRepository must resolve")
       assertNotNull(koin.getOrNull<ArtifactsRepository>(), "ArtifactsRepository must resolve")
