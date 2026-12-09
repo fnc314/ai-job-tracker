@@ -32,6 +32,22 @@ kotlin {
 
 dependencies {
   gradleApi()
+  // Published as runtime constraints so they also apply to the root settings classpath,
+  // which resolves before VulnerabilityConstraintsSettingsPlugin can apply eachDependency rules.
+  constraints {
+    listOf(
+      vulnerabilities.bundles.bouncycastle,
+      vulnerabilities.bundles.jackson,
+    ).forEach { bundle -> bundle.get().forEach { implementation(it) } }
+    listOf(
+      vulnerabilities.commons.lang3,
+      vulnerabilities.guava,
+      vulnerabilities.httpclient,
+      vulnerabilities.jdom2,
+      vulnerabilities.jose4j,
+      vulnerabilities.opentelemetry.api,
+    ).forEach { implementation(it) }
+  }
 }
 
 gradlePlugin {
