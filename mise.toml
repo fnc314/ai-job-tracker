@@ -27,3 +27,4 @@
   ktlint = "2.0.0"
   firebase = "15.38.1"
   fnox = "1.51.0"
+  "npm:skills" = "1.10.1"
