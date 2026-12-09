@@ -7,10 +7,12 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase.ApplicationAge
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.LoadAllJobApplicationsUseCase
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.ObserveJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.SortJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.SortJobApplicationsUseCase.SortColumn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -36,7 +38,7 @@ internal class JobApplicationsListViewModelTest {
       id = "app-1",
       company = "Acme Corp",
       role = "Staff Android Engineer",
-      status = TrackerStatus.APPLIED,
+      status = TrackerStatus.SUBMITTED,
     ),
     Factory.createJobApplication(
       id = "app-2",
@@ -55,6 +57,9 @@ internal class JobApplicationsListViewModelTest {
       return OperationResult.Success(sampleApps)
     }
   }
+
+  private val observedApplications = MutableStateFlow<List<JobApplication>>(emptyList())
+  private val fakeObserveApplications = ObserveJobApplicationsUseCase { observedApplications }
 
   private val fakeFilter = object : FilterJobApplicationsUseCase {
     override suspend fun invoke(params: FilterJobApplicationsUseCase.Params): List<JobApplication> =
@@ -75,6 +80,7 @@ internal class JobApplicationsListViewModelTest {
   @BeforeTest
   fun setUp() {
     Dispatchers.setMain(testDispatcher)
+    observedApplications.value = emptyList()
   }
 
   @AfterTest
@@ -86,6 +92,7 @@ internal class JobApplicationsListViewModelTest {
   fun testInitialLoad_Success(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -106,6 +113,7 @@ internal class JobApplicationsListViewModelTest {
   fun testRefreshIntent_TriggersForceRefresh(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -126,6 +134,7 @@ internal class JobApplicationsListViewModelTest {
     fakeLoadAll.shouldFail = true
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -142,6 +151,7 @@ internal class JobApplicationsListViewModelTest {
   fun testSelectApplication_EmitsNavigateToDetail(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -158,6 +168,7 @@ internal class JobApplicationsListViewModelTest {
   fun testNavigationIntents(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -180,6 +191,7 @@ internal class JobApplicationsListViewModelTest {
   fun testChangeFilter_UpdatesContent(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -187,7 +199,7 @@ internal class JobApplicationsListViewModelTest {
 
     viewModel.onIntent(
       JobApplicationsListUiIntent.ChangeFilter(
-        status = TrackerStatus.APPLIED,
+        status = TrackerStatus.SUBMITTED,
         age = ApplicationAge.LESS_THAN_1_MONTH,
       ),
     )
@@ -195,16 +207,56 @@ internal class JobApplicationsListViewModelTest {
 
     val state = viewModel.uiState.value
     assertIs<JobApplicationsListUiState.Content>(state)
-    assertEquals(TrackerStatus.APPLIED, state.statusFilter)
+    assertEquals(TrackerStatus.SUBMITTED, state.statusFilter)
     assertEquals(ApplicationAge.LESS_THAN_1_MONTH, state.ageFilter)
     assertEquals(1, state.applications.size)
     assertEquals("Acme Corp", state.applications[0].companyName)
   }
 
   @Test
+  fun `given an active filter when observed applications change then content is re-filtered`() =
+    runTest(testDispatcher) {
+      val viewModel = JobApplicationsListViewModel(
+        loadAll = fakeLoadAll,
+        observeApplications = fakeObserveApplications,
+        filterApplications = fakeFilter,
+        sortApplications = fakeSort,
+      )
+      advanceUntilIdle()
+      viewModel.onIntent(
+        JobApplicationsListUiIntent.ChangeFilter(
+          status = TrackerStatus.INTERVIEW,
+          age = ApplicationAge.NONE,
+        ),
+      )
+      advanceUntilIdle()
+
+      val liveApplication = Factory.createJobApplication(
+        id = "live-app",
+        company = "Live Co",
+        status = TrackerStatus.INTERVIEW,
+      )
+      observedApplications.value = listOf(
+        liveApplication,
+        Factory.createJobApplication(
+          id = "filtered-app",
+          company = "Filtered Co",
+          status = TrackerStatus.SUBMITTED,
+        ),
+      )
+      advanceUntilIdle()
+
+      val state = viewModel.uiState.value
+      assertIs<JobApplicationsListUiState.Content>(state)
+      assertEquals(TrackerStatus.INTERVIEW, state.statusFilter)
+      assertEquals(listOf("live-app"), state.applications.map { it.id })
+    }
+
+  @Test
   fun testChangeSort_UpdatesContent(): Unit = runTest(testDispatcher) {
     val viewModel = JobApplicationsListViewModel(
       loadAll = fakeLoadAll,
+      observeApplications = fakeObserveApplications,
       filterApplications = fakeFilter,
       sortApplications = fakeSort,
     )
@@ -253,7 +305,7 @@ internal class JobApplicationsListViewModelTest {
     assertEquals("Not evaluated", draftingModel.fitScoreDisplay("Not evaluated"))
 
     val appliedModel = draftingModel.copy(
-      status = TrackerStatus.APPLIED,
+      status = TrackerStatus.SUBMITTED,
       statusDisplayName = "Applied",
     )
     assertTrue(appliedModel.hasBeenSubmitted)

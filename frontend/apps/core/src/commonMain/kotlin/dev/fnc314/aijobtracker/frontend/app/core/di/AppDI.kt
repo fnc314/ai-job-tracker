@@ -5,6 +5,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.fnc314.aijobtracker.frontend.core.artifacts.di.coreArtifactsModule
 import dev.fnc314.aijobtracker.frontend.core.auth.di.coreAuthModule
 import dev.fnc314.aijobtracker.frontend.core.data.di.coreDataModule
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncCoordinator
 import dev.fnc314.aijobtracker.frontend.core.logging.di.coreLoggingModule
 import dev.fnc314.aijobtracker.frontend.core.network.di.coreNetworkModule
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.coreWidgetsModule
@@ -77,6 +78,15 @@ private fun createNavigationSavedStateConfig(): SavedStateConfiguration = SavedS
 public val appModule: Module =
   module {
     single<SavedStateConfiguration> { createNavigationSavedStateConfig() }
+    single<BackgroundSyncCoordinator> {
+      BackgroundSyncCoordinator(
+        authTokenProvider = get(),
+        appSettingsRepository = get(),
+        cacheFreshness = get(),
+        tasks = getAll(),
+        clock = get(),
+      )
+    }
     includes(
       coreArtifactsModule,
       coreAuthModule,
@@ -84,6 +94,7 @@ public val appModule: Module =
       coreLoggingModule,
       coreNetworkModule,
       coreWidgetsModule,
+      platformSyncModule(),
       // Feature Modules
       signInModule,
       settingsModule,

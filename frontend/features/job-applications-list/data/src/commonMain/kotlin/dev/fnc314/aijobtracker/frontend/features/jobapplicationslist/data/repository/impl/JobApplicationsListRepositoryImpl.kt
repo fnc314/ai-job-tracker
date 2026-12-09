@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.RemoteJobApplicationsListDataSource
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 
 internal class JobApplicationsListRepositoryImpl(
   private val remoteDataSource: RemoteJobApplicationsListDataSource,
@@ -30,6 +31,8 @@ internal class JobApplicationsListRepositoryImpl(
 
     return fetchRemoteAndReplaceCache(allowStaleFallback = cached.isNotEmpty(), staleFallback = cached)
   }
+
+  override fun observeApplications(): Flow<List<JobApplication>> = localDataSource.observeJobApplications()
 
   private suspend fun fetchRemoteAndReplaceCache(
     allowStaleFallback: Boolean,

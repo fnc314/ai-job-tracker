@@ -8,9 +8,11 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.FilterJobApplicationsUseCase.ApplicationAge
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.LoadAllJobApplicationsUseCase
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.ObserveJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.SortJobApplicationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.SortJobApplicationsUseCase.SortColumn
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +28,7 @@ import kotlin.time.Instant
  */
 public class JobApplicationsListViewModel(
   private val loadAll: LoadAllJobApplicationsUseCase,
+  private val observeApplications: ObserveJobApplicationsUseCase,
   private val filterApplications: FilterJobApplicationsUseCase,
   private val sortApplications: SortJobApplicationsUseCase,
 ) : ViewModel() {
@@ -44,8 +47,17 @@ public class JobApplicationsListViewModel(
   private var currentSortColumn: SortColumn = SortColumn.DATE_CREATED
   private var currentSortAscending: Boolean = false
   private var lastContentState: JobApplicationsListUiState.Content? = null
+  private var hasLoadedApplications: Boolean = false
 
   init {
+    viewModelScope.launch {
+      observeApplications().collect { applications ->
+        if (applications.isNotEmpty() || hasLoadedApplications) {
+          rawApplications = applications
+          applyFilterAndSort(isRefreshing = false)
+        }
+      }
+    }
     loadApplications(isRefresh = false)
   }
 
@@ -105,6 +117,7 @@ public class JobApplicationsListViewModel(
     viewModelScope.launch {
       when (val result = loadAll(LoadAllJobApplicationsUseCase.Params(forceRefresh = false))) {
         is OperationResult.Success -> {
+          hasLoadedApplications = true
           rawApplications = result.value
           applyFilterAndSort(isRefreshing = false)
         }
@@ -130,6 +143,7 @@ public class JobApplicationsListViewModel(
       }
       when (val result = loadAll(LoadAllJobApplicationsUseCase.Params(forceRefresh = isRefresh))) {
         is OperationResult.Success -> {
+          hasLoadedApplications = true
           rawApplications = result.value
           applyFilterAndSort(isRefreshing = false)
         }
@@ -169,6 +183,8 @@ public class JobApplicationsListViewModel(
         )
         lastContentState = content
         _uiState.value = content
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
         _uiState.value = JobApplicationsListUiState.Error(
           message = e.message

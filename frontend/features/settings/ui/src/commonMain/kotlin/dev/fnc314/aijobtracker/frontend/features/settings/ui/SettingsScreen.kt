@@ -55,8 +55,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
 import dev.fnc314.aijobtracker.frontend.core.designsystem.SeedColors
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
@@ -69,6 +69,15 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.toRgbaChannels
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_action_sign_out
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_15m
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_1h
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_2h
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_30m
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_label
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_minutes
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_subtitle
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_title
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_toggle_label
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_cd_custom_seed_hex
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_cd_theme_color
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_in_app_text_viewer_disabled
@@ -331,6 +340,96 @@ internal fun SettingsContent(
               },
               onDismiss = { showColorPickerDialog = false },
             )
+          }
+        }
+      }
+
+      OutlinedCard(
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.spacing.medium),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        ) {
+          Text(
+            text = stringResource(Res.string.settings_background_sync_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+
+          Text(
+            text = stringResource(Res.string.settings_background_sync_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .toggleable(
+                value = model.backgroundSyncEnabled,
+                onValueChange = { enabled ->
+                  onIntent(SettingsUiIntent.ToggleBackgroundSync(enabled = enabled))
+                },
+                role = Role.Switch,
+              ),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = stringResource(Res.string.settings_background_sync_toggle_label),
+              style = MaterialTheme.typography.labelLarge,
+              modifier = Modifier.weight(1f),
+            )
+            Switch(
+              checked = model.backgroundSyncEnabled,
+              onCheckedChange = null,
+            )
+          }
+
+          Text(
+            text = stringResource(Res.string.settings_background_sync_interval_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          SingleChoiceSegmentedButtonRow(
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            AppSettings.SUPPORTED_SYNC_INTERVAL_MINUTES.forEachIndexed { index, intervalMinutes ->
+              SegmentedButton(
+                selected = model.backgroundSyncIntervalMinutes == intervalMinutes,
+                onClick = {
+                  onIntent(SettingsUiIntent.ChangeBackgroundSyncInterval(intervalMinutes))
+                },
+                enabled = model.backgroundSyncEnabled,
+                shape = SegmentedButtonDefaults.itemShape(
+                  index = index,
+                  count = AppSettings.SUPPORTED_SYNC_INTERVAL_MINUTES.size,
+                ),
+              ) {
+                Text(
+                  text = when (intervalMinutes) {
+                    15 -> stringResource(Res.string.settings_background_sync_interval_15m)
+
+                    30 -> stringResource(Res.string.settings_background_sync_interval_30m)
+
+                    60 -> stringResource(Res.string.settings_background_sync_interval_1h)
+
+                    120 -> stringResource(Res.string.settings_background_sync_interval_2h)
+
+                    else -> stringResource(
+                      Res.string.settings_background_sync_interval_minutes,
+                      intervalMinutes,
+                    )
+                  },
+                  style = MaterialTheme.typography.labelLarge,
+                )
+              }
+            }
           }
         }
       }
@@ -665,7 +764,7 @@ internal fun ColorPickerDialog(
         Box(
           modifier = Modifier
             .fillMaxWidth()
-            .height(200.dp)
+            .height(MaterialTheme.componentSizes.formBottomClearance)
             .clip(MaterialTheme.shapes.medium)
             .background(
               MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),

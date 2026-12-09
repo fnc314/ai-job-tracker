@@ -25,6 +25,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.single
+import kotlin.time.Clock
 
 /**
  * Koin dependency injection module providing foundational core data singletons.
@@ -39,10 +40,11 @@ import org.koin.plugin.module.dsl.single
  * - [NetworkDataSource] ([NetworkDataSourceImpl])
  */
 public val coreDataModule: Module = module {
+  single<Clock> { Clock.System }
   single<Json> { globalJson }
   single<SettingsStorage> { createSettingsStorage() }
   single<AppSettingsRepository>()
-  single { CacheFreshnessTracker() }
+  single<CacheFreshnessTracker>()
   single<PlatformFileOpener>()
   single { DatabaseHolder(createLocalDatabase()) }
   single<LocalDataSourceImpl>() bind LocalDataSource::class

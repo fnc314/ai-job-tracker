@@ -30,8 +30,8 @@ private data class ScoringDraftStatus(
 )
 
 /**
- * Presentation ViewModel managing user appearance preferences, dynamic scoring weights,
- * notification registration, and session sign-out.
+ * Presentation ViewModel managing appearance and background synchronization preferences,
+ * dynamic scoring weights, notification registration, and session sign-out.
  */
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
@@ -112,6 +112,8 @@ public class SettingsViewModel(
               isSystemDark = settings.uiMode == UiMode.DARK,
               randomSeedSuggestions = seedSuggestions,
               kmpInspectorEnabled = settings.enableKmpInspector,
+              backgroundSyncEnabled = settings.backgroundSyncEnabled,
+              backgroundSyncIntervalMinutes = settings.backgroundSyncIntervalMinutes,
               inAppTextViewerEnabled = settings.renderMarkdownInternally,
               notificationStatus = notificationStatus,
               scoringWeights = persistedWeights,
@@ -146,6 +148,8 @@ public class SettingsViewModel(
         )
       return
     }
+
+    if (handleBackgroundSyncIntent(intent)) return
 
     when (intent) {
       is SettingsUiIntent.ChangeUiMode -> {
@@ -199,6 +203,24 @@ public class SettingsViewModel(
       }
 
       else -> {}
+    }
+  }
+
+  private fun handleBackgroundSyncIntent(intent: SettingsUiIntent): Boolean = when (intent) {
+    is SettingsUiIntent.ToggleBackgroundSync -> {
+      updateSettings { it.copy(backgroundSyncEnabled = intent.enabled) }
+      true
+    }
+
+    is SettingsUiIntent.ChangeBackgroundSyncInterval -> {
+      if (intent.intervalMinutes in AppSettings.SUPPORTED_SYNC_INTERVAL_MINUTES) {
+        updateSettings { it.copy(backgroundSyncIntervalMinutes = intent.intervalMinutes) }
+      }
+      true
+    }
+
+    else -> {
+      false
     }
   }
 

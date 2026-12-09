@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
+import dev.fnc314.aijobtracker.frontend.core.data.settings.SettingsStorage
 import dev.fnc314.aijobtracker.frontend.core.data.source.DataResult
 import dev.fnc314.aijobtracker.frontend.core.data.source.MapRemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
@@ -28,6 +29,14 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 internal class JobApplicationDetailsRepositoryTest {
+
+  private class InMemorySettingsStorage : SettingsStorage {
+    private val map = mutableMapOf<String, String>()
+    override fun getString(key: String): String? = map[key]
+    override fun putString(key: String, value: String) {
+      map[key] = value
+    }
+  }
 
   private class MutableClock(var current: Instant = Instant.parse("2026-12-08T12:00:00Z")) : Clock {
     override fun now(): Instant = current
@@ -99,7 +108,7 @@ internal class JobApplicationDetailsRepositoryTest {
     val local = FakeLocalDataSource().apply {
       apps["app-1"] = Factory.createJobApplication(id = "app-1", company = "Acme", status = TrackerStatus.DRAFTED)
     }
-    val freshness = CacheFreshnessTracker(MutableClock()).apply {
+    val freshness = CacheFreshnessTracker(InMemorySettingsStorage(), MutableClock()).apply {
       markFresh(CacheFreshnessTracker.KEY_APPLICATIONS_LIST)
     }
     val repo = JobApplicationDetailsRepositoryImpl(
@@ -144,7 +153,7 @@ internal class JobApplicationDetailsRepositoryTest {
       )
     }
     val local = FakeLocalDataSource()
-    val freshness = CacheFreshnessTracker(clock).apply {
+    val freshness = CacheFreshnessTracker(InMemorySettingsStorage(), clock).apply {
       markFresh(CacheFreshnessTracker.KEY_APPLICATIONS_LIST)
     }
     val repo = JobApplicationDetailsRepositoryImpl(

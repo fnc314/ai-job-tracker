@@ -8,6 +8,7 @@ import com.waqas028.kmpinspector.KmpInspector
 import dev.fnc314.aijobtracker.frontend.app.core.di.initApp
 import dev.fnc314.aijobtracker.frontend.core.data.ApplicationContextHolder
 import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.koin.workManagerFactory
 
 class JobTrackerApplication : Application() {
 
@@ -21,6 +22,7 @@ class JobTrackerApplication : Application() {
     }
     initApp {
       androidContext(this@JobTrackerApplication)
+      workManagerFactory()
     }
   }
 }

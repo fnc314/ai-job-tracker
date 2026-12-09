@@ -57,9 +57,14 @@ kotlin {
     jsMain.dependencies {
       implementation(libs.wrappers.browser)
     }
+    wasmJsMain.dependencies {
+      implementation(libs.wrappers.browser)
+    }
   }
 }
 
 dependencies {
+  androidMainImplementation(libs.androidx.work.runtime.ktx)
   androidMainImplementation(libs.kmp.inspector)
+  androidMainImplementation(libs.koin.androidx.workmanager)
 }

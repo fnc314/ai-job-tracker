@@ -30,13 +30,18 @@ dependencies {
 
   implementation(libs.androidx.activity.compose)
   implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.firebase.messaging)
   implementation(libs.koin.android)
+  implementation(libs.koin.androidx.workmanager)
   implementation(libs.koin.compose)
   implementation(libs.koin.core)
 
   implementation(libs.bundles.compose.tooling)
   debugImplementation(libs.compose.uiTooling)
+  testImplementation(libs.androidx.work.testing)
+  testImplementation(libs.kotlin.test)
+  testImplementation(libs.kotlinx.coroutines.test)
 }
 
 android {

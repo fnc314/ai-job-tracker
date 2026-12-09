@@ -23,6 +23,15 @@
   <string name="settings_in_app_text_viewer_enabled">In-app viewer is enabled</string>
   <string name="settings_in_app_text_viewer_disabled">In-app viewer is disabled (uses external apps)</string>
   <string name="settings_section_notifications">Notifications</string>
+  <string name="settings_background_sync_title">Background Sync</string>
+  <string name="settings_background_sync_subtitle">Automatically refresh cached job and company data periodically, even when you are not using the app.</string>
+  <string name="settings_background_sync_toggle_label">Enable background sync</string>
+  <string name="settings_background_sync_interval_label">Refresh interval</string>
+  <string name="settings_background_sync_interval_15m">15m</string>
+  <string name="settings_background_sync_interval_30m">30m</string>
+  <string name="settings_background_sync_interval_1h">1h</string>
+  <string name="settings_background_sync_interval_2h">2h</string>
+  <string name="settings_background_sync_interval_minutes">%1$d min</string>
   <string name="settings_notifications_register_button">Register Device for Notifications</string>
   <string name="settings_notifications_registered_status">Device is registered for push notifications.</string>
   <string name="settings_notifications_registering_status">Registering device for push notifications…</string>

@@ -26,7 +26,10 @@ import dev.fnc314.aijobtracker.frontend.app.core.impl.AppNavigatorImpl
 import dev.fnc314.aijobtracker.frontend.app.core.ui.AppScaffold
 import dev.fnc314.aijobtracker.frontend.core.auth.model.AuthState
 import dev.fnc314.aijobtracker.frontend.core.auth.repository.AuthRepository
+import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
+import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncSchedulePolicy
 import dev.fnc314.aijobtracker.frontend.core.designsystem.JobTrackerTheme
 import dev.fnc314.aijobtracker.frontend.core.designsystem.ProvideWindowSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.SeedColors
@@ -48,6 +51,7 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationE
 import org.koin.compose.koinInject
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Root multiplatform application entry composable.
@@ -71,6 +75,8 @@ public fun App() {
 
   // Observe auth state from the AuthRepository singleton
   val authRepository = koinInject<AuthRepository>()
+  val backgroundSyncScheduler = koinInject<BackgroundSyncScheduler>()
+  val cacheFreshness = koinInject<CacheFreshnessTracker>()
   val isInspectionMode = LocalInspectionMode.current
 
   // Initialize auth state on app start (restores Firebase auth session)
@@ -134,6 +140,25 @@ public fun App() {
       loginCalled = false
       if (navigator.backStack.lastOrNull() != SignInRoute) {
         appNavigator.logout()
+      }
+    }
+  }
+
+  LaunchedEffect(
+    isInspectionMode,
+    isAuthenticated,
+    settings.backgroundSyncEnabled,
+    settings.backgroundSyncIntervalMinutes,
+  ) {
+    if (isInspectionMode) return@LaunchedEffect
+    if (isAuthenticated && settings.backgroundSyncEnabled) {
+      backgroundSyncScheduler.schedulePeriodicSync(
+        SyncSchedulePolicy(interval = settings.backgroundSyncIntervalMinutes.minutes),
+      )
+    } else {
+      backgroundSyncScheduler.cancelAll()
+      if (!isAuthenticated) {
+        cacheFreshness.invalidateAll()
       }
     }
   }

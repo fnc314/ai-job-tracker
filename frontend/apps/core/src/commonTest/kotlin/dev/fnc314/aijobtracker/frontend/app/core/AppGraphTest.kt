@@ -17,6 +17,9 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.LocalDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.NotificationRemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncCoordinator
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncTask
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.ImageLoadEventListener
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.AddJobApplicationViewModel
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.AddLeadViewModel
@@ -127,6 +130,11 @@ internal class AppGraphTest {
       val koin = app.koin
       assertNotNull(koin.getOrNull<SavedStateConfiguration>(), "SavedStateConfiguration must resolve")
       assertNotNull(koin.getOrNull<CacheFreshnessTracker>(), "CacheFreshnessTracker must resolve")
+      assertNotNull(koin.getOrNull<BackgroundSyncCoordinator>(), "BackgroundSyncCoordinator must resolve")
+      assertNotNull(koin.getOrNull<BackgroundSyncScheduler>(), "BackgroundSyncScheduler must resolve")
+      val syncTasks = koin.getAll<BackgroundSyncTask>().map { it.name }.toSet()
+      assertTrue("applications" in syncTasks, "ApplicationsBackgroundSyncTask must be registered")
+      assertTrue("companies" in syncTasks, "CompaniesBackgroundSyncTask must be registered")
       assertNotNull(koin.getOrNull<AppSettingsRepository>(), "AppSettingsRepository must resolve")
       assertNotNull(koin.getOrNull<AuthRepository>(), "AuthRepository must resolve")
       assertNotNull(koin.getOrNull<ArtifactsRepository>(), "ArtifactsRepository must resolve")

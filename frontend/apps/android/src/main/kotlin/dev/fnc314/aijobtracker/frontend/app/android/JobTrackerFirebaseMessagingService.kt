@@ -14,6 +14,8 @@ import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformDeviceInfoPro
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.settings.SettingsStorage
 import dev.fnc314.aijobtracker.frontend.core.data.source.NotificationRemoteDataSource
+import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
+import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTrigger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +31,7 @@ public class JobTrackerFirebaseMessagingService : FirebaseMessagingService() {
   private val notificationRemoteDataSource: NotificationRemoteDataSource by inject()
   private val platformDeviceInfoProvider: PlatformDeviceInfoProvider by inject()
   private val settingsStorage: SettingsStorage by inject()
+  private val backgroundSyncScheduler: BackgroundSyncScheduler by inject()
 
   override fun onRegistered(installationId: String) {
     super.onRegistered(installationId)
@@ -63,6 +66,7 @@ public class JobTrackerFirebaseMessagingService : FirebaseMessagingService() {
 
   override fun onMessageReceived(remoteMessage: RemoteMessage) {
     super.onMessageReceived(remoteMessage)
+    backgroundSyncScheduler.triggerImmediateSync(SyncTrigger.PUSH_NOTIFICATION)
 
     val title = remoteMessage.notification?.title
       ?: remoteMessage.data["title"]

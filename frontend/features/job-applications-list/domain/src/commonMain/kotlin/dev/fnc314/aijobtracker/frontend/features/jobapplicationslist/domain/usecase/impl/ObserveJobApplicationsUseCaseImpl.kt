@@ -1,0 +1,11 @@
+package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.impl
+
+import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.ObserveJobApplicationsUseCase
+import kotlinx.coroutines.flow.Flow
+
+internal class ObserveJobApplicationsUseCaseImpl(private val repository: JobApplicationsListRepository) :
+  ObserveJobApplicationsUseCase {
+  override fun invoke(): Flow<List<JobApplication>> = repository.observeApplications()
+}

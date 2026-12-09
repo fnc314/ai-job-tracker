@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.core.data.settings
 
+import dev.fnc314.aijobtracker.frontend.core.data.sync.defaultBackgroundSyncIntervalMinutes
 import kotlinx.serialization.Serializable
 
 /**
@@ -30,6 +31,10 @@ public enum class UiMode {
  * @property seedColorHex Canonical theme seed color hexadecimal string (default: `"#2F5597"`).
  * @property enableInAppTextViewer Whether to render Markdown and text notes inline inside the UI on mobile.
  * @property renderMarkdownInternally Backwards-compatible alias for [enableInAppTextViewer].
+ * @property enableKmpInspector Whether to enable the diagnostic KMP Inspector overlay.
+ * @property swipeRightToApprove Whether swiping right approves staged proposals.
+ * @property backgroundSyncEnabled Whether periodic background cache synchronization is enabled.
+ * @property backgroundSyncIntervalMinutes Interval in minutes between periodic background sync runs.
  * @see UiMode
  */
 @Serializable
@@ -46,6 +51,8 @@ public data class AppSettings(
   public val renderMarkdownInternally: Boolean = false,
   public val enableKmpInspector: Boolean = false,
   public val swipeRightToApprove: Boolean = true,
+  public val backgroundSyncEnabled: Boolean = true,
+  public val backgroundSyncIntervalMinutes: Int = defaultBackgroundSyncIntervalMinutes(),
 ) {
   /**
    * Resolves whether the active theme should be dark given the host platform's current dark state.
@@ -64,4 +71,10 @@ public data class AppSettings(
    */
   public val darkTheme: Boolean
     get() = uiMode == UiMode.DARK
+
+  /** Constants governing supported settings options. */
+  public companion object {
+    /** Supported background sync intervals in minutes selectable in Settings. */
+    public val SUPPORTED_SYNC_INTERVAL_MINUTES: List<Int> = listOf(15, 30, 60, 120)
+  }
 }

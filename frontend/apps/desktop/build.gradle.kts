@@ -9,6 +9,7 @@ plugins {
 
 dependencies {
   implementation(projects.apps.core)
+  implementation(projects.core.data)
 
   implementation(libs.compose.desktop)
   implementation(libs.kotlinx.coroutinesSwing)

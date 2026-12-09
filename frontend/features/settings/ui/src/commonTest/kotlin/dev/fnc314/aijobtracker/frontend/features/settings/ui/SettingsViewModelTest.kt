@@ -80,7 +80,15 @@ internal class SettingsViewModelTest {
 
   @Test
   fun testInitialUiState_EmitsContentMatchingRepository() = runTest(testDispatcher) {
-    val repo = FakeSettingsRepository(AppSettings(uiMode = UiMode.SYSTEM, seedColorHex = "#2F5597"))
+    val repo =
+      FakeSettingsRepository(
+        AppSettings(
+          uiMode = UiMode.SYSTEM,
+          seedColorHex = "#2F5597",
+          backgroundSyncEnabled = false,
+          backgroundSyncIntervalMinutes = 60,
+        ),
+      )
     val viewModel = createViewModel(repo = repo)
 
     val state = viewModel.uiState.first { it is SettingsUiState.Content }
@@ -88,7 +96,52 @@ internal class SettingsViewModelTest {
     assertEquals(UiMode.SYSTEM, state.model.uiMode)
     assertEquals("#2F5597", state.model.seedColorHex)
     assertEquals(false, state.model.isSystemDark)
+    assertEquals(false, state.model.backgroundSyncEnabled)
+    assertEquals(60, state.model.backgroundSyncIntervalMinutes)
   }
+
+  @Test
+  fun `given background sync is disabled when toggled on then preference and UI state update`() =
+    runTest(testDispatcher) {
+      val repo = FakeSettingsRepository(AppSettings(backgroundSyncEnabled = false))
+      val viewModel = createViewModel(repo = repo)
+
+      viewModel.onIntent(SettingsUiIntent.ToggleBackgroundSync(enabled = true))
+      testDispatcher.scheduler.advanceUntilIdle()
+
+      assertEquals(true, repo.settings.value.backgroundSyncEnabled)
+      val state = viewModel.uiState.first { it is SettingsUiState.Content && it.model.backgroundSyncEnabled }
+      assertIs<SettingsUiState.Content>(state)
+      assertEquals(true, state.model.backgroundSyncEnabled)
+    }
+
+  @Test
+  fun `given supported interval when changed then preference updates`() = runTest(testDispatcher) {
+    val repo = FakeSettingsRepository(AppSettings(backgroundSyncIntervalMinutes = 15))
+    val viewModel = createViewModel(repo = repo)
+
+    viewModel.onIntent(SettingsUiIntent.ChangeBackgroundSyncInterval(intervalMinutes = 60))
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertEquals(60, repo.settings.value.backgroundSyncIntervalMinutes)
+    val state = viewModel.uiState.first {
+      it is SettingsUiState.Content && it.model.backgroundSyncIntervalMinutes == 60
+    }
+    assertIs<SettingsUiState.Content>(state)
+    assertEquals(60, state.model.backgroundSyncIntervalMinutes)
+  }
+
+  @Test
+  fun `given an unsupported sync interval when changed then existing preference is preserved`() =
+    runTest(testDispatcher) {
+      val repo = FakeSettingsRepository(AppSettings(backgroundSyncIntervalMinutes = 30))
+      val viewModel = createViewModel(repo = repo)
+
+      viewModel.onIntent(SettingsUiIntent.ChangeBackgroundSyncInterval(intervalMinutes = 45))
+      testDispatcher.scheduler.advanceUntilIdle()
+
+      assertEquals(30, repo.settings.value.backgroundSyncIntervalMinutes)
+    }
 
   @Test
   fun testIntent_ChangeUiModeUpdatesRepositoryAndState() = runTest(testDispatcher) {

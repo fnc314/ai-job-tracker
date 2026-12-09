@@ -6,10 +6,14 @@ import dev.fnc314.aijobtracker.frontend.core.data.database.dao.JobApplicationDao
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.LocalJobApplicationsListDataSource
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 
 internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalJobApplicationsListDataSource {
-  private val memoryCache = mutableListOf<JobApplication>()
+  private val memoryCache = MutableStateFlow<List<JobApplication>>(emptyList())
 
   private val dao: JobApplicationDao?
     get() = databaseHolder.dao
@@ -26,14 +30,22 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
         }
       }
     }
-    return memoryCache.toList().also {
+    return memoryCache.value.toList().also {
       AppLogger.d(TAG) { "getJobApplications cache count=${it.size}" }
     }
   }
 
+  override fun observeJobApplications(): Flow<List<JobApplication>> {
+    val dbDao = dao
+    return if (dbDao != null) {
+      dbDao.observeAll().map { entities -> JobApplicationMapper.toDomainList(entities) }
+    } else {
+      memoryCache.asStateFlow()
+    }
+  }
+
   override suspend fun saveJobApplications(applications: List<JobApplication>) {
-    memoryCache.clear()
-    memoryCache.addAll(applications)
+    memoryCache.value = applications.toList()
     val dbDao = dao
     if (dbDao != null) {
       runCatching {
@@ -46,8 +58,7 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
   }
 
   override suspend fun clearAndSaveJobApplications(applications: List<JobApplication>) {
-    memoryCache.clear()
-    memoryCache.addAll(applications)
+    memoryCache.value = applications.toList()
     val dbDao = dao
     if (dbDao != null) {
       runCatching {

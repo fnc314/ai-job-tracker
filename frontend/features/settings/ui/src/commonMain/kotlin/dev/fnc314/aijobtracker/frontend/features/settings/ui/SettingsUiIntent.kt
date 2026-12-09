@@ -51,6 +51,20 @@ public sealed interface SettingsUiIntent {
   /** Toggles the in-app Markdown/text viewer (mobile only). */
   public data class ToggleInAppTextViewer(public val enabled: Boolean) : SettingsUiIntent
 
+  /**
+   * Enables or disables periodic background cache refreshes.
+   *
+   * @property enabled Whether automatic background synchronization should run.
+   */
+  public data class ToggleBackgroundSync(public val enabled: Boolean) : SettingsUiIntent
+
+  /**
+   * Changes the interval used for periodic background cache refreshes.
+   *
+   * @property intervalMinutes Requested refresh interval in minutes; unsupported values are ignored.
+   */
+  public data class ChangeBackgroundSyncInterval(public val intervalMinutes: Int) : SettingsUiIntent
+
   /** Deregisters the active device from receiving push notifications. */
   public data object DeregisterNotifications : SettingsUiIntent
 
@@ -159,6 +173,8 @@ public sealed interface DeviceNotificationUiState {
  * @property isSystemDark Whether dark theme appearance is currently active.
  * @property randomSeedSuggestions Curated preset seed color hex strings for quick selection.
  * @property kmpInspectorEnabled Whether the developer KMP inspector overlay is active.
+ * @property backgroundSyncEnabled Whether periodic background cache refresh is enabled.
+ * @property backgroundSyncIntervalMinutes Interval in minutes between background cache refreshes.
  * @property showInAppTextViewerSetting Whether platform supports toggling the in-app viewer.
  * @property inAppTextViewerEnabled Whether documents render inside the app instead of externally.
  * @property supportsPushNotifications Whether platform supports push notifications.
@@ -177,6 +193,8 @@ public data class SettingsUiModel(
   public val isSystemDark: Boolean,
   public val randomSeedSuggestions: List<String>,
   public val kmpInspectorEnabled: Boolean,
+  public val backgroundSyncEnabled: Boolean,
+  public val backgroundSyncIntervalMinutes: Int,
   public val showInAppTextViewerSetting: Boolean = PlatformCapabilities.supportsInAppTextViewerToggle,
   public val inAppTextViewerEnabled: Boolean = false,
   public val supportsPushNotifications: Boolean = PlatformCapabilities.supportsPushNotifications,
