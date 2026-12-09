@@ -7,6 +7,7 @@ plugins {
   alias(tools.plugins.projects.dependencies.di)
   alias(tools.plugins.projects.dependencies.datasource)
   alias(tools.plugins.projects.dependencies.firebase)
+  alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -53,4 +54,10 @@ dependencies {
   androidMainImplementation(libs.encrypted.datastore.preferences)
   androidMainImplementation(libs.kmp.inspector)
   androidMainImplementation(libs.kmp.inspector.room3)
+  add("kspAndroid", libs.androidx.room3.compiler)
+  add("kspJvm", libs.androidx.room3.compiler)
+  add("kspIosArm64", libs.androidx.room3.compiler)
+  add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
+  add("kspJs", libs.androidx.room3.compiler)
+  add("kspWasmJs", libs.androidx.room3.compiler)
 }

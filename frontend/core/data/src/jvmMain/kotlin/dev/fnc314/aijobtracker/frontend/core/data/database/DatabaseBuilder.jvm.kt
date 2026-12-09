@@ -11,7 +11,7 @@ import java.io.File
  * @return The configured builder.
  */
 public actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>? {
-  val dbFile = File(System.getProperty("user.home"), ".job_tracker/job_tracker.db")
+  val dbFile = File(System.getProperty("user.home"), ".job_tracker/$DATABASE_FILE_NAME")
   dbFile.parentFile?.mkdirs()
   return Room.databaseBuilder<AppDatabase>(
     name = dbFile.absolutePath,

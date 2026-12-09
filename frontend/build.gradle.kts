@@ -9,6 +9,7 @@ plugins {
   alias(libs.plugins.kotlinMultiplatform) apply false
   alias(libs.plugins.kotlinSerialization) apply false
   alias(libs.plugins.koin.compiler) apply false
+  alias(libs.plugins.ksp) apply false
   alias(libs.plugins.google.play.services) apply false
   alias(tools.plugins.projects.multiplatform.library) apply false
   alias(tools.plugins.projects.kotlin.jvm) apply false

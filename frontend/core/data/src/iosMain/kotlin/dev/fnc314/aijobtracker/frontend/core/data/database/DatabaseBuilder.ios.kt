@@ -25,7 +25,7 @@ public actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>? {
     create = false,
     error = null,
   )
-  val dbFilePath = "${documentDirectory?.path}/job_tracker.db"
+  val dbFilePath = "${documentDirectory?.path}/$DATABASE_FILE_NAME"
   return Room.databaseBuilder<AppDatabase>(
     name = dbFilePath,
   ).setDriver(BundledSQLiteDriver())
@@ -44,7 +44,7 @@ public actual fun attachInspector(database: AppDatabase): Boolean {
     }
     return false
   }
-  RoomInspector.attach(database = database, fileName = "job_tracker.db")
+  RoomInspector.attach(database = database, fileName = DATABASE_FILE_NAME)
   AppLogger.d("DatabaseInspector") { "Attached Room 3 database to KMP Inspector" }
   return true
 }

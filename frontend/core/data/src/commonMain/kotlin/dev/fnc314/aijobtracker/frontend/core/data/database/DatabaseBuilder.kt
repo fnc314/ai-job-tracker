@@ -3,6 +3,9 @@ package dev.fnc314.aijobtracker.frontend.core.data.database
 import androidx.room3.RoomDatabase
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 
+/** Canonical SQLite database filename shared across Room 3 builders and KMP Inspector. */
+internal const val DATABASE_FILE_NAME: String = "ai_job_tracker.db"
+
 /**
  * Platform-specific factory function resolving the [RoomDatabase.Builder] for [AppDatabase].
  *

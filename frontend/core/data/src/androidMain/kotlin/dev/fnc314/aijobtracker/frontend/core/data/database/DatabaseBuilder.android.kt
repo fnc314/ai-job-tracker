@@ -17,7 +17,7 @@ public actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>? {
     ApplicationContextHolder.application
       ?: return null
   val appContext = context.applicationContext
-  val dbFile = appContext.getDatabasePath("job_tracker.db")
+  val dbFile = appContext.getDatabasePath(DATABASE_FILE_NAME)
   return Room.databaseBuilder<AppDatabase>(
     context = appContext,
     name = dbFile.absolutePath,
@@ -37,7 +37,7 @@ public actual fun attachInspector(database: AppDatabase): Boolean {
     }
     return false
   }
-  RoomInspector.attach(database = database, fileName = "job_tracker.db")
+  RoomInspector.attach(database = database, fileName = DATABASE_FILE_NAME)
   AppLogger.d("DatabaseInspector") { "Attached Room 3 database to KMP Inspector" }
   return true
 }
