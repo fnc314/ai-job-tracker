@@ -21,6 +21,7 @@ This directory contains design and implementation plans for the `frontend` proje
 
 | Plan | Status | Scope / Focus Area |
 | :--- | :--- | :--- |
+| [`002619_fix-kmp-inspector-network-db-work.md`](./2026-12-09/002619_fix-kmp-inspector-network-db-work.md) | Completed | Fix KMP Inspector Room 3 re-attach on toggle, Android `WorkManagerCollector` startup order, Coil instrumented public `HttpClient`, structured Firestore recordings in Network panel, header redaction, and clean `AppLogger` tagging |
 | [`232723_cross-platform-background-sync.md`](./2026-12-08/232723_cross-platform-background-sync.md) | Completed | Cross-platform background sync (`WorkManager` + `koin-androidx-workmanager`, iOS `BGAppRefreshTask` + remove nested `iosApp/iosApp`, Desktop coroutine + focus, Web Page Visibility/online), persisted `CacheFreshnessTracker`, Settings sync controls, reactive Room observation, and delta-gated Companies sync |
 | [`212304_align-frontend-koin-best-practices.md`](./2026-12-08/212304_align-frontend-koin-best-practices.md) | Completed | Align frontend Koin 4.x & KMP usage: enable Koin Compiler Plugin, standardize constructor DSL, centralize `initApp` startup, adopt Koin Navigation 3, and unify route-owned `ToolbarConfig` |
 | [`024700_web-google-auth-integration.md`](./2026-12-08/024700_web-google-auth-integration.md) | Completed | Integrate Google Sign-In on Web (`jsMain` + `wasmJsMain`) using Firebase Auth `signInWithPopup` via `window.__aiJobTrackerAuth` ESM bridge |

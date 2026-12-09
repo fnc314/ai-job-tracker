@@ -27,6 +27,7 @@ import dev.fnc314.aijobtracker.frontend.app.core.ui.AppScaffold
 import dev.fnc314.aijobtracker.frontend.core.auth.model.AuthState
 import dev.fnc314.aijobtracker.frontend.core.auth.repository.AuthRepository
 import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
+import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncSchedulePolicy
@@ -65,6 +66,7 @@ public fun App() {
   // Initialize Kermit once to route logs to both platform loggers and KMP Inspector
   remember { AppLogger.init(platformLogWriter(), kmpInspectorLogWriter()) }
   val settingsRepository = koinInject<AppSettingsRepository>()
+  val databaseHolder = koinInject<DatabaseHolder>()
   val settings by settingsRepository.settings.collectAsState()
   val systemDark = isSystemInDarkTheme()
   val isDark = settings.isDark(systemDark)
@@ -198,6 +200,7 @@ public fun App() {
 
           LaunchedEffect(settings.enableKmpInspector) {
             setInspectorEnabled(settings.enableKmpInspector)
+            databaseHolder.syncInspectorAttachment(settings.enableKmpInspector)
           }
           KmpInspector(enabled = settings.enableKmpInspector, content = appContent)
         }

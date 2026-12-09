@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core.designSystem)
             api(projects.core.data)
+            implementation(projects.core.network)
             implementation(projects.core.logging)
             implementation(libs.bundles.coil)
         }

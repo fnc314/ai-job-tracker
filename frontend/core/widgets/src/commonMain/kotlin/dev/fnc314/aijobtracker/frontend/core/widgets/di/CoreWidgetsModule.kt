@@ -135,7 +135,9 @@ public class DefaultImageLoadEventListener(
   private val onError: OnImageLoadError = OnImageLoadError { url, throwable ->
     val httpCode = extractHttpStatusCode(throwable)
     val statusDetail = httpCode?.let { "HTTP $it" } ?: "NON_HTTP_ERROR"
-    AppLogger.e { "Image load failed [$statusDetail] for url=$url: ${throwable.message}" }
+    AppLogger.e(tag = "ImageLoader", throwable = throwable) {
+      "Image load failed [$statusDetail] for url=$url: ${throwable.message}"
+    }
   },
   private val onCancel: OnImageLoadCancel = OnImageLoadCancel {},
 ) : ImageLoadEventListener {

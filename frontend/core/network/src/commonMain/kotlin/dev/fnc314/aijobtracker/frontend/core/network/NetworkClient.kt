@@ -67,3 +67,15 @@ public fun createJsonHttpClient(tokenProvider: AuthTokenProvider): HttpClient = 
   installInspector()
 }
 
+/**
+ * Creates a platform [HttpClient] instrumented with KMP Inspector for public network requests.
+ *
+ * This client intentionally omits [BearerAuthPlugin] and internal API keys so third-party image
+ * CDN requests never receive Firebase ID tokens or application credentials.
+ *
+ * @return An Inspector-instrumented platform [HttpClient] without application authentication.
+ */
+public fun createPublicHttpClient(): HttpClient = createPlatformHttpClient().config {
+  installInspector()
+}
+
