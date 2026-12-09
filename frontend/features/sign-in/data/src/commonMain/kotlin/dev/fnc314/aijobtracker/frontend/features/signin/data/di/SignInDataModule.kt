@@ -8,16 +8,16 @@ import dev.fnc314.aijobtracker.frontend.features.signin.data.source.RemoteAuthDa
 import dev.fnc314.aijobtracker.frontend.features.signin.data.source.impl.LocalAuthDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.signin.data.source.impl.RemoteAuthDataSourceImpl
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /**
  * Koin module declaring data layer dependencies for the sign-in feature.
  */
 public val signInDataModule: Module = module {
   single { createPlatformSignInHandler() }
-  singleOf(::RemoteAuthDataSourceImpl) bind RemoteAuthDataSource::class
-  single<LocalAuthDataSource> { LocalAuthDataSourceImpl(getOrNull()) }
-  singleOf(::AuthRepositoryImpl) bind AuthRepository::class
+  single<RemoteAuthDataSourceImpl>() bind RemoteAuthDataSource::class
+  single<LocalAuthDataSourceImpl>() bind LocalAuthDataSource::class
+  single<AuthRepositoryImpl>() bind AuthRepository::class
 }

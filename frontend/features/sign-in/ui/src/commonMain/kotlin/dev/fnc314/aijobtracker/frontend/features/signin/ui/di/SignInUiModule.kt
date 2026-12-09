@@ -1,19 +1,30 @@
 package dev.fnc314.aijobtracker.frontend.features.signin.ui.di
 
-import dev.fnc314.aijobtracker.frontend.features.signin.domain.di.signInDomainModule
-import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInEntryRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
+import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInRoute
+import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInScreen
 import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
 
 /**
- * Koin module declaring UI layer dependencies for the sign-in feature.
+ * Koin module declaring UI layer dependencies and Navigation 3 entries for the sign-in feature.
  */
+@OptIn(KoinExperimentalAPI::class)
 public val signInUiModule: Module = module {
-  viewModelOf(::SignInViewModel)
-  singleOf(::SignInEntryRegistry)
+  viewModel<SignInViewModel>()
+  navigation<SignInRoute> {
+    val viewModel = koinViewModel<SignInViewModel>()
+    val navigator = LocalAppNavigator.current
+    SignInScreen(
+      viewModel = viewModel,
+      onSignInSuccess = navigator::login,
+    )
+  }
 }
 
 /**

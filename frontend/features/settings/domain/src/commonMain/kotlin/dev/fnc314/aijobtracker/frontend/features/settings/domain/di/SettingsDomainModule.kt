@@ -17,21 +17,19 @@ import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.impl.Re
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.impl.UpdateScoringWeightsUseCaseImpl
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.impl.UpdateSettingsUseCaseImpl
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
 
 /** Koin dependency injection module providing settings domain use cases. */
 public val settingsDomainModule: Module =
   module {
-    factory<ObserveSettingsUseCase> { ObserveSettingsUseCaseImpl(get()) }
-    factory<UpdateSettingsUseCase> { UpdateSettingsUseCaseImpl(get()) }
-    factory<ObserveScoringWeightsUseCase> { ObserveScoringWeightsUseCaseImpl(get()) }
-    factory<UpdateScoringWeightsUseCase> { UpdateScoringWeightsUseCaseImpl(get()) }
-    factory<ResetScoringWeightsUseCase> { ResetScoringWeightsUseCaseImpl(get()) }
-    factory<RefreshScoringWeightsUseCase> { RefreshScoringWeightsUseCaseImpl(get()) }
-    factory<DeregisterDeviceNotificationsUseCase> {
-      DeregisterDeviceNotificationsUseCaseImpl(get(), get(), get())
-    }
-    factory<RegisterDeviceNotificationsUseCase> {
-      RegisterDeviceNotificationsUseCaseImpl(get(), get(), get(), get())
-    }
+    factory<ObserveSettingsUseCaseImpl>() bind ObserveSettingsUseCase::class
+    factory<UpdateSettingsUseCaseImpl>() bind UpdateSettingsUseCase::class
+    factory<ObserveScoringWeightsUseCaseImpl>() bind ObserveScoringWeightsUseCase::class
+    factory<UpdateScoringWeightsUseCaseImpl>() bind UpdateScoringWeightsUseCase::class
+    factory<ResetScoringWeightsUseCaseImpl>() bind ResetScoringWeightsUseCase::class
+    factory<RefreshScoringWeightsUseCaseImpl>() bind RefreshScoringWeightsUseCase::class
+    factory<DeregisterDeviceNotificationsUseCaseImpl>() bind DeregisterDeviceNotificationsUseCase::class
+    factory<RegisterDeviceNotificationsUseCaseImpl>() bind RegisterDeviceNotificationsUseCase::class
   }

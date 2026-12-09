@@ -1,17 +1,28 @@
 package dev.fnc314.aijobtracker.frontend.features.companieslist.ui.di
 
-import dev.fnc314.aijobtracker.frontend.features.companieslist.domain.di.companiesListDomainModule
-import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.CompaniesEntryRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.CompanyId
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
+import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.CompaniesListScreen
 import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.CompaniesListViewModel
+import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplicationCompaniesRoute
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
 
-/** Koin UI module providing [CompaniesListViewModel] and [CompaniesEntryRegistry]. */
+/** Koin UI module providing [CompaniesListViewModel] and Navigation 3 entries. */
+@OptIn(KoinExperimentalAPI::class)
 public val companiesListUiModule: Module = module {
-  viewModelOf(::CompaniesListViewModel)
-  singleOf(::CompaniesEntryRegistry)
+  viewModel<CompaniesListViewModel>()
+  navigation<JobApplicationCompaniesRoute> {
+    val navigator = LocalAppNavigator.current
+    CompaniesListScreen(
+      onCompanyClick = { companyId ->
+        navigator.navigateToCompanyDetails(CompanyId(companyId))
+      },
+    )
+  }
 }
 
 /**

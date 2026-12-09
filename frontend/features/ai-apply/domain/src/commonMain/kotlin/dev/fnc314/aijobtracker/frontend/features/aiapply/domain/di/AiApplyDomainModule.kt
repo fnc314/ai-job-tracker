@@ -17,20 +17,20 @@ import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.usecase.impl.Ref
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.usecase.impl.ResetApplySessionUseCaseImpl
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.usecase.impl.SyncDraftedArtifactsUseCaseImpl
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
 
 /**
  * Koin module declaring domain use case bindings for the AI Apply assistant feature.
  */
 public val aiApplyDomainModule: Module = module {
-  factoryOf(::ObserveApplySessionUseCaseImpl) bind ObserveApplySessionUseCase::class
-  factoryOf(::EvaluateJobPostingUseCaseImpl) bind EvaluateJobPostingUseCase::class
-  factoryOf(::RefineJobEvaluationWithAiUseCaseImpl) bind RefineJobEvaluationWithAiUseCase::class
-  factoryOf(::GenerateApplicationArtifactsUseCaseImpl) bind GenerateApplicationArtifactsUseCase::class
-  factoryOf(::ObserveArtifactJobUseCaseImpl) bind ObserveArtifactJobUseCase::class
-  factoryOf(::SyncDraftedArtifactsUseCaseImpl) bind SyncDraftedArtifactsUseCase::class
-  factoryOf(::ConfirmApplicationSubmissionUseCaseImpl) bind ConfirmApplicationSubmissionUseCase::class
-  factoryOf(::ResetApplySessionUseCaseImpl) bind ResetApplySessionUseCase::class
+  factory<ObserveApplySessionUseCaseImpl>() bind ObserveApplySessionUseCase::class
+  factory<EvaluateJobPostingUseCaseImpl>() bind EvaluateJobPostingUseCase::class
+  factory<RefineJobEvaluationWithAiUseCaseImpl>() bind RefineJobEvaluationWithAiUseCase::class
+  factory<GenerateApplicationArtifactsUseCaseImpl>() bind GenerateApplicationArtifactsUseCase::class
+  factory<ObserveArtifactJobUseCaseImpl>() bind ObserveArtifactJobUseCase::class
+  factory<SyncDraftedArtifactsUseCaseImpl>() bind SyncDraftedArtifactsUseCase::class
+  factory<ConfirmApplicationSubmissionUseCaseImpl>() bind ConfirmApplicationSubmissionUseCase::class
+  factory<ResetApplySessionUseCaseImpl>() bind ResetApplySessionUseCase::class
 }

@@ -7,13 +7,13 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.impl.RemoteJobApplicationsListDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /** Koin dependency injection module providing job applications list data repositories and sources. */
 public val jobApplicationsListDataModule: Module = module {
-  singleOf(::RemoteJobApplicationsListDataSourceImpl) bind RemoteJobApplicationsListDataSource::class
-  singleOf(::LocalJobApplicationsListDataSourceImpl) bind LocalJobApplicationsListDataSource::class
-  singleOf(::JobApplicationsListRepositoryImpl) bind JobApplicationsListRepository::class
+  single<RemoteJobApplicationsListDataSourceImpl>() bind RemoteJobApplicationsListDataSource::class
+  single<LocalJobApplicationsListDataSourceImpl>() bind LocalJobApplicationsListDataSource::class
+  single<JobApplicationsListRepositoryImpl>() bind JobApplicationsListRepository::class
 }

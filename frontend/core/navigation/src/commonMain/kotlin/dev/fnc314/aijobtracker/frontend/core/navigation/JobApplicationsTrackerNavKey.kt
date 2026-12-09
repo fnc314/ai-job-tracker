@@ -4,19 +4,19 @@ import org.jetbrains.compose.resources.StringResource
 import androidx.navigation3.runtime.NavKey as AndroidxNavKey
 
 /**
- * App-wide route contract extending Navigation 3 NavKey for destination routes.
+ * App-wide route contract extending Navigation 3 [AndroidxNavKey] for destination routes.
  *
- * Each route declares its toolbar icon treatments via [topBarActions] so the app-level
- * `AppScaffold` can render the correct navigation icon, action buttons, and custom action
- * slots based solely on the top of the back stack.
+ * Each route owns its [titleRes] and [toolbarConfig] as the single source of truth so
+ * `AppScaffold` renders the title, navigation icon, action buttons, navigation chrome,
+ * and custom action slots directly from the active route on the back stack.
  *
  * @property titleRes String resource for the top-bar title.
- * @property topBarActions Toolbar icon treatments requested by this destination.
+ * @property toolbarConfig Toolbar and navigation-chrome configuration owned by this destination.
  */
 public interface JobApplicationsTrackerNavKey : AndroidxNavKey {
   /** Localized title string resource displayed in the top bar. */
   public val titleRes: StringResource
 
-  /** Top bar icon and action button configuration requested by this destination. */
-  public val topBarActions: TopBarActions get() = TopBarActions.None
+  /** Toolbar and navigation-chrome configuration owned by this destination. */
+  public val toolbarConfig: ToolbarConfig get() = ToolbarConfig.Default
 }

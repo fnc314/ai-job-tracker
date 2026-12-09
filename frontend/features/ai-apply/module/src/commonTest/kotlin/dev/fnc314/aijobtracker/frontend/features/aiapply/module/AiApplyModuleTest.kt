@@ -10,19 +10,12 @@ import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.usecase.Evaluate
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.ApplyAssistantViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
 internal class AiApplyModuleTest {
-
-  @AfterTest
-  fun tearDown() {
-    stopKoin()
-  }
 
   @Test
   fun testAiApplyModule_resolvesDependenciesWithDatabaseHolder() {
@@ -55,12 +48,16 @@ internal class AiApplyModuleTest {
       }
     }
 
-    val app = startKoin {
+    val app = koinApplication {
       modules(testCoreDataModule, aiApplyModule)
     }
 
-    assertNotNull(app.koin.getOrNull<ApplyAssistantRepository>(), "ApplyAssistantRepository must resolve")
-    assertNotNull(app.koin.getOrNull<EvaluateJobPostingUseCase>(), "EvaluateJobPostingUseCase must resolve")
-    assertNotNull(app.koin.getOrNull<ApplyAssistantViewModel>(), "ApplyAssistantViewModel must resolve")
+    try {
+      assertNotNull(app.koin.getOrNull<ApplyAssistantRepository>(), "ApplyAssistantRepository must resolve")
+      assertNotNull(app.koin.getOrNull<EvaluateJobPostingUseCase>(), "EvaluateJobPostingUseCase must resolve")
+      assertNotNull(app.koin.getOrNull<ApplyAssistantViewModel>(), "ApplyAssistantViewModel must resolve")
+    } finally {
+      app.close()
+    }
   }
 }

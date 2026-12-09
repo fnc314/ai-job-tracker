@@ -7,15 +7,15 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.impl.L
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.impl.RemoteTrackerEditsDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.repository.TrackerEditsRepository
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /**
  * Koin module declaring data layer dependencies for the tracker edits feature.
  */
 public val trackerEditsDataModule: Module = module {
-  singleOf(::RemoteTrackerEditsDataSourceImpl) bind RemoteTrackerEditsDataSource::class
-  singleOf(::LocalTrackerEditsDataSourceImpl) bind LocalTrackerEditsDataSource::class
-  singleOf(::TrackerEditsRepositoryImpl) bind TrackerEditsRepository::class
+  single<RemoteTrackerEditsDataSourceImpl>() bind RemoteTrackerEditsDataSource::class
+  single<LocalTrackerEditsDataSourceImpl>() bind LocalTrackerEditsDataSource::class
+  single<TrackerEditsRepositoryImpl>() bind TrackerEditsRepository::class
 }

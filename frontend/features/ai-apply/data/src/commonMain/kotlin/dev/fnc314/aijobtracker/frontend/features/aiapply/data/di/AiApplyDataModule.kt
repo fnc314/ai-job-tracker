@@ -8,18 +8,17 @@ import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.impl.LocalA
 import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.impl.NetworkApplyAssistantDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.aiapply.data.source.impl.RemoteApplyAssistantDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.repository.ApplyAssistantRepository
-import io.ktor.client.HttpClient
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /**
  * Koin module declaring data layer dependencies for the AI Apply assistant feature.
  */
 public val aiApplyDataModule: Module = module {
-  singleOf(::LocalApplyAssistantDataSourceImpl) bind LocalApplyAssistantDataSource::class
-  single<NetworkApplyAssistantDataSource> { NetworkApplyAssistantDataSourceImpl(getOrNull<HttpClient>()) }
-  singleOf(::RemoteApplyAssistantDataSourceImpl) bind RemoteApplyAssistantDataSource::class
-  singleOf(::ApplyAssistantRepositoryImpl) bind ApplyAssistantRepository::class
+  single<LocalApplyAssistantDataSourceImpl>() bind LocalApplyAssistantDataSource::class
+  single<NetworkApplyAssistantDataSourceImpl>() bind NetworkApplyAssistantDataSource::class
+  single<RemoteApplyAssistantDataSourceImpl>() bind RemoteApplyAssistantDataSource::class
+  single<ApplyAssistantRepositoryImpl>() bind ApplyAssistantRepository::class
 }

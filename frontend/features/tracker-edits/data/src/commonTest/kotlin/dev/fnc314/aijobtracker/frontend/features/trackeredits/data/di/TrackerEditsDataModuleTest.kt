@@ -10,19 +10,12 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.Remote
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.repository.TrackerEditsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
 class TrackerEditsDataModuleTest {
-
-  @AfterTest
-  fun tearDown() {
-    stopKoin()
-  }
 
   @Test
   fun testTrackerEditsDataModule_resolvesDependenciesWithDatabaseHolder() {
@@ -55,16 +48,20 @@ class TrackerEditsDataModuleTest {
       }
     }
 
-    val app = startKoin {
+    val app = koinApplication {
       modules(testCoreDataModule, trackerEditsDataModule)
     }
 
-    val localSource = app.koin.getOrNull<LocalTrackerEditsDataSource>()
-    val remoteSource = app.koin.getOrNull<RemoteTrackerEditsDataSource>()
-    val repository = app.koin.getOrNull<TrackerEditsRepository>()
+    try {
+      val localSource = app.koin.getOrNull<LocalTrackerEditsDataSource>()
+      val remoteSource = app.koin.getOrNull<RemoteTrackerEditsDataSource>()
+      val repository = app.koin.getOrNull<TrackerEditsRepository>()
 
-    assertNotNull(localSource, "LocalTrackerEditsDataSource must resolve")
-    assertNotNull(remoteSource, "RemoteTrackerEditsDataSource must resolve")
-    assertNotNull(repository, "TrackerEditsRepository must resolve")
+      assertNotNull(localSource, "LocalTrackerEditsDataSource must resolve")
+      assertNotNull(remoteSource, "RemoteTrackerEditsDataSource must resolve")
+      assertNotNull(repository, "TrackerEditsRepository must resolve")
+    } finally {
+      app.close()
+    }
   }
 }

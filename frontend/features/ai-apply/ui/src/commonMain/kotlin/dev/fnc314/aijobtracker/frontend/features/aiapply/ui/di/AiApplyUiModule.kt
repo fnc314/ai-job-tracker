@@ -1,19 +1,38 @@
 package dev.fnc314.aijobtracker.frontend.features.aiapply.ui.di
 
-import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.di.aiApplyDomainModule
-import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyEntryRegistry
+import dev.fnc314.aijobtracker.frontend.core.navigation.ApplicationId
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
+import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
+import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyScreen
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.ApplyAssistantViewModel
+import dev.fnc314.aijobtracker.frontend.features.documentsviewer.ui.DocumentViewerRoute
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
+import org.koin.dsl.navigation3.navigation
+import org.koin.plugin.module.dsl.viewModel
 
 /**
- * Koin module declaring UI layer dependencies for the AI Apply assistant feature.
+ * Koin module declaring UI layer dependencies and Navigation 3 entries for the AI Apply assistant.
  */
+@OptIn(KoinExperimentalAPI::class)
 public val aiApplyUiModule: Module = module {
-  viewModelOf(::ApplyAssistantViewModel)
-  singleOf(::AiApplyEntryRegistry)
+  viewModel<ApplyAssistantViewModel>()
+  navigation<AiApplyRoute> { route ->
+    val navigator = LocalAppNavigator.current
+    AiApplyScreen(
+      initialUrl = route.initialUrl,
+      initialCompany = route.initialCompany,
+      initialRole = route.initialRole,
+      initialDescription = route.initialDescription,
+      onOpenApplication = { id ->
+        navigator.navigateToApplicationDetails(ApplicationId(id))
+      },
+      onPreviewArtifact = { appId, artifactId ->
+        navigator.navigate(DocumentViewerRoute(applicationId = appId, artifactId = artifactId))
+      },
+    )
+  }
 }
 
 /**

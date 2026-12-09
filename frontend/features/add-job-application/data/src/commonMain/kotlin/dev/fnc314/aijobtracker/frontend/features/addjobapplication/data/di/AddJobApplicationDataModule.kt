@@ -7,15 +7,15 @@ import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.i
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.impl.RemoteAddJobApplicationDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.repository.AddJobApplicationRepository
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /**
  * Koin module declaring data layer dependencies for the add job application feature.
  */
 public val addJobApplicationDataModule: Module = module {
-  singleOf(::RemoteAddJobApplicationDataSourceImpl) bind RemoteAddJobApplicationDataSource::class
-  singleOf(::LocalAddJobApplicationDataSourceImpl) bind LocalAddJobApplicationDataSource::class
-  singleOf(::AddJobApplicationRepositoryImpl) bind AddJobApplicationRepository::class
+  single<RemoteAddJobApplicationDataSourceImpl>() bind RemoteAddJobApplicationDataSource::class
+  single<LocalAddJobApplicationDataSourceImpl>() bind LocalAddJobApplicationDataSource::class
+  single<AddJobApplicationRepositoryImpl>() bind AddJobApplicationRepository::class
 }

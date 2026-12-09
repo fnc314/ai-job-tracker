@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarConfig
-import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarRegistry
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarTitleSummarySlot
 
@@ -17,7 +16,7 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarTitleSummarySlot
  * Resolved scaffold presentation state produced by [rememberScaffoldManager] for [AppScaffold].
  *
  * @property destination Current active navigation destination, if any.
- * @property config Resolved [ToolbarConfig] for [destination].
+ * @property config Resolved [ToolbarConfig] owned by [destination].
  * @property showNavigationChrome Whether top-level navigation chrome should be shown.
  * @property childActionsSlot Slot for dynamic screen-level top-bar actions.
  * @property titleSummarySlot Slot for dynamic top-bar title summary dropdown content.
@@ -40,19 +39,14 @@ internal class ScaffoldState(
 }
 
 /**
- * Observes [navigator] destination changes, resolves the matching [ToolbarConfig] from
- * [toolbarRegistry], resets dynamic toolbar slots on navigation, and returns [ScaffoldState].
+ * Observes [navigator] destination changes, reads the route-owned [ToolbarConfig] from the active
+ * [JobApplicationsTrackerNavKey], resets dynamic toolbar slots on navigation, and returns
+ * [ScaffoldState].
  */
 @Composable
-internal fun rememberScaffoldManager(
-  navigator: Navigator,
-  isAuthenticated: Boolean,
-  toolbarRegistry: ToolbarRegistry,
-): ScaffoldState {
+internal fun rememberScaffoldManager(navigator: Navigator, isAuthenticated: Boolean): ScaffoldState {
   val currentDestination = navigator.backStack.lastOrNull() as? JobApplicationsTrackerNavKey
-  val config = remember(currentDestination, toolbarRegistry) {
-    toolbarRegistry.resolve(currentDestination)
-  }
+  val config = currentDestination?.toolbarConfig ?: ToolbarConfig.Default
   val childActionsSlot = remember { TopBarActionsSlot() }
   val titleSummarySlot = remember { TopBarTitleSummarySlot() }
   var isTitleDropdownExpanded by remember { mutableStateOf(false) }

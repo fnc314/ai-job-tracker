@@ -43,9 +43,13 @@ kotlin {
 
       // Lifecycle
       implementation(libs.bundles.androidx.lifecycle.compose)
+
+      // Expose koin-core for platform app entry points calling initApp()
+      api(libs.koin.core)
     }
     commonTest.dependencies {
       implementation(libs.kotlin.test)
+      implementation(libs.kotlinx.coroutines.test)
     }
     iosMain.dependencies {
       implementation(libs.kmp.inspector)

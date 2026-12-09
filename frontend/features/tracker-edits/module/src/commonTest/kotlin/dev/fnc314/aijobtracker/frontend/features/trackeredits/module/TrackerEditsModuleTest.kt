@@ -8,19 +8,12 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.repository.TrackerEditsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
 class TrackerEditsModuleTest {
-
-  @AfterTest
-  fun tearDown() {
-    stopKoin()
-  }
 
   @Test
   fun testTrackerEditsDataModule_resolvesDependenciesWithDatabaseHolder() {
@@ -53,11 +46,15 @@ class TrackerEditsModuleTest {
       }
     }
 
-    val app = startKoin {
+    val app = koinApplication {
       modules(testCoreDataModule, trackerEditsModule)
     }
 
-    val repository = app.koin.getOrNull<TrackerEditsRepository>()
-    assertNotNull(repository, "TrackerEditsRepository must resolve")
+    try {
+      val repository = app.koin.getOrNull<TrackerEditsRepository>()
+      assertNotNull(repository, "TrackerEditsRepository must resolve")
+    } finally {
+      app.close()
+    }
   }
 }

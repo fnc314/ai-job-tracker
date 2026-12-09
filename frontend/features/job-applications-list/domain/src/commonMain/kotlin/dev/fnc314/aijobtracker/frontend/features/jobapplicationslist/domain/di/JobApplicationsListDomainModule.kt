@@ -7,11 +7,13 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usec
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.impl.LoadAllJobApplicationsUseCaseImpl
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.impl.SortJobApplicationsUseCaseImpl
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
 
 /** Koin dependency injection module providing job applications list domain use cases. */
 public val jobApplicationsListDomainModule: Module = module {
-  factory<LoadAllJobApplicationsUseCase> { LoadAllJobApplicationsUseCaseImpl(get()) }
-  factory<FilterJobApplicationsUseCase> { FilterJobApplicationsUseCaseImpl() }
-  factory<SortJobApplicationsUseCase> { SortJobApplicationsUseCaseImpl() }
+  factory<LoadAllJobApplicationsUseCaseImpl>() bind LoadAllJobApplicationsUseCase::class
+  factory<FilterJobApplicationsUseCaseImpl>() bind FilterJobApplicationsUseCase::class
+  factory<SortJobApplicationsUseCaseImpl>() bind SortJobApplicationsUseCase::class
 }

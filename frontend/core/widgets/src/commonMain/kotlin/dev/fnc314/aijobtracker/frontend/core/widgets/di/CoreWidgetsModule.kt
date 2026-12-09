@@ -5,7 +5,9 @@ import coil3.PlatformContext
 import coil3.network.HttpException
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 private val HTTP_CODE_REGEX = Regex("""\b([45]\d{2})\b""")
 
@@ -160,5 +162,5 @@ internal expect fun createImageLoader(context: PlatformContext, eventListener: I
  * `setSingletonImageLoaderFactory` so all `AsyncImage` composables use the configured loader.
  */
 public val coreWidgetsModule: Module = module {
-  single<ImageLoadEventListener> { DefaultImageLoadEventListener() }
+  single<DefaultImageLoadEventListener>() bind ImageLoadEventListener::class
 }

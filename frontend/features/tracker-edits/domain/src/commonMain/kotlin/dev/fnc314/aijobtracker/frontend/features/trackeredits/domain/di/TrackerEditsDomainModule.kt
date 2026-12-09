@@ -11,17 +11,17 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.usecase.imp
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.usecase.impl.LoadPendingEditsUseCaseImpl
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.usecase.impl.RejectEditUseCaseImpl
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
 
 /**
  * Koin module declaring domain use case bindings for the tracker edits feature.
  */
 public val trackerEditsDomainModule: Module = module {
-  factoryOf(::ApproveEditUseCaseImpl) bind ApproveEditUseCase::class
-  factoryOf(::ExpireStaleEditsUseCaseImpl) bind ExpireStaleEditsUseCase::class
-  factoryOf(::LoadPendingEditsUseCaseImpl) bind LoadPendingEditsUseCase::class
-  factoryOf(::RejectEditUseCaseImpl) bind RejectEditUseCase::class
-  factoryOf(::EditProposedChangeUseCaseImpl) bind EditProposedChangeUseCase::class
+  factory<ApproveEditUseCaseImpl>() bind ApproveEditUseCase::class
+  factory<ExpireStaleEditsUseCaseImpl>() bind ExpireStaleEditsUseCase::class
+  factory<LoadPendingEditsUseCaseImpl>() bind LoadPendingEditsUseCase::class
+  factory<RejectEditUseCaseImpl>() bind RejectEditUseCase::class
+  factory<EditProposedChangeUseCaseImpl>() bind EditProposedChangeUseCase::class
 }

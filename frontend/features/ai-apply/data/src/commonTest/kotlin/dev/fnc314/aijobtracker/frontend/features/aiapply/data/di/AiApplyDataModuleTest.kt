@@ -16,21 +16,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
+import org.koin.dsl.koinApplication
 import org.koin.dsl.module
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 internal class AiApplyDataModuleTest {
-
-  @AfterTest
-  fun tearDown() {
-    stopKoin()
-  }
 
   @Test
   fun testAiApplyDataModule_resolvesDependenciesWithDatabaseHolder() {
@@ -63,21 +56,25 @@ internal class AiApplyDataModuleTest {
       }
     }
 
-    val app = startKoin {
+    val app = koinApplication {
       modules(testCoreDataModule, aiApplyDataModule, aiApplyDomainModule)
     }
 
-    assertNotNull(app.koin.getOrNull<LocalApplyAssistantDataSource>(), "LocalApplyAssistantDataSource must resolve")
-    assertNotNull(
-      app.koin.getOrNull<NetworkApplyAssistantDataSource>(),
-      "NetworkApplyAssistantDataSource must resolve",
-    )
-    assertNotNull(
-      app.koin.getOrNull<RemoteApplyAssistantDataSource>(),
-      "RemoteApplyAssistantDataSource must resolve",
-    )
-    assertNotNull(app.koin.getOrNull<ApplyAssistantRepository>(), "ApplyAssistantRepository must resolve")
-    assertNotNull(app.koin.getOrNull<EvaluateJobPostingUseCase>(), "EvaluateJobPostingUseCase must resolve")
+    try {
+      assertNotNull(app.koin.getOrNull<LocalApplyAssistantDataSource>(), "LocalApplyAssistantDataSource must resolve")
+      assertNotNull(
+        app.koin.getOrNull<NetworkApplyAssistantDataSource>(),
+        "NetworkApplyAssistantDataSource must resolve",
+      )
+      assertNotNull(
+        app.koin.getOrNull<RemoteApplyAssistantDataSource>(),
+        "RemoteApplyAssistantDataSource must resolve",
+      )
+      assertNotNull(app.koin.getOrNull<ApplyAssistantRepository>(), "ApplyAssistantRepository must resolve")
+      assertNotNull(app.koin.getOrNull<EvaluateJobPostingUseCase>(), "EvaluateJobPostingUseCase must resolve")
+    } finally {
+      app.close()
+    }
   }
 
   @Test

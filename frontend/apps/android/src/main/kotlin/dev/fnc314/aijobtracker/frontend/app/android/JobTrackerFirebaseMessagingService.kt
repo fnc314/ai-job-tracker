@@ -18,7 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.mp.KoinPlatform.getKoin
+import org.koin.android.ext.android.inject
 
 /**
  * Android Firebase Cloud Messaging background receiver and token registration handler.
@@ -26,9 +26,9 @@ import org.koin.mp.KoinPlatform.getKoin
 public class JobTrackerFirebaseMessagingService : FirebaseMessagingService() {
 
   private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-  private val notificationRemoteDataSource: NotificationRemoteDataSource by lazy { getKoin().get() }
-  private val platformDeviceInfoProvider: PlatformDeviceInfoProvider by lazy { getKoin().get() }
-  private val settingsStorage: SettingsStorage by lazy { getKoin().get() }
+  private val notificationRemoteDataSource: NotificationRemoteDataSource by inject()
+  private val platformDeviceInfoProvider: PlatformDeviceInfoProvider by inject()
+  private val settingsStorage: SettingsStorage by inject()
 
   override fun onRegistered(installationId: String) {
     super.onRegistered(installationId)

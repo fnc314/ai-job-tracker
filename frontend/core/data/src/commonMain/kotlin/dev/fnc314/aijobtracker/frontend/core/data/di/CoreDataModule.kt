@@ -21,8 +21,9 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.impl.NetworkDataSourceI
 import dev.fnc314.aijobtracker.frontend.core.data.source.impl.NotificationRemoteDataSourceImpl
 import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.koin.plugin.module.dsl.single
 
 /**
  * Koin dependency injection module providing foundational core data singletons.
@@ -39,12 +40,12 @@ import org.koin.dsl.module
 public val coreDataModule: Module = module {
   single<Json> { globalJson }
   single<SettingsStorage> { createSettingsStorage() }
-  singleOf(::AppSettingsRepository)
-  single { PlatformFileOpener() }
+  single<AppSettingsRepository>()
+  single<PlatformFileOpener>()
   single { DatabaseHolder(createLocalDatabase()) }
-  single<LocalDataSource> { LocalDataSourceImpl(get()) }
-  single<NetworkDataSource> { NetworkDataSourceImpl(get()) }
-  single<NotificationRemoteDataSource> { NotificationRemoteDataSourceImpl(get(), getOrNull()) }
+  single<LocalDataSourceImpl>() bind LocalDataSource::class
+  single<NetworkDataSourceImpl>() bind NetworkDataSource::class
+  single<NotificationRemoteDataSourceImpl>() bind NotificationRemoteDataSource::class
   single<PlatformDeviceInfoProvider> { createPlatformDeviceInfoProvider() }
   single<PlatformPushTokenProvider> { createPlatformPushTokenProvider() }
   single<RemoteDataSource> { createRemoteDataSource() }

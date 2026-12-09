@@ -63,15 +63,10 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
-import dev.fnc314.aijobtracker.frontend.core.navigation.ToolbarRegistry
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
 import dev.fnc314.aijobtracker.frontend.core.widgets.TopBarTitleDropdown
-import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddApplicationRoute
-import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddLeadRoute
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
 import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplicationCompaniesRoute
-import dev.fnc314.aijobtracker.frontend.features.companydetails.ui.JobApplicationCompanyDetailsRoute
-import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.JobApplicationDetailRoute
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.ui.JobApplicationListRoute
 import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
@@ -105,14 +100,6 @@ private fun resolveTopLevelDestination(currentDestination: JobApplicationsTracke
 }
 
 /**
- * Returns true if the destination is a top-level bottom-nav target.
- */
-private fun isTopLevelDestination(key: JobApplicationsTrackerNavKey?): Boolean = key == JobApplicationListRoute ||
-  key == JobApplicationCompaniesRoute ||
-  key == ScrapeRoute ||
-  key is AiApplyRoute
-
-/**
  * Responsive application scaffold adapting navigation chrome between mobile (bottom navigation bar)
  * and tablet/desktop (navigation rail).
  *
@@ -130,7 +117,6 @@ public fun AppScaffold(
   isAuthenticated: Boolean,
   snackbarHostState: SnackbarHostState,
   modifier: Modifier = Modifier,
-  toolbarRegistry: ToolbarRegistry = remember { ToolbarRegistry() },
   content: @Composable (PaddingValues) -> Unit,
 ) {
   val windowSizeClass = LocalWindowSizeClass.current
@@ -140,15 +126,13 @@ public fun AppScaffold(
   val scaffoldState = rememberScaffoldManager(
     navigator = navigator,
     isAuthenticated = isAuthenticated,
-    toolbarRegistry = toolbarRegistry,
   )
   val currentDestination = scaffoldState.destination
   val currentTopLevel = resolveTopLevelDestination(currentDestination)
   val showNav = scaffoldState.showNavigationChrome
   val config = scaffoldState.config
   val canNavigateBack = config.showBackButton && navigator.backStack.size > 1
-  val titleText = config.title(currentDestination ?: JobApplicationListRoute)
-    .ifEmpty { stringResource(JobApplicationListRoute.titleRes) }
+  val titleText = stringResource(currentDestination?.titleRes ?: JobApplicationListRoute.titleRes)
 
   val topLevelDestinations = remember {
     listOf(

@@ -6,9 +6,10 @@ import dev.fnc314.aijobtracker.gradle.plugins.commonMain
 import dev.fnc314.aijobtracker.gradle.plugins.kotlinMultiplatform
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.koin.compiler.plugin.KoinGradleExtension
 
 /**
- * Concern convention plugin providing Koin core and Compose multiplatform dependency injection bundles.
+ * Concern convention plugin providing Koin core, Compose multiplatform, and Compiler Plugin setup.
  */
 public class KoinDependenciesConventionPlugin :
   Plugin<Project>,
@@ -18,6 +19,11 @@ public class KoinDependenciesConventionPlugin :
   }
 
   override fun Project.configurePlugin() {
+    plugins.apply(CatalogTypes.LibsPlugins.KOIN_COMPILER(this).get().pluginId)
+    extensions.configure(KoinGradleExtension::class.java) { ext ->
+      ext.compileSafety.set(true)
+    }
+
     kotlinMultiplatform {
       commonMain {
         dependencies {
