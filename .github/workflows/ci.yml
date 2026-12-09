@@ -39,14 +39,14 @@ jobs:
     name: Lint skills, commands, settings
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Install Zsh
         run: |
           sudo apt-get update
           sudo apt-get install -y zsh
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@v5
       - run: mise run lint
         shell: zsh {0}
 
@@ -54,12 +54,12 @@ jobs:
     name: Security guards (permissions, gitignore, manifests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
       - name: Install Zsh
         run: |
           sudo apt-get update
           sudo apt-get install -y zsh
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@v5
       - run: mise run secrets:decrypt --passphrase "${{ secrets.SECRETS_PASSPHRASE || '' }}" || true
         shell: zsh {0}
       - run: mise run security-guards
@@ -69,12 +69,12 @@ jobs:
     name: Development and architecture test suites
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7
       - name: Install Zsh
         run: |
           sudo apt-get update
           sudo apt-get install -y zsh
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: jdx/mise-action@v5
       - run: mise run test
         shell: zsh {0}
 
@@ -89,8 +89,8 @@ jobs:
     if: github.event_name == 'pull_request' && github.repository == 'MadsLorentzen/ai-job-search'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Probe Dependency graph availability
         id: graph
         run: |
@@ -106,7 +106,7 @@ jobs:
           fi
       - name: Dependency review
         if: steps.graph.outputs.enabled == 'true'
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
 
@@ -115,8 +115,8 @@ jobs:
     runs-on: ubuntu-latest
     container: texlive/texlive:latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Install PDF inspection tools and Zsh
         run: |
           apt-get update
@@ -163,8 +163,8 @@ jobs:
     name: Kotlin skill tests and fat JAR assembly
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Install Zsh
         run: |
           sudo apt-get update
@@ -178,8 +178,8 @@ jobs:
     if: github.repository == 'MadsLorentzen/ai-job-search'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
       - name: Tracked template files must keep their placeholder tokens
         run: |
           fail=0
