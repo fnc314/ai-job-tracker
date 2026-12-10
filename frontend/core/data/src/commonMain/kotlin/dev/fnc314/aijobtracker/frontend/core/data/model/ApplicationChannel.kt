@@ -176,7 +176,8 @@ public sealed interface ApplicationChannel : WireContract {
     public fun fromWireKey(raw: String?): ApplicationChannel {
       if (raw.isNullOrBlank()) return DEFAULT
       val cleaned = raw.trim().lowercase()
-      return lookup[cleaned] ?: Unrecognized(raw)
+      val normalized = cleaned.removePrefix("channel:").replace(':', '_')
+      return lookup[cleaned] ?: lookup[normalized] ?: Unrecognized(raw)
     }
 
     /** Parses a wire representation into [ApplicationChannel]. */

@@ -25,6 +25,97 @@ enum LogoShape {
   LOGO_SHAPE_RECTANGLE = 2;
 }
 
+// Application limit rule kind
+enum ApplicationLimitKind {
+  APPLICATION_LIMIT_KIND_UNSPECIFIED = 0;
+  ROLLING_WINDOW = 1;
+  REJECTION_COOLDOWN = 2;
+  CONCURRENT_ACTIVE = 3;
+  CALENDAR_PERIOD = 4;
+  CUSTOM = 5;
+}
+
+// Application limit scope
+enum ApplicationLimitScope {
+  APPLICATION_LIMIT_SCOPE_UNSPECIFIED = 0;
+  COMPANY_WIDE = 1;
+  SAME_ROLE_FAMILY = 2;
+  SAME_TEAM = 3;
+  SAME_REQUISITION = 4;
+}
+
+// Application limit trigger
+enum ApplicationLimitTrigger {
+  APPLICATION_LIMIT_TRIGGER_UNSPECIFIED = 0;
+  SUBMISSION = 1;
+  ANY_REJECTION = 2;
+  INTERVIEW_REJECTION = 3;
+}
+
+// Policy enforcement level
+enum PolicyEnforcement {
+  POLICY_ENFORCEMENT_UNSPECIFIED = 0;
+  HARD = 1;
+  SOFT = 2;
+  ADVISORY = 3;
+  POLICY_ENFORCEMENT_UNKNOWN = 4;
+}
+
+// Computed application eligibility status
+enum EligibilityStatus {
+  ELIGIBILITY_STATUS_UNSPECIFIED = 0;
+  ELIGIBLE = 1;
+  LIMITED = 2;
+  COOLDOWN_ACTIVE = 3;
+  BLOCKED_CONCURRENT = 4;
+  ELIGIBILITY_STATUS_UNKNOWN = 5;
+}
+
+// Email cross-check verification status for a counted submission
+enum SubmissionVerificationStatus {
+  SUBMISSION_VERIFICATION_STATUS_UNSPECIFIED = 0;
+  VERIFIED_BY_EMAIL = 1;
+  UNVERIFIED_NO_EMAIL = 2;
+  TIMESTAMP_MISMATCH = 3;
+}
+
+// Single composable application limit rule
+message ApplicationLimitRule {
+  ApplicationLimitKind kind = 1;
+  optional int32 max_applications = 2;
+  optional int32 window_months = 3;
+  optional int32 window_days = 4;
+  ApplicationLimitScope scope = 5;
+  ApplicationLimitTrigger trigger = 6;
+  string description = 7;
+  int32 priority = 8;
+}
+
+// Employer application limit policy
+message ApplicationPolicy {
+  repeated ApplicationLimitRule rules = 1;
+  PolicyEnforcement enforcement = 2;
+  string raw_policy_text = 3;
+  string source_url = 4;
+  google.protobuf.Timestamp verified_at = 5;
+  string notes = 6;
+}
+
+// Computed application eligibility for an employer
+message ApplicationEligibility {
+  EligibilityStatus status = 1;
+  bool is_eligible_now = 2;
+  google.protobuf.Timestamp soonest_eligible_at = 3;
+  optional int32 used_slots = 4;
+  optional int32 max_slots = 5;
+  optional int32 remaining_slots = 6;
+  string blocking_rule_summary = 7;
+  int32 verified_submission_count = 8;
+  repeated string unverified_submission_ids = 9;
+  repeated string timestamp_mismatch_ids = 10;
+  google.protobuf.Timestamp evaluated_at = 11;
+}
+
 // Company metrics pre-computed for fast lookup and display
 message CompanyMetrics {
   message Counts {
@@ -55,6 +146,7 @@ message CompanyMetrics {
   ApplicationChannel primary_channel = 5;
   repeated string locations = 6;
   google.protobuf.Timestamp last_calculated_at = 7;
+  ApplicationEligibility application_eligibility = 8;
 }
 
 // Company — normalized employer records
@@ -84,4 +176,5 @@ message Company {
   google.protobuf.Timestamp logo_fetched_at = 14;
   CompanyMetrics metrics = 15;
   Logo logo = 16;
+  ApplicationPolicy application_policy = 17;
 }

@@ -1555,10 +1555,156 @@
                 "type": "string"
               }
             },
-            "lastCalculatedAt": {
-              "$ref": "#/$defs/isoDateTime"
-            }
+        "lastCalculatedAt": {
+          "$ref": "#/$defs/isoDateTime"
+        },
+        "applicationEligibility": {
+          "$ref": "#/$defs/applicationEligibility"
+        }
+      }
+    },
+    "applicationPolicy": {
+      "$ref": "#/$defs/applicationPolicy"
+    }
+  }
+},
+    "applicationLimitRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ROLLING_WINDOW",
+            "REJECTION_COOLDOWN",
+            "CONCURRENT_ACTIVE",
+            "CALENDAR_PERIOD",
+            "CUSTOM"
+          ]
+        },
+        "maxApplications": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "windowMonths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "windowDays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "COMPANY_WIDE",
+            "SAME_ROLE_FAMILY",
+            "SAME_TEAM",
+            "SAME_REQUISITION"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "SUBMISSION",
+            "ANY_REJECTION",
+            "INTERVIEW_REJECTION"
+          ]
+        },
+        "description": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "priority": {
+          "type": "integer"
+        }
+      }
+    },
+    "applicationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/applicationLimitRule"
           }
+        },
+        "enforcement": {
+          "type": "string",
+          "enum": [
+            "HARD",
+            "SOFT",
+            "ADVISORY",
+            "UNKNOWN"
+          ]
+        },
+        "rawPolicyText": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "sourceUrl": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "verifiedAt": {
+          "$ref": "#/$defs/isoDateTime"
+        },
+        "notes": {
+          "$ref": "#/$defs/nullableString"
+        }
+      }
+    },
+    "applicationEligibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ELIGIBLE",
+            "LIMITED",
+            "COOLDOWN_ACTIVE",
+            "BLOCKED_CONCURRENT",
+            "UNKNOWN"
+          ]
+        },
+        "isEligibleNow": {
+          "type": "boolean"
+        },
+        "soonestEligibleAt": {
+          "$ref": "#/$defs/isoDateTime"
+        },
+        "usedSlots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxSlots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remainingSlots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockingRuleSummary": {
+          "$ref": "#/$defs/nullableString"
+        },
+        "verifiedSubmissionCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverifiedSubmissionIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timestampMismatchIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evaluatedAt": {
+          "$ref": "#/$defs/isoDateTime"
         }
       }
     },

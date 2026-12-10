@@ -11,6 +11,7 @@ import dev.fnc314.aijobtracker.frontend.cli.commands.ArtifactsCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.BackfillParentCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.BulkCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.CheckCommand
+import dev.fnc314.aijobtracker.frontend.cli.commands.CompaniesCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.DeleteApplicationCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.DevicesCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.EditCommand
@@ -65,6 +66,7 @@ internal class TrackerCommand : CliktCommand(name = "tracker") {
       LabelsCommand(),
       UpsertCommand(),
       BulkCommand(),
+      CompaniesCommand(),
     )
   }
 

@@ -17,6 +17,7 @@ import kotlin.time.Instant
  * @property locations Unique geographic locations where roles were posted.
  * @property lastCalculatedAt Timestamp when metrics were last aggregated.
  * @property lastApplicationSubmittedAt Timestamp of most recent application submission.
+ * @property applicationEligibility Computed application eligibility and cooldown state.
  */
 public data class CompanyMetrics(
   public val counts: ApplicationCounts = ApplicationCounts(),
@@ -27,6 +28,7 @@ public data class CompanyMetrics(
   public val locations: List<String> = emptyList(),
   public val lastCalculatedAt: Instant = Instant.DISTANT_PAST,
   public val lastApplicationSubmittedAt: Instant? = null,
+  public val applicationEligibility: ApplicationEligibility? = null,
 ) {
   /**
    * Application counts broken down by funnel lifecycle stages.
@@ -134,6 +136,8 @@ public data class CompanyMetrics(
         InstantParser.parse(it).takeUnless { ts -> ts == Instant.DISTANT_PAST }
       }
 
+      val eligibility = ApplicationEligibility.fromMap(map["applicationEligibility"] as? Map<*, *>)
+
       return CompanyMetrics(
         counts = counts,
         percentages = percentages,
@@ -143,6 +147,7 @@ public data class CompanyMetrics(
         locations = locsList,
         lastCalculatedAt = lastCalc,
         lastApplicationSubmittedAt = lastSubmitted,
+        applicationEligibility = eligibility,
       )
     }
   }

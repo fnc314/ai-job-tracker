@@ -45,7 +45,17 @@ Read the evaluation framework:
 - `.agents/skills/job-application-assistant/04-job-evaluation.md`
 - `.agents/skills/job-application-assistant/01-candidate-profile.md`
 
-Using the framework from `04-job-evaluation.md`, evaluate the job posting against the candidate's profile. If the salary lookup tool is configured, run:
+Using the framework from `04-job-evaluation.md`, evaluate the job posting against the candidate's profile.
+
+Before drafting, check the company's application limit policy and derived eligibility in Firestore (`companies/{companyId}`, where `<companyId>` is the canonical lower-kebab-case company slug):
+
+```bash
+mise run tracker companies policy get <companyId> --json
+```
+
+Inspect `applicationPolicy` and `applicationEligibility` (`status`, `isEligibleNow`, `soonestEligibleAt`, `usedSlots`, `maxSlots`, `remainingSlots`, `blockingRuleSummary`, plus any `unverifiedSubmissionIds` or `timestampMismatchIds`). If the company record does not exist or has no `applicationPolicy`, note that no limit policy is recorded and continue. (If the posting text itself states a factual application cap or cooldown not yet recorded on `companies/{companyId}`, mention it so the user can persist it with `mise run tracker companies policy set <companyId> ...`.)
+
+If the salary lookup tool is configured, run:
 
 ```bash
 mise run salary "<Company Name>" --json
@@ -60,6 +70,7 @@ Present the evaluation to the user with:
 3. **Behavioral/culture match** - how behavioral profile fits the role/company culture
 4. **Salary benchmark** - salary index for the company (if available)
 5. **Overall fit score** and recommendation (strong fit / moderate fit / weak fit)
+6. **Company application eligibility** - policy/eligibility summary (`status`, `isEligibleNow`, `usedSlots`/`maxSlots`/`remainingSlots`). If `isEligibleNow == false` or `remainingSlots == 0`, surface a prominent warning with **`soonestEligibleAt`** and **`blockingRuleSummary`** before drafting.
 
 ---
 
@@ -68,7 +79,7 @@ Present the evaluation to the user with:
 Once the fit is calculated in Step 1, even before drafting begins, creating `outcome.md` is **mandatory** (never skipped) so evaluation data is persisted immediately if the session is interrupted.
 
 1. **Application Folder**: Create `job-applications/<YYYY-MM-DD>/<company>/<role>/` if it doesn't exist (use today's date). Company and role names use lower-kebab-case, stripping stop words ('the', 'a', 'an', 'of', 'and') and corporate suffixes ('inc', 'llc', etc.) (e.g., `snap/software-engineer-android-level-5/2026-10-30/`).
-2. **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score) to `job-applications/<YYYY-MM-DD>/<Company>/<Role>/outcome.md`. The file MUST use the following canonical structure (add `## Artifacts Generated` once drafts compile in Step 5f, while HR-visible submitted portal answers live separately in `application_answers.md` per `08-application-forms.md`):
+2. **Archive Fit**: Write the full evaluation (Skills, Experience, Behavioral, Salary, Score, and Company Application Eligibility) to `job-applications/<YYYY-MM-DD>/<Company>/<Role>/outcome.md`. If `isEligibleNow == false` or `remainingSlots == 0`, prominently surface **`soonestEligibleAt`** and **`blockingRuleSummary`** in `outcome.md`. The file MUST use the following canonical structure (add `## Artifacts Generated` once drafts compile in Step 5f, while HR-visible submitted portal answers live separately in `application_answers.md` per `08-application-forms.md`):
 
    ```markdown
    # Job Application: <Company> — <Role>
@@ -99,6 +110,13 @@ Once the fit is calculated in Step 1, even before drafting begins, creating `out
    - **Fit Score:** <XX / 100>
    - **Recommendation:** <Recommendation summary>
 
+   ### 6. Company Application Eligibility
+   - **Eligibility Status:** <status (e.g., ELIGIBLE / LIMITED / COOLDOWN_ACTIVE / BLOCKED_CONCURRENT / UNKNOWN)>
+   - **Eligible Now:** <true / false>
+   - **Slots:** <usedSlots / maxSlots (remainingSlots remaining), or "Not configured">
+   - **Soonest Eligible At:** <soonestEligibleAt (ISO-8601) if blocked/limited, or "Now / N/A">
+   - **Blocking Rule Summary:** <blockingRuleSummary if isEligibleNow == false or remainingSlots == 0, else "None">
+
    ---
 
    ## Artifacts Generated
@@ -122,7 +140,11 @@ Once the fit is calculated in Step 1, even before drafting begins, creating `out
    This appends a `RECALCULATE_FIT` timeline event and updates `fitRating`; it never moves the funnel.
 
 After presenting the evaluation, ask the user:
-> "Should I proceed with drafting the CV and cover letter for this role?"
+
+- If `isEligibleNow == false` or `remainingSlots == 0`:
+  > "⚠️ **Eligibility Warning for <Company>:** `<blockingRuleSummary>` (Soonest eligible: `<soonestEligibleAt>`). Drafting will only create a `DRAFTED` record and will not consume a submission slot until `SUBMITTED`. Should I still proceed with drafting the CV and cover letter for this role?"
+- Otherwise:
+  > "Should I proceed with drafting the CV and cover letter for this role?"
 
 **If the user says no, stop here.** If yes, continue to Step 2.
 

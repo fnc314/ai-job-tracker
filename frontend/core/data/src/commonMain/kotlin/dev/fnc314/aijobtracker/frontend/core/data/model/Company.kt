@@ -53,6 +53,7 @@ public enum class LogoShape {
  * @property twitterUrl Twitter/X company profile URL.
  * @property crunchbaseUrl Crunchbase company profile URL.
  * @property lastHunterEnrichedAt Timestamp of the last successful Hunter.io enrichment.
+ * @property applicationPolicy Employer application limit policy, if known.
  */
 public data class Company(
   public val id: String,
@@ -84,6 +85,7 @@ public data class Company(
   public val twitterUrl: String? = null,
   public val crunchbaseUrl: String? = null,
   public val lastHunterEnrichedAt: Instant? = null,
+  public val applicationPolicy: ApplicationPolicy? = null,
 ) {
   /** Whether the logo has equal width and height dimensions. */
   public val isSquare: Boolean get() = logoShape == LogoShape.SQUARE

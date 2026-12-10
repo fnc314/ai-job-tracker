@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.features.companieslist.data.source.impl
 
 import dev.fnc314.aijobtracker.frontend.core.data.factory.Factory
+import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationPolicy
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.CompanyMetrics
 import dev.fnc314.aijobtracker.frontend.core.data.model.LogoFormat
@@ -138,6 +139,8 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
       crunchbaseUrl = primary.crunchbaseUrl ?: group.firstNotNullOfOrNull { it.crunchbaseUrl },
       lastHunterEnrichedAt =
       primary.lastHunterEnrichedAt ?: group.firstNotNullOfOrNull { it.lastHunterEnrichedAt },
+      applicationPolicy =
+      primary.applicationPolicy ?: group.firstNotNullOfOrNull { it.applicationPolicy },
     )
   }
 
@@ -189,6 +192,7 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
     val aliases = parseCompanyAliases(record)
     val logo = parseCompanyLogo(record)
     val metrics = CompanyMetrics.fromMap(record.fields["metrics"] as? Map<*, *>)
+    val applicationPolicy = ApplicationPolicy.fromMap(record.fields["applicationPolicy"] as? Map<*, *>)
 
     return Factory.createCompany(
       id = record.id,
@@ -226,7 +230,7 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
       twitterUrl = record.getString("twitterUrl"),
       crunchbaseUrl = record.getString("crunchbaseUrl"),
       lastHunterEnrichedAt = InstantParser.parse(record.fields["lastHunterEnrichedAt"]),
-    )
+    ).copy(applicationPolicy = applicationPolicy)
   }
 
   private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.trim()?.takeIf { it.isNotEmpty() }

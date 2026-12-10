@@ -2,7 +2,9 @@ package dev.fnc314.aijobtracker.records.parser
 
 import com.google.protobuf.Timestamp
 import dev.fnc314.aijobtracker.records.ApplicationChannel
+import dev.fnc314.aijobtracker.records.ApplicationEligibility
 import dev.fnc314.aijobtracker.records.CompanyMetrics
+import dev.fnc314.aijobtracker.records.EligibilityStatus
 
 /**
  * Serializer and deserializer mapping between [CompanyMetrics] proto3 messages
@@ -84,6 +86,11 @@ public object CompanyMetricsParser {
       }
     }
 
+    val eligibilityMap = map["applicationEligibility"] as? Map<String, Any?>
+    if (eligibilityMap != null) {
+      builder.applicationEligibility = parseEligibility(eligibilityMap)
+    }
+
     return builder.build()
   }
 
@@ -146,6 +153,80 @@ public object CompanyMetricsParser {
       result["lastCalculatedAt"] = TimestampConverter.timestampToIso(metrics.lastCalculatedAt)
     }
 
+    if (metrics.hasApplicationEligibility()) {
+      result["applicationEligibility"] = eligibilityToMap(metrics.applicationEligibility)
+    }
+
     return result
+  }
+
+  private fun parseEligibility(map: Map<String, Any?>): ApplicationEligibility {
+    val builder = ApplicationEligibility.newBuilder()
+    val statusStr = map["status"] as? String
+    if (!statusStr.isNullOrBlank()) {
+      val upper = statusStr.uppercase()
+      builder.status = if (upper == "UNKNOWN") {
+        EligibilityStatus.ELIGIBILITY_STATUS_UNKNOWN
+      } else {
+        runCatching { EligibilityStatus.valueOf(upper) }
+          .getOrDefault(EligibilityStatus.ELIGIBILITY_STATUS_UNSPECIFIED)
+      }
+    }
+    (map["isEligibleNow"] as? Boolean)?.let { builder.isEligibleNow = it }
+    when (val soonest = map["soonestEligibleAt"]) {
+      is String -> runCatching { TimestampConverter.isoToTimestamp(soonest) }
+        .onSuccess { builder.soonestEligibleAt = it }
+
+      is Timestamp -> builder.soonestEligibleAt = soonest
+    }
+    (map["usedSlots"] as? Number)?.let { builder.usedSlots = it.toInt() }
+    (map["maxSlots"] as? Number)?.let { builder.maxSlots = it.toInt() }
+    (map["remainingSlots"] as? Number)?.let { builder.remainingSlots = it.toInt() }
+    (map["blockingRuleSummary"] as? String)?.let { builder.blockingRuleSummary = it }
+    (map["verifiedSubmissionCount"] as? Number)?.let { builder.verifiedSubmissionCount = it.toInt() }
+    (map["unverifiedSubmissionIds"] as? List<*>)?.filterIsInstance<String>()?.let {
+      builder.addAllUnverifiedSubmissionIds(it)
+    }
+    (map["timestampMismatchIds"] as? List<*>)?.filterIsInstance<String>()?.let {
+      builder.addAllTimestampMismatchIds(it)
+    }
+    when (val evaluatedAt = map["evaluatedAt"]) {
+      is String -> runCatching { TimestampConverter.isoToTimestamp(evaluatedAt) }
+        .onSuccess { builder.evaluatedAt = it }
+
+      is Timestamp -> builder.evaluatedAt = evaluatedAt
+    }
+    return builder.build()
+  }
+
+  @Suppress("CyclomaticComplexMethod")
+  private fun eligibilityToMap(eligibility: ApplicationEligibility): Map<String, Any> {
+    val map = mutableMapOf<String, Any>()
+    if (eligibility.status != EligibilityStatus.ELIGIBILITY_STATUS_UNSPECIFIED &&
+      eligibility.status != EligibilityStatus.UNRECOGNIZED
+    ) {
+      map["status"] = eligibility.status.name
+    }
+    map["isEligibleNow"] = eligibility.isEligibleNow
+    if (eligibility.hasSoonestEligibleAt()) {
+      map["soonestEligibleAt"] = TimestampConverter.timestampToIso(eligibility.soonestEligibleAt)
+    }
+    if (eligibility.hasUsedSlots()) map["usedSlots"] = eligibility.usedSlots
+    if (eligibility.hasMaxSlots()) map["maxSlots"] = eligibility.maxSlots
+    if (eligibility.hasRemainingSlots()) map["remainingSlots"] = eligibility.remainingSlots
+    if (eligibility.blockingRuleSummary.isNotBlank()) {
+      map["blockingRuleSummary"] = eligibility.blockingRuleSummary
+    }
+    map["verifiedSubmissionCount"] = eligibility.verifiedSubmissionCount
+    if (eligibility.unverifiedSubmissionIdsCount > 0) {
+      map["unverifiedSubmissionIds"] = eligibility.unverifiedSubmissionIdsList
+    }
+    if (eligibility.timestampMismatchIdsCount > 0) {
+      map["timestampMismatchIds"] = eligibility.timestampMismatchIdsList
+    }
+    if (eligibility.hasEvaluatedAt()) {
+      map["evaluatedAt"] = TimestampConverter.timestampToIso(eligibility.evaluatedAt)
+    }
+    return map
   }
 }

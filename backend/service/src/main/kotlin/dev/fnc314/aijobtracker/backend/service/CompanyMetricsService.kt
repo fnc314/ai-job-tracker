@@ -9,6 +9,7 @@ import com.google.firebase.FirebaseException
 import dev.fnc314.aijobtracker.backend.BackendBootstrap
 import dev.fnc314.aijobtracker.records.ApplicationChannel
 import dev.fnc314.aijobtracker.records.CompanyMetrics
+import dev.fnc314.aijobtracker.records.parser.ApplicationPolicyParser
 import dev.fnc314.aijobtracker.records.parser.CompanyMetricsParser
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import java.time.Instant
@@ -301,6 +302,7 @@ internal object CompanyMetricsService {
     num.toLong().toString()
   }
 
+  @Suppress("LongMethod")
   internal fun recalculateCompanyMetrics(targetCompanyId: String?): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     var query = db.collection("applications") as Query
@@ -309,12 +311,46 @@ internal object CompanyMetricsService {
     }
 
     val appsByCompany = query.get().get().documents.groupBy(::resolveCompanySlug)
+    val emailMaps = db.collection("emails").get().get().documents.mapNotNull { document ->
+      document.data?.toMutableMap()?.apply { put("id", document.id) }?.toMap()
+    }
+    val companyIds = (
+      appsByCompany.keys + listOfNotNull(
+        targetCompanyId?.takeIf(String::isNotBlank)?.let { DocumentIdGenerator.slug(it, fallback = it) },
+      )
+      ).filterNot { it == "unknown" }.distinct().sorted()
     var companiesUpdated = 0
-    for ((companyId, docs) in appsByCompany) {
-      if (companyId == "unknown") continue
-      val metricsMap = calculateMetricsForApplications(docs.map { it.data })
-      val companyName = docs.firstOrNull()?.getString("company") ?: companyId
-      db.collection("companies").document(companyId).set(
+    for (companyId in companyIds) {
+      val docs = appsByCompany[companyId].orEmpty()
+      val companyReference = db.collection("companies").document(companyId)
+      val companyDocument = companyReference.get().get()
+      val rawPolicy = companyDocument.get("applicationPolicy") as? Map<*, *>
+      val policy = rawPolicy?.let { raw ->
+        val policyMap = raw.entries.mapNotNull { (key, value) ->
+          (key as? String)?.let { it to value }
+        }.toMap()
+        ApplicationPolicyParser.fromMap(policyMap)
+      }
+      val applications = docs.map { document ->
+        document.data.toMutableMap().apply { put("id", document.id) }
+      }
+      val now = Instant.now()
+      val validation = SubmissionEmailValidator.validate(applications, emailMaps)
+      val eligibility = ApplicationEligibilityEvaluator.evaluate(policy, applications, now)
+        .toBuilder()
+        .setVerifiedSubmissionCount(validation.verifiedSubmissionCount)
+        .addAllUnverifiedSubmissionIds(validation.unverifiedSubmissionIds)
+        .addAllTimestampMismatchIds(validation.timestampMismatchIds)
+        .build()
+      val metricsMap = CompanyMetricsParser.fromMap(calculateMetricsForApplications(applications))
+        .toBuilder()
+        .setApplicationEligibility(eligibility)
+        .build()
+        .let(CompanyMetricsParser::toMap)
+      val companyName = docs.firstOrNull()?.getString("company")
+        ?: companyDocument.getString("name")
+        ?: companyId
+      companyReference.set(
         mapOf(
           "companyId" to companyId,
           "name" to companyName,
