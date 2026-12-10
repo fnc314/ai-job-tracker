@@ -23,7 +23,7 @@
   usage = { version = "7.6.0", workflow = "publish-cli.yml" }
   gradle = "9.9.3"
   java = "temurin-21.0.13.1+2.0.LTS"
-  node = "26.14.0"
+  node = "26.15.0"
   ktlint = "2.0.0"
   firebase = "15.38.1"
   fnox = "1.52.0"
