@@ -1,5 +1,5 @@
 [versions]
-  version = "5.7.0"
+  version = "5.8.0"
 
 [libraries]
   records-parser = { group = "dev.fnc314.aijobtracker.records", name = "parser", version.ref = "version" }

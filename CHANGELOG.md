@@ -2,6 +2,20 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.8.0 (2026-12-09)
+
+- updates node
+- feat(tracker): add company application limits, eligibility evaluator, and policy seeding
+- fix(frontend): wire Room 3 KSP codegen across KMP targets and name DB ai_job_tracker.db
+- fix(frontend): restore KMP Inspector DB, WorkManager, Coil, and Firestore capture
+- Implement cross-platform background sync, persisted cache freshness, and Settings sync controls (232723_cross-platform-background-sync)
+- Fix DI nullability, explicit OperationResult writes, cache invalidation, and canonical location schema
+- Align frontend Koin best practices: compiler plugin, DSL, startup, and Nav3
+- updates mise deps
+- adds koin skills from npm:skills tool; adds npm:skills tool to mise.toml
+- chore(ci): use standard v* tags instead of commit hashes in ci.yml
+- fix(security): publish vulnerability constraints from settings plugin to cover root settings classpath
+
 ## version/5.7.0 (2026-12-08)
 
 - fixes some poor hanging edits; tweaks tests/build.gradle.kts
