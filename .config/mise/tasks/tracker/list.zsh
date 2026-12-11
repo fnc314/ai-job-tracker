@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 #MISE description="List applications with optional filters"
 #USAGE flag "--status <status>" help="Filter by status"
-#USAGE flag "--channel <channel>" help="Filter by channel"
-#USAGE flag "--company <company>" help="Filter by company"
+#USAGE flag "--open" help="Only open applications"
+#USAGE flag "--limit <limit>" help="Max results to return"
 #USAGE flag "--json" help="Output as JSON"
 
 set -euo pipefail

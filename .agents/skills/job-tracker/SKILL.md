@@ -34,7 +34,7 @@ the contract in `tracker.schema.json`.
 
 | goal | command |
 | --- | --- |
-| Inspect | `mise run tracker list [--open --status --tag --limit]`, `mise run tracker get <id>` |
+| Inspect | `mise run tracker list [--open --status --limit --json]`, `mise run tracker get <id>` |
 | Add | `mise run tracker add --json <file\|->`, `upsert --json …`, `bulk --json …` |
 | Move the funnel | `mise run tracker status <id> <status> [--date --note] [--correction]` |
 | Record activity | `mise run tracker event <id> --type event:* [--date --note --json -]` |
