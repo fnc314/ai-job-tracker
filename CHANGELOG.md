@@ -2,6 +2,30 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.9.0 (2026-12-15)
+
+- settings.gradle.lockfile
+- fix(mise): harden zsh task execution and error handling
+- build(gradle): migrate toolchains to JDK 27
+- java version pin; zshellcheck addition and execution
+- security(gradle): substitute org.lz4:lz4-java with maintained at.yawk.lz4:lz4-java:1.16.0
+- refactor(backend): group job-post-ranking and job-post-scraping under backend/job-post/
+- fix(artifacts): emit compiled .pdf artifacts and hide .tex files from UI
+- fix(ai-apply): deduplicate PrefillFromScrape to preserve session on back navigation
+- chore(mise): auto-launch Android debug APK after install
+- feat: expressive waveform indicator and async scrape jobs
+- gemini configs for antigravity cli; enhancement to read-inbox.zsh for greater depth scans
+- version updates
+- feat(frontend): pull-down-to-refresh for remotely mutable lists
+- mise deps updated
+- fix(frontend): fix in-app PDF/Markdown viewer and DAO cancellation logging (005000_fix-in-app-pdf-md-viewer-and-dao-cancellation)
+- fix(backend): initialize Firebase app before loading GCS artifact content
+- feat(cli): support repeatable paths, directories, and --lazy in artifacts add
+- chore(mise): add usage choices to task specs and update tracker docs
+- chore(deps): bump Gradle to 9.9.4
+- Align tracker list Mise help
+- *...and 1 additional commit omitted*
+
 ## version/5.8.0 (2026-12-09)
 
 - updates node
