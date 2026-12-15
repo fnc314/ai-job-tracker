@@ -34,28 +34,11 @@ internal data class CompanyDetailsUiModel(
   val applications: List<JobApplicationCardUiModel> = emptyList(),
 )
 
-@Suppress("CyclomaticComplexMethod")
 internal fun toCompanyDetailsUiModel(company: Company, applications: List<JobApplication>): CompanyDetailsUiModel {
   val m = company.metrics
   val counts = m?.counts
   val percentages = m?.percentages
-
-  val applicationCardUiModels = applications.map { app ->
-    JobApplicationCardUiModel(
-      id = app.id,
-      companyName = app.company,
-      roleTitle = app.role ?: "Role Unavailable",
-      locationText = app.location,
-      status = app.status,
-      statusDisplayName = app.status.displayName,
-      fitScore = app.fitRating,
-      fitScoreText = app.fitRating?.let { "Fit $it" },
-      createdAt = app.createdAt,
-      updatedAt = app.updatedAt,
-      firstActivityAt = app.timeline?.firstActivityAt ?: Instant.DISTANT_PAST,
-      logoUrl = company.logoUrl,
-    )
-  }
+  val applicationCardUiModels = applications.map { app -> app.toCardUiModel(company.logoUrl) }
 
   return CompanyDetailsUiModel(
     companyId = company.id,
@@ -81,3 +64,18 @@ internal fun toCompanyDetailsUiModel(company: Company, applications: List<JobApp
     applications = applicationCardUiModels,
   )
 }
+
+private fun JobApplication.toCardUiModel(logoUrl: String?): JobApplicationCardUiModel = JobApplicationCardUiModel(
+  id = id,
+  companyName = company,
+  roleTitle = role ?: "Role Unavailable",
+  locationText = location,
+  status = status,
+  statusDisplayName = status.displayName,
+  fitScore = fitRating,
+  fitScoreText = fitRating?.let { "Fit $it" },
+  createdAt = createdAt,
+  updatedAt = updatedAt,
+  firstActivityAt = timeline?.firstActivityAt ?: Instant.DISTANT_PAST,
+  logoUrl = logoUrl,
+)

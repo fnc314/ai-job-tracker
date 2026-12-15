@@ -84,38 +84,19 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
       }
     }
 
-  @Suppress("CyclomaticComplexMethod")
   private fun mergeCompanyGroup(canonicalKey: String, group: List<Company>): Company {
-    // Prefer the record whose ID matches the canonical slug or has higher total applications
-    val primary = group.maxWithOrNull(
-      compareBy<Company> { it.id == canonicalKey }
-        .thenBy { it.metrics?.counts?.total ?: 0 }
-        .thenBy { !it.logoUrl.isNullOrBlank() }
-        .thenBy { !it.website.isNullOrBlank() },
-    ) ?: group.first()
-
-    val mergedAliases = linkedSetOf<String>()
-    for (item in group) {
-      mergedAliases.addAll(item.aliases)
-      if (item.name != primary.name) {
-        mergedAliases.add(item.name)
-      }
-      if (item.id != primary.id) {
-        mergedAliases.add(item.id)
-      }
-    }
-
+    val primary = selectPrimaryCompany(canonicalKey, group)
+    val mergedAliases = collectMergedAliases(primary, group)
     val bestMetrics = group
       .mapNotNull { it.metrics }
       .maxByOrNull { it.counts.total }
       ?: primary.metrics
-
     val bestLogoItem = group.firstOrNull { !it.logoUrl.isNullOrBlank() } ?: primary
 
     return primary.copy(
-      aliases = mergedAliases.toList(),
-      website = primary.website ?: group.firstNotNullOfOrNull { it.website },
-      industry = primary.industry ?: group.firstNotNullOfOrNull { it.industry },
+      aliases = mergedAliases,
+      website = firstNonNullCompanyValue(primary.website, group) { it.website },
+      industry = firstNonNullCompanyValue(primary.industry, group) { it.industry },
       logoUrl = bestLogoItem.logoUrl,
       logoFormat = bestLogoItem.logoFormat,
       logoWidth = bestLogoItem.logoWidth,
@@ -123,26 +104,49 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
       logoShape = bestLogoItem.logoShape,
       logoFetchedAt = bestLogoItem.logoFetchedAt,
       metrics = bestMetrics,
-      linkedinUrl = primary.linkedinUrl ?: group.firstNotNullOfOrNull { it.linkedinUrl },
-      hunterIoId = primary.hunterIoId ?: group.firstNotNullOfOrNull { it.hunterIoId },
-      description = primary.description ?: group.firstNotNullOfOrNull { it.description },
-      foundedYear = primary.foundedYear ?: group.firstNotNullOfOrNull { it.foundedYear },
-      companyType = primary.companyType ?: group.firstNotNullOfOrNull { it.companyType },
-      employees = primary.employees ?: group.firstNotNullOfOrNull { it.employees },
-      employeesCount = primary.employeesCount ?: group.firstNotNullOfOrNull { it.employeesCount },
-      location = primary.location ?: group.firstNotNullOfOrNull { it.location },
-      city = primary.city ?: group.firstNotNullOfOrNull { it.city },
-      state = primary.state ?: group.firstNotNullOfOrNull { it.state },
-      country = primary.country ?: group.firstNotNullOfOrNull { it.country },
-      subIndustry = primary.subIndustry ?: group.firstNotNullOfOrNull { it.subIndustry },
-      twitterUrl = primary.twitterUrl ?: group.firstNotNullOfOrNull { it.twitterUrl },
-      crunchbaseUrl = primary.crunchbaseUrl ?: group.firstNotNullOfOrNull { it.crunchbaseUrl },
+      linkedinUrl = firstNonNullCompanyValue(primary.linkedinUrl, group) { it.linkedinUrl },
+      hunterIoId = firstNonNullCompanyValue(primary.hunterIoId, group) { it.hunterIoId },
+      description = firstNonNullCompanyValue(primary.description, group) { it.description },
+      foundedYear = firstNonNullCompanyValue(primary.foundedYear, group) { it.foundedYear },
+      companyType = firstNonNullCompanyValue(primary.companyType, group) { it.companyType },
+      employees = firstNonNullCompanyValue(primary.employees, group) { it.employees },
+      employeesCount = firstNonNullCompanyValue(primary.employeesCount, group) { it.employeesCount },
+      location = firstNonNullCompanyValue(primary.location, group) { it.location },
+      city = firstNonNullCompanyValue(primary.city, group) { it.city },
+      state = firstNonNullCompanyValue(primary.state, group) { it.state },
+      country = firstNonNullCompanyValue(primary.country, group) { it.country },
+      subIndustry = firstNonNullCompanyValue(primary.subIndustry, group) { it.subIndustry },
+      twitterUrl = firstNonNullCompanyValue(primary.twitterUrl, group) { it.twitterUrl },
+      crunchbaseUrl = firstNonNullCompanyValue(primary.crunchbaseUrl, group) { it.crunchbaseUrl },
       lastHunterEnrichedAt =
-      primary.lastHunterEnrichedAt ?: group.firstNotNullOfOrNull { it.lastHunterEnrichedAt },
+      firstNonNullCompanyValue(primary.lastHunterEnrichedAt, group) { it.lastHunterEnrichedAt },
       applicationPolicy =
-      primary.applicationPolicy ?: group.firstNotNullOfOrNull { it.applicationPolicy },
+      firstNonNullCompanyValue(primary.applicationPolicy, group) { it.applicationPolicy },
     )
   }
+
+  private fun selectPrimaryCompany(canonicalKey: String, group: List<Company>): Company = group.maxWithOrNull(
+    compareBy<Company> { it.id == canonicalKey }
+      .thenBy { it.metrics?.counts?.total ?: 0 }
+      .thenBy { !it.logoUrl.isNullOrBlank() }
+      .thenBy { !it.website.isNullOrBlank() },
+  ) ?: group.first()
+
+  private fun collectMergedAliases(primary: Company, group: List<Company>): List<String> {
+    val mergedAliases = linkedSetOf<String>()
+    for (item in group) {
+      mergedAliases.addAll(item.aliases)
+      if (item.name != primary.name) mergedAliases.add(item.name)
+      if (item.id != primary.id) mergedAliases.add(item.id)
+    }
+    return mergedAliases.toList()
+  }
+
+  private fun <T> firstNonNullCompanyValue(
+    primaryValue: T?,
+    group: List<Company>,
+    valueSelector: (Company) -> T?,
+  ): T? = primaryValue ?: group.firstNotNullOfOrNull(valueSelector)
 
   private data class ParsedCompanyLogo(
     val url: String?,

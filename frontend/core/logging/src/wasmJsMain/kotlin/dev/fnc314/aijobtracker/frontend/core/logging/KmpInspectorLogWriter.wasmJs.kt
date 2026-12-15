@@ -12,7 +12,6 @@ import co.touchlab.kermit.Severity
 public actual fun kmpInspectorLogWriter(): LogWriter = WasmJsConsoleLogWriter()
 
 @JsName("console")
-@Suppress("detekt:UnusedParameter")
 private external object BrowserConsole {
   fun log(message: String)
 

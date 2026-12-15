@@ -42,7 +42,7 @@ internal class JobApplicationDetailsRepositoryTest {
     override fun now(): Instant = current
   }
 
-  private class FakeRemoteDataSource : RemoteDataSource {
+  internal class FakeRemoteDataSource : RemoteDataSource {
     val docs = mutableMapOf<String, RemoteRecord>()
     var updateResult: DataResult = DataResult.Success
     var setResult: DataResult = DataResult.Success
@@ -76,7 +76,7 @@ internal class JobApplicationDetailsRepositoryTest {
     }
   }
 
-  private class FakeLocalDataSource : LocalJobApplicationDetailsDataSource {
+  internal class FakeLocalDataSource : LocalJobApplicationDetailsDataSource {
     val apps = mutableMapOf<String, JobApplication>()
     val companies = mutableListOf<Company>()
     val artifacts = mutableMapOf<String, List<TrackerArtifact>>()

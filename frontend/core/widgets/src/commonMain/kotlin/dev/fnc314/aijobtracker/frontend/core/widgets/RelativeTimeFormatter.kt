@@ -33,7 +33,6 @@ private const val DAYS_PER_MONTH = 30L
  * so callers can substitute their own localized fallback.
  */
 @Composable
-@Suppress("CyclomaticComplexMethod")
 public fun formatRelativeInstant(instant: Instant, now: Instant = Clock.System.now()): String? {
   if (instant == Instant.DISTANT_PAST) return null
   val totalSeconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
@@ -41,51 +40,47 @@ public fun formatRelativeInstant(instant: Instant, now: Instant = Clock.System.n
   val totalHours = totalMinutes / MINUTES_PER_HOUR
   val totalDays = totalHours / HOURS_PER_DAY
 
-  return when {
-    totalMinutes <= 0L -> {
-      stringResource(Res.string.time_just_now)
-    }
+  return if (totalHours < HOURS_PER_DAY) {
+    formatSubDayRelative(totalMinutes, totalHours)
+  } else {
+    formatMultiDayRelative(instant, totalDays)
+  }
+}
 
-    totalMinutes == 1L -> {
-      stringResource(Res.string.time_minute_single)
-    }
+@Composable
+private fun formatSubDayRelative(totalMinutes: Long, totalHours: Long): String = when {
+  totalMinutes <= 0L -> stringResource(Res.string.time_just_now)
+  totalMinutes == 1L -> stringResource(Res.string.time_minute_single)
+  totalHours < 1L -> stringResource(Res.string.time_minutes_ago, totalMinutes)
+  totalHours == 1L -> stringResource(Res.string.time_hour_single)
+  else -> stringResource(Res.string.time_hours_ago, totalHours)
+}
 
-    totalHours < 1L -> {
-      stringResource(Res.string.time_minutes_ago, totalMinutes)
-    }
+@Composable
+private fun formatMultiDayRelative(instant: Instant, totalDays: Long): String = when {
+  totalDays == 1L -> {
+    stringResource(Res.string.time_day_single)
+  }
 
-    totalHours == 1L -> {
-      stringResource(Res.string.time_hour_single)
-    }
+  totalDays < DAYS_PER_WEEK -> {
+    stringResource(Res.string.time_days_ago, totalDays)
+  }
 
-    totalHours < HOURS_PER_DAY -> {
-      stringResource(Res.string.time_hours_ago, totalHours)
+  totalDays < DAYS_PER_FOUR_WEEKS -> {
+    val weeks = totalDays / DAYS_PER_WEEK
+    val remainingDays = totalDays % DAYS_PER_WEEK
+    when {
+      remainingDays != 0L -> stringResource(Res.string.time_weeks_days_ago, weeks, remainingDays)
+      weeks == 1L -> stringResource(Res.string.time_week_single)
+      else -> stringResource(Res.string.time_weeks_ago, weeks)
     }
+  }
 
-    totalDays == 1L -> {
-      stringResource(Res.string.time_day_single)
-    }
-
-    totalDays < DAYS_PER_WEEK -> {
-      stringResource(Res.string.time_days_ago, totalDays)
-    }
-
-    totalDays < DAYS_PER_FOUR_WEEKS -> {
-      val weeks = totalDays / DAYS_PER_WEEK
-      val remainingDays = totalDays % DAYS_PER_WEEK
-      when {
-        remainingDays != 0L -> stringResource(Res.string.time_weeks_days_ago, weeks, remainingDays)
-        weeks == 1L -> stringResource(Res.string.time_week_single)
-        else -> stringResource(Res.string.time_weeks_ago, weeks)
-      }
-    }
-
-    else -> {
-      stringResource(
-        Res.string.time_months_ago,
-        instant.toString().substringBefore('T'),
-        totalDays / DAYS_PER_MONTH,
-      )
-    }
+  else -> {
+    stringResource(
+      Res.string.time_months_ago,
+      instant.toString().substringBefore('T'),
+      totalDays / DAYS_PER_MONTH,
+    )
   }
 }

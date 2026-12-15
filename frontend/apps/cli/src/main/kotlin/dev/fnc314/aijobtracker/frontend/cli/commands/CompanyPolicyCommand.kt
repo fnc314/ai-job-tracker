@@ -110,20 +110,26 @@ internal class GetCompanyPolicyCommand : CliktCommand(name = "get") {
     renderHumanOutput(data, policyMap, eligibilityMap, t)
   }
 
-  @Suppress("UNCHECKED_CAST")
+  private fun toStringAnyMap(raw: Any?): Map<String, Any>? = (raw as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
+    (k as? String)?.let { key -> v?.let { key to it } }
+  }?.toMap()
+
+  private fun toStringNullableMap(raw: Any?): Map<String, Any?>? = (raw as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
+    (k as? String)?.let { key -> key to v }
+  }?.toMap()
+
   private fun extractPolicyMap(data: Map<String, Any?>): Map<String, Any>? {
-    val rawPolicy = data["applicationPolicy"] as? Map<String, Any?> ?: return null
+    val rawPolicy = toStringNullableMap(data["applicationPolicy"]) ?: return null
     val parsed = ApplicationPolicyParser.fromMap(rawPolicy)
     return ApplicationPolicyParser.toMap(parsed)
   }
 
-  @Suppress("UNCHECKED_CAST")
   private fun extractEligibilityMap(data: Map<String, Any?>): Map<String, Any?>? {
-    val metricsMap = data["metrics"] as? Map<String, Any?> ?: return null
+    val metricsMap = toStringNullableMap(data["metrics"]) ?: return null
     val parsedMetrics = CompanyMetricsParser.fromMap(metricsMap)
     val serializedMetrics = CompanyMetricsParser.toMap(parsedMetrics)
-    return serializedMetrics["applicationEligibility"] as? Map<String, Any?>
-      ?: (metricsMap["applicationEligibility"] as? Map<String, Any?>)
+    return toStringNullableMap(serializedMetrics["applicationEligibility"])
+      ?: toStringNullableMap(metricsMap["applicationEligibility"])
   }
 
   private fun renderHumanOutput(
@@ -268,8 +274,10 @@ internal class SetCompanyPolicyCommand : CliktCommand(name = "set") {
     val docRef = db.collection("companies").document(companyId)
     val existingSnap = docRef.get().get()
 
-    @Suppress("UNCHECKED_CAST")
-    val existingPolicyMap = existingSnap.data?.get("applicationPolicy") as? Map<String, Any?>
+    val existingPolicyMap = (existingSnap.data?.get("applicationPolicy") as? Map<*, *>)
+      ?.entries
+      ?.mapNotNull { (k, v) -> (k as? String)?.let { it to v } }
+      ?.toMap()
 
     val request = CompanyPolicyUpdateRequest(
       kind = kind,
@@ -438,8 +446,9 @@ internal object CompanyPolicyInputBuilder {
       ?.get("rules")
       ?.let { it as? List<*> }
       ?.mapNotNull { item ->
-        @Suppress("UNCHECKED_CAST")
-        item as? Map<String, Any>
+        (item as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
+          (k as? String)?.let { key -> v?.let { key to it } }
+        }?.toMap()
       }
       .orEmpty()
 

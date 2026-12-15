@@ -4,7 +4,6 @@ import java.io.File
 
 /** Actual platform implementation of [PlatformFileReader] for Android. */
 public actual object PlatformFileReader {
-  @Suppress("SwallowedException", "TooGenericExceptionCaught")
   public actual fun readText(path: String): String? = try {
     val file = File(path)
     if (file.exists() && file.isFile) {
@@ -12,7 +11,9 @@ public actual object PlatformFileReader {
     } else {
       null
     }
-  } catch (e: Exception) {
+  } catch (_: java.io.IOException) {
+    null
+  } catch (_: SecurityException) {
     null
   }
 
@@ -22,7 +23,6 @@ public actual object PlatformFileReader {
    * @param path Absolute or relative local filesystem path to the file.
    * @return The file contents as bytes, or `null` if reading failed.
    */
-  @Suppress("SwallowedException", "TooGenericExceptionCaught")
   public actual fun readBytes(path: String): ByteArray? = try {
     val file = File(path)
     if (file.exists() && file.isFile) {
@@ -30,7 +30,9 @@ public actual object PlatformFileReader {
     } else {
       null
     }
-  } catch (e: Exception) {
+  } catch (_: java.io.IOException) {
+    null
+  } catch (_: SecurityException) {
     null
   }
 }

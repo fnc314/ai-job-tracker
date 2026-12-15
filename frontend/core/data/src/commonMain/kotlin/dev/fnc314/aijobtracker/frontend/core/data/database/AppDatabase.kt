@@ -49,7 +49,6 @@ public abstract class AppDatabase : RoomDatabase() {
 /**
  * Room 3 generated constructor instantiating the platform-specific [AppDatabase] implementation.
  */
-@Suppress("KotlinNoActualForExpect")
 public expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
   override fun initialize(): AppDatabase
 }

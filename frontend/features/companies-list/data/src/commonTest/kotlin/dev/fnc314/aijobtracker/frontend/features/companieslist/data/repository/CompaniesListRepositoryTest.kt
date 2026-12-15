@@ -37,7 +37,7 @@ class CompaniesListRepositoryTest {
     }
   }
 
-  private class FakeLocalDataSource(initial: List<Company>) : LocalCompaniesListDataSource {
+  internal class FakeLocalDataSource(initial: List<Company>) : LocalCompaniesListDataSource {
     var companies = initial
 
     override suspend fun getCompanies(): List<Company> = companies
@@ -51,7 +51,7 @@ class CompaniesListRepositoryTest {
     }
   }
 
-  private class FakeRemoteDataSource(var companies: List<Company>) : RemoteCompaniesListDataSource {
+  internal class FakeRemoteDataSource(var companies: List<Company>) : RemoteCompaniesListDataSource {
     var callCount = 0
     var failure: Exception? = null
 

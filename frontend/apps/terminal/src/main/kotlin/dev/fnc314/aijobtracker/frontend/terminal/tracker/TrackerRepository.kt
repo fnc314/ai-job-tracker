@@ -115,11 +115,13 @@ internal object TrackerRepository {
         .ifEmpty { data["location"]?.toString() ?: "-" }
     }
 
-    @Suppress("UNCHECKED_CAST")
     private fun firestoreInterviewProgress(data: Map<String, Any?>): InterviewProgress? {
       val roundData = (data["currentInterviewRound"] as? Map<*, *>)
         ?: (data["current_interview_round"] as? Map<*, *>)
-      return InterviewProgress.fromMap(roundData as? Map<String, Any?>)
+      val typedMap = roundData?.entries?.mapNotNull { (k, v) ->
+        (k as? String)?.let { it to v }
+      }?.toMap()
+      return InterviewProgress.fromMap(typedMap)
     }
   }
 

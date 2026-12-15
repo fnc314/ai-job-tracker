@@ -138,12 +138,16 @@ public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
   }
 }
 
-@Suppress("TooGenericExceptionCaught")
 internal fun createPdfDocumentRendererOrNull(documentBytes: ByteArray): PdfDocumentRenderer? = try {
   PdfDocumentRenderer(documentBytes)
 } catch (e: CancellationException) {
   throw e
-} catch (e: Exception) {
+} catch (e: IllegalArgumentException) {
+  AppLogger.e("PdfViewer", e) {
+    "Failed to initialize PDF renderer for document bytes=${documentBytes.size}"
+  }
+  null
+} catch (e: IllegalStateException) {
   AppLogger.e("PdfViewer", e) {
     "Failed to initialize PDF renderer for document bytes=${documentBytes.size}"
   }

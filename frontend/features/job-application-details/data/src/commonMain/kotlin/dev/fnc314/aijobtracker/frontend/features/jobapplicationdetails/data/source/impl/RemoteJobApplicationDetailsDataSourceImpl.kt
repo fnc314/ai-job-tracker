@@ -31,7 +31,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-@Suppress("TooManyFunctions")
+private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.takeIf { it.isNotBlank() }
+
+private fun resolveMappedStorage(record: RemoteRecord): ArtifactStorage? =
+  (record.fields["storage"] as? Map<*, *>)?.let { storageMap ->
+    val bucket = storageMap["bucket"] as? String ?: ""
+    val path = storageMap["path"] as? String ?: ""
+    ArtifactStorage(bucket = bucket, path = path).takeIf { bucket.isNotBlank() && path.isNotBlank() }
+  }
+
 internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteJobApplicationDetailsDataSource {
 
@@ -156,9 +164,7 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     val submittedAt = resolveSubmittedAt(record = record)
     val submissionConfirmedAt = resolveSubmissionConfirmedAt(record = record)
 
-    @Suppress("UNCHECKED_CAST")
-    val tags = (record.fields["tags"] as? List<String>)
-      ?: emptyList()
+    val tags = (record.fields["tags"] as? List<*>)?.filterIsInstance<String>().orEmpty()
 
     return Factory.createJobApplication(
       id = record.id,
@@ -189,9 +195,7 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
   }
 
   private fun mapRecordToCompany(record: RemoteRecord): Company {
-    @Suppress("UNCHECKED_CAST")
-    val aliases = (record.fields["aliases"] as? List<String>)
-      ?: emptyList()
+    val aliases = (record.fields["aliases"] as? List<*>)?.filterIsInstance<String>().orEmpty()
     val logoMap = record.fields["logo"] as? Map<*, *>
     val logoUrl = (logoMap?.get("url") as? String) ?: record.getString("logoUrl")
     val logoFormatStr = (
@@ -311,8 +315,6 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     return if (confirmedAt != Instant.DISTANT_PAST) confirmedAt else null
   }
 
-  private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.takeIf { it.isNotBlank() }
-
   private fun mapRecordToTrackerEvent(record: RemoteRecord): TrackerEvent {
     // Firestore event documents use "ts" (write timestamp) and "date" (event date),
     // not "createdAt" — see tracker.schema.json $defs.event properties.
@@ -338,13 +340,6 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
       scheduledAt = scheduledAt,
     )
   }
-
-  private fun resolveMappedStorage(record: RemoteRecord): ArtifactStorage? =
-    (record.fields["storage"] as? Map<*, *>)?.let { storageMap ->
-      val bucket = storageMap["bucket"] as? String ?: ""
-      val path = storageMap["path"] as? String ?: ""
-      ArtifactStorage(bucket = bucket, path = path).takeIf { bucket.isNotBlank() && path.isNotBlank() }
-    }
 
   private fun mapRecordToTrackerArtifact(record: RemoteRecord, fallbackApplicationId: String): TrackerArtifact {
     val mappedStorage = resolveMappedStorage(record)

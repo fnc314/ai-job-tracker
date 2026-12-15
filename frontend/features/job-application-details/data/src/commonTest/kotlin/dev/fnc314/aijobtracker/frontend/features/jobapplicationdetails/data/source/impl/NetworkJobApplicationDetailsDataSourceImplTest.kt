@@ -42,7 +42,7 @@ internal class NetworkJobApplicationDetailsDataSourceImplTest {
     assertNull(ArtifactFactory.parseStorageUrl("https://storage.googleapis.com/assets-bucket/cv.pdf"))
   }
 
-  private class FakeNetworkDataSource(private val response: String) : NetworkDataSource {
+  internal class FakeNetworkDataSource(private val response: String) : NetworkDataSource {
     var requestedUrl: String? = null
       private set
 

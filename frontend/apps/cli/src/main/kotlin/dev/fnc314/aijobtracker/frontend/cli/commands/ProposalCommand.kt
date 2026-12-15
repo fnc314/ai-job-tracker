@@ -139,14 +139,18 @@ internal class ShowProposalCommand : CliktCommand(name = "show") {
       ),
     )
 
-    @Suppress("UNCHECKED_CAST")
-    val changes = data["changes"] as? List<Map<String, Any?>> ?: emptyList()
+    val changes = toMapList(data["changes"])
     renderChanges(changes, t)
 
-    @Suppress("UNCHECKED_CAST")
-    val unmatched = data["unmatched"] as? List<Map<String, Any?>> ?: emptyList()
+    val unmatched = toMapList(data["unmatched"])
     renderUnmatched(unmatched, t)
   }
+
+  private fun toMapList(raw: Any?): List<Map<String, Any?>> = (raw as? List<*>)?.mapNotNull { item ->
+    (item as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
+      (k as? String)?.let { it to v }
+    }?.toMap()
+  }.orEmpty()
 
   private fun renderChanges(changes: List<Map<String, Any?>>, t: Terminal) {
     t.println("\nProposed Changes (${changes.size}):")
@@ -218,8 +222,7 @@ internal class ApproveProposalCommand : CliktCommand(name = "approve") {
 
     val selectedIndexes = only?.split(",")?.mapNotNull { it.trim().toIntOrNull() }?.toSet()
 
-    @Suppress("UNCHECKED_CAST")
-    val changes = data["changes"] as? List<Map<String, Any?>> ?: emptyList()
+    val changes = toMapList(data["changes"])
 
     val approved = mutableListOf<Map<String, Any?>>()
     val skipped = mutableListOf<Map<String, Any?>>()
@@ -424,9 +427,7 @@ internal class EditProposalCommand : CliktCommand(name = "edit") {
       return
     }
 
-    @Suppress("UNCHECKED_CAST")
-    val changes = ((data["changes"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.toMutableList())
-      ?: mutableListOf()
+    val changes = toMapList(data["changes"]).toMutableList()
     if (index1 > changes.size) {
       t.println(red("Invalid item index $index1. Proposal has ${changes.size} change(s)."))
       return
@@ -451,9 +452,7 @@ internal class EditProposalCommand : CliktCommand(name = "edit") {
     val targetChange = changes.removeAt(targetIndex)
     val sourceEmail = targetChange["sourceEmail"] as? Map<*, *>
 
-    @Suppress("UNCHECKED_CAST")
-    val unmatched = ((data["unmatched"] as? List<*>)?.mapNotNull { it as? Map<String, Any?> }?.toMutableList())
-      ?: mutableListOf()
+    val unmatched = toMapList(data["unmatched"]).toMutableList()
     if (sourceEmail != null) {
       unmatched.add(
         mapOf(

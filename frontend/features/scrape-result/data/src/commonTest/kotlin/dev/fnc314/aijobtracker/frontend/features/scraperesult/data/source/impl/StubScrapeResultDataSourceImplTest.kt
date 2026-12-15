@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
-class StubScrapeResultDataSourceImplTest {
+internal class StubScrapeResultDataSourceImplTest {
   @Test
   fun `given an existing posting when loading details then fixture profile links and fit are returned`() = runTest {
     val source = StubScrapeResultDataSourceImpl(FakeScrapeRepository())
@@ -63,7 +63,10 @@ class StubScrapeResultDataSourceImplTest {
 
     override suspend fun getPostings(sessionId: String): List<ScrapedPostingCard> = listOf(posting)
 
-    override suspend fun launch(config: ScrapeLaunchConfig): String = "fixture"
+    override suspend fun launch(
+      config: ScrapeLaunchConfig,
+      onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+    ): String = "fixture"
 
     override suspend fun archive(sessionId: String) = Unit
 

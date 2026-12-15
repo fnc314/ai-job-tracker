@@ -81,7 +81,7 @@ class DocumentsViewerRepositoryImplTest {
     }
   }
 
-  private class FakeNetworkDataSource(
+  internal class FakeNetworkDataSource(
     private val textResponse: String = "",
     private val binaryResponse: ByteArray = byteArrayOf(),
   ) : NetworkDataSource {

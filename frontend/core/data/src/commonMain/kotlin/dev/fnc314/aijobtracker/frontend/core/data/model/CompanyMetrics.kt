@@ -88,35 +88,11 @@ public data class CompanyMetrics(
     /**
      * Safely parses a [CompanyMetrics] instance from a Firestore document map representation.
      */
-    @Suppress("CyclomaticComplexMethod")
     public fun fromMap(map: Map<*, *>?): CompanyMetrics? {
       if (map == null) return null
-      val countsMap = map["counts"] as? Map<*, *>
-      val counts = ApplicationCounts(
-        total = (countsMap?.get("total") as? Number)?.toInt() ?: 0,
-        draft = (countsMap?.get("draft") as? Number)?.toInt() ?: 0,
-        submitted = (countsMap?.get("submitted") as? Number)?.toInt() ?: 0,
-        interview = ((countsMap?.get("interviewing") ?: countsMap?.get("interview")) as? Number)?.toInt() ?: 0,
-        offer = (countsMap?.get("offer") as? Number)?.toInt() ?: 0,
-        rejected = (countsMap?.get("rejected") as? Number)?.toInt() ?: 0,
-      )
-
-      val percMap = map["percentages"] as? Map<*, *>
-      val percentages = ApplicationPercentages(
-        draft = (percMap?.get("draft") as? Number)?.toFloat() ?: 0f,
-        submitted = (percMap?.get("submitted") as? Number)?.toFloat() ?: 0f,
-        interview = ((percMap?.get("interviewing") ?: percMap?.get("interview")) as? Number)?.toFloat() ?: 0f,
-        offer = (percMap?.get("offer") as? Number)?.toFloat() ?: 0f,
-        rejected = (percMap?.get("rejected") as? Number)?.toFloat() ?: 0f,
-      )
-
-      val salaryMap = (map["salaryRange"] ?: map["salary_range"]) as? Map<*, *>
-      val salaryRange = CompanySalaryRange(
-        min = (salaryMap?.get("min") as? Number)?.toDouble() ?: 0.0,
-        max = (salaryMap?.get("max") as? Number)?.toDouble() ?: 0.0,
-        currency = salaryMap?.get("currency") as? String ?: "USD",
-        display = salaryMap?.get("display") as? String ?: "",
-      )
+      val counts = parseCounts(map["counts"] as? Map<*, *>)
+      val percentages = parsePercentages(map["percentages"] as? Map<*, *>)
+      val salaryRange = parseSalaryRange((map["salaryRange"] ?: map["salary_range"]) as? Map<*, *>)
 
       val avgFit = ((map["averageFitScore"] ?: map["average_fit_score"]) as? Number)?.toDouble() ?: 0.0
       val channelStr = (map["primaryChannel"] ?: map["primary_channel"]) as? String
@@ -150,5 +126,29 @@ public data class CompanyMetrics(
         applicationEligibility = eligibility,
       )
     }
+
+    private fun parseCounts(countsMap: Map<*, *>?): ApplicationCounts = ApplicationCounts(
+      total = (countsMap?.get("total") as? Number)?.toInt() ?: 0,
+      draft = (countsMap?.get("draft") as? Number)?.toInt() ?: 0,
+      submitted = (countsMap?.get("submitted") as? Number)?.toInt() ?: 0,
+      interview = ((countsMap?.get("interviewing") ?: countsMap?.get("interview")) as? Number)?.toInt() ?: 0,
+      offer = (countsMap?.get("offer") as? Number)?.toInt() ?: 0,
+      rejected = (countsMap?.get("rejected") as? Number)?.toInt() ?: 0,
+    )
+
+    private fun parsePercentages(percMap: Map<*, *>?): ApplicationPercentages = ApplicationPercentages(
+      draft = (percMap?.get("draft") as? Number)?.toFloat() ?: 0f,
+      submitted = (percMap?.get("submitted") as? Number)?.toFloat() ?: 0f,
+      interview = ((percMap?.get("interviewing") ?: percMap?.get("interview")) as? Number)?.toFloat() ?: 0f,
+      offer = (percMap?.get("offer") as? Number)?.toFloat() ?: 0f,
+      rejected = (percMap?.get("rejected") as? Number)?.toFloat() ?: 0f,
+    )
+
+    private fun parseSalaryRange(salaryMap: Map<*, *>?): CompanySalaryRange = CompanySalaryRange(
+      min = (salaryMap?.get("min") as? Number)?.toDouble() ?: 0.0,
+      max = (salaryMap?.get("max") as? Number)?.toDouble() ?: 0.0,
+      currency = salaryMap?.get("currency") as? String ?: "USD",
+      display = salaryMap?.get("display") as? String ?: "",
+    )
   }
 }

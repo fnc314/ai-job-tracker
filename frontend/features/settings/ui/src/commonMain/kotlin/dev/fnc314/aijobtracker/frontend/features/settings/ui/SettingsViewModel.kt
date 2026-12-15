@@ -29,12 +29,12 @@ private data class ScoringDraftStatus(
   val savedBanner: Boolean = false,
 )
 
+private const val STOP_TIMEOUT_MILLIS = 5000L
+
 /**
  * Presentation ViewModel managing appearance and background synchronization preferences,
  * dynamic scoring weights, notification registration, and session sign-out.
  */
-private const val STOP_TIMEOUT_MILLIS = 5000L
-
 public class SettingsViewModel(
   private val observeSettingsUseCase: ObserveSettingsUseCase,
   private val updateSettingsUseCase: UpdateSettingsUseCase,

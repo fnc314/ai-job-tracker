@@ -19,7 +19,7 @@ import kotlin.time.Instant
 
 class ApplicationsBackgroundSyncTaskTest {
 
-  private class FakeLocalDataSource(initial: List<JobApplication>) : LocalJobApplicationsListDataSource {
+  internal class FakeLocalDataSource(initial: List<JobApplication>) : LocalJobApplicationsListDataSource {
     var applications = initial
 
     override suspend fun getJobApplications(): List<JobApplication> = applications

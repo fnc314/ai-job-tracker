@@ -20,7 +20,6 @@ internal class ApplicationsBackgroundSyncTask(
   override val minInterval = CacheFreshnessTracker.DEFAULT_APPLICATIONS_TTL
   override val runOnlyOnDelta: Boolean = false
 
-  @Suppress("TooGenericExceptionCaught")
   override suspend fun sync(forceRefresh: Boolean): OperationResult<SyncTaskResult> = try {
     val previousSnapshot = localDataSource.getJobApplications().fingerprint()
     when (val result = repository(forceRefresh = true)) {
@@ -36,7 +35,12 @@ internal class ApplicationsBackgroundSyncTask(
     }
   } catch (exception: CancellationException) {
     throw exception
-  } catch (exception: Exception) {
+  } catch (exception: IllegalStateException) {
+    OperationResult.Failure(
+      message = exception.message ?: "Failed to sync job applications",
+      cause = exception,
+    )
+  } catch (exception: IllegalArgumentException) {
     OperationResult.Failure(
       message = exception.message ?: "Failed to sync job applications",
       cause = exception,

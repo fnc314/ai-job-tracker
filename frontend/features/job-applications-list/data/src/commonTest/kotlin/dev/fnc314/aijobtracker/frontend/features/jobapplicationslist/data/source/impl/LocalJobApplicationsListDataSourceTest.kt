@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class LocalJobApplicationsListDataSourceTest {
+internal class LocalJobApplicationsListDataSourceTest {
 
   @Test
   fun `given memory cache when applications are saved and replaced then observer emits every snapshot`() = runTest {

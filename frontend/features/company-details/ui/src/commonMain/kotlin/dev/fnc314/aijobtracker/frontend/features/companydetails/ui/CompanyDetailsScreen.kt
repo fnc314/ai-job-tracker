@@ -118,7 +118,6 @@ internal fun CompanyDetailsScreen(
         details = s.details,
         isRefreshing = s.isRefreshing,
         onRefresh = { viewModel.loadCompany(companyId, forceRefresh = true) },
-        onNavigateBack = onNavigateBack,
         onNavigateToApplication = onNavigateToApplication,
         onOpenUrl = onOpenUrl,
         modifier = modifier,
@@ -127,13 +126,11 @@ internal fun CompanyDetailsScreen(
   }
 }
 
-@Suppress("UnusedParameter")
 @Composable
 internal fun CompanyDetailsContent(
   details: CompanyDetailsUiModel,
   isRefreshing: Boolean,
   onRefresh: () -> Unit,
-  onNavigateBack: () -> Unit,
   onNavigateToApplication: (applicationId: String) -> Unit,
   onOpenUrl: ((String) -> Unit)?,
   modifier: Modifier = Modifier,

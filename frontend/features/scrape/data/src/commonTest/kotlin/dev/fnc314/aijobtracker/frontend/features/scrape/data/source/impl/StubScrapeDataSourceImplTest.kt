@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class StubScrapeDataSourceImplTest {
+internal class StubScrapeDataSourceImplTest {
   @Test
   fun `given fixture sessions when loading them then imported and recent runs are present`() = runTest {
     val source = StubScrapeDataSourceImpl()
