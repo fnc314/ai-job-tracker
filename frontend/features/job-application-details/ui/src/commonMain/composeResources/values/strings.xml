@@ -98,4 +98,6 @@
   <string name="email_status_noise">Noise</string>
   <string name="detail_action_show_events">Show Events</string>
   <string name="detail_events_timeline_route_title">Timeline Events</string>
+  <string name="detail_tracker_id_label">ID: %1$s</string>
+  <string name="detail_action_copy_id_cd">Copy tracker ID</string>
 </resources>

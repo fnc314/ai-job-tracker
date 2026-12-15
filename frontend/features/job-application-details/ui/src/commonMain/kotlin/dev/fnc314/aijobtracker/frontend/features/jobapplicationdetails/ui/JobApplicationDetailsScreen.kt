@@ -12,8 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -31,6 +34,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +45,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.designsystem.LocalWindowSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.WindowWidthSizeClass
 import dev.fnc314.aijobtracker.frontend.core.designsystem.componentSizes
+import dev.fnc314.aijobtracker.frontend.core.designsystem.iconSizes
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.navigation.BackHandler
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
@@ -52,9 +57,11 @@ import dev.fnc314.aijobtracker.frontend.core.widgets.ExpressiveWaveformIndicator
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.StatusBadge
+import dev.fnc314.aijobtracker.frontend.core.widgets.copyableOnClick
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.component.ArtifactsList
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.component.JobApplicationDetailsSummaryMenu
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.Res
+import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_action_copy_id_cd
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_action_go_back
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_action_show_events
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_applied_on
@@ -73,6 +80,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_job_url
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_location
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_section_artifacts
+import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_tracker_id_label
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.email_evidence_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -319,6 +327,29 @@ internal fun ApplicationSummarySection(
         text = model.companyName,
         style = MaterialTheme.typography.bodyLarge,
       )
+
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+      ) {
+        SelectionContainer {
+          Text(
+            text = stringResource(Res.string.detail_tracker_id_label, model.id),
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        Icon(
+          imageVector = Icons.Default.ContentCopy,
+          contentDescription = stringResource(Res.string.detail_action_copy_id_cd),
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier
+            .size(MaterialTheme.iconSizes.small)
+            .copyableOnClick(model.id),
+        )
+      }
 
       Row(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
