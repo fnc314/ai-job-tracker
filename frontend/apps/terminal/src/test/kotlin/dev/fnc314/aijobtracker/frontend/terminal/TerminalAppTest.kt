@@ -99,7 +99,7 @@ class TerminalAppTest {
   }
 
   @Test
-  fun testProposalRecordDefaultsToUnselected() {
+  fun `given unselected proposal when copied as selected then original remains unselected`() {
     val record = ProposalRecord(
       proposalId = "01a1c1e7-5782-75a9-8256-da6470c416e2",
       createdAt = "2026-11-10T12:00:00Z",
@@ -108,6 +108,9 @@ class TerminalAppTest {
       unmatchedCount = 1,
     )
     assertFalse(record.enabled, "ProposalRecord must default to unselected (enabled = false)")
+    val selectedRecord = record.copy(enabled = true)
+    assertFalse(record.enabled, "Copying a selected record must not mutate the original")
+    assertTrue(selectedRecord.enabled)
   }
 
   @Test

@@ -211,7 +211,9 @@ internal object ProposalsReviewRunner {
     proposals: MutableList<ProposalRecord>,
     selected: Boolean,
   ) {
-    proposals.forEach { it.enabled = selected }
+    proposals.indices.forEach { index ->
+      proposals[index] = proposals[index].copy(enabled = selected)
+    }
     if (selected) {
       System.err.println(green("Selected all ${proposals.size} proposals."))
     } else {
@@ -239,9 +241,10 @@ internal object ProposalsReviewRunner {
       }
 
       else -> {
-        val prop = proposals.find { it.proposalId.startsWith(targetId) }
-        if (prop != null) {
-          prop.enabled = !prop.enabled
+        val proposalIndex = proposals.indexOfFirst { it.proposalId.startsWith(targetId) }
+        if (proposalIndex >= 0) {
+          val proposal = proposals[proposalIndex]
+          proposals[proposalIndex] = proposal.copy(enabled = !proposal.enabled)
           renderProposalsList(t, proposals)
         } else {
           System.err.println(red("Proposal not found: $targetId"))
