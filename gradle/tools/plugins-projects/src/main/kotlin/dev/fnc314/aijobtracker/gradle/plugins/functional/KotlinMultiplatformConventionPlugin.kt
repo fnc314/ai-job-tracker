@@ -43,7 +43,7 @@ public class KotlinMultiplatformConventionPlugin :
         compilerOptions {
           jvmTarget.set(
             JvmTarget.fromTarget(
-              CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asString(this@configurePlugin),
+              CatalogTypes.LibsVersions.JVM_TARGET.asString(this@configurePlugin),
             ),
           )
         }

@@ -36,18 +36,18 @@ public class KotlinJvmConventionPlugin :
   override fun Project.configurePlugin() {
     plugins.apply(CatalogTypes.LibsPlugins.KOTLIN_JVM(this).get().pluginId)
 
-    val jvmVersionString = CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asString(this)
-    val jvmVersionInt = jvmVersionString.toInt()
-    val javaVersion = JavaVersion.toVersion(jvmVersionString)
+    val jvmToolchainVersion = CatalogTypes.LibsVersions.JVM_TOOLCHAIN.asString(this)
+    val jvmTargetVersion = CatalogTypes.LibsVersions.JVM_TARGET.asString(this)
+    val javaVersion = JavaVersion.toVersion(jvmTargetVersion)
     val kotlinVersion = this.kotlinApiAndLanguageVersion
 
     extensions.configure(KotlinJvmProjectExtension::class.java) { kotlin ->
-      kotlin.jvmToolchain(jvmVersionInt)
+      kotlin.jvmToolchain(jvmToolchainVersion.toInt())
       if (name != "proto" && rootProject.name != "ai-job-tracker_tests") {
         kotlin.explicitApi()
       }
       kotlin.compilerOptions {
-        jvmTarget.set(JvmTarget.fromTarget(jvmVersionString))
+        jvmTarget.set(JvmTarget.fromTarget(jvmTargetVersion))
         apiVersion.set(kotlinVersion)
         languageVersion.set(kotlinVersion)
       }

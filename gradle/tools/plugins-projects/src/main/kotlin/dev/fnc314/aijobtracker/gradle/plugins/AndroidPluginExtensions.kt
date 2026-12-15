@@ -82,7 +82,7 @@ internal fun CompileOptions.configure() {
   val javaVersion =
     CatalogTypes
       .LibsVersions
-      .JVM_TOOLCHAIN
+      .JVM_TARGET
       .asString(project = project)
       .let { JavaVersion.toVersion(it) }
 

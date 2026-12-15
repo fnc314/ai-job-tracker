@@ -87,6 +87,7 @@ internal sealed interface CatalogTypes<out T> {
     override val catalogKey: String,
   ) : VersionEntry {
     JVM_TOOLCHAIN(catalogKey = "jvm-toolchain"),
+    JVM_TARGET(catalogKey = "jvm-target"),
     ANDROID_BUILD_TOOLS(catalogKey = "android-build-tools"),
     ANDROID_COMPILE_SDK(catalogKey = "android-compile-sdk"),
     ANDROID_COMPILE_SDK_MINOR(catalogKey = "android-compile-sdk-minor"),

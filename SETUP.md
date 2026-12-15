@@ -136,9 +136,9 @@ composio link gmail          # one-time OAuth consent for the mailbox
 
 The CLI keeps its own login (`~/.composio/`), so `COMPOSIO_API_KEY` in `.env.local` is optional for CLI-driven flows. Headless runs (including `launchd`) use the CLI login, which is why no cloud secret is required.
 
-### JDK 21 (for Kotlin skill tools & backend)
+### JDK 27 (for Gradle, Kotlin skill tools & backend)
 
-The job portal CLIs live as Kotlin/JVM skill modules under `backend/skills/search/` and are executed on-the-fly via `.agents/skills/_bin/run-skill.zsh` (`--mode auto|local|remote`) or in-process by `backend:service`. `mise install` installs Temurin JDK 21 and Gradle automatically.
+The job portal CLIs live as Kotlin/JVM skill modules under `backend/skills/search/` and are executed on-the-fly via `.agents/skills/_bin/run-skill.zsh` (`--mode auto|local|remote`) or in-process by `backend:service`. `mise install` installs Temurin JDK 27 and Gradle automatically; JDK 27 is also the only JVM toolchain required to build the repository. If `JAVA_HOME` is set manually, point it to JDK 27 (or unset it) so the Gradle launcher also starts on JDK 27.
 
 ### LaTeX (for compiling CVs and cover letters)
 
@@ -536,7 +536,7 @@ This is expected if you haven't set up salary benchmarking. The `/apply` workflo
 
 ### Job search CLI tools not working
 
-Make sure JDK 21 is available (`mise install` or `java -version`) and `.agents/skills/_bin/run-skill.zsh <portal>-search --mode local health` runs cleanly. The tools require network access to fetch job listings (or `JOB_TRACKER_BACKEND_URL` for `--mode remote`).
+Make sure JDK 27 is available (`mise install` or `java -version`) and `.agents/skills/_bin/run-skill.zsh <portal>-search --mode local health` runs cleanly. The tools require network access to fetch job listings (or `JOB_TRACKER_BACKEND_URL` for `--mode remote`).
 
 ### LaTeX compilation errors
 
