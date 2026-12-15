@@ -28,7 +28,8 @@ framework_version: 1.0.0
 ### Freelance Developer (01/2026 - Present) - Independent | Pittsburgh, PA, USA
 
 - Spearheaded development of a location-based dating app using React Native (Expo), Firebase, and Google Cloud Platform, effectively contributing to full-stack and backend systems.
-- Leveraged generative AI tooling within VS Code to accelerate independent feature prototyping, while retaining strict output validation.
+- Architected an independent Kotlin/KMP job-tracking platform (`ai-job-tracker`) incorporating Koin for dependency injection and Konsist architectural tests to enforce visibility, KDoc coverage, naming conventions, and layer boundaries.
+- Leveraged generative AI tooling (Claude Code) within VS Code to accelerate independent feature prototyping, while retaining strict output validation.
 - Authored the technical engineering series "Taming the Elephant Herd" at blog.fnc314.dev, publishing deep-dives on Gradle build optimization, repository maintenance, and developer experience.
 
 ### Director, Consulting Expert (08/2014 - 01/2026) - CGI | Pittsburgh, PA, USA
@@ -84,11 +85,11 @@ framework_version: 1.0.0
 ## Technical Skills
 
 - **Programming Languages:** Kotlin | Java | JavaScript/TypeScript | Bash
-- **Frameworks & Libraries:** Android | Kotlin Multiplatform | Jetpack Compose | Coroutines/Flow | MVI | Clean Architecture | Use Cases/Interactors
+- **Frameworks & Libraries:** Android | Kotlin Multiplatform | Jetpack Compose | RxJava | Coroutines/Flow | Koin | MVI | Clean Architecture | Use Cases/Interactors
 - **Build & DevOps:** Gradle (KTS/Groovy) | CI/CD | Jenkins | GitHub Actions | DevEx
 - **Cloud & Backend:** Firebase | Google Cloud | Glassbox | Split.io | Akamai
 - **Platforms & Security:** Samsung Knox | FIDO | MFA | Mobile Payment Systems
-- **Testing & Automation:** A/B Testing | Bash Scripting | Fastlane
+- **Testing & Automation:** Konsist | A/B Testing | Bash Scripting | Fastlane
 - **Core Competencies:** Mobile/Web Applications, Software Architecture, API Standards, Stakeholder Alignment, Accessibility.
 - **Explicit Grounding Guardrails:** Not an iOS/Swift developer (no production Swift authoring; surface familiarity only). Enterprise career at PNC was strictly human-driven engineering without AI tooling; AI tool usage is restricted to IDE-assisted independent feature prototyping in Freelance work.
 
