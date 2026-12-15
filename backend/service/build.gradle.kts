@@ -10,8 +10,8 @@ application {
 
 dependencies {
   implementation(projects.ai.client)
-  implementation(projects.jobPostRanking)
-  implementation(projects.jobPostScraping)
+  implementation(projects.jobPost.ranking)
+  implementation(projects.jobPost.scraping)
   implementation(projects.skills.runtime)
   implementation(projects.skills.search.core)
   implementation(projects.artifactCompilation)

@@ -51,7 +51,7 @@ For each candidate job from Step 1:
    mise run search:rank <path-to-job-text-file> --json
    ```
 
-   This invokes the deterministic `RankScorer.evaluate()` from `backend/job-post-ranking/`, which auto-loads dynamic bucketed `ScoringWeights` (`dimensions`, `multipliers`, `location`) from Firestore `meta/scoring-weights` (falling back to the build-time JAR `/scoring-weights-snapshot.json` when offline or `--offline` is passed, then `ScoringWeights.DEFAULT`), and outputs a JSON `RankResult` with dimension scores, `location` evaluation details, deal-breakers, strengths, gaps, and verdict.
+   This invokes the deterministic `RankScorer.evaluate()` from `backend/job-post/ranking/`, which auto-loads dynamic bucketed `ScoringWeights` (`dimensions`, `multipliers`, `location`) from Firestore `meta/scoring-weights` (falling back to the build-time JAR `/scoring-weights-snapshot.json` when offline or `--offline` is passed, then `ScoringWeights.DEFAULT`), and outputs a JSON `RankResult` with dimension scores, `location` evaluation details, deal-breakers, strengths, gaps, and verdict.
 3. The `RankScorer` uses keyword matching across 4 dimensions (`dimensions`: Technical 30%, Experience 25%, Behavioral 15%, Career 30%), plus `multipliers` (role-level detection, sector alignment, location weighting), multi-factor `LocationScorer` tiers, calibration rules, and deal-breaker penalties — all encoded as code, not AI judgment.
 
 If `mise run search:rank` is unavailable, fall back to dispatching parallel `general-purpose` agents via the **Agent tool** with the scoring rubric from `04-job-evaluation.md` inline in the prompt. Each agent returns a JSON array matching the `RankResult` structure.

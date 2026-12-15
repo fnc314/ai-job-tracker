@@ -19,7 +19,7 @@ dependencies {
   implementation(projects.skills.search.taleo)
   implementation(projects.skills.search.workable)
   implementation(projects.skills.search.workday)
-  implementation(projects.jobPostRanking)
+  implementation(projects.jobPost.ranking)
   implementation(local.records.proto)
   implementation(local.records.parser)
   implementation(libs.protobuf.kotlin)
