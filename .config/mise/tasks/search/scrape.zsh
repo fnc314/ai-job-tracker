@@ -1,10 +1,14 @@
 #!/usr/bin/env zsh
 #MISE description="Search job portals and collect new listings (auto/local/remote offload via Kotlin skill JARs or @backend)"
 #MISE alias="scrape"
-#USAGE flag "--mode <mode>" default="auto" help="Execution mode: auto (default), local, or remote"
+#USAGE flag "--mode <mode>" default="auto" help="Execution mode" {
+#USAGE   choices "auto" "local" "remote"
+#USAGE }
 #USAGE flag "-q --query <keywords>" help="Override query terms (defaults to 'Android')"
 #USAGE flag "--limit <limit>" default="20" help="Max results per portal"
-#USAGE flag "--priority <priority>" help="Priority filter (all|high|medium)"
+#USAGE flag "--priority <priority>" help="Priority filter" {
+#USAGE   choices "all" "high" "medium"
+#USAGE }
 #USAGE flag "--focus <focus>" help="Focus category filter"
 #USAGE flag "--no-save-seen" help="Skip persisting scraped session to backend cache"
 #USAGE flag "--json" help="Output results as JSON"

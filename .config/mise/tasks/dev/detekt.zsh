@@ -1,7 +1,9 @@
 #!/usr/bin/env zsh
 #MISE description="Run Detekt static analysis across records, backend, internal, tests, and frontend"
 #MISE alias="detekt"
-#USAGE arg "[target]" help="Subsystem to check (all, records, backend, internal, tests, frontend)" default="all"
+#USAGE arg "[target]" help="Subsystem to check" default="all" {
+#USAGE   choices "all" "records" "backend" "internal" "tests" "frontend"
+#USAGE }
 #USAGE flag "-f --fix" help="Auto-correct supported formatting and style violations" default="false"
 set -eu
 

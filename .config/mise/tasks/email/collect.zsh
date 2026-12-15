@@ -3,7 +3,9 @@
 #MISE alias="gmail:collect"
 #USAGE flag "--json <json>" help="Inbox payload path (e.g. from Composio email fetch)"
 #USAGE flag "--labels <labels>" help="JSON inventory of email provider labels/folders"
-#USAGE flag "--trigger <trigger>" help="Trigger source: manual | cron | application-updated"
+#USAGE flag "--trigger <trigger>" help="Trigger source" {
+#USAGE   choices "manual" "cron" "application-updated"
+#USAGE }
 #USAGE flag "--dry-run" help="Preview without writing"
 
 set -euo pipefail
