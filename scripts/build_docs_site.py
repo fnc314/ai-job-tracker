@@ -476,6 +476,45 @@ def wrap_with_material_layout(
       content-visibility: auto;
       contain-intrinsic-size: auto none auto 220px;
     }}
+    .navgraph-meta {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1rem 0 1.5rem;
+    }}
+    .navgraph-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }}
+    .navgraph-card {{
+      background-color: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--md-sys-shape-corner-medium);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }}
+    .navgraph-card h3 {{
+      margin: 0;
+      font-size: 1.05rem;
+      word-break: break-word;
+    }}
+    .navgraph-card img {{
+      width: 100%;
+      height: auto;
+      border-radius: var(--md-sys-shape-corner-small);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      background-color: var(--md-sys-color-surface-container-lowest);
+    }}
+    .navgraph-args {{
+      font-family: var(--md-sys-font-code);
+      font-size: 0.8rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }}
     footer.app-footer {{
       text-align: center;
       padding: 2.5rem 1rem;
@@ -498,6 +537,7 @@ def wrap_with_material_layout(
     </a>
     <nav class="app-nav">
       <a href="{base_prefix}readme/index.html" class="{'active' if current_nav == 'readme' else ''}">Overview</a>
+      <a href="{base_prefix}navgraph/index.html" class="{'active' if current_nav == 'navgraph' else ''}">Nav Graph</a>
       <a href="{base_prefix}dokka/index.html" class="{'active' if current_nav == 'dokka' else ''}">API Docs (Dokka)</a>
       <a href="{base_prefix}tasks/index.html" class="{'active' if current_nav == 'tasks' else ''}">Task Catalog</a>
       <a href="{base_prefix}changelog/index.html" class="{'active' if current_nav == 'changelog' else ''}">Changelog</a>
@@ -540,7 +580,138 @@ def wrap_with_material_layout(
 """
 
 
-def build_site(output_dir: Path, domain: str) -> None:
+def render_navgraph_page(
+    repo_root: Path,
+    navgraph_dir: Path,
+    output_dir: Path,
+    version: str,
+) -> None:
+    """Renders navgraph/index.html with Mermaid topology and rendered Compose screen thumbnails."""
+    import json
+
+    source_dir = navgraph_dir
+    inferred_json = source_dir / "nav-graph-inferred.json"
+    if not inferred_json.exists():
+        fallback_dir = repo_root / "frontend" / "apps" / "android" / "build" / "navgraph"
+        if (fallback_dir / "nav-graph-inferred.json").exists():
+            source_dir = fallback_dir
+            inferred_json = source_dir / "nav-graph-inferred.json"
+
+    navgraph_dest = output_dir / "navgraph"
+    navgraph_dest.mkdir(parents=True, exist_ok=True)
+
+    if not inferred_json.exists():
+        placeholder = wrap_with_material_layout(
+            title="Navigation Graph & Screen Gallery",
+            body_content=(
+                "<h1>Navigation Graph &amp; Screen Gallery</h1>"
+                "<p>Run <code>./gradlew :exportNavGraphAssets</code> to generate "
+                "<code>nav-graph-inferred.json</code> and rendered Compose screen thumbnails.</p>"
+            ),
+            base_prefix="../",
+            version=version,
+            current_nav="navgraph",
+        )
+        (navgraph_dest / "index.html").write_text(placeholder, encoding="utf-8")
+        print("⚠️ Warning: nav-graph-inferred.json not found; wrote placeholder navgraph/index.html")
+        return
+
+    graph_data = json.loads(inferred_json.read_text(encoding="utf-8"))
+    shutil.copy2(inferred_json, navgraph_dest / "nav-graph-inferred.json")
+
+    thumbs_src = source_dir / "thumbs"
+    thumbs_dest = navgraph_dest / "thumbs"
+    thumbs_dest.mkdir(parents=True, exist_ok=True)
+    if thumbs_src.exists():
+        for png_file in thumbs_src.glob("*.png"):
+            shutil.copy2(png_file, thumbs_dest / png_file.name)
+
+    nodes = graph_data.get("nodes", [])
+    edges = graph_data.get("edges", [])
+
+    mmd_lines = ["flowchart TD"]
+    node_id_map: dict[str, tuple[str, str]] = {}
+    for idx, node in enumerate(nodes):
+        nid = f"N{idx}"
+        node_id = node.get("id", "")
+        route = node.get("route", node_id.split(".")[-1])
+        safe_route = route.replace('"', "'")
+        is_root = "JobApplicationList" in route
+        node_id_map[node_id] = (nid, route)
+        if is_root:
+            mmd_lines.append(f'    {nid}["★ {safe_route} (Root)"]')
+        else:
+            mmd_lines.append(f'    {nid}["{safe_route}"]')
+
+    for edge in edges:
+        from_info = node_id_map.get(edge.get("from", ""))
+        to_info = node_id_map.get(edge.get("to", ""))
+        label = edge.get("label", "").replace('"', "'")
+        if from_info and to_info:
+            src = from_info[0]
+            dst = to_info[0]
+            if label:
+                mmd_lines.append(f'    {src} -->|"{label}"| {dst}')
+            else:
+                mmd_lines.append(f'    {src} --> {dst}')
+
+    cards_html: list[str] = []
+    for node in nodes:
+        route = node.get("route", "")
+        is_root = "JobApplicationList" in route
+        previews = node.get("previews", [])
+        pname = previews[0]["previewName"] if previews else route.replace("Key", "Preview")
+        thumb_name = f"{route}_{pname}.png"
+        thumb_file = thumbs_dest / thumb_name
+        args = node.get("args", [])
+        args_html = ""
+        if args:
+            arg_names = ", ".join(f"{html.escape(a.get('name', ''))}: {html.escape(a.get('type', '').split('.')[-1])}" for a in args)
+            args_html = f'<div class="navgraph-args">Args: {arg_names}</div>'
+        badge_html = '<span class="badge">ROOT</span>' if is_root else ""
+        if thumb_file.exists():
+            img_html = (
+                f'<a href="thumbs/{html.escape(thumb_name)}" target="_blank" rel="noopener">'
+                f'<img src="thumbs/{html.escape(thumb_name)}" alt="{html.escape(route)}" loading="lazy" />'
+                f"</a>"
+            )
+        else:
+            img_html = "<p><em>No preview rendered</em></p>"
+
+        cards_html.append(
+            f'<div class="navgraph-card">'
+            f"<div>{badge_html}<h3>{html.escape(route)}</h3>{args_html}</div>"
+            f"{img_html}"
+            f"</div>"
+        )
+
+    body_html = f"""<h1>Navigation Graph &amp; Screen Gallery</h1>
+<div class="navgraph-meta">
+  <span class="badge">{len(nodes)} Destinations</span>
+  <span class="badge">{len(edges)} Navigation Edges</span>
+  <a href="nav-graph-inferred.json">Download nav-graph-inferred.json</a>
+</div>
+<h2>Flowchart Topology</h2>
+<pre class="mermaid">
+{html.escape(chr(10).join(mmd_lines))}
+</pre>
+<h2>Rendered Compose Screens</h2>
+<div class="navgraph-grid">
+{''.join(cards_html)}
+</div>"""
+
+    wrapped_navgraph = wrap_with_material_layout(
+        title="Navigation Graph & Screen Gallery",
+        body_content=body_html,
+        base_prefix="../",
+        version=version,
+        current_nav="navgraph",
+    )
+    (navgraph_dest / "index.html").write_text(wrapped_navgraph, encoding="utf-8")
+    print(f"✓ Rendered navgraph/index.html ({len(nodes)} nodes, {len(edges)} edges)")
+
+
+def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
     repo_root = Path(__file__).resolve().parent.parent
     output_dir = output_dir.resolve()
     print(f"📦 Building public documentation site into {output_dir}...")
@@ -715,7 +886,10 @@ def build_site(output_dir: Path, domain: str) -> None:
     (changelog_dest / "index.html").write_text(wrapped_changelog, encoding="utf-8")
     print("✓ Rendered changelog/index.html")
 
-    # 7. Inject CNAME & .nojekyll
+    # 7. Render Navigation Graph & Screen Gallery
+    render_navgraph_page(repo_root, navgraph_dir.resolve(), output_dir, version)
+
+    # 8. Inject CNAME & .nojekyll
     if domain:
         (output_dir / "CNAME").write_text(f"{domain}\n", encoding="utf-8")
         print(f"✓ Configured CNAME with {domain}")
@@ -738,8 +912,13 @@ def main() -> None:
         default="ai-job-tracker.fnc314.dev",
         help="Custom CNAME domain (default: ai-job-tracker.fnc314.dev)",
     )
+    parser.add_argument(
+        "--navgraph-dir",
+        default="build/docs/navgraph",
+        help="Directory containing nav-graph-inferred.json and thumbs/ (default: build/docs/navgraph)",
+    )
     args = parser.parse_args()
-    build_site(Path(args.output), args.domain)
+    build_site(Path(args.output), args.domain, Path(args.navgraph_dir))
 
 
 if __name__ == "__main__":
