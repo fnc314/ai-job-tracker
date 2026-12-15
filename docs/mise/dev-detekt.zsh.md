@@ -7,7 +7,9 @@ Run Detekt static analysis across records, backend, internal, tests, and fronten
 
 ### Arguments
 
-- **`[target]`** — Subsystem to check (all, records, backend, internal, tests, frontend)
+- **`[target]`** — Subsystem to check
+
+  **Choices:** `all`, `records`, `backend`, `internal`, `tests`, `frontend`
 
   **Default:** `all`
 
