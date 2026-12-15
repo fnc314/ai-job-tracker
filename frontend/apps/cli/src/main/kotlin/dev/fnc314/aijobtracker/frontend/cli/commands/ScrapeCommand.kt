@@ -13,13 +13,19 @@ import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
+import dev.fnc314.aijobtracker.frontend.cli.scrape.DEFAULT_SCRAPE_QUERY_TERMS
 import dev.fnc314.aijobtracker.frontend.cli.scrape.ScrapeReviewServer
 import dev.fnc314.aijobtracker.frontend.cli.scrape.ScrapeReviewService
 import dev.fnc314.aijobtracker.frontend.cli.scrape.ScrapeReviewUpdateItem
+import dev.fnc314.aijobtracker.frontend.cli.scrape.ScrapeRunReport
+import dev.fnc314.aijobtracker.frontend.cli.scrape.ScrapeRunService
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.concurrent.CountDownLatch
+import com.github.ajalt.clikt.parameters.options.multiple as multipleOption
 
 private fun resolveScrapeProjectRoot(): File {
   var dir = File(".").canonicalFile
@@ -29,13 +35,19 @@ private fun resolveScrapeProjectRoot(): File {
   return dir
 }
 
+private val scrapeCommandJson = Json {
+  prettyPrint = true
+  encodeDefaults = true
+}
+
 /**
- * Parent CLI command for generating, updating, and serving the unified `/scrape` review HTML page.
+ * Parent CLI command for running the unified scrape pipeline and serving its JSON-driven review page.
  */
 public class ScrapeCommand : CliktCommand(name = "scrape") {
   init {
     subcommands(
       ScrapeReportCommand(),
+      ScrapeRunCommand(),
       ScrapeUpdateCommand(),
       ScrapeServeCommand(),
     )
@@ -45,55 +57,118 @@ public class ScrapeCommand : CliktCommand(name = "scrape") {
 }
 
 /**
- * Generates the unified `/scrape` review HTML page and backing JSON snapshot from Firestore
- * `scraped-postings`, Firestore `applications`, and `job-scraper/seen_jobs.json`.
+ * Runs the unified Kotlin portal pipeline and prints only newly eligible current-run postings.
+ */
+public class ScrapeRunCommand : CliktCommand(name = "run") {
+  private val mode: String by option("--mode", help = "Execution mode: auto, local, or remote")
+    .default("auto")
+  private val queries: List<String> by option(
+    "-q",
+    "--query",
+    help = "Search query (repeatable; defaults to six configured role queries)",
+  )
+    .multipleOption()
+  private val focus: String? by option("--focus", help = "Add a focus phrase to each query")
+  private val portals: List<String> by option("--portal", help = "Limit search to a portal (repeatable)")
+    .multipleOption()
+  private val location: String by option("-l", "--location", help = "Location filter forwarded to portals")
+    .default("")
+  private val limit: Int by option("--limit", help = "Maximum results per portal query")
+    .int()
+    .default(DEFAULT_RESULT_LIMIT)
+  private val priority: String by option("--priority", help = "Fit threshold: all, high, or medium")
+    .default("all")
+  private val noSaveSeen: Boolean by option("--no-save-seen", help = "Skip backend scrape-history persistence")
+    .flag(default = false)
+  private val jsonOutput: Boolean by option("--json", help = "Write machine-readable results to stdout")
+    .flag(default = false)
+  private val healthOnly: Boolean by option("--health", help = "Probe portal health without searching")
+    .flag(default = false)
+
+  override fun run(): Unit = runBlocking {
+    val service = ScrapeRunService(resolveScrapeProjectRoot())
+    if (healthOnly) {
+      val outcome = service.checkHealth(portals)
+      if (jsonOutput) {
+        println(scrapeCommandJson.encodeToString(outcome))
+      } else {
+        if (outcome.disabledPortals.isNotEmpty()) {
+          println("Skipped disabled portals: ${outcome.disabledPortals.joinToString()}")
+        }
+        outcome.reports.forEach(::println)
+      }
+      return@runBlocking
+    }
+
+    val focusText = focus?.trim().orEmpty()
+    val searchTerms = queries.ifEmpty { DEFAULT_SCRAPE_QUERY_TERMS }
+      .map { query ->
+        if (focusText.isBlank() || query.contains(focusText, ignoreCase = true)) query else "$query $focusText"
+      }
+    val outcome = service.run(
+      mode = mode,
+      terms = searchTerms,
+      requestedPortals = portals,
+      location = location,
+      limit = limit,
+      priority = priority,
+      saveSeen = !noSaveSeen,
+    )
+    outcome.warnings.forEach { System.err.println("warning: $it") }
+    if (jsonOutput) {
+      println(scrapeCommandJson.encodeToString(outcome))
+      return@runBlocking
+    }
+
+    println("Scrape session ${outcome.session.sessionId}: ${outcome.meta.totalCount} eligible roles")
+    println("Review JSON: reports/scrape-review.json")
+    println(
+      "Excluded ${outcome.meta.excludedDuplicates} repeats, " +
+        "${outcome.meta.excludedClosed} closed roles, and ${outcome.meta.excludedExpired} expired roles.",
+    )
+    if (outcome.disabledPortals.isNotEmpty()) {
+      println("Skipped disabled portals: ${outcome.disabledPortals.joinToString()}")
+    }
+    outcome.postings.forEach { eligible ->
+      val posting = eligible.posting
+      val applyUrl = posting.links.canonicalApply.ifBlank { posting.links.source }
+      println("[${eligible.availability}] ${posting.company.name} — ${posting.role.title} — $applyUrl")
+    }
+  }
+
+  private companion object {
+    const val DEFAULT_RESULT_LIMIT = 20
+  }
+}
+
+/**
+ * Displays the latest current-run scrape report without querying history or rewriting its JSON or HTML template.
  */
 public class ScrapeReportCommand : CliktCommand(name = "report") {
-  private val output: String? by option(
-    "-o",
-    "--output",
-    help = "Output HTML file path (default: reports/scrape-review.html)",
-  )
-  private val jsonOutput: String? by option(
-    "--json-output",
-    help = "Output JSON data file path (default: reports/scrape-review.json)",
-  )
-  private val syncMatched: Boolean by option(
-    "--sync-matched",
-    help = "Persist auto-matched APPLIED / CLOSED tracker matches back to Firestore and seen_jobs.json",
-  ).flag(default = false)
+  private val jsonOutput: Boolean by option("--json", help = "Print the current report JSON")
+    .flag(default = false)
 
   override fun run() {
     val terminal = Terminal()
     val root = resolveScrapeProjectRoot()
-    val htmlFile = output?.let(::File) ?: ScrapeReviewService.defaultHtmlFile(root)
-    val jsonFile = jsonOutput?.let(::File) ?: ScrapeReviewService.defaultJsonFile(root)
-    val service = ScrapeReviewService(root)
-
-    terminal.println(cyan("Building unified /scrape review snapshot from Firestore + seen_jobs.json..."))
-    val snapshot = service.buildSnapshot(syncMatched = syncMatched)
-    service.writeReportFiles(snapshot, jsonFile = jsonFile, htmlFile = htmlFile)
-
-    val m = snapshot.meta
-    val summary =
-      "✓ Wrote ${m.totalCount} unique scraped postings " +
-        "(${m.activeCount} active, ${m.appliedCount} applied, " +
-        "${m.closedCount} closed, ${m.ignoredCount} ignored)"
-    terminal.println(green(summary))
-    if (m.autoMatchedCount > 0) {
-      val matchNote =
-        "  ↳ Auto-matched ${m.autoMatchedCount} postings against " +
-          "${m.applicationsCheckedCount} tracked applications"
-      terminal.println(yellow(matchNote))
+    val jsonFile = ScrapeReviewService.defaultJsonFile(root)
+    if (!jsonFile.exists()) {
+      throw IllegalStateException("No scrape report JSON exists; run `mise run search:scrape` first.")
     }
-    terminal.println("  JSON: ${jsonFile.absolutePath}")
-    terminal.println("  HTML: ${htmlFile.absolutePath}")
+    val report = Json.decodeFromString<ScrapeRunReport>(jsonFile.readText(Charsets.UTF_8))
+    if (jsonOutput) {
+      println(scrapeCommandJson.encodeToString(report))
+    } else {
+      terminal.println(green("${report.meta.totalCount} eligible roles in the latest scrape report."))
+      terminal.println("JSON: ${jsonFile.absolutePath}")
+      terminal.println("Run `mise run scrape:serve --open` to view the tracked HTML template.")
+    }
   }
 }
 
 /**
  * Updates one or more scraped postings as closed (no longer accepting applications), already applied,
- * ignored, or reopened across Firestore, `job-scraper/seen_jobs.json`, and the unified review files.
+ * ignored, or reopened across Firestore and `job-scraper/seen_jobs.json`; it does not rewrite the current-run report.
  */
 public class ScrapeUpdateCommand : CliktCommand(name = "update") {
   private val targets: List<String> by argument(
@@ -124,19 +199,6 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
     "--app-id",
     help = "Optional tracker application ID to link when using --applied",
   )
-  private val output: String? by option(
-    "-o",
-    "--output",
-    help = "HTML review page path to refresh (default: reports/scrape-review.html)",
-  )
-  private val jsonOutput: String? by option(
-    "--json-output",
-    help = "JSON data file path to refresh (default: reports/scrape-review.json)",
-  )
-  private val noRegen: Boolean by option(
-    "--no-regen",
-    help = "Skip rewriting reports/scrape-review.json and reports/scrape-review.html",
-  ).flag(default = false)
   private val jsonOut: Boolean by option(
     "--json",
     help = "Emit machine-readable JSON output",
@@ -146,8 +208,6 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
     val terminal = Terminal()
     val action = resolveSingleAction(terminal) ?: return
     val root = resolveScrapeProjectRoot()
-    val htmlFile = output?.let(::File) ?: ScrapeReviewService.defaultHtmlFile(root)
-    val jsonFile = jsonOutput?.let(::File) ?: ScrapeReviewService.defaultJsonFile(root)
     val service = ScrapeReviewService(root)
 
     val items = targets.map { target ->
@@ -163,17 +223,11 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
 
     val response = service.updatePostings(
       items = items,
-      jsonFile = jsonFile,
-      htmlFile = htmlFile,
-      rewriteFiles = !noRegen,
+      rewriteFiles = false,
     )
 
     if (jsonOut) {
-      val encoder = Json {
-        prettyPrint = true
-        encodeDefaults = true
-      }
-      println(encoder.encodeToString(response.results))
+      println(scrapeCommandJson.encodeToString(response.results))
       return
     }
 
@@ -185,9 +239,7 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
         terminal.println(red("✗ ${result.message}"))
       }
     }
-    if (!noRegen) {
-      terminal.println(cyan("Refreshed ${jsonFile.path} and ${htmlFile.path} — reload your browser to view."))
-    }
+    terminal.println(cyan("Current-run report JSON was not changed; rerun `mise run search:scrape` to refresh it."))
   }
 
   private fun resolveSingleAction(terminal: Terminal): String? {
@@ -206,8 +258,7 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
 }
 
 /**
- * Starts a localhost HTTP server for the unified `/scrape` review page so browser buttons
- * update Firestore, `job-scraper/seen_jobs.json`, and `reports/scrape-review.json` live.
+ * Starts a loopback-only HTTP server for the tracked HTML template and current-run JSON report.
  */
 public class ScrapeServeCommand : CliktCommand(name = "serve") {
   private val port: Int by option(
@@ -215,19 +266,10 @@ public class ScrapeServeCommand : CliktCommand(name = "serve") {
     "--port",
     help = "Localhost port to bind (default: ${ScrapeReviewServer.DEFAULT_PORT})",
   ).int().default(ScrapeReviewServer.DEFAULT_PORT)
-  private val output: String? by option(
-    "-o",
-    "--output",
-    help = "HTML review page path (default: reports/scrape-review.html)",
-  )
   private val jsonOutput: String? by option(
     "--json-output",
-    help = "JSON data file path (default: reports/scrape-review.json)",
+    help = "Current-run JSON report to serve (default: reports/scrape-review.json)",
   )
-  private val noRefresh: Boolean by option(
-    "--no-refresh",
-    help = "Serve existing reports/scrape-review.json without querying Firestore on startup",
-  ).flag(default = false)
   private val openBrowser: Boolean by option(
     "--open",
     help = "Open the review URL in the default browser after startup",
@@ -236,16 +278,13 @@ public class ScrapeServeCommand : CliktCommand(name = "serve") {
   override fun run() {
     val terminal = Terminal()
     val root = resolveScrapeProjectRoot()
-    val htmlFile = output?.let(::File) ?: ScrapeReviewService.defaultHtmlFile(root)
+    val htmlFile = ScrapeReviewService.defaultHtmlFile(root)
     val jsonFile = jsonOutput?.let(::File) ?: ScrapeReviewService.defaultJsonFile(root)
     val service = ScrapeReviewService(root)
 
-    if (!noRefresh || !jsonFile.exists() || !htmlFile.exists()) {
-      terminal.println(cyan("Refreshing unified /scrape review snapshot from Firestore..."))
-      val snapshot = service.buildSnapshot(syncMatched = false)
-      service.writeReportFiles(snapshot, jsonFile = jsonFile, htmlFile = htmlFile)
-      terminal.println(
-        green("✓ Loaded ${snapshot.meta.totalCount} postings (${snapshot.meta.activeCount} active)."),
+    if (!jsonFile.exists()) {
+      throw IllegalStateException(
+        "No scrape report JSON exists at ${jsonFile.path}; run `mise run search:scrape` first.",
       )
     }
 
@@ -259,11 +298,14 @@ public class ScrapeServeCommand : CliktCommand(name = "serve") {
       },
     )
 
-    terminal.println(green("Live /scrape review server running at $url"))
-    terminal.println("Press Ctrl+C to stop. Updates write directly to Firestore, seen_jobs.json, and ${jsonFile.name}.")
+    terminal.println(green("Local /scrape review server running at $url"))
+    terminal.println(
+      "Serving the tracked HTML template and ${jsonFile.name}. Rerun `mise run search:scrape` to refresh the report.",
+    )
 
     if (openBrowser) {
       runCatching { ProcessBuilder("open", url).start() }
+        .onFailure { terminal.println(yellow("Could not open browser: ${it.message ?: "unknown error"}")) }
     }
     latch.await()
   }

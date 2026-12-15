@@ -1,6 +1,12 @@
 package dev.fnc314.aijobtracker.frontend.cli.scrape
 
 import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.records.parser.PostingCompanyRecord
+import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
+import dev.fnc314.aijobtracker.records.parser.PostingRoleRecord
+import dev.fnc314.aijobtracker.records.parser.PostingSourceRecord
+import dev.fnc314.aijobtracker.records.parser.ScrapeSessionRecord
+import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -228,7 +234,7 @@ class ScrapeReviewServiceTest {
   }
 
   @Test
-  fun `updatePostings persists closed and applied across Firestore, seen_jobs, JSON, and HTML`() {
+  fun `given manual status changes when updating a posting then persist history without rewriting the report`() {
     val root = Files.createTempDirectory("scrape-review-test").toFile()
     val url = "https://jobs.example.com/1?utm_source=freehire.me"
     val seenFile = writeSeenFile(root, url)
@@ -237,10 +243,12 @@ class ScrapeReviewServiceTest {
     val service = ScrapeReviewService(root, remote, seenFile)
     val jsonFile = ScrapeReviewService.defaultJsonFile(root)
     val htmlFile = ScrapeReviewService.defaultHtmlFile(root)
-
-    service.writeReportFiles(service.buildSnapshot(), jsonFile, htmlFile)
-    assertFalse(htmlFile.readText().contains("Acme <Corp>"))
-    assertTrue(htmlFile.readText().contains("Acme \\u003cCorp\\u003e"))
+    htmlFile.parentFile.mkdirs()
+    htmlFile.writeText("source-controlled template")
+    jsonFile.parentFile.mkdirs()
+    jsonFile.writeText("""{"currentRunReport":true,"postings":[]}""")
+    assertEquals("source-controlled template", htmlFile.readText())
+    val jsonBeforeUpdate = jsonFile.readText()
 
     val closedItem = ScrapeReviewUpdateItem(id = "posting-uuid-1", action = "closed")
     val closedResp = service.updatePostings(listOf(closedItem), jsonFile, htmlFile)
@@ -263,17 +271,21 @@ class ScrapeReviewServiceTest {
     assertEquals(ScrapeReviewPosting.STATUS_APPLIED, appliedResp.snapshot.postings.single().status)
     assertEquals("acme-corp--principal-android-engineer", appliedResp.snapshot.postings.single().appliedToId)
     assertTrue(remote.updates.last().clearRejectionReason)
+    assertEquals(jsonBeforeUpdate, jsonFile.readText())
+    assertEquals("source-controlled template", htmlFile.readText())
   }
 
   @Test
-  fun `ScrapeReviewServer serves HTML and persists live updates over loopback HTTP`() {
+  fun `given current-run JSON when serving the review then preserve template and report`() {
     val root = Files.createTempDirectory("scrape-server-test").toFile()
     val posting = sampleFsPosting("live-1", "Beta Labs", "Staff Android Engineer", "https://boards.greenhouse.io/b/42")
     val remote = FakeRemoteStore(postings = mutableListOf(posting))
     val service = ScrapeReviewService(root, remote)
     val jsonFile = ScrapeReviewService.defaultJsonFile(root)
     val htmlFile = ScrapeReviewService.defaultHtmlFile(root)
-    service.writeReportFiles(service.buildSnapshot(), jsonFile, htmlFile)
+    ScrapeRunReportWriter.write(currentRunReport(), jsonFile)
+    val jsonBeforeUpdate = jsonFile.readText()
+    val htmlBeforeUpdate = service.loadHtmlTemplate()
 
     val server = ScrapeReviewServer(service, jsonFile, htmlFile, port = 0)
     val baseUrl = server.start()
@@ -282,19 +294,55 @@ class ScrapeReviewServiceTest {
       val health = httpGet(client, "${baseUrl}api/scrape/health")
       assertEquals(200, health.statusCode())
       assertTrue(health.body().contains("\"mode\":\"live\""))
+      val html = httpGet(client, "${baseUrl}scrape-review.html")
+      assertEquals(200, html.statusCode())
+      assertEquals(htmlBeforeUpdate, html.body())
+      assertTrue(html.body().contains("VERIFIED OPEN"))
+      assertTrue(html.body().contains("AVAILABILITY UNVERIFIED"))
+      assertTrue(html.body().contains("/api/scrape/data"))
+      assertFalse(html.body().contains("__SCRAPE_REVIEW"))
 
       val updateResp = httpPostJson(client, "${baseUrl}api/scrape/update", """{"id":"live-1","action":"closed"}""")
       assertEquals(200, updateResp.statusCode())
       val decoded = json.decodeFromString(ScrapeReviewUpdateResponse.serializer(), updateResp.body())
       assertEquals(ScrapeReviewPosting.STATUS_CLOSED, decoded.snapshot.postings.single().status)
 
-      val refreshed = httpGet(client, "${baseUrl}scrape-review.json")
-      val reloaded = json.decodeFromString(ScrapeReviewSnapshot.serializer(), refreshed.body())
+      val refreshed = httpGet(client, "${baseUrl}api/scrape/data")
+      val reloaded = json.decodeFromString(ScrapeRunReport.serializer(), refreshed.body())
       assertNotNull(reloaded)
-      assertEquals(0, reloaded.meta.activeCount)
-      assertEquals(1, reloaded.meta.closedCount)
+      assertEquals(1, reloaded.meta.totalCount)
+      assertEquals("run-1", reloaded.session.sessionId)
+      assertEquals(jsonBeforeUpdate, refreshed.body())
     } finally {
       server.stop()
     }
   }
+
+  private fun currentRunReport() = ScrapeRunReport(
+    meta = ScrapeRunReportMeta(
+      generatedAt = "2026-12-15T12:00:00Z",
+      totalCount = 1,
+      openCount = 0,
+      unverifiedCount = 1,
+      excludedDuplicates = 0,
+      excludedClosed = 0,
+      excludedExpired = 0,
+    ),
+    session = ScrapeSessionRecord(sessionId = "run-1"),
+    postings = listOf(
+      ScrapeRunReportPosting(
+        posting = ScrapedPostingRecord(
+          id = "live-1",
+          source = PostingSourceRecord(portal = "greenhouse-search"),
+          company = PostingCompanyRecord(name = "Beta Labs"),
+          role = PostingRoleRecord(title = "Staff Android Engineer"),
+          links = PostingLinksRecord(source = "https://boards.greenhouse.io/b/42"),
+        ),
+        availability = ScrapeAvailability.UNVERIFIED,
+        availabilityEvidence = "No availability signal was returned.",
+      ),
+    ),
+    disabledPortals = emptyList(),
+    warnings = emptyList(),
+  )
 }

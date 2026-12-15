@@ -1,9 +1,7 @@
 #!/usr/bin/env zsh
-#MISE description="Serve the unified /scrape review HTML page locally with 1-click live Firestore and JSON updates"
+#MISE description="Serve the latest eligible-role JSON with the tracked HTML template on loopback"
 #USAGE flag "-p --port <port>" default="4173" help="Localhost port (default: 4173)"
-#USAGE flag "-o --output <output>" help="Output HTML path (default: reports/scrape-review.html)"
-#USAGE flag "--json-output <json>" help="Output JSON data path (default: reports/scrape-review.json)"
-#USAGE flag "--no-refresh" help="Serve existing snapshot without querying Firestore on startup"
+#USAGE flag "--json-output <json>" help="Current-run JSON report to serve (default: reports/scrape-review.json)"
 #USAGE flag "--open" help="Open the review page in your default browser"
 
 set -euo pipefail

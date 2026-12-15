@@ -1,22 +1,21 @@
 #!/usr/bin/env zsh
-#MISE description="Generate the unified /scrape review HTML page and JSON snapshot"
-#USAGE flag "-o --output <output>" help="Output HTML path (default: reports/scrape-review.html)"
-#USAGE flag "--json-output <json>" help="Output JSON data path (default: reports/scrape-review.json)"
-#USAGE flag "--sync-matched" help="Persist auto-matched APPLIED/CLOSED tracker matches back to Firestore and seen_jobs.json"
+#MISE description="Run the unified scrape pipeline, refresh JSON, and open the review page"
+#USAGE flag "--mode <mode>" default="auto" help="Execution mode" {
+#USAGE   choices "auto" "local" "remote"
+#USAGE }
+#USAGE flag "-q --query <keywords>" help="Override the six configured role queries"
+#USAGE flag "--focus <focus>" help="Focus category or phrase"
+#USAGE flag "--portal <portal>" help="Limit search to one portal slug"
+#USAGE flag "-l --location <location>" help="Location filter forwarded to portals"
+#USAGE flag "--limit <limit>" default="20" help="Max results per portal"
+#USAGE flag "--priority <priority>" help="Priority filter" {
+#USAGE   choices "all" "high" "medium"
+#USAGE }
+#USAGE flag "--no-save-seen" help="Skip persisting scraped session to backend cache"
+#USAGE flag "--json" help="Output results as JSON"
+#USAGE flag "--health" help="Only check portal health (probe each portal)"
+#USAGE flag "--no-open" help="Do not open the review page after the scrape"
+#USAGE flag "-p --port <port>" default="4173" help="Local review server port"
 
 set -euo pipefail
-
-cli_args=("scrape" "report" "$@")
-gradle_args=()
-for arg in "${cli_args[@]}"; do
-  if [[ "$arg" == *'"'* && "$arg" == *"'"* ]]; then
-    print -u2 -- "Cannot pass an argument containing both single and double quotes through Gradle --args"
-    exit 2
-  elif [[ "$arg" == *'"'* ]]; then
-    gradle_args+=("'$arg'")
-  else
-    gradle_args+=("\"$arg\"")
-  fi
-done
-
-"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${(j: :)gradle_args}"
+exec mise run search:scrape "$@"

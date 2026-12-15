@@ -3,10 +3,14 @@ package dev.fnc314.aijobtracker.frontend.cli.scrape
 import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.records.conventions.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
+import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
+import kotlinx.serialization.Serializable
 import java.net.URI
 import java.security.MessageDigest
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Locale
 
 internal data class RawFirestorePosting(
@@ -54,6 +58,34 @@ internal data class RawTrackerApplication(
   val status: String,
   val date: String,
   val jobUrl: String?,
+)
+
+internal data class ScrapeEligibilityHistory(
+  val firestorePostings: List<RawFirestorePosting> = emptyList(),
+  val seenEntries: List<RawSeenJobEntry> = emptyList(),
+  val applications: List<RawTrackerApplication> = emptyList(),
+  val warnings: List<String> = emptyList(),
+)
+
+@Serializable
+internal enum class ScrapeAvailability {
+  OPEN,
+  UNVERIFIED,
+}
+
+@Serializable
+internal data class ScrapeEligiblePosting(
+  val posting: ScrapedPostingRecord,
+  val availability: ScrapeAvailability,
+  val availabilityEvidence: String,
+)
+
+@Serializable
+internal data class ScrapeEligibilityResult(
+  val eligible: List<ScrapeEligiblePosting>,
+  val excludedDuplicates: Int,
+  val excludedClosed: Int,
+  val excludedExpired: Int,
 )
 
 /**
@@ -120,6 +152,12 @@ public object ScrapeReviewMerger {
     val queryPart = if (filteredQuery.isEmpty()) "" else "?$filteredQuery"
     return "$scheme://$host$portPart$path$queryPart$hashRoute"
   }
+
+  internal fun filterEligibleCurrentRun(
+    postings: List<ScrapedPostingRecord>,
+    history: ScrapeEligibilityHistory,
+    today: LocalDate = LocalDate.now(ZoneOffset.UTC),
+  ): ScrapeEligibilityResult = ScrapeCurrentRunEligibility.filterEligibleCurrentRun(postings, history, today)
 
   /**
    * Computes a deterministic synthetic identifier for a `seen_jobs.json` posting not yet stored in Firestore.
@@ -476,7 +514,7 @@ public object ScrapeReviewMerger {
       .joinToString("&")
   }
 
-  private fun dedupKey(company: String, title: String): String {
+  internal fun dedupKey(company: String, title: String): String {
     val c = DocumentIdGenerator.slug(company)
     val t = DocumentIdGenerator.slug(title)
     return if (c.isBlank() || t.isBlank()) "" else "$c--$t"

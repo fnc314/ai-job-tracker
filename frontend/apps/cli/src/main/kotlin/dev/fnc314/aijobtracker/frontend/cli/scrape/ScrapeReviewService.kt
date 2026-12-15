@@ -243,11 +243,6 @@ public class ScrapeReviewService internal constructor(
     ignoreUnknownKeys = true
   }
 
-  private val compactJson: Json = Json {
-    prettyPrint = false
-    encodeDefaults = true
-    ignoreUnknownKeys = true
-  }
 
   /**
    * Builds a fresh merged snapshot from Firestore `scraped-postings`, Firestore `applications`,
@@ -303,62 +298,29 @@ public class ScrapeReviewService internal constructor(
     return ScrapeReviewMerger.rebuildMeta(updatedPostings, snapshot.meta.applicationsCheckedCount)
   }
 
-  /**
-   * Writes [snapshot] atomically to [jsonFile] and renders [htmlFile] with embedded bootstrap data.
-   *
-   * @param snapshot Snapshot to serialize.
-   * @param jsonFile Destination JSON file (e.g. `reports/scrape-review.json`).
-   * @param htmlFile Destination HTML file (e.g. `reports/scrape-review.html`).
-   */
-  public fun writeReportFiles(
-    snapshot: ScrapeReviewSnapshot,
-    jsonFile: File = defaultJsonFile(projectRoot),
-    htmlFile: File = defaultHtmlFile(projectRoot),
-  ) {
-    val prettyPayload = json.encodeToString(snapshot)
-    atomicWrite(jsonFile, prettyPayload)
+  internal fun loadEligibilityHistory(): ScrapeEligibilityHistory =
+    ScrapeEligibilityHistoryLoader.load(remoteStore, readSeenJobs())
 
-    val bootstrapJson = escapeJsonForHtmlScript(compactJson.encodeToString(snapshot))
-    val template = htmlTemplateProvider()
-    val rendered = template
-      .replace(BOOTSTRAP_PLACEHOLDER, bootstrapJson)
-      .replace(JSON_FILENAME_PLACEHOLDER, jsonFile.name)
-    atomicWrite(htmlFile, rendered)
-  }
-
-  /**
-   * Reads the existing snapshot from [jsonFile], or rebuilds from Firestore + `seen_jobs.json` when absent.
-   *
-   * @param jsonFile Path to `reports/scrape-review.json`.
-   * @return Current [ScrapeReviewSnapshot].
-   */
-  public fun loadOrBuildSnapshot(jsonFile: File = defaultJsonFile(projectRoot)): ScrapeReviewSnapshot {
-    if (jsonFile.exists()) {
-      val parsed = runCatching {
-        json.decodeFromString(ScrapeReviewSnapshot.serializer(), jsonFile.readText())
-      }.getOrNull()
-      if (parsed != null) return parsed
-    }
-    return buildSnapshot()
-  }
+  internal fun loadHtmlTemplate(): String = htmlTemplateProvider()
 
   /**
    * Applies one or more posting status mutations to Firestore, `job-scraper/seen_jobs.json`,
-   * and immediately updates [jsonFile] and [htmlFile].
+   * and returns the updated historical snapshot without replacing the current-run JSON report.
    *
    * @param items Mutations to apply.
    * @param jsonFile Path to `reports/scrape-review.json`.
    * @param htmlFile Path to `reports/scrape-review.html`.
-   * @param rewriteFiles When `true`, rewrites [jsonFile] and [htmlFile] after applying updates.
+   * @param rewriteFiles Retained for compatibility; status updates do not rewrite the current-run report.
    * @return [ScrapeReviewUpdateResponse] containing per-item outcomes and the updated snapshot.
    */
+  @Suppress("UNUSED_PARAMETER")
   public fun updatePostings(
     items: List<ScrapeReviewUpdateItem>,
     jsonFile: File = defaultJsonFile(projectRoot),
     htmlFile: File = defaultHtmlFile(projectRoot),
     rewriteFiles: Boolean = true,
   ): ScrapeReviewUpdateResponse {
-    val snapshot = loadOrBuildSnapshot(jsonFile)
+    val snapshot = buildSnapshot(syncMatched = false)
     val postings = snapshot.postings.toMutableList()
     val results = mutableListOf<ScrapeReviewUpdateResult>()
 
@@ -367,9 +329,6 @@ public class ScrapeReviewService internal constructor(
     }
 
     val updatedSnapshot = ScrapeReviewMerger.rebuildMeta(postings, snapshot.meta.applicationsCheckedCount)
-    if (rewriteFiles) {
-      writeReportFiles(updatedSnapshot, jsonFile, htmlFile)
-    }
     return ScrapeReviewUpdateResponse(results = results, snapshot = updatedSnapshot)
   }
 
@@ -634,11 +593,9 @@ public class ScrapeReviewService internal constructor(
     )
   }
 
-  /** Default file paths and template placeholders. */
+  /** Default current-run report and logical HTML route paths. */
   public companion object {
     internal const val DEFAULT_SEEN_JOBS_PATH: String = "job-scraper/seen_jobs.json"
-    internal const val BOOTSTRAP_PLACEHOLDER: String = "__SCRAPE_REVIEW_BOOTSTRAP_JSON__"
-    internal const val JSON_FILENAME_PLACEHOLDER: String = "__SCRAPE_REVIEW_JSON_FILENAME__"
     private const val MANUAL_REOPEN_MARKER: String = "manual:reopen"
     private const val TEMPLATE_RESOURCE: String = "/scrape-review.html"
 
@@ -651,17 +608,13 @@ public class ScrapeReviewService internal constructor(
     public fun defaultJsonFile(projectRoot: File): File = File(projectRoot, "reports/scrape-review.json")
 
     /**
-     * Resolves the canonical unified HTML review page (`reports/scrape-review.html`).
+     * Resolves the logical route alias for the source-controlled HTML template.
      *
      * @param projectRoot Workspace root directory.
-     * @return Destination HTML [File].
+     * @return Logical route path for the tracked HTML template.
      */
     public fun defaultHtmlFile(projectRoot: File): File = File(projectRoot, "reports/scrape-review.html")
 
-    internal fun escapeJsonForHtmlScript(rawJson: String): String = rawJson
-      .replace("&", "\\u0026")
-      .replace("<", "\\u003c")
-      .replace(">", "\\u003e")
 
     private fun loadDefaultHtmlTemplate(): String {
       val stream = ScrapeReviewService::class.java.getResourceAsStream(TEMPLATE_RESOURCE)

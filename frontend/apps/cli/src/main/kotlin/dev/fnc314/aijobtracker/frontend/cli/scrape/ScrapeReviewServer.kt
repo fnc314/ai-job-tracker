@@ -13,9 +13,7 @@ import java.net.InetSocketAddress
 import java.util.concurrent.Executors
 
 /**
- * Localhost-only HTTP server serving `reports/scrape-review.html` and `reports/scrape-review.json`
- * alongside JSON endpoints that persist triage actions directly to Firestore, `seen_jobs.json`,
- * and the local snapshot files.
+ * Loopback-only HTTP server serving the tracked HTML template and the latest current-run JSON report.
  */
 public class ScrapeReviewServer(
   private val service: ScrapeReviewService,
@@ -80,7 +78,7 @@ public class ScrapeReviewServer(
     val path = exchange.requestURI.path
     val method = exchange.requestMethod.uppercase()
     when {
-      method == "GET" && isHtmlPath(path) -> serveFile(exchange, htmlFile, CONTENT_TYPE_HTML)
+      method == "GET" && isHtmlPath(path) -> serveHtmlTemplate(exchange)
       method == "GET" && isJsonDataPath(path) -> serveFile(exchange, jsonFile, CONTENT_TYPE_JSON)
       method == "GET" && path == "/api/scrape/health" -> handleHealth(exchange)
       method == "POST" && path == "/api/scrape/refresh" -> handleRefresh(exchange)
@@ -100,12 +98,11 @@ public class ScrapeReviewServer(
   }
 
   private fun handleRefresh(exchange: HttpExchange) {
-    val snapshot = synchronized(mutationLock) {
-      val fresh = service.buildSnapshot(syncMatched = false)
-      service.writeReportFiles(fresh, jsonFile, htmlFile)
-      fresh
+    if (!jsonFile.exists()) {
+      sendJson(exchange, HTTP_NOT_FOUND, errorJson("No scrape report JSON exists yet"))
+      return
     }
-    sendJson(exchange, HTTP_OK, json.encodeToString(snapshot))
+    sendJson(exchange, HTTP_OK, jsonFile.readText(Charsets.UTF_8))
   }
 
   private fun handleUpdate(exchange: HttpExchange) {
@@ -154,6 +151,14 @@ public class ScrapeReviewServer(
     }
     val bytes = file.readBytes()
     exchange.responseHeaders.set("Content-Type", contentType)
+    exchange.responseHeaders.set("Cache-Control", "no-store")
+    exchange.sendResponseHeaders(HTTP_OK, bytes.size.toLong())
+    exchange.responseBody.use { it.write(bytes) }
+  }
+
+  private fun serveHtmlTemplate(exchange: HttpExchange) {
+    val bytes = service.loadHtmlTemplate().toByteArray(Charsets.UTF_8)
+    exchange.responseHeaders.set("Content-Type", CONTENT_TYPE_HTML)
     exchange.responseHeaders.set("Cache-Control", "no-store")
     exchange.sendResponseHeaders(HTTP_OK, bytes.size.toLong())
     exchange.responseBody.use { it.write(bytes) }

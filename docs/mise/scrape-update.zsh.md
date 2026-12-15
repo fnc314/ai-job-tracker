@@ -1,6 +1,6 @@
 ## `scrape:update`
 
-Update scraped posting status (closed, applied, ignore, reopen) in Firestore, seen_jobs.json, and review HTML/JSON
+Manually update scraped-posting status in Firestore and seen_jobs.json
 
 - **Usage:** `scrape:update [FLAGS] <target>…`
 
@@ -16,7 +16,4 @@ Update scraped posting status (closed, applied, ignore, reopen) in Firestore, se
 - **`--reopen`** — Reopen posting(s) back to NEW
 - **`--reason <reason>`** — Optional closure or dismissal rationale
 - **`--app-id <id>`** — Optional tracker application ID to link when using --applied
-- **`-o --output <output>`** — Output HTML path (default: reports/scrape-review.html)
-- **`--json-output <json>`** — Output JSON data path (default: reports/scrape-review.json)
-- **`--no-regen`** — Skip rewriting scrape-review.json and scrape-review.html
 - **`--json`** — Emit machine-readable JSON output

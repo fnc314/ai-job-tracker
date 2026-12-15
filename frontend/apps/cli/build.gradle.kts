@@ -249,6 +249,8 @@ dependencies {
   implementation(libs.kotlinx.datetime)
   implementation(libs.kotlinx.serialization.json)
   // backend modules published by composite build
+  implementation(local.backend.company.metadata.enrichment)
+  implementation(local.backend.job.post.scraping)
   implementation(local.backend.job.post.ranking)
   implementation(local.backend.email.classification)
   implementation(local.backend.service)

@@ -1,6 +1,6 @@
 ## `scrape:serve`
 
-Serve the unified /scrape review HTML page locally with 1-click live Firestore and JSON updates
+Serve the latest eligible-role JSON with the tracked HTML template on loopback
 
 - **Usage:** `scrape:serve [FLAGS]`
 
@@ -9,7 +9,5 @@ Serve the unified /scrape review HTML page locally with 1-click live Firestore a
 - **`-p --port <port>`** — Localhost port (default: 4173)
 
   **Default:** `4173`
-- **`-o --output <output>`** — Output HTML path (default: reports/scrape-review.html)
-- **`--json-output <json>`** — Output JSON data path (default: reports/scrape-review.json)
-- **`--no-refresh`** — Serve existing snapshot without querying Firestore on startup
+- **`--json-output <json>`** — Current-run JSON report to serve (default: reports/scrape-review.json)
 - **`--open`** — Open the review page in your default browser

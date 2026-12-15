@@ -225,6 +225,8 @@
       white-space: nowrap;
     }
     .pill-new { background: var(--primary-bg); color: var(--primary); }
+    .pill-open { background: var(--success-bg); color: var(--success); }
+    .pill-unverified { background: var(--warn-bg); color: var(--warn); }
     .pill-reviewed { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); }
     .pill-applied { background: var(--success-bg); color: var(--success); }
     .pill-closed { background: var(--danger-bg); color: var(--danger); }
@@ -272,6 +274,22 @@
       border-radius: 0 0 10px 10px;
     }
     .empty.hidden { display: none; }
+    .hidden { display: none !important; }
+    .availability-group th {
+      padding: 11px 14px;
+      text-align: left;
+      background: var(--success-bg);
+      color: var(--success);
+      border-top: 2px solid var(--success);
+      font-size: 0.9rem;
+    }
+    .availability-group.unverified th {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-top-color: var(--warn);
+    }
+    .availability-evidence { display: block; margin-top: 5px; color: var(--muted); font-size: 0.78rem; }
+    .company-enrichment { display: block; margin-top: 5px; color: var(--muted); font-size: 0.8rem; }
 
     .bottom-bar {
       position: fixed;
@@ -361,12 +379,12 @@
     <div class="wrap">
       <div class="header-top">
         <div>
-          <h1>Unified /scrape Review</h1>
-          <p class="subtitle" id="snapshot-subtitle">Loading scraped postings…</p>
+          <h1>New Roles to Review</h1>
+          <p class="subtitle" id="snapshot-subtitle">Loading the current scrape report…</p>
         </div>
         <div class="header-actions">
-          <span class="mode-pill static" id="mode-pill"><span class="mode-dot"></span><span id="mode-label">Checking sync mode…</span></span>
-          <button type="button" class="btn" id="refresh-btn" title="Reload from Firestore and seen_jobs.json">Refresh Data</button>
+          <span class="mode-pill static" id="mode-pill"><span class="mode-dot"></span><span id="mode-label">Local JSON report</span></span>
+          <button type="button" class="btn" id="refresh-btn" title="Reload the latest scrape JSON">Reload Report</button>
           <select id="theme-select" aria-label="Color scheme" class="btn">
             <option value="system">Theme: System</option>
             <option value="light">Theme: Light</option>
@@ -375,32 +393,37 @@
         </div>
       </div>
 
-      <nav class="tabs" role="tablist" aria-label="Posting status views">
-        <button type="button" class="tab-btn active" data-tab="active" role="tab" aria-selected="true">Active <span class="badge" id="tab-count-active">0</span></button>
-        <button type="button" class="tab-btn" data-tab="applied" role="tab" aria-selected="false">Applied <span class="badge" id="tab-count-applied">0</span></button>
-        <button type="button" class="tab-btn" data-tab="closed" role="tab" aria-selected="false">Closed <span class="badge" id="tab-count-closed">0</span></button>
-        <button type="button" class="tab-btn" data-tab="ignored" role="tab" aria-selected="false">Ignored <span class="badge" id="tab-count-ignored">0</span></button>
+      <nav class="tabs" role="tablist" aria-label="Availability views">
+        <button type="button" class="tab-btn active" data-tab="open" role="tab" aria-selected="true">Verified open <span class="badge" id="tab-count-active">0</span></button>
+        <button type="button" class="tab-btn" data-tab="unverified" role="tab" aria-selected="false">Unverified <span class="badge" id="tab-count-unverified">0</span></button>
         <button type="button" class="tab-btn" data-tab="all" role="tab" aria-selected="false">All <span class="badge" id="tab-count-all">0</span></button>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="banner hidden" id="static-banner" role="status">
+    <div class="banner" id="static-banner" role="status">
       <div>
-        <strong>Static file mode:</strong> Browser buttons apply optimistically here and stage exact <code>mise run scrape:update</code> commands below.
-        Run <code>mise run scrape:serve --open</code> for 1-click live Firestore updates.
+        <strong>Current-run report:</strong> This page only reviews the latest eligible scrape results; it does not change application status.
+        Run <code>mise run search:scrape</code> to search again and refresh the JSON.
       </div>
-      <button type="button" class="btn" id="copy-serve-btn">Copy serve command</button>
+      <button type="button" class="btn" id="copy-serve-btn">Copy scrape command</button>
+    </div>
+    <div class="banner hidden" id="run-notices" role="status" aria-live="polite">
+      <div><strong>Run notes</strong><ul id="run-notice-list"></ul></div>
     </div>
 
     <dl class="stats" aria-label="Scrape summary">
-      <div class="stat"><dt>Active to review</dt><dd id="stat-active">0</dd><small>NEW &amp; REVIEWED</small></div>
-      <div class="stat"><dt>Already applied</dt><dd id="stat-applied">0</dd><small id="stat-automatched">0 auto-matched</small></div>
-      <div class="stat"><dt>Closed / Pulled</dt><dd id="stat-closed">0</dd><small>No longer accepting</small></div>
-      <div class="stat"><dt>Ignored</dt><dd id="stat-ignored">0</dd><small>Dismissed</small></div>
-      <div class="stat"><dt>Latest scrape</dt><dd id="stat-latest">—</dd><small id="stat-total">0 total roles</small></div>
+      <div class="stat"><dt>Verified open</dt><dd id="stat-open">0</dd><small>Deadline or portal evidence confirms active</small></div>
+      <div class="stat"><dt>Availability unverified</dt><dd id="stat-unverified">0</dd><small>Review manually before applying</small></div>
+      <div class="stat"><dt>Repeats excluded</dt><dd id="stat-duplicates">0</dd><small>History and tracker matches</small></div>
+      <div class="stat"><dt>Closed / expired excluded</dt><dd id="stat-excluded">0</dd><small>Positive closed or deadline evidence</small></div>
+      <div class="stat"><dt>Latest scrape</dt><dd id="stat-latest">—</dd><small id="stat-total">0 eligible roles</small></div>
     </dl>
+
+    <section class="banner hidden" id="unverified-callout" role="status" aria-live="polite">
+      <div><strong>Availability needs checking.</strong> Unverified roles are kept visible below the verified-open group, not treated as active.</div>
+    </section>
 
     <div class="controls">
       <label class="field grow">Search
@@ -444,12 +467,11 @@
       <table>
         <thead>
           <tr>
-            <th class="check-col"><input type="checkbox" id="select-all-cb" aria-label="Select all visible postings" /></th>
             <th>Company &amp; Role</th>
             <th>Scraped</th>
             <th>Portal &amp; Fit</th>
-            <th>Status &amp; Tracker Match</th>
-            <th>Actions</th>
+            <th>Availability</th>
+            <th>Posting</th>
           </tr>
         </thead>
         <tbody id="rows-body"></tbody>
@@ -458,7 +480,7 @@
     <div class="empty hidden" id="empty-state">No scraped postings match the current tab and filters.</div>
   </main>
 
-  <div class="bottom-bar" role="region" aria-label="Bulk actions and CLI command bar">
+  <div class="bottom-bar hidden" role="region" aria-label="Legacy bulk actions">
     <div class="bottom-inner">
       <strong id="sel-summary">0 selected</strong>
       <button type="button" class="btn btn-danger" id="bulk-closed-btn" disabled>Mark Closed</button>
@@ -493,17 +515,15 @@
     </form>
   </dialog>
 
-  <script id="scrape-review-bootstrap" type="application/json">__SCRAPE_REVIEW_BOOTSTRAP_JSON__</script>
   <script>
     "use strict";
 
-    const JSON_FILENAME = "__SCRAPE_REVIEW_JSON_FILENAME__";
     const OVERLAY_STORAGE_KEY = "scrapeReview.pendingOverrides.v1";
     const THEME_STORAGE_KEY = "scrapeReview.theme.v1";
 
     let snapshot = { meta: {}, postings: [] };
     let isLiveMode = false;
-    let activeTab = "active";
+    let activeTab = "open";
     const selectedIds = new Set();
     const queuedCommands = [];
     let pendingAppliedPosting = null;
@@ -511,6 +531,46 @@
     let toastTimer = null;
 
     const $ = (id) => document.getElementById(id);
+
+    function normalizeReport(report) {
+      const generatedAt = report.meta?.generatedAt || "";
+      const postings = (report.postings || []).map((entry, index) => {
+        const posting = entry.posting || {};
+        const evaluation = posting.evaluation || {};
+        const rating = Number.isFinite(evaluation.fitRating) && evaluation.fitRating > 0 ? evaluation.fitRating : null;
+        const sourceBand = String(evaluation.quickFitBand || "").toLowerCase();
+        const fitBand = rating !== null ? (rating >= 70 ? "high" : rating >= 45 ? "medium" : "low")
+          : sourceBand === "strong" ? "high" : sourceBand === "stretch" ? "medium" : sourceBand === "weak" ? "low" : "";
+        return {
+          id: posting.id || posting.uuid || `role-${index}`,
+          company: posting.company?.name || "Unknown company",
+          title: posting.role?.title || "Untitled role",
+          location: posting.location?.raw || "",
+          portal: posting.source?.portal || "",
+          url: posting.links?.canonicalApply || posting.links?.normalized || posting.links?.source || "",
+          status: entry.availability === "OPEN" ? "OPEN" : "UNVERIFIED",
+          availability: entry.availability === "OPEN" ? "OPEN" : "UNVERIFIED",
+          availabilityEvidence: entry.availabilityEvidence || "",
+          fitBand,
+          fitRating: rating,
+          description: posting.description || "",
+          postingDate: posting.dates?.posted || "",
+          applicationDeadline: posting.dates?.deadline || "",
+          scrapedDate: generatedAt.slice(0, 10),
+          firstScrapedAt: generatedAt,
+          lastScrapedAt: generatedAt,
+          scrapeCount: 1,
+          hunterCompanyMetadata: entry.hunterCompanyMetadata || null
+        };
+      });
+      return {
+        meta: { ...report.meta, generatedAt, newestScrapeAt: generatedAt, totalCount: postings.length },
+        session: report.session || {},
+        postings,
+        disabledPortals: report.disabledPortals || [],
+        warnings: report.warnings || []
+      };
+    }
 
     function applyTheme(value) {
       const root = document.documentElement;
@@ -567,15 +627,8 @@
     }
 
     function computeCounts(postings) {
-      let active = 0, applied = 0, closed = 0, ignored = 0, autoMatched = 0;
-      for (const p of postings) {
-        if (p.status === "APPLIED") applied++;
-        else if (p.status === "CLOSED") closed++;
-        else if (p.status === "IGNORED") ignored++;
-        else active++;
-        if (p.autoMatchedApplication) autoMatched++;
-      }
-      return { active, applied, closed, ignored, autoMatched, total: postings.length };
+      const unverified = postings.filter((posting) => posting.availability === "UNVERIFIED").length;
+      return { open: postings.length - unverified, unverified, total: postings.length };
     }
 
     function safeHttpUrl(raw) {
@@ -661,10 +714,8 @@
     }
 
     function matchesTab(posting) {
-      if (activeTab === "active") return posting.status === "NEW" || posting.status === "REVIEWED";
-      if (activeTab === "applied") return posting.status === "APPLIED";
-      if (activeTab === "closed") return posting.status === "CLOSED";
-      if (activeTab === "ignored") return posting.status === "IGNORED";
+      if (activeTab === "open") return posting.availability === "OPEN";
+      if (activeTab === "unverified") return posting.availability === "UNVERIFIED";
       return true;
     }
 
@@ -679,8 +730,10 @@
           posting.portal,
           posting.id,
           posting.url,
-          posting.appliedToId,
-          posting.rejectionReason,
+          posting.description,
+          posting.availabilityEvidence,
+          posting.hunterCompanyMetadata?.company?.industry,
+          posting.hunterCompanyMetadata?.company?.sector,
         ].join(" ").toLowerCase();
         if (!hay.includes(query)) return false;
       }
@@ -727,9 +780,9 @@
 
     function statusPill(posting) {
       const span = document.createElement("span");
-      const s = posting.status || "NEW";
+      const s = posting.availability || "UNVERIFIED";
       span.className = `pill pill-${s.toLowerCase()}`;
-      span.textContent = posting._localPending ? `${s} (pending CLI)` : s;
+      span.textContent = s === "OPEN" ? "VERIFIED OPEN" : "UNVERIFIED";
       return span;
     }
 
@@ -744,24 +797,6 @@
 
     function renderRow(posting) {
       const tr = document.createElement("tr");
-      if (selectedIds.has(posting.id)) tr.classList.add("selected");
-
-      // Checkbox
-      const tdCheck = document.createElement("td");
-      tdCheck.className = "check-col";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.checked = selectedIds.has(posting.id);
-      cb.setAttribute("aria-label", `Select ${posting.company} ${posting.title}`);
-      cb.addEventListener("change", () => {
-        if (cb.checked) selectedIds.add(posting.id);
-        else selectedIds.delete(posting.id);
-        tr.classList.toggle("selected", cb.checked);
-        updateSelectionBar();
-      });
-      tdCheck.append(cb);
-      tr.append(tdCheck);
-
       // Company & Role
       const tdRole = document.createElement("td");
       const companyDiv = document.createElement("div");
@@ -777,6 +812,13 @@
         loc.textContent = posting.location;
         metaDiv.append(loc);
       }
+      const metadata = posting.hunterCompanyMetadata?.company;
+      if (metadata) {
+        const enrichment = document.createElement("span");
+        enrichment.className = "company-enrichment";
+        enrichment.textContent = [metadata.industry, metadata.employees, metadata.location].filter(Boolean).join(" · ");
+        if (enrichment.textContent) metaDiv.append(enrichment);
+      }
       const idSpan = document.createElement("span");
       idSpan.className = "mono";
       idSpan.textContent = posting.id;
@@ -787,7 +829,9 @@
       // Scraped Date
       const tdDate = document.createElement("td");
       tdDate.className = "date-cell";
-      const lastDate = posting.scrapedDate || formatShortDate(posting.lastScrapedAt || posting.firstScrapedAt);
+      const lastDate = posting.applicationDeadline
+        ? `Deadline ${formatShortDate(posting.applicationDeadline)}`
+        : (posting.postingDate ? `Posted ${formatShortDate(posting.postingDate)}` : `Scraped ${formatShortDate(posting.scrapedDate)}`);
       const mainDate = document.createElement("div");
       mainDate.className = "date-main";
       mainDate.textContent = lastDate || "—";
@@ -796,7 +840,7 @@
       ageDiv.className = "date-age";
       const countText = posting.scrapeCount > 1 ? ` · ${posting.scrapeCount}×` : "";
       ageDiv.textContent = `${age || "date unknown"}${countText}`;
-      tdDate.title = `First scraped: ${posting.firstScrapedAt || "—"}\nLast scraped: ${posting.lastScrapedAt || "—"}\nScrape count: ${posting.scrapeCount || 1}`;
+      tdDate.title = posting.availabilityEvidence || "Availability evidence not provided.";
       tdDate.append(mainDate, ageDiv);
       tr.append(tdDate);
 
@@ -825,42 +869,12 @@
       const statusWrap = document.createElement("div");
       statusWrap.className = "submeta";
       statusWrap.append(statusPill(posting));
-      if (posting.autoMatchedApplication) {
-        const autoPill = document.createElement("span");
-        autoPill.className = "pill pill-reviewed";
-        autoPill.textContent = "auto-matched";
-        statusWrap.append(autoPill);
-      }
       tdStatus.append(statusWrap);
-
-      if (posting.rejectionReason) {
-        const reasonDiv = document.createElement("div");
-        reasonDiv.className = "date-age";
-        reasonDiv.textContent = posting.rejectionReason;
-        tdStatus.append(reasonDiv);
-      }
-      if (posting.appliedToId) {
-        const appDiv = document.createElement("div");
-        appDiv.className = "date-age mono";
-        appDiv.textContent = `App: ${posting.appliedToId}`;
-        tdStatus.append(appDiv);
-      } else if (posting.matchedApplication) {
-        const m = posting.matchedApplication;
-        const mDiv = document.createElement("div");
-        mDiv.className = "date-age";
-        mDiv.textContent = `Match: ${m.id} (${m.status})`;
-        tdStatus.append(mDiv);
-      }
-      if ((posting.status === "NEW" || posting.status === "REVIEWED") && (posting.sameCompanyApplications || []).length > 0) {
-        const hint = document.createElement("div");
-        hint.style.marginTop = "4px";
-        const hintPill = document.createElement("span");
-        hintPill.className = "pill pill-hint";
-        const count = posting.sameCompanyApplications.length;
-        hintPill.textContent = `${count} tracker app${count > 1 ? "s" : ""} at company`;
-        hintPill.title = posting.sameCompanyApplications.map((a) => `${a.role} [${a.status}] (${a.id})`).join("\n");
-        hint.append(hintPill);
-        tdStatus.append(hint);
+      if (posting.availabilityEvidence) {
+        const evidence = document.createElement("span");
+        evidence.className = "availability-evidence";
+        evidence.textContent = posting.availabilityEvidence;
+        tdStatus.append(evidence);
       }
       tr.append(tdStatus);
 
@@ -879,21 +893,8 @@
         actDiv.append(link);
       }
 
-      if (posting.status === "NEW" || posting.status === "REVIEWED") {
-        actDiv.append(makeButton("Closed", "btn-danger", () => performUpdate([posting], "closed", { reason: "No longer accepting applications" })));
-        actDiv.append(makeButton("Already Applied", "btn-success", () => openAppliedDialog(posting)));
-        actDiv.append(makeButton("Ignore", "", () => performUpdate([posting], "ignored")));
-        if (safeUrl) {
-          actDiv.append(makeButton("Copy /apply", "", () => copySingleText(`/apply ${safeUrl}`, "Copied /apply command")));
-        }
-      } else {
-        actDiv.append(makeButton("Reopen", "", () => performUpdate([posting], "reopen")));
-        if (posting.status !== "CLOSED") {
-          actDiv.append(makeButton("Closed", "btn-danger", () => performUpdate([posting], "closed", { reason: "No longer accepting applications" })));
-        }
-        if (posting.status !== "APPLIED") {
-          actDiv.append(makeButton("Already Applied", "btn-success", () => openAppliedDialog(posting)));
-        }
+      if (safeUrl) {
+        actDiv.append(makeButton("Copy /apply", "", () => copySingleText(`/apply ${safeUrl}`, "Copied /apply command")));
       }
 
       tdActions.append(actDiv);
@@ -911,37 +912,64 @@
       $("bulk-apply-cmd-btn").disabled = disabled;
     }
 
+    function availabilityGroup(label, count, unverified = false) {
+      const row = document.createElement("tr");
+      row.className = `availability-group${unverified ? " unverified" : ""}`;
+      const heading = document.createElement("th");
+      heading.colSpan = 5;
+      heading.scope = "rowgroup";
+      heading.textContent = `${label} · ${count}`;
+      row.append(heading);
+      return row;
+    }
+
     function render() {
       const counts = computeCounts(snapshot.postings);
-      $("tab-count-active").textContent = String(counts.active);
-      $("tab-count-applied").textContent = String(counts.applied);
-      $("tab-count-closed").textContent = String(counts.closed);
-      $("tab-count-ignored").textContent = String(counts.ignored);
+      $("tab-count-active").textContent = String(counts.open);
+      $("tab-count-unverified").textContent = String(counts.unverified);
       $("tab-count-all").textContent = String(counts.total);
 
-      $("stat-active").textContent = String(counts.active);
-      $("stat-applied").textContent = String(counts.applied);
-      $("stat-automatched").textContent = `${counts.autoMatched} auto-matched from tracker`;
-      $("stat-closed").textContent = String(counts.closed);
-      $("stat-ignored").textContent = String(counts.ignored);
+      $("stat-open").textContent = String(counts.open);
+      $("stat-unverified").textContent = String(counts.unverified);
+      $("stat-duplicates").textContent = String(snapshot.meta?.excludedDuplicates ?? 0);
+      $("stat-excluded").textContent = String((snapshot.meta?.excludedClosed ?? 0) + (snapshot.meta?.excludedExpired ?? 0));
       $("stat-latest").textContent = formatShortDate(snapshot.meta?.newestScrapeAt);
-      $("stat-total").textContent = `${counts.total} total unique roles`;
+      $("stat-total").textContent = `${counts.total} eligible roles`;
 
       const genAt = snapshot.meta?.generatedAt ? new Date(snapshot.meta.generatedAt).toLocaleString() : "unknown";
-      $("snapshot-subtitle").textContent = `Single unified view of Firestore scraped-postings + seen_jobs.json · Updated ${genAt}`;
-      $("tracker-check-note").textContent = `Cross-checked against ${snapshot.meta?.applicationsCheckedCount ?? 0} tracked applications`;
+      $("snapshot-subtitle").textContent = `Current scrape session ${snapshot.session?.sessionId || "unknown"} · Updated ${genAt}`;
+      $("tracker-check-note").textContent = "Verified-open roles appear first; unverified availability is grouped separately below.";
+      $("unverified-callout").classList.toggle("hidden", counts.unverified === 0);
+      const notices = [
+        ...snapshot.disabledPortals.map((portal) => `Skipped disabled portal: ${portal}`),
+        ...Object.entries(snapshot.session?.portals?.failed || {}).map(([portal, reason]) => `${portal} failed: ${reason}`),
+        ...snapshot.warnings
+      ];
+      const noticeList = $("run-notice-list");
+      noticeList.replaceChildren(...notices.map((message) => {
+        const item = document.createElement("li");
+        item.textContent = message;
+        return item;
+      }));
+      $("run-notices").classList.toggle("hidden", notices.length === 0);
 
-      const filtered = sortPostings(snapshot.postings.filter(matchesFilters));
+      const filtered = snapshot.postings.filter(matchesFilters);
+      const openRoles = sortPostings(filtered.filter((posting) => posting.availability === "OPEN"));
+      const unverifiedRoles = sortPostings(filtered.filter((posting) => posting.availability === "UNVERIFIED"));
       const tbody = $("rows-body");
       const frag = document.createDocumentFragment();
-      for (const posting of filtered) {
+      if (openRoles.length) frag.append(availabilityGroup("VERIFIED OPEN", openRoles.length));
+      for (const posting of openRoles) {
+        frag.append(renderRow(posting));
+      }
+      if (unverifiedRoles.length) frag.append(availabilityGroup("AVAILABILITY UNVERIFIED · REVIEW BEFORE APPLYING", unverifiedRoles.length, true));
+      for (const posting of unverifiedRoles) {
         frag.append(renderRow(posting));
       }
       tbody.replaceChildren(frag);
 
-      $("result-count").textContent = `Showing ${filtered.length} of ${counts.total} postings`;
+      $("result-count").textContent = `Showing ${openRoles.length + unverifiedRoles.length} of ${counts.total} eligible roles`;
       $("empty-state").classList.toggle("hidden", filtered.length > 0);
-      $("select-all-cb").checked = filtered.length > 0 && filtered.every((p) => selectedIds.has(p.id));
       updateSelectionBar();
     }
 
@@ -1041,43 +1069,14 @@
     }
 
     async function loadSnapshot() {
-      const canProbeHttp = location.protocol === "http:" || location.protocol === "https:";
-      if (canProbeHttp) {
-        try {
-          const healthResp = await fetch("/api/scrape/health", { cache: "no-store" });
-          if (healthResp.ok) {
-            const health = await healthResp.json();
-            if (health.mode === "live") {
-              isLiveMode = true;
-            }
-          }
-        } catch {
-          isLiveMode = false;
-        }
-      }
-
-      const modePill = $("mode-pill");
-      if (isLiveMode) {
-        modePill.className = "mode-pill live";
-        $("mode-label").textContent = "Live Sync Connected";
-        $("static-banner").classList.add("hidden");
-        const dataResp = await fetch(`/${JSON_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
-        if (dataResp.ok) {
-          snapshot = await dataResp.json();
-          localStorage.removeItem(OVERLAY_STORAGE_KEY);
-          populateFilterOptions();
-          render();
-          return;
-        }
-      }
-
-      modePill.className = "mode-pill static";
-      $("mode-label").textContent = "Static Snapshot (CLI Copy)";
+      const dataResp = await fetch(`/api/scrape/data?t=${Date.now()}`, { cache: "no-store" });
+      if (!dataResp.ok) throw new Error(`Could not load scrape-review.json (HTTP ${dataResp.status})`);
+      snapshot = normalizeReport(await dataResp.json());
+      isLiveMode = true;
+      $("mode-pill").className = "mode-pill live";
+      $("mode-label").textContent = "Loopback JSON";
       $("static-banner").classList.remove("hidden");
-
-      const bootstrapEl = $("scrape-review-bootstrap");
-      const raw = bootstrapEl ? bootstrapEl.textContent : "{}";
-      snapshot = applyLocalOverrides(JSON.parse(raw));
+      localStorage.removeItem(OVERLAY_STORAGE_KEY);
       populateFilterOptions();
       render();
     }
@@ -1102,14 +1101,6 @@
       $(id).addEventListener(id === "search-input" ? "input" : "change", render);
     });
 
-    $("select-all-cb").addEventListener("change", (e) => {
-      const visible = snapshot.postings.filter(matchesFilters);
-      for (const p of visible) {
-        if (e.target.checked) selectedIds.add(p.id);
-        else selectedIds.delete(p.id);
-      }
-      render();
-    });
 
     function getSelectedPostings() {
       return snapshot.postings.filter((p) => selectedIds.has(p.id));
@@ -1142,29 +1133,21 @@
       render();
     });
     $("copy-serve-btn").addEventListener("click", () => {
-      copySingleText("mise run scrape:serve --open", "Copied: mise run scrape:serve --open");
+      copySingleText("mise run search:scrape", "Copied: mise run search:scrape");
     });
 
     $("refresh-btn").addEventListener("click", async () => {
-      if (!isLiveMode) {
-        copySingleText("mise run scrape:report", "Static mode — copied 'mise run scrape:report' to refresh snapshot");
-        return;
-      }
       const btn = $("refresh-btn");
       btn.disabled = true;
-      btn.textContent = "Refreshing…";
+      btn.textContent = "Reloading…";
       try {
-        const resp = await fetch("/api/scrape/refresh", { method: "POST" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        snapshot = await resp.json();
-        populateFilterOptions();
-        render();
-        showToast(`Refreshed ${snapshot.meta.totalCount} postings from Firestore.`);
+        await loadSnapshot();
+        showToast(`Reloaded ${snapshot.meta.totalCount} eligible roles from JSON.`);
       } catch (err) {
         showToast(`Refresh failed: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Refresh Data";
+        btn.textContent = "Reload Report";
       }
     });
 
@@ -1221,7 +1204,11 @@
       }
     });
 
-    loadSnapshot();
+    loadSnapshot().catch((err) => {
+      $("snapshot-subtitle").textContent = `Unable to load current report: ${err.message}`;
+      $("empty-state").textContent = "Run `mise run search:scrape` to create the eligible-roles JSON report.";
+      $("empty-state").classList.remove("hidden");
+    });
   </script>
 </body>
 </html>

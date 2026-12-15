@@ -36,6 +36,10 @@ public data class PostingCompanyRecord(
   public val name: String,
   /** Canonical normalized company slug from [DocumentIdGenerator.normalizeDirName]. */
   public val slug: String = "",
+  /** Company website supplied by the portal, when available. */
+  public val website: String = "",
+  /** Company domain supplied by the portal, when available. */
+  public val domain: String = "",
 )
 
 /**
@@ -88,6 +92,17 @@ public data class PostingDatesRecord(
   public val posted: String = "",
   /** Optional application deadline ISO date string. */
   public val deadline: String = "",
+)
+
+/**
+ * Portal evidence describing whether a posting was reported as active, closed, expired, or unknown.
+ */
+@Serializable
+public data class PostingAvailabilityRecord(
+  /** Normalized status: `OPEN`, `CLOSED`, `EXPIRED`, or `UNKNOWN`. */
+  public val status: String = "UNKNOWN",
+  /** Source text or metadata supporting the availability signal. */
+  public val evidence: String = "",
 )
 
 /**
@@ -159,6 +174,8 @@ public data class ScrapedPostingRecord(
   public val links: PostingLinksRecord = PostingLinksRecord(),
   /** Publication and deadline dates. */
   public val dates: PostingDatesRecord = PostingDatesRecord(),
+  /** Optional explicit availability evidence returned by the source portal. */
+  public val availability: PostingAvailabilityRecord? = null,
   /** Plain-text posting description. */
   public val description: String = "",
   /** Extracted requirement bullet strings. */

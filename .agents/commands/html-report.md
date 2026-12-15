@@ -9,6 +9,8 @@ model_rationale: "Generating HTML summary report from tracker data"
 
 Generate a self-contained HTML dashboard from the tracker store and the application archives under `job-applications/`. The output is a single `.html` file — no server, no dependencies — that can be opened directly in a browser.
 
+This command is for the application lifecycle dashboard, not the current scrape-review page. For new eligible job postings, use `/scrape` (which refreshes `reports/scrape-review.json` and opens the tracked review template); to serve an already-generated scrape report without searching again, run `mise run scrape:serve --open`.
+
 ## Step 0: Parse Arguments
 
 - No argument → output to `reports/application-dashboard.html` (and optionally sync to `ui/web/application-dashboard.html` if `ui/web/` exists)

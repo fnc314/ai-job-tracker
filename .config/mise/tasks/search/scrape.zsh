@@ -1,129 +1,59 @@
 #!/usr/bin/env zsh
-#MISE description="Search job portals and collect new listings (auto/local/remote offload via Kotlin skill JARs or @backend)"
+#MISE description="Run the unified Kotlin job scrape pipeline"
 #MISE alias="scrape"
 #USAGE flag "--mode <mode>" default="auto" help="Execution mode" {
 #USAGE   choices "auto" "local" "remote"
 #USAGE }
-#USAGE flag "-q --query <keywords>" help="Override query terms (defaults to 'Android')"
+#USAGE flag "-q --query <keywords>" help="Override the six configured role queries"
+#USAGE flag "--focus <focus>" help="Focus category or phrase"
+#USAGE flag "--portal <portal>" help="Limit search to one portal slug"
+#USAGE flag "-l --location <location>" help="Location filter forwarded to portals"
 #USAGE flag "--limit <limit>" default="20" help="Max results per portal"
 #USAGE flag "--priority <priority>" help="Priority filter" {
 #USAGE   choices "all" "high" "medium"
 #USAGE }
-#USAGE flag "--focus <focus>" help="Focus category filter"
 #USAGE flag "--no-save-seen" help="Skip persisting scraped session to backend cache"
 #USAGE flag "--json" help="Output results as JSON"
 #USAGE flag "--health" help="Only check portal health (probe each portal)"
+#USAGE flag "--no-open" help="Do not open the review page after the scrape"
+#USAGE flag "-p --port <port>" default="4173" help="Local review server port"
 
 set -euo pipefail
 
 cd "${MISE_PROJECT_ROOT}" || exit
 
-MODE="${usage_mode:-auto}"
-QUERY="${usage_query:-Android}"
-LIMIT="${usage_limit:-20}"
-HEALTH_ONLY="${usage_health:-false}"
-JSON_OUT="${usage_json:-false}"
-NO_SAVE_SEEN="${usage_no_save_seen:-false}"
-PERSIST_FLAG="true"
-if [[ "${NO_SAVE_SEEN}" == "true" ]]; then
-  PERSIST_FLAG="false"
-fi
-
-case "${MODE:l}" in
-  auto|local|remote) MODE="${MODE:l}" ;;
-  *)
-    printf '{"error":"Invalid --mode %s (expected auto, local, or remote)","code":"INVALID_MODE"}\n' "$MODE" >&2
-    exit 1
-    ;;
-esac
-
-FORMAT="table"
-if [[ "${JSON_OUT}" == "true" ]]; then
-  FORMAT="json"
-fi
-
-BACKEND_URL="${JOB_TRACKER_BACKEND_URL:-}"
-BACKEND_URL="${BACKEND_URL%/}"
-RUNNER="${MISE_PROJECT_ROOT}/.agents/skills/_bin/run-skill.zsh"
-
-run_remote_scrape() {
-  local -a curl_headers=(-H "Content-Type: application/json" -H "Accept: application/json")
-  if [[ -n "${JOB_TRACKER_API_KEY:-}" ]]; then
-    curl_headers+=(-H "X-Api-Key: ${JOB_TRACKER_API_KEY}")
-  fi
-
-  local tmp_body
-  tmp_body="$(mktemp)"
-  local http_code="000"
-  if [[ "${HEALTH_ONLY}" == "true" ]]; then
-    http_code=$(curl -sS -o "$tmp_body" -w "%{http_code}" "${curl_headers[@]}" "${BACKEND_URL}/scrape/health" || echo "000")
-  else
-    local payload
-    payload=$(printf '{"terms":["%s"],"limitPerPortal":%s,"persist":%s}' "${QUERY//\"/\\\"}" "${LIMIT}" "${PERSIST_FLAG}")
-    http_code=$(curl -sS -o "$tmp_body" -w "%{http_code}" -X POST "${curl_headers[@]}" -d "$payload" "${BACKEND_URL}/scrape/sessions" || echo "000")
-  fi
-
-  if [[ "$http_code" -ge 200 && "$http_code" -lt 300 ]]; then
-    cat "$tmp_body"
-    rm -f "$tmp_body"
-    return 0
-  fi
-
-  if [[ "$http_code" -ge 400 && "$http_code" -lt 500 && "$http_code" != "000" ]]; then
-    cat "$tmp_body" >&2
-    rm -f "$tmp_body"
-    return 2
-  fi
-
-  rm -f "$tmp_body"
-  return 1
+quote_gradle_args() {
+  gradle_args=()
+  for arg in "$@"; do
+    if [[ "$arg" == *'"'* && "$arg" == *"'"* ]]; then
+      print -u2 -- "Cannot pass an argument containing both single and double quotes through Gradle --args"
+      exit 2
+    elif [[ "$arg" == *'"'* ]]; then
+      gradle_args+=("'$arg'")
+    else
+      gradle_args+=("\"$arg\"")
+    fi
+  done
 }
 
-if [[ "$MODE" == "remote" || ( "$MODE" == "auto" && -n "$BACKEND_URL" ) ]]; then
-  if [[ -z "$BACKEND_URL" ]]; then
-    printf '{"error":"JOB_TRACKER_BACKEND_URL is not set for --mode remote","code":"REMOTE_UNAVAILABLE"}\n' >&2
-    exit 1
-  fi
-  if run_remote_scrape; then
-    exit 0
-  else
-    rc=$?
-    if (( rc == 2 )) || [[ "$MODE" == "remote" ]]; then
-      printf '{"error":"Backend scrape offload failed at %s","code":"REMOTE_UNAVAILABLE"}\n' "$BACKEND_URL" >&2
-      exit 1
-    fi
-    print -r -- "[search:scrape] Remote backend unreachable; falling back to local skill JARs." >&2
-  fi
+cli_args=(scrape run --mode "${usage_mode:-auto}" --limit "${usage_limit:-20}" --priority "${usage_priority:-all}")
+if [[ -n "${usage_query:-}" ]]; then
+  cli_args+=(--query "$usage_query")
+fi
+[[ -n "${usage_focus:-}" ]] && cli_args+=(--focus "$usage_focus")
+[[ -n "${usage_portal:-}" ]] && cli_args+=(--portal "$usage_portal")
+[[ -n "${usage_location:-}" ]] && cli_args+=(--location "$usage_location")
+[[ "${usage_no_save_seen:-false}" == "true" ]] && cli_args+=(--no-save-seen)
+[[ "${usage_json:-false}" == "true" ]] && cli_args+=(--json)
+[[ "${usage_health:-false}" == "true" ]] && cli_args+=(--health)
+
+quote_gradle_args "${cli_args[@]}"
+"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${(j: :)gradle_args}"
+
+if [[ "${usage_no_open:-false}" == "true" || "${usage_health:-false}" == "true" || "${usage_json:-false}" == "true" ]]; then
+  exit 0
 fi
 
-PORTAL_SKILLS=(
-  ashby-search
-  freehire-search
-  greenhouse-search
-  hn-hiring-search
-  icims-search
-  lever-search
-  linkedin-search
-  remoteok-search
-  smartrecruiters-search
-  taleo-search
-  workable-search
-  workday-search
-)
-
-for skill in "${PORTAL_SKILLS[@]}"; do
-  skill_md="${MISE_PROJECT_ROOT}/.agents/skills/${skill}/SKILL.md"
-  if [[ -f "$skill_md" ]] && grep -qE '^enabled:\s*false\b' -- "$skill_md"; then
-    continue
-  fi
-  if [[ "${HEALTH_ONLY}" == "true" ]]; then
-    "$RUNNER" "$skill" --mode local health --format json || true
-  else
-    print -r -- "=== ${skill} ==="
-    if [[ "$skill" == "linkedin-search" ]]; then
-      "$RUNNER" "$skill" --mode local search -q "$QUERY" -l "Pittsburgh, PA" --limit "$LIMIT" --format "$FORMAT" || true
-    else
-      "$RUNNER" "$skill" --mode local search -q "$QUERY" --limit "$LIMIT" --format "$FORMAT" || true
-    fi
-  fi
-done
+serve_args=(scrape serve --port "${usage_port:-4173}" --open)
+quote_gradle_args "${serve_args[@]}"
+"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${(j: :)gradle_args}"
