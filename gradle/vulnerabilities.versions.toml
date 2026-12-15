@@ -6,6 +6,7 @@
   jackson = "2.22.3"
   jdom2 = "2.0.6.1"
   jose4j = "0.9.6"
+  lz4-java = "1.16.0"
   opentelemetry = "1.67.0"
 
 [libraries]
@@ -18,6 +19,7 @@
   jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind", version.ref = "jackson" }
   jdom2 = { group = "org.jdom", name = "jdom2", version.ref = "jdom2" }
   jose4j = { group = "org.bitbucket.b_c", name = "jose4j", version.ref = "jose4j" }
+  lz4-java = { group = "at.yawk.lz4", name = "lz4-java", version.ref = "lz4-java" }
   opentelemetry-api = { group = "io.opentelemetry", name = "opentelemetry-api", version.ref = "opentelemetry" }
 
 [bundles]
