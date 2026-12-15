@@ -112,7 +112,14 @@ def generate_changelog_markdown(
     for version_tag, release_date, commits in reversed(sections):
         lines.extend(format_release_section(version_tag, release_date, commits, max_commits))
 
-    return "\n".join(lines).rstrip() + "\n"
+    content = "\n".join(lines).rstrip() + "\n"
+    if next_version:
+        clean_next = next_version.strip().removeprefix("version/").removeprefix("v")
+        expected_tag = f"version/{clean_next}"
+        first_release = re.search(r"^## ([^\r\n]+)$", content, re.MULTILINE)
+        if first_release is None or not first_release.group(1).startswith(f"{expected_tag} ("):
+            raise ValueError(f"Generated CHANGELOG.md does not start with the requested release {expected_tag}.")
+    return content
 
 
 def main() -> None:

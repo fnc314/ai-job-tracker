@@ -82,10 +82,13 @@ if [[ -f "$PROPERTIES_FILE" ]]; then
     perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 fi
 
-if [[ -f "scripts/generate_changelog.py" ]]; then
-    print -r -- "📝 Generating $CHANGELOG_FILE for version/$VERSION..."
-    python3 scripts/generate_changelog.py --next-version "$VERSION" --output "$CHANGELOG_FILE"
+if [[ ! -f "scripts/generate_changelog.py" ]]; then
+    print -r -- "❌ Error: scripts/generate_changelog.py not found; refusing to create a release without an updated changelog." >&2
+    exit 1
 fi
+
+print -r -- "📝 Generating $CHANGELOG_FILE for version/$VERSION..."
+python3 scripts/generate_changelog.py --next-version "$VERSION" --output "$CHANGELOG_FILE"
 
 git add "$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE"
 git commit -m "chore(release): bump version to $VERSION"

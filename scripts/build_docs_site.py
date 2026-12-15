@@ -18,7 +18,11 @@ import re
 import shutil
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit, urlunsplit
+
+GITHUB_REPOSITORY_URL = "https://github.com/fnc314/ai-job-tracker"
 
 
 def get_current_git_version(repo_root: Path) -> str:
@@ -48,7 +52,188 @@ def get_current_git_version(repo_root: Path) -> str:
         return "version/2.0.0"
 
 
-def convert_markdown_to_simple_html(markdown_text: str) -> str:
+def markdown_heading_slug(heading: str) -> str:
+    """Creates a stable fragment identifier for a rendered Markdown heading."""
+    plain_text = re.sub(r"<[^>]*>", "", heading)
+    plain_text = re.sub(r"[`*_~]", "", plain_text)
+    plain_text = html.unescape(plain_text)
+    plain_text = re.sub(r"^\s*\d+[.)]\s*", "", plain_text)
+    return re.sub(r"[^a-z0-9]+", "-", plain_text.lower()).strip("-")
+
+
+def resolve_markdown_link(target: str, repo_base_url: str | None) -> str:
+    """Keeps site assets local and routes other relative links to their repository source."""
+    parsed_target = urlsplit(target.strip())
+    if not repo_base_url or parsed_target.scheme or parsed_target.netloc or not parsed_target.path:
+        return target
+
+    relative_path = parsed_target.path.removeprefix("./").lstrip("/")
+    if relative_path.startswith("assets/"):
+        resolved_path = f"../{relative_path}"
+        return urlunsplit(("", "", resolved_path, parsed_target.query, parsed_target.fragment))
+
+    repository = urlsplit(repo_base_url)
+    return urlunsplit(
+        (
+            repository.scheme,
+            repository.netloc,
+            f"{repository.path.rstrip('/')}/blob/main/{relative_path}",
+            parsed_target.query,
+            parsed_target.fragment,
+        )
+    )
+
+
+class _LocalLinkParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links: list[str] = []
+        self.anchors: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        for attribute in ("href", "src"):
+            value = attributes.get(attribute)
+            if value:
+                self.links.append(value)
+        for attribute in ("id", "name"):
+            value = attributes.get(attribute)
+            if value:
+                self.anchors.add(value)
+
+
+def _is_missing_site_target(site_root: Path, html_file: Path, target_url: str) -> bool:
+    parsed_url = urlsplit(target_url)
+    if parsed_url.scheme or parsed_url.netloc:
+        return False
+
+    relative_path = unquote(parsed_url.path)
+    target = (site_root / relative_path.lstrip("/")) if relative_path.startswith("/") else (
+        html_file.parent / relative_path
+    )
+    if not relative_path:
+        target = html_file
+    target = target.resolve()
+    try:
+        target.relative_to(site_root)
+    except ValueError:
+        return True
+    if target.is_dir():
+        target = (target / "index.html").resolve()
+    return not target.exists()
+
+
+class _UnavailableLinkDisabler(HTMLParser):
+    def __init__(self, site_root: Path, html_file: Path) -> None:
+        super().__init__(convert_charrefs=False)
+        self.site_root = site_root
+        self.html_file = html_file
+        self.parts: list[str] = []
+        self.disabled_count = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = dict(attrs)
+        href = attributes.get("href")
+        start_tag = self.get_starttag_text()
+        if tag.lower() == "a" and href and _is_missing_site_target(self.site_root, self.html_file, href):
+            start_tag = re.sub(r"\s+href\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", start_tag, count=1, flags=re.IGNORECASE)
+            start_tag = start_tag[:-1] + ' aria-disabled="true">'
+            self.disabled_count += 1
+        self.parts.append(start_tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        self.parts.append(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+    def handle_entityref(self, name: str) -> None:
+        self.parts.append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        self.parts.append(f"&#{name};")
+
+    def handle_comment(self, data: str) -> None:
+        self.parts.append(f"<!--{data}-->")
+
+    def handle_decl(self, decl: str) -> None:
+        self.parts.append(f"<!{decl}>")
+
+    def handle_pi(self, data: str) -> None:
+        self.parts.append(f"<?{data}>")
+
+
+def disable_missing_dokka_links(site_root: Path) -> int:
+    """Disables generated Dokka anchors whose local page targets are absent from the published site."""
+    site_root = site_root.resolve()
+    dokka_root = site_root / "dokka"
+    if not dokka_root.is_dir():
+        return 0
+
+    disabled_total = 0
+    for html_file in dokka_root.rglob("*.html"):
+        content = html_file.read_text(encoding="utf-8")
+        disabler = _UnavailableLinkDisabler(site_root, html_file.resolve())
+        disabler.feed(content)
+        if disabler.disabled_count:
+            html_file.write_text("".join(disabler.parts), encoding="utf-8")
+            disabled_total += disabler.disabled_count
+    return disabled_total
+
+
+def find_broken_local_links(site_root: Path) -> list[str]:
+    """Returns generated local file links and non-Dokka anchors that do not resolve."""
+    site_root = site_root.resolve()
+    parsed_pages: dict[Path, _LocalLinkParser] = {}
+    for html_file in site_root.rglob("*.html"):
+        resolved_file = html_file.resolve()
+        parser = _LocalLinkParser()
+        parser.feed(resolved_file.read_text(encoding="utf-8"))
+        parsed_pages[resolved_file] = parser
+
+    broken_links: list[str] = []
+    for html_file, parser in parsed_pages.items():
+        for link in parser.links:
+            parsed_url = urlsplit(link)
+            if parsed_url.scheme or parsed_url.netloc:
+                continue
+
+            relative_path = unquote(parsed_url.path)
+            target = (site_root / relative_path.lstrip("/")) if relative_path.startswith("/") else (
+                html_file.parent / relative_path
+            )
+            if not relative_path:
+                target = html_file
+            target = target.resolve()
+            try:
+                target.relative_to(site_root)
+            except ValueError:
+                broken_links.append(f"{html_file.relative_to(site_root)} -> {link} (outside site root)")
+                continue
+
+            if target.is_dir():
+                target = (target / "index.html").resolve()
+            if not target.exists():
+                broken_links.append(f"{html_file.relative_to(site_root)} -> {link}")
+                continue
+
+            source_is_dokka = "dokka" in html_file.relative_to(site_root).parts
+            target_is_dokka = "dokka" in target.relative_to(site_root).parts
+            if parsed_url.fragment and target in parsed_pages and not source_is_dokka and not target_is_dokka:
+                if unquote(parsed_url.fragment) not in parsed_pages[target].anchors:
+                    broken_links.append(f"{html_file.relative_to(site_root)} -> {link} (missing anchor)")
+
+    return broken_links
+
+
+def validate_changelog_release(changelog_md: str, version: str) -> None:
+    """Fails when the latest tagged release is not the first release in the changelog."""
+    first_release = re.search(r"^## ([^\r\n]+)$", changelog_md, re.MULTILINE)
+    if first_release is None or not first_release.group(1).startswith(f"{version} ("):
+        raise ValueError(f"CHANGELOG.md must start with the latest release {version}.")
+
+
+def convert_markdown_to_simple_html(markdown_text: str, repo_base_url: str | None = None) -> str:
     """Converts markdown (headings, code blocks, lists, links, tables, hr, paragraphs) into valid HTML."""
     lines = markdown_text.splitlines()
     html_lines: list[str] = []
@@ -104,13 +289,13 @@ def convert_markdown_to_simple_html(markdown_text: str) -> str:
                 html_lines.append('<div class="table-container"><table>')
                 html_lines.append("<thead><tr>")
                 for cell in cells:
-                    html_lines.append(f"<th>{format_inline_markdown(cell)}</th>")
+                    html_lines.append(f"<th>{format_inline_markdown(cell, repo_base_url)}</th>")
                 html_lines.append("</tr></thead><tbody>")
                 in_table = True
             else:
                 html_lines.append("<tr>")
                 for cell in cells:
-                    html_lines.append(f"<td>{format_inline_markdown(cell)}</td>")
+                    html_lines.append(f"<td>{format_inline_markdown(cell, repo_base_url)}</td>")
                 html_lines.append("</tr>")
             continue
         else:
@@ -124,7 +309,7 @@ def convert_markdown_to_simple_html(markdown_text: str) -> str:
                 html_lines.append("<ul>")
                 in_list = True
             item_text = stripped[2:]
-            html_lines.append(f"<li>{format_inline_markdown(item_text)}</li>")
+            html_lines.append(f"<li>{format_inline_markdown(item_text, repo_base_url)}</li>")
             continue
         else:
             if in_list and stripped == "":
@@ -141,20 +326,24 @@ def convert_markdown_to_simple_html(markdown_text: str) -> str:
 
         # Headings
         if line.startswith("# "):
-            html_lines.append(f"<h1>{format_inline_markdown(line[2:])}</h1>")
+            heading = line[2:]
+            html_lines.append(f'<h1 id="{markdown_heading_slug(heading)}">{format_inline_markdown(heading, repo_base_url)}</h1>')
         elif line.startswith("## "):
-            html_lines.append(f"<h2>{format_inline_markdown(line[3:])}</h2>")
+            heading = line[3:]
+            html_lines.append(f'<h2 id="{markdown_heading_slug(heading)}">{format_inline_markdown(heading, repo_base_url)}</h2>')
         elif line.startswith("### "):
-            html_lines.append(f"<h3>{format_inline_markdown(line[4:])}</h3>")
+            heading = line[4:]
+            html_lines.append(f'<h3 id="{markdown_heading_slug(heading)}">{format_inline_markdown(heading, repo_base_url)}</h3>')
         elif line.startswith("#### "):
-            html_lines.append(f"<h4>{format_inline_markdown(line[5:])}</h4>")
+            heading = line[5:]
+            html_lines.append(f'<h4 id="{markdown_heading_slug(heading)}">{format_inline_markdown(heading, repo_base_url)}</h4>')
         elif stripped == "":
             html_lines.append("<br/>")
         elif stripped.startswith("<p align=") or stripped == "</p>" or stripped.startswith("<img ") or stripped.startswith("<div ") or stripped == "</div>":
             # Allow raw HTML blocks through without escaping or p wrapping
             html_lines.append(stripped)
         else:
-            html_lines.append(f"<p>{format_inline_markdown(line)}</p>")
+            html_lines.append(f"<p>{format_inline_markdown(line, repo_base_url)}</p>")
 
     if in_code_block:
         if code_lang == "mermaid":
@@ -169,7 +358,7 @@ def convert_markdown_to_simple_html(markdown_text: str) -> str:
     return "\n".join(html_lines)
 
 
-def format_inline_markdown(text: str) -> str:
+def format_inline_markdown(text: str, repo_base_url: str | None = None) -> str:
     """Formats bold, italics, inline code, images, and links in a line of text."""
     # 1. Inline code: `code` (protect code spans first to prevent sub-parsing)
     code_spans: list[str] = []
@@ -183,8 +372,8 @@ def format_inline_markdown(text: str) -> str:
     # 2. Linked images / badges: [![alt](img_url)](target_url)
     def repl_linked_img(m: re.Match) -> str:
         alt = html.escape(m.group(1))
-        img_src = m.group(2)
-        target_url = m.group(3)
+        img_src = html.escape(resolve_markdown_link(m.group(2), repo_base_url), quote=True)
+        target_url = html.escape(resolve_markdown_link(m.group(3), repo_base_url), quote=True)
         return f'<a href="{target_url}"><img src="{img_src}" alt="{alt}" style="vertical-align: middle; max-width: 100%;" /></a>'
 
     text = re.sub(r"\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)", repl_linked_img, text)
@@ -192,13 +381,17 @@ def format_inline_markdown(text: str) -> str:
     # 3. Standalone images: ![alt](img_url)
     def repl_img(m: re.Match) -> str:
         alt = html.escape(m.group(1))
-        img_src = m.group(2)
+        img_src = html.escape(resolve_markdown_link(m.group(2), repo_base_url), quote=True)
         return f'<img src="{img_src}" alt="{alt}" style="vertical-align: middle; max-width: 100%;" />'
 
     text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", repl_img, text)
 
     # 4. Markdown links: [text](url)
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+    def repl_link(m: re.Match) -> str:
+        target_url = html.escape(resolve_markdown_link(m.group(2), repo_base_url), quote=True)
+        return f'<a href="{target_url}">{m.group(1)}</a>'
+
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
 
     # 5. Bold: **text**
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
@@ -297,7 +490,6 @@ def wrap_with_material_layout(
   <title>{html.escape(title)} - AI Job Search & Application OS</title>
   <link rel="icon" type="image/svg+xml" href="{base_prefix}favicon.svg">
   <link rel="alternate icon" type="image/x-icon" href="{base_prefix}favicon.ico">
-  <link rel="apple-touch-icon" href="{base_prefix}apple-touch-icon.png">
   <link rel="stylesheet" href="{base_prefix}css/material3-tokens.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -756,7 +948,7 @@ def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
         readme_md = readme_path.read_text(encoding="utf-8")
         # In readme/index.html (one directory down), relative assets/ paths need ../assets/
         readme_md = readme_md.replace('src="assets/', 'src="../assets/')
-        readme_html = convert_markdown_to_simple_html(readme_md)
+        readme_html = convert_markdown_to_simple_html(readme_md, GITHUB_REPOSITORY_URL)
         wrapped_readme = wrap_with_material_layout(
             title="System Architecture & Overview",
             body_content=readme_html,
@@ -803,14 +995,16 @@ def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
             if "images/logo-icon.svg" in content:
                 match = re.search(r'var pathToRoot = "([^"]*)";', content)
                 prefix = match.group(1) if match else ""
-                favicon_tags = (
-                    f'<link rel="icon" type="image/svg+xml" href="{prefix}images/logo-icon.svg">\n'
-                    f'    <link rel="alternate icon" type="image/x-icon" href="{prefix}images/favicon.ico">\n'
-                    f'    <link rel="apple-touch-icon" href="{prefix}images/apple-touch-icon.png">'
-                )
+                favicon_tags = [f'<link rel="icon" type="image/svg+xml" href="{prefix}images/logo-icon.svg">']
+                if brand_ico_src.exists():
+                    favicon_tags.append(
+                        f'<link rel="alternate icon" type="image/x-icon" href="{prefix}images/favicon.ico">'
+                    )
+                if brand_apple_src.exists():
+                    favicon_tags.append(f'<link rel="apple-touch-icon" href="{prefix}images/apple-touch-icon.png">')
                 content = re.sub(
                     r'<link href="[^"]*images/logo-icon\.svg" rel="icon" type="image/svg">',
-                    favicon_tags,
+                    "\n    ".join(favicon_tags),
                     content,
                 )
                 html_file.write_text(content, encoding="utf-8")
@@ -839,7 +1033,7 @@ def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
     task_index_items = []
     for tf in task_files:
         content = tf.read_text(encoding="utf-8")
-        html_body = convert_markdown_to_simple_html(content)
+        html_body = convert_markdown_to_simple_html(content, GITHUB_REPOSITORY_URL)
         task_out = wrap_with_material_layout(
             title=f"Task: {tf.stem}",
             body_content=html_body,
@@ -873,7 +1067,12 @@ def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
     changelog_dest = output_dir / "changelog"
     changelog_dest.mkdir(parents=True, exist_ok=True)
     if changelog_src.exists():
-        changelog_body = render_changelog_html(changelog_src.read_text(encoding="utf-8"))
+        changelog_md = changelog_src.read_text(encoding="utf-8")
+        validate_changelog_release(changelog_md, version)
+        changelog_body = render_changelog_html(changelog_md)
+        release_slug = re.sub(r"[^a-z0-9]+", "-", version.lower()).strip("-")
+        if f'id="{release_slug}' not in changelog_body:
+            raise ValueError(f"Rendered changelog is missing the latest release {version}.")
     else:
         changelog_body = "<h1>Release Changelog</h1><p>No CHANGELOG.md found.</p>"
     wrapped_changelog = wrap_with_material_layout(
@@ -896,6 +1095,16 @@ def build_site(output_dir: Path, domain: str, navgraph_dir: Path) -> None:
 
     (output_dir / ".nojekyll").touch()
     print("✓ Created .nojekyll")
+
+    disabled_dokka_links = disable_missing_dokka_links(output_dir)
+    if disabled_dokka_links:
+        print(f"⚠️ Disabled {disabled_dokka_links} Dokka links whose page targets are missing")
+
+    broken_links = find_broken_local_links(output_dir)
+    if broken_links:
+        samples = "\n".join(broken_links[:20])
+        raise ValueError(f"Generated site contains {len(broken_links)} broken local links:\n{samples}")
+    print("✓ Verified generated local links")
 
     print(f"\n🎉 Successfully assembled public site at {output_dir}")
 

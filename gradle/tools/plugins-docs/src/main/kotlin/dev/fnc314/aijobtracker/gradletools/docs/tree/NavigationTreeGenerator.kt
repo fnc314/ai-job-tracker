@@ -33,9 +33,11 @@ public object NavigationTreeGenerator {
     val tree = mutableMapOf<String, TreeNode>()
 
     for (m in modules) {
+      val relPath = m.relativePathToOutputDirectory.path.replace("\\", "/").trim('/')
+      if (!File(outputDir, "$relPath/index.html").isFile) continue
+
       val srcDir = m.sourceOutputDirectory
       val srcPath = srcDir.absolutePath.replace("\\", "/")
-      val relPath = m.relativePathToOutputDirectory.path.replace("\\", "/").trim('/')
 
       val subsystem = when {
         "/frontend/" in srcPath -> "frontend"

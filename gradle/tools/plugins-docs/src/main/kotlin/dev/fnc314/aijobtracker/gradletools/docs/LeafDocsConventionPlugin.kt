@@ -24,6 +24,16 @@ public class LeafDocsConventionPlugin : DocsConventionPlugin() {
 
       // Configure third-party external documentation links for cross-referencing external APIs
       dokka.dokkaSourceSets.configureEach { sourceSet ->
+        val repositoryRootDirectory = repositoryRoot()
+        val relativeProjectPath =
+          projectDir.relativeTo(repositoryRootDirectory).path.replace(File.separatorChar, '/')
+        val remoteProjectPath = if (relativeProjectPath == ".") "" else "/$relativeProjectPath"
+        sourceSet.sourceLink { sourceLink ->
+          sourceLink.localDirectory.set(projectDir)
+          sourceLink.remoteUrl.set(URI.create("https://github.com/fnc314/ai-job-tracker/blob/main$remoteProjectPath"))
+          sourceLink.remoteLineSuffix.set("#L")
+        }
+
         val cliktResource = LeafDocsConventionPlugin::class.java.getResource("/dev/fnc314/aijobtracker/gradletools/docs/packagelists/clikt/package-list")
         if (cliktResource != null) {
           sourceSet.externalDocumentationLinks.register("clikt") { link ->
@@ -110,3 +120,8 @@ public class LeafDocsConventionPlugin : DocsConventionPlugin() {
     }
   }
 }
+
+private fun Project.repositoryRoot(): File =
+  generateSequence(rootProject.projectDir) { it.parentFile }
+    .firstOrNull { File(it, ".git").exists() }
+    ?: rootProject.projectDir
