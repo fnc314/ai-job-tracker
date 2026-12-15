@@ -2,6 +2,22 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.10.0 (2026-12-15)
+
+- style(mise): fix indentation in mise.toml
+- style(frontend): align visibility, KDoc, and formatting with Detekt/Konsist
+- style(backend): align visibility, KDoc, and formatting with Detekt/Konsist
+- style(records): align parser visibility and formatting with Detekt/Konsist
+- style(gradle): enforce explicit visibility and return types in convention plugins
+- docs(plans): standardize plan naming, frontmatter, and README registries
+- fix(widgets): replace deprecated clipboard API
+- ci(workflows): align GitHub Actions workflows and release pipeline
+- docs(site): add navigation graph and screen gallery page
+- build(gradle): align composite build cache configuration
+- Add composite build cache alignment plan
+- Keep proposal selection immutable
+- fix(backend): align job-post module coordinates
+
 ## version/5.9.0 (2026-12-15)
 
 - settings.gradle.lockfile
