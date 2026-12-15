@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.firebase.cloud.StorageClient
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
+import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthSettings
 import dev.fnc314.aijobtracker.backend.security.ArtifactLinkToken
 import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
@@ -30,9 +31,17 @@ private val artifactJson = Json {
 }
 
 /**
- * Registers asynchronous application artifact generation and status lookup routes.
+ * Registers application artifact generation, status, signed-link, and content routes.
  */
 public fun Route.artifactRoutes() {
+  artifactRoutes { bucketName, blobPath ->
+    loadArtifactContentFromStorage(bucketName, blobPath)
+  }
+}
+
+internal fun Route.artifactRoutes(
+  loadArtifactContent: suspend (bucketName: String, blobPath: String) -> ByteArray?,
+) {
   post("/artifacts/create") {
     handleCreateArtifact(call)
   }
@@ -42,7 +51,7 @@ public fun Route.artifactRoutes() {
   }
 
   get("/artifacts/content") {
-    handleGetArtifactContent(call)
+    handleGetArtifactContent(call, loadArtifactContent)
   }
 
   get("/artifacts/link") {
@@ -69,7 +78,10 @@ private suspend fun handleGetArtifactLink(call: ApplicationCall) {
   call.respondText(signedPath, ContentType.Text.Plain)
 }
 
-private suspend fun handleGetArtifactContent(call: ApplicationCall) {
+private suspend fun handleGetArtifactContent(
+  call: ApplicationCall,
+  loadArtifactContent: suspend (bucketName: String, blobPath: String) -> ByteArray?,
+) {
   BackendRouteErrors.executeRoute(call) {
     val rawUrl = call.request.queryParameters["url"]?.trim().orEmpty()
     if (!rawUrl.startsWith("gs://")) {
@@ -97,8 +109,8 @@ private suspend fun handleGetArtifactContent(call: ApplicationCall) {
 
     val bucketName = withoutScheme.substring(0, slashIdx)
     val blobPath = withoutScheme.substring(slashIdx + 1)
-    val blob = runCatching { StorageClient.getInstance().bucket(bucketName).get(blobPath) }.getOrNull()
-    if (blob == null || !blob.exists()) {
+    val content = loadArtifactContent(bucketName, blobPath)
+    if (content == null) {
       call.respondText("Artifact not found", status = HttpStatusCode.NotFound)
       return@executeRoute
     }
@@ -107,8 +119,14 @@ private suspend fun handleGetArtifactContent(call: ApplicationCall) {
       blobPath.endsWith(".md", ignoreCase = true) -> ContentType.Text.Plain
       else -> ContentType.Application.OctetStream
     }
-    call.respondBytes(blob.getContent(), contentType = contentType)
+    call.respondBytes(content, contentType = contentType)
   }
+}
+
+private fun loadArtifactContentFromStorage(bucketName: String, blobPath: String): ByteArray? {
+  BackendService.initFirebaseApp()
+  val blob = StorageClient.getInstance().bucket(bucketName).get(blobPath)
+  return if (blob != null && blob.exists()) blob.getContent() else null
 }
 
 private fun isValidGcsUrl(url: String): Boolean {
