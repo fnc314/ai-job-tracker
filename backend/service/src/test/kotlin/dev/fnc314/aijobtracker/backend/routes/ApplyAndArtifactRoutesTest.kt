@@ -9,6 +9,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
@@ -86,8 +88,17 @@ class ApplyAndArtifactRoutesTest {
       assertTrue(jobId.startsWith("job_art_"))
       assertEquals("DRAFTING", acceptedJson["status"]?.jsonPrimitive?.content)
 
-      val statusResp = client.get("/artifacts/jobs/$jobId")
-      assertEquals(HttpStatusCode.OK, statusResp.status)
+      val terminalStatus = withTimeout(30_000) {
+        while (true) {
+          val statusResp = client.get("/artifacts/jobs/$jobId")
+          assertEquals(HttpStatusCode.OK, statusResp.status)
+          val snapshot = jsonCodec.parseToJsonElement(statusResp.bodyAsText()).jsonObject
+          val status = snapshot["status"]?.jsonPrimitive?.content
+          if (status == "SUCCESS" || status == "FAILED") return@withTimeout status
+          delay(25)
+        }
+      }
+      assertEquals("SUCCESS", terminalStatus)
     } finally {
       ApplyPipelineCoordinator.applicationStatusLookup = originalLookup
       ApplyPipelineCoordinator.artifactsRootDir = originalRoot

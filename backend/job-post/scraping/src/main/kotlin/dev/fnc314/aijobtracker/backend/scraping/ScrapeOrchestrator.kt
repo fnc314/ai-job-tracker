@@ -315,8 +315,8 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
     }
 
   private data class DuplicateClassification(
-    val newPostings: List<ScrapedPostingRecord>,
-    val duplicates: List<ScrapedPostingRecord>,
+    internal val newPostings: List<ScrapedPostingRecord>,
+    internal val duplicates: List<ScrapedPostingRecord>,
   )
 
   /**

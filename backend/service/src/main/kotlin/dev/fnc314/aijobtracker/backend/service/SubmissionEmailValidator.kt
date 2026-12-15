@@ -115,7 +115,7 @@ internal object SubmissionEmailValidator {
 }
 
 internal data class SubmissionEmailValidationResult(
-  val verifiedSubmissionCount: Int,
-  val unverifiedSubmissionIds: List<String>,
-  val timestampMismatchIds: List<String>,
+  internal val verifiedSubmissionCount: Int,
+  internal val unverifiedSubmissionIds: List<String>,
+  internal val timestampMismatchIds: List<String>,
 )

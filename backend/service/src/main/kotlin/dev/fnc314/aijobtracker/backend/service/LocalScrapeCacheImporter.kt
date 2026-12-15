@@ -320,17 +320,17 @@ public class LocalScrapeCacheImporter(
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
   private data class ImportedRawEntry(
-    val rawUrl: String,
-    val normalizedUrl: String,
-    val title: String,
-    val company: String,
-    val firstSeenDate: String,
-    val portalSlug: String,
-    val quickFitBand: String,
-    val rankScore: Int,
-    val rankVerdict: String,
-    val rankDate: String,
-    val mappedStatus: ScrapedPostingStatus,
+    internal val rawUrl: String,
+    internal val normalizedUrl: String,
+    internal val title: String,
+    internal val company: String,
+    internal val firstSeenDate: String,
+    internal val portalSlug: String,
+    internal val quickFitBand: String,
+    internal val rankScore: Int,
+    internal val rankVerdict: String,
+    internal val rankDate: String,
+    internal val mappedStatus: ScrapedPostingStatus,
   )
 
   /**

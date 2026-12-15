@@ -255,8 +255,10 @@ internal object CompanyEnrichmentService {
       ?: companyName
     val request = buildEnrichmentRequestFromHunter(companyId, officialName, linkedinUrlHint, hunterResult)
     val enrichResult = enrichCompany(request)
-    @Suppress("UNCHECKED_CAST")
-    return (enrichResult["company"] as? Map<String, Any?>) ?: existingData
+    val enrichedCompany = enrichResult["company"] as? Map<*, *> ?: return existingData
+    return enrichedCompany.entries.mapNotNull { (key, value) ->
+      (key as? String)?.let { it to value }
+    }.toMap()
   }
 
   private fun lookupHunterWithFallback(

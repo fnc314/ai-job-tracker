@@ -394,6 +394,6 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
     .replace("$", "\\$")
     .replace("#", "\\#")
   private companion object {
-    const val PERCENT_MULTIPLIER = 100
+    private const val PERCENT_MULTIPLIER = 100
   }
 }

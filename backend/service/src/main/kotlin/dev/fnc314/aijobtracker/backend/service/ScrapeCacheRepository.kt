@@ -215,6 +215,7 @@ public interface ScrapeCacheRepository {
 public class FirestoreScrapeCacheRepository(
   private val databaseProvider: () -> Firestore? = { runCatching { BackendBootstrap.remoteDatabase }.getOrNull() },
 ) : ScrapeCacheRepository {
+  /** Persists the session record when a remote Firestore database is configured. */
   public override fun saveSession(session: ScrapeSessionRecord) {
     val db = databaseProvider() ?: return
     val proto = ScrapeSessionRecordBuilder.toProto(session)
@@ -225,6 +226,7 @@ public class FirestoreScrapeCacheRepository(
       .get()
   }
 
+  /** Upserts postings while preserving existing lifecycle state and application links. */
   public override fun upsertPostings(
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
@@ -266,6 +268,7 @@ public class FirestoreScrapeCacheRepository(
     }
   }
 
+  /** Returns newest cached sessions after applying the optional exclusive cursor. */
   public override fun listSessions(limit: Int, cursor: String?): List<ScrapeSessionRecord> {
     val db = databaseProvider() ?: return emptyList()
     val docs = db.collection(SESSIONS_COLLECTION)
@@ -282,12 +285,14 @@ public class FirestoreScrapeCacheRepository(
     return decoded.drop(startIdx).take(limit)
   }
 
+  /** Returns the cached session matching [sessionId], or `null` when it is absent. */
   public override fun getSession(sessionId: String): ScrapeSessionRecord? {
     val db = databaseProvider() ?: return null
     val doc = db.collection(SESSIONS_COLLECTION).document(sessionId).get().get()
     return if (doc.exists()) snapshotToSession(doc) else null
   }
 
+  /** Moves an active session to the retained trash collection, returning `false` if unavailable. */
   public override fun archiveSessionToTrash(sessionId: String): Boolean {
     val db = databaseProvider() ?: return false
     val sessionRef = db.collection(SESSIONS_COLLECTION).document(sessionId)
@@ -317,6 +322,7 @@ public class FirestoreScrapeCacheRepository(
     }.get()
   }
 
+  /** Returns session postings filtered by lifecycle state, portal, fit band, and new-only status. */
   public override fun listSessionPostings(
     sessionId: String,
     status: String?,
@@ -331,6 +337,7 @@ public class FirestoreScrapeCacheRepository(
     onlyNew = onlyNew,
   ).map { it.posting }
 
+  /** Returns filtered cached posting entries ordered by descending fit score. */
   public override fun listSessionPostingEntries(
     sessionId: String,
     status: String?,
@@ -349,12 +356,14 @@ public class FirestoreScrapeCacheRepository(
       .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
   }
 
+  /** Retrieves a cached posting and its metadata by posting identifier. */
   public override fun getPosting(postingId: String): CachedPostingEntry? {
     val db = databaseProvider() ?: return null
     val doc = db.collection(POSTINGS_COLLECTION).document(postingId).get().get()
     return if (doc.exists()) snapshotToCachedPosting(doc) else null
   }
 
+  /** Updates cached long-form detail fields and returns the resulting posting when it exists. */
   public override fun updatePostingDetail(
     postingId: String,
     detail: PortalDetailResponseRecord,
@@ -371,6 +380,7 @@ public class FirestoreScrapeCacheRepository(
     return getPosting(postingId)?.posting
   }
 
+  /** Updates the deterministic evaluation and promotes a new posting to reviewed. */
   public override fun updatePostingEvaluation(
     postingId: String,
     evaluation: PostingEvaluationRecord,
@@ -398,6 +408,7 @@ public class FirestoreScrapeCacheRepository(
     return getPosting(postingId)?.posting
   }
 
+  /** Updates a posting lifecycle status and optional rejection reason. */
   public override fun updatePostingStatus(
     postingId: String,
     status: ScrapedPostingStatus,
@@ -417,6 +428,7 @@ public class FirestoreScrapeCacheRepository(
     return getPosting(postingId)?.posting
   }
 
+  /** Marks a posting as applied and links it to [applicationId]. */
   public override fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord? {
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
@@ -430,6 +442,7 @@ public class FirestoreScrapeCacheRepository(
     return getPosting(postingId)?.posting
   }
 
+  /** Loads previously seen posting URLs, dedup keys, and tracked application candidates. */
   public override fun loadKnownDedupState(): KnownScrapeDedupState {
     val db = databaseProvider() ?: return KnownScrapeDedupState()
     val postingDocs = db.collection(POSTINGS_COLLECTION).limit(DEDUP_SCAN_LIMIT).get().get().documents
@@ -471,11 +484,10 @@ public class FirestoreScrapeCacheRepository(
   }
 }
 
-@Suppress("UNCHECKED_CAST")
 private fun snapshotToSession(doc: DocumentSnapshot): ScrapeSessionRecord? {
-  val queryMap = doc.get("query") as? Map<String, Any?> ?: emptyMap()
-  val portalsMap = doc.get("portals") as? Map<String, Any?> ?: emptyMap()
-  val countsMap = doc.get("counts") as? Map<String, Any?> ?: emptyMap()
+  val queryMap = (doc.get("query") as? Map<*, *>).orEmpty()
+  val portalsMap = (doc.get("portals") as? Map<*, *>).orEmpty()
+  val countsMap = (doc.get("counts") as? Map<*, *>).orEmpty()
   val createdSec = (doc.get("createdAt") as? Number)?.toLong() ?: 0L
   val completedSec = (doc.get("completedAt") as? Number)?.toLong() ?: createdSec
   return ScrapeSessionRecord(
@@ -604,10 +616,12 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
   private val sessions = ConcurrentHashMap<String, ScrapeSessionRecord>()
   private val postings = ConcurrentHashMap<String, CachedPostingEntry>()
 
+  /** Stores a session in the in-memory cache, replacing an existing record with the same ID. */
   public override fun saveSession(session: ScrapeSessionRecord) {
     sessions[session.sessionId] = session
   }
 
+  /** Upserts posting entries in memory, merging session links and preserving existing status. */
   public override fun upsertPostings(
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
@@ -627,6 +641,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     }
   }
 
+  /** Returns newest in-memory sessions after applying the optional exclusive cursor. */
   public override fun listSessions(limit: Int, cursor: String?): List<ScrapeSessionRecord> {
     val ordered = sessions.values.sortedByDescending { it.createdAt }
     val startIdx = cursor?.let { c ->
@@ -636,10 +651,13 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return ordered.drop(startIdx).take(limit)
   }
 
+  /** Returns the in-memory session matching [sessionId], or `null` when it is absent. */
   public override fun getSession(sessionId: String): ScrapeSessionRecord? = sessions[sessionId]
 
+  /** Removes the active in-memory session and reports whether it existed. */
   public override fun archiveSessionToTrash(sessionId: String): Boolean = sessions.remove(sessionId) != null
 
+  /** Returns in-memory postings filtered by lifecycle state, portal, fit band, and new-only status. */
   public override fun listSessionPostings(
     sessionId: String,
     status: String?,
@@ -654,6 +672,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     onlyNew = onlyNew,
   ).map { it.posting }
 
+  /** Returns filtered cached posting entries ordered by descending fit score. */
   public override fun listSessionPostingEntries(
     sessionId: String,
     status: String?,
@@ -665,8 +684,10 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     .filter { matchesPostingFilters(it, status, portal, fitBand, onlyNew) }
     .sortedByDescending { it.posting.evaluation?.fitRating ?: 0 }
 
+  /** Retrieves an in-memory posting and its metadata by posting identifier. */
   public override fun getPosting(postingId: String): CachedPostingEntry? = postings[postingId]
 
+  /** Updates cached long-form detail fields and returns the resulting posting when it exists. */
   public override fun updatePostingDetail(
     postingId: String,
     detail: PortalDetailResponseRecord,
@@ -680,6 +701,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return updated
   }
 
+  /** Updates the deterministic evaluation and promotes a new posting to reviewed. */
   public override fun updatePostingEvaluation(
     postingId: String,
     evaluation: PostingEvaluationRecord,
@@ -695,6 +717,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return updated
   }
 
+  /** Updates a posting lifecycle status and optional rejection reason. */
   public override fun updatePostingStatus(
     postingId: String,
     status: ScrapedPostingStatus,
@@ -705,6 +728,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return current.posting
   }
 
+  /** Marks a posting as applied and links it to [applicationId]. */
   public override fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord? {
     val current = postings[postingId] ?: return null
     postings[postingId] = current.copy(
@@ -714,6 +738,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     return current.posting
   }
 
+  /** Loads the in-memory posting URLs and dedup keys for a scrape preflight. */
   public override fun loadKnownDedupState(): KnownScrapeDedupState = KnownScrapeDedupState(
     existingUrls = postings.values.mapNotNull { it.posting.links.normalized.takeIf(String::isNotBlank) }.toSet(),
     existingDedupKeys = postings.values.mapNotNull { it.posting.dedupKey.takeIf(String::isNotBlank) }.toSet(),

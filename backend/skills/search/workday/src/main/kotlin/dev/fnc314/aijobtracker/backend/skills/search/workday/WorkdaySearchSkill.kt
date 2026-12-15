@@ -260,17 +260,17 @@ public object WorkdaySearchSkill {
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
   private data class WorkdayTenant(
-    val name: String,
-    val host: String,
-    val tenant: String,
-    val site: String,
+    internal val name: String,
+    internal val host: String,
+    internal val tenant: String,
+    internal val site: String,
   )
 
   @Serializable
   private data class WorkdaySearchRequest(
-    val appliedFacets: Map<String, List<String>> = emptyMap(),
-    val limit: Int,
-    val offset: Int,
-    val searchText: String,
+    internal val appliedFacets: Map<String, List<String>> = emptyMap(),
+    internal val limit: Int,
+    internal val offset: Int,
+    internal val searchText: String,
   )
 }

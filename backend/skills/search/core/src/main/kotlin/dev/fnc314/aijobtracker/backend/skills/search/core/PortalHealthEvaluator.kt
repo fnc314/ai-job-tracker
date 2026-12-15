@@ -148,7 +148,7 @@ public object PortalHealthEvaluator {
   )
 
   private data class ProbeOutcome(
-    val items: List<ScrapedPostingRecord> = emptyList(),
-    val inconclusiveReason: String? = null,
+    internal val items: List<ScrapedPostingRecord> = emptyList(),
+    internal val inconclusiveReason: String? = null,
   )
 }

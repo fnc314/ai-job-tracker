@@ -88,7 +88,6 @@ internal class ScrapeJobRunner(
     }
   }
 
-  @Suppress("TooGenericExceptionCaught")
   private suspend fun executeScrapeJob(
     jobId: String,
     request: ScrapeRunRequest,
@@ -112,7 +111,11 @@ internal class ScrapeJobRunner(
       completeScrapeJob(jobId, result)
     } catch (cancelled: CancellationException) {
       throw cancelled
-    } catch (error: Exception) {
+    } catch (error: IllegalStateException) {
+      failScrapeJob(jobId, error)
+    } catch (error: IllegalArgumentException) {
+      failScrapeJob(jobId, error)
+    } catch (error: java.io.IOException) {
       failScrapeJob(jobId, error)
     }
   }

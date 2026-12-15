@@ -12,8 +12,7 @@ class BackendServiceTest {
   fun `test calculateMetricsForApplications with mixed application records`() {
     val metrics = BackendService.calculateMetricsForApplications(buildMixedApplicationRecords())
 
-    @Suppress("UNCHECKED_CAST")
-    val counts = metrics["counts"] as Map<String, Any>
+    val counts = metrics["counts"] as Map<*, *>
     assertEquals(1, counts["draft"])
     assertEquals(1, counts["submitted"])
     assertEquals(1, counts["interviewing"])
@@ -21,8 +20,7 @@ class BackendServiceTest {
     assertEquals(1, counts["rejected"])
     assertEquals(5, counts["total"])
 
-    @Suppress("UNCHECKED_CAST")
-    val percentages = metrics["percentages"] as Map<String, Any>
+    val percentages = metrics["percentages"] as Map<*, *>
     assertEquals(0.2f, percentages["draft"])
     assertEquals(0.2f, percentages["submitted"])
     assertEquals(0.2f, percentages["interviewing"])
@@ -36,16 +34,14 @@ class BackendServiceTest {
     assertEquals("LINKEDIN", metrics["primaryChannel"])
 
     // Salary range: min 140000, max 220000 -> "$140k - $220k"
-    @Suppress("UNCHECKED_CAST")
-    val salaryRange = metrics["salaryRange"] as Map<String, Any>
+    val salaryRange = metrics["salaryRange"] as Map<*, *>
     assertEquals(140000.0, salaryRange["min"])
     assertEquals(220000.0, salaryRange["max"])
     assertEquals("USD", salaryRange["currency"])
     assertEquals("$140k - $220k", salaryRange["display"])
 
     // Deduplicated locations
-    @Suppress("UNCHECKED_CAST")
-    val locations = metrics["locations"] as List<String>
+    val locations = (metrics["locations"] as List<*>).filterIsInstance<String>()
     assertEquals(listOf("Pittsburgh, PA", "Remote", "New York, NY"), locations)
 
     // Timestamp
@@ -94,20 +90,17 @@ class BackendServiceTest {
   fun `test calculateMetricsForApplications with empty applications list`() {
     val metrics = BackendService.calculateMetricsForApplications(emptyList())
 
-    @Suppress("UNCHECKED_CAST")
-    val counts = metrics["counts"] as Map<String, Any>
+    val counts = metrics["counts"] as Map<*, *>
     assertEquals(0, counts["total"])
 
-    @Suppress("UNCHECKED_CAST")
-    val percentages = metrics["percentages"] as Map<String, Any>
+    val percentages = metrics["percentages"] as Map<*, *>
     assertEquals(0f, percentages["draft"])
     assertEquals(0f, percentages["submitted"])
 
     assertNull(metrics["averageFitScore"])
     assertEquals("DIRECT", metrics["primaryChannel"])
 
-    @Suppress("UNCHECKED_CAST")
-    val salaryRange = metrics["salaryRange"] as Map<String, Any>
+    val salaryRange = metrics["salaryRange"] as Map<*, *>
     assertEquals("", salaryRange["display"])
   }
 
@@ -123,8 +116,7 @@ class BackendServiceTest {
 
     val metrics = BackendService.calculateMetricsForApplications(apps)
 
-    @Suppress("UNCHECKED_CAST")
-    val salaryRange = metrics["salaryRange"] as Map<String, Any>
+    val salaryRange = metrics["salaryRange"] as Map<*, *>
     assertEquals("$180k", salaryRange["display"])
   }
 
@@ -153,8 +145,7 @@ class BackendServiceTest {
 
     val metrics = BackendService.calculateMetricsForApplications(apps)
 
-    @Suppress("UNCHECKED_CAST")
-    val counts = metrics["counts"] as Map<String, Any>
+    val counts = metrics["counts"] as Map<*, *>
     assertEquals(3, counts["total"])
     assertEquals(2, counts["interviewing"])
     assertEquals(1, counts["submitted"])
@@ -162,8 +153,7 @@ class BackendServiceTest {
     assertEquals(0, counts["offer"])
     assertEquals(0, counts["rejected"])
 
-    @Suppress("UNCHECKED_CAST")
-    val percentages = metrics["percentages"] as Map<String, Any>
+    val percentages = metrics["percentages"] as Map<*, *>
     assertEquals(2.0f / 3.0f, percentages["interviewing"])
     assertEquals(1.0f / 3.0f, percentages["submitted"])
   }
@@ -183,8 +173,7 @@ class BackendServiceTest {
 
     val metrics = BackendService.calculateMetricsForApplications(apps)
 
-    @Suppress("UNCHECKED_CAST")
-    val counts = metrics["counts"] as Map<String, Any>
+    val counts = metrics["counts"] as Map<*, *>
     assertEquals(8, counts["total"])
     assertEquals(1, counts["submitted"])
     assertEquals(2, counts["interviewing"]) // INTERVIEWING + RECRUITER_SCREENED

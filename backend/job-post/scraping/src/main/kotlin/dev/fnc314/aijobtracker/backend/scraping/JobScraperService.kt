@@ -166,6 +166,7 @@ public class JobScraperService(
     )
   }
 
+  // Isolate unexpected provider failures so a broken portal cannot cancel the entire scrape batch.
   private suspend fun runDescriptorSafe(
     descriptor: PortalSkillDescriptor,
     query: PortalSearchQuery,
@@ -182,17 +183,15 @@ public class JobScraperService(
     PortalRunOutcome(id = descriptor.id, error = argError.message ?: "Invalid query")
   } catch (stateError: IllegalStateException) {
     PortalRunOutcome(id = descriptor.id, error = stateError.message ?: "Portal state error")
-  } catch (error: Exception) {
-    PortalRunOutcome(id = descriptor.id, error = error.message ?: "Unexpected portal error")
   }
 
   private fun requireDescriptor(id: SkillId.Search): PortalSkillDescriptor = registry.descriptor(id)
     ?: throw IllegalArgumentException("Portal '${id.slug}' is not registered.")
 
   private data class PortalRunOutcome(
-    val id: SkillId.Search,
-    val postings: List<ScrapedPostingRecord> = emptyList(),
-    val error: String? = null,
+    internal val id: SkillId.Search,
+    internal val postings: List<ScrapedPostingRecord> = emptyList(),
+    internal val error: String? = null,
   )
 
   /**

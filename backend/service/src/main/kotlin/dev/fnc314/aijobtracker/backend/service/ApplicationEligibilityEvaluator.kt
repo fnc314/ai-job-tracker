@@ -21,7 +21,6 @@ internal object ApplicationEligibilityEvaluator {
   private val qualifyingStatuses = setOf("SUBMITTED", "INTERVIEWING", "OFFER", "REJECTED")
   private val interviewStatuses = setOf("INTERVIEWING", "INTERVIEW", "RECRUITER_SCREENED")
 
-  @Suppress("LongMethod")
   internal fun evaluate(
     policy: ApplicationPolicy?,
     applications: List<Map<String, Any?>>,
@@ -37,6 +36,51 @@ internal object ApplicationEligibilityEvaluator {
 
     val activeRules = mutableListOf<ActiveRule>()
     val quotaEvaluations = mutableListOf<QuotaEvaluation>()
+    evaluatePolicyRules(policy, applications, now, quotaEvaluations, activeRules)
+
+    val hardBlocks = activeRules.filter(ActiveRule::isHardBlock)
+    val hasLimitedRule = activeRules.any { !it.isHardBlock }
+    val status = when {
+      hardBlocks.any(ActiveRule::isConcurrent) -> EligibilityStatus.BLOCKED_CONCURRENT
+      hardBlocks.isNotEmpty() -> EligibilityStatus.COOLDOWN_ACTIVE
+      hasLimitedRule -> EligibilityStatus.LIMITED
+      else -> EligibilityStatus.ELIGIBLE
+    }
+    builder.setStatus(status)
+    builder.setIsEligibleNow(hardBlocks.isEmpty())
+
+    activeRules.mapNotNull(ActiveRule::eligibleAt).maxOrNull()?.let { eligibleAt ->
+      builder.setSoonestEligibleAt(eligibleAt.toProtoTimestamp())
+    }
+
+    quotaEvaluations.minWithOrNull(
+      compareBy<QuotaEvaluation> { it.remainingSlots }.thenBy { it.priority },
+    )?.let { tightest ->
+      builder.setUsedSlots(tightest.usedSlots)
+      builder.setMaxSlots(tightest.maxSlots)
+      builder.setRemainingSlots(tightest.remainingSlots)
+    }
+
+    if (activeRules.isNotEmpty()) {
+      builder.setBlockingRuleSummary(
+        activeRules.sortedBy { it.rule.priority }.joinToString("; ") { active ->
+          val description = active.rule.description.takeIf(String::isNotBlank)
+            ?: active.rule.kind.name
+          "${active.rule.priority}: $description"
+        },
+      )
+    }
+
+    return builder.build()
+  }
+
+  private fun evaluatePolicyRules(
+    policy: ApplicationPolicy,
+    applications: List<Map<String, Any?>>,
+    now: Instant,
+    quotaEvaluations: MutableList<QuotaEvaluation>,
+    activeRules: MutableList<ActiveRule>,
+  ) {
     val qualifyingApplications = applications.filter(::isQualifyingSubmission)
     val submissionInstants = qualifyingApplications.map { application ->
       submissionInstant(application) ?: now
@@ -88,41 +132,6 @@ internal object ApplicationEligibilityEvaluator {
         -> Unit
       }
     }
-
-    val hardBlocks = activeRules.filter(ActiveRule::isHardBlock)
-    val hasLimitedRule = activeRules.any { !it.isHardBlock }
-    val status = when {
-      hardBlocks.any(ActiveRule::isConcurrent) -> EligibilityStatus.BLOCKED_CONCURRENT
-      hardBlocks.isNotEmpty() -> EligibilityStatus.COOLDOWN_ACTIVE
-      hasLimitedRule -> EligibilityStatus.LIMITED
-      else -> EligibilityStatus.ELIGIBLE
-    }
-    builder.setStatus(status)
-    builder.setIsEligibleNow(hardBlocks.isEmpty())
-
-    activeRules.mapNotNull(ActiveRule::eligibleAt).maxOrNull()?.let { eligibleAt ->
-      builder.setSoonestEligibleAt(eligibleAt.toProtoTimestamp())
-    }
-
-    quotaEvaluations.minWithOrNull(
-      compareBy<QuotaEvaluation> { it.remainingSlots }.thenBy { it.priority },
-    )?.let { tightest ->
-      builder.setUsedSlots(tightest.usedSlots)
-      builder.setMaxSlots(tightest.maxSlots)
-      builder.setRemainingSlots(tightest.remainingSlots)
-    }
-
-    if (activeRules.isNotEmpty()) {
-      builder.setBlockingRuleSummary(
-        activeRules.sortedBy { it.rule.priority }.joinToString("; ") { active ->
-          val description = active.rule.description.takeIf(String::isNotBlank)
-            ?: active.rule.kind.name
-          "${active.rule.priority}: $description"
-        },
-      )
-    }
-
-    return builder.build()
   }
 
   internal fun isQualifyingSubmission(application: Map<String, Any?>): Boolean {
@@ -328,16 +337,16 @@ internal object ApplicationEligibilityEvaluator {
     .build()
 
   private data class ActiveRule(
-    val rule: ApplicationLimitRule,
-    val eligibleAt: Instant?,
-    val isConcurrent: Boolean,
-    val isHardBlock: Boolean,
+    internal val rule: ApplicationLimitRule,
+    internal val eligibleAt: Instant?,
+    internal val isConcurrent: Boolean,
+    internal val isHardBlock: Boolean,
   )
 
   private data class QuotaEvaluation(
-    val usedSlots: Int,
-    val maxSlots: Int,
-    val remainingSlots: Int,
-    val priority: Int,
+    internal val usedSlots: Int,
+    internal val maxSlots: Int,
+    internal val remainingSlots: Int,
+    internal val priority: Int,
   )
 }

@@ -48,7 +48,6 @@ public object NotificationDispatchService {
     return successfulDispatches
   }
 
-  @Suppress("DEPRECATION")
   private fun sendToInstallation(installation: DocumentSnapshot, payload: TrackerNotificationPayload): Boolean {
     val token = installation.getString("token")
     val status = installation.getString("status")

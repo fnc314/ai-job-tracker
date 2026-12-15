@@ -142,9 +142,9 @@ public data class ScrapeSessionDetailResponse(
 
 @Serializable
 private data class ScrapeSessionArchiveResponse(
-  val sessionId: String,
-  val archived: Boolean = true,
-  val retentionDays: Int = 30,
+  internal val sessionId: String,
+  internal val archived: Boolean = true,
+  internal val retentionDays: Int = 30,
 )
 
 /**

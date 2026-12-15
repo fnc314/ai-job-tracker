@@ -441,56 +441,59 @@ public object TaleoSearchSkill {
   private fun encodePart(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
   private data class TaleoTenant(
-    val key: String,
-    val name: String,
-    val subdomain: String,
-    val section: String,
-    val defaultLocation: String,
+    internal val key: String,
+    internal val name: String,
+    internal val subdomain: String,
+    internal val section: String,
+    internal val defaultLocation: String,
   )
 
   private data class TaleoSession(
-    val section: String,
-    val portal: String,
-    val cookie: String,
+    internal val section: String,
+    internal val portal: String,
+    internal val cookie: String,
   )
 
   private data class TaleoDetailTarget(
-    val url: String,
-    val jobId: String,
-    val companyName: String,
-    val boardKey: String,
+    internal val url: String,
+    internal val jobId: String,
+    internal val companyName: String,
+    internal val boardKey: String,
   )
 
   @Serializable
   private data class TaleoSearchPayload(
-    val multilineEnabled: Boolean = false,
-    val sortingSelection: TaleoSortingSelection = TaleoSortingSelection(),
-    val fieldData: TaleoFieldData,
-    val filterSelectionParam: TaleoFilterParam,
-    val advancedSearchFiltersSelectionParam: TaleoFilterParam = TaleoFilterParam(),
-    val pageNo: Int = 1,
+    internal val multilineEnabled: Boolean = false,
+    internal val sortingSelection: TaleoSortingSelection = TaleoSortingSelection(),
+    internal val fieldData: TaleoFieldData,
+    internal val filterSelectionParam: TaleoFilterParam,
+    internal val advancedSearchFiltersSelectionParam: TaleoFilterParam = TaleoFilterParam(),
+    internal val pageNo: Int = 1,
   )
 
   @Serializable
   private data class TaleoSortingSelection(
-    val sortBySelectionParam: String = "3",
-    val ascendingSortingOrder: String = "false",
+    internal val sortBySelectionParam: String = "3",
+    internal val ascendingSortingOrder: String = "false",
   )
 
   @Serializable
-  private data class TaleoFieldData(val fields: TaleoFieldValues, val valid: Boolean = true)
+  private data class TaleoFieldData(internal val fields: TaleoFieldValues, internal val valid: Boolean = true)
 
   @Serializable
   private data class TaleoFieldValues(
     @SerialName("KEYWORD")
-    val keyword: String,
+    internal val keyword: String,
     @SerialName("LOCATION")
-    val location: String,
+    internal val location: String,
   )
 
   @Serializable
-  private data class TaleoFilterParam(val searchFilterSelections: List<TaleoFilterSelection> = emptyList())
+  private data class TaleoFilterParam(internal val searchFilterSelections: List<TaleoFilterSelection> = emptyList())
 
   @Serializable
-  private data class TaleoFilterSelection(val id: String, val selectedValues: List<String> = emptyList())
+  private data class TaleoFilterSelection(
+    internal val id: String,
+    internal val selectedValues: List<String> = emptyList(),
+  )
 }

@@ -302,7 +302,6 @@ internal object CompanyMetricsService {
     num.toLong().toString()
   }
 
-  @Suppress("LongMethod")
   internal fun recalculateCompanyMetrics(targetCompanyId: String?): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     var query = db.collection("applications") as Query
@@ -321,44 +320,7 @@ internal object CompanyMetricsService {
       ).filterNot { it == "unknown" }.distinct().sorted()
     var companiesUpdated = 0
     for (companyId in companyIds) {
-      val docs = appsByCompany[companyId].orEmpty()
-      val companyReference = db.collection("companies").document(companyId)
-      val companyDocument = companyReference.get().get()
-      val rawPolicy = companyDocument.get("applicationPolicy") as? Map<*, *>
-      val policy = rawPolicy?.let { raw ->
-        val policyMap = raw.entries.mapNotNull { (key, value) ->
-          (key as? String)?.let { it to value }
-        }.toMap()
-        ApplicationPolicyParser.fromMap(policyMap)
-      }
-      val applications = docs.map { document ->
-        document.data.toMutableMap().apply { put("id", document.id) }
-      }
-      val now = Instant.now()
-      val validation = SubmissionEmailValidator.validate(applications, emailMaps)
-      val eligibility = ApplicationEligibilityEvaluator.evaluate(policy, applications, now)
-        .toBuilder()
-        .setVerifiedSubmissionCount(validation.verifiedSubmissionCount)
-        .addAllUnverifiedSubmissionIds(validation.unverifiedSubmissionIds)
-        .addAllTimestampMismatchIds(validation.timestampMismatchIds)
-        .build()
-      val metricsMap = CompanyMetricsParser.fromMap(calculateMetricsForApplications(applications))
-        .toBuilder()
-        .setApplicationEligibility(eligibility)
-        .build()
-        .let(CompanyMetricsParser::toMap)
-      val companyName = docs.firstOrNull()?.getString("company")
-        ?: companyDocument.getString("name")
-        ?: companyId
-      companyReference.set(
-        mapOf(
-          "companyId" to companyId,
-          "name" to companyName,
-          "metrics" to metricsMap,
-          "updatedAt" to Timestamp.now(),
-        ),
-        SetOptions.merge(),
-      ).get()
+      recalculateSingleCompany(db, companyId, appsByCompany[companyId].orEmpty(), emailMaps)
       companiesUpdated++
     }
 
@@ -368,6 +330,51 @@ internal object CompanyMetricsService {
       "targetCompanyId" to (targetCompanyId ?: "ALL"),
       "timestamp" to Timestamp.now().toString(),
     )
+  }
+
+  private fun recalculateSingleCompany(
+    db: com.google.cloud.firestore.Firestore,
+    companyId: String,
+    docs: List<DocumentSnapshot>,
+    emailMaps: List<Map<String, Any?>>,
+  ) {
+    val companyReference = db.collection("companies").document(companyId)
+    val companyDocument = companyReference.get().get()
+    val rawPolicy = companyDocument.get("applicationPolicy") as? Map<*, *>
+    val policy = rawPolicy?.let { raw ->
+      val policyMap = raw.entries.mapNotNull { (key, value) ->
+        (key as? String)?.let { it to value }
+      }.toMap()
+      ApplicationPolicyParser.fromMap(policyMap)
+    }
+    val applications = docs.map { document ->
+      document.data.orEmpty().toMutableMap().apply { put("id", document.id) }
+    }
+    val now = Instant.now()
+    val validation = SubmissionEmailValidator.validate(applications, emailMaps)
+    val eligibility = ApplicationEligibilityEvaluator.evaluate(policy, applications, now)
+      .toBuilder()
+      .setVerifiedSubmissionCount(validation.verifiedSubmissionCount)
+      .addAllUnverifiedSubmissionIds(validation.unverifiedSubmissionIds)
+      .addAllTimestampMismatchIds(validation.timestampMismatchIds)
+      .build()
+    val metricsMap = CompanyMetricsParser.fromMap(calculateMetricsForApplications(applications))
+      .toBuilder()
+      .setApplicationEligibility(eligibility)
+      .build()
+      .let(CompanyMetricsParser::toMap)
+    val companyName = docs.firstOrNull()?.getString("company")
+      ?: companyDocument.getString("name")
+      ?: companyId
+    companyReference.set(
+      mapOf(
+        "companyId" to companyId,
+        "name" to companyName,
+        "metrics" to metricsMap,
+        "updatedAt" to Timestamp.now(),
+      ),
+      SetOptions.merge(),
+    ).get()
   }
 
   private fun resolveCompanySlug(doc: DocumentSnapshot): String {
