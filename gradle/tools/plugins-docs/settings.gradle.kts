@@ -33,3 +33,11 @@ dependencyResolutionManagement {
   }
 }
 
+buildCache {
+  local {
+    isEnabled = true
+    isPush = true
+    directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/ai-job-tracker")
+  }
+}
+
