@@ -19,6 +19,5 @@ jobs:
           java-version: "27"
       - uses: gradle/actions/setup-gradle@v6
       - name: Run auditVulnerabilityConstraints
-        shell: zsh {0}
         run: |
           ./gradlew auditVulnerabilityConstraints --quiet | tee -a "$GITHUB_STEP_SUMMARY"

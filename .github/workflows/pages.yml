@@ -75,6 +75,14 @@ jobs:
         run: mise run --skip-tools docs:tasks
         shell: zsh {0}
 
+      - name: Generate Navigation Graph Assets
+        run: |
+          if [ ! -f frontend/apps/android/google-services.json ]; then
+            cp frontend/apps/android/google-services.json.example frontend/apps/android/google-services.json
+          fi
+          ./gradlew :exportNavGraphAssets
+        shell: zsh {0}
+
       - name: Assemble Public Documentation Site
         run: python3 scripts/build_docs_site.py --output build/gh-pages --domain ai-job-tracker.fnc314.dev
 
