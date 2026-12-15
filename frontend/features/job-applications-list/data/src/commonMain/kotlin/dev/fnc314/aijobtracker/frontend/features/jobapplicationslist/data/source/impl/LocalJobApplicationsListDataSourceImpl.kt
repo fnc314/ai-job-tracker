@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.database.dao.JobApplicationDao
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.LocalJobApplicationsListDataSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,7 +23,10 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
     val dbDao = dao
     if (dbDao != null) {
       val entities = runCatching { dbDao.getAll() }
-        .onFailure { AppLogger.e(TAG, it) { "DAO getAll failed" } }
+        .onFailure {
+          if (it is CancellationException) throw it
+          AppLogger.e(TAG, it) { "DAO getAll failed" }
+        }
         .getOrNull()
       if (!entities.isNullOrEmpty()) {
         return JobApplicationMapper.toDomainList(entities).also {
@@ -51,6 +55,7 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
       runCatching {
         dbDao.insertAll(JobApplicationMapper.toEntityList(applications))
       }.onFailure {
+        if (it is CancellationException) throw it
         AppLogger.e(TAG, it) { "DAO insertAll failed count=${applications.size}" }
       }
     }
@@ -65,6 +70,7 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
         dbDao.deleteAll()
         dbDao.insertAll(JobApplicationMapper.toEntityList(applications))
       }.onFailure {
+        if (it is CancellationException) throw it
         AppLogger.e(TAG, it) { "DAO clearAndSave failed count=${applications.size}" }
       }
     }

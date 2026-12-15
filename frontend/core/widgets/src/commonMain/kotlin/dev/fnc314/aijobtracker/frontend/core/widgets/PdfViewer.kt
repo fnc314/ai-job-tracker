@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PdfDocumentRenderer
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -55,10 +57,13 @@ public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
   }
 
   DisposableEffect(documentBytes) {
-    val r = PdfDocumentRenderer(documentBytes)
+    val r = createPdfDocumentRendererOrNull(documentBytes)
     renderer = r
+    if (r == null) {
+      isLoading = false
+    }
     onDispose {
-      r.close()
+      r?.close()
     }
   }
 
@@ -131,4 +136,16 @@ public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
       }
     }
   }
+}
+
+@Suppress("TooGenericExceptionCaught")
+internal fun createPdfDocumentRendererOrNull(documentBytes: ByteArray): PdfDocumentRenderer? = try {
+  PdfDocumentRenderer(documentBytes)
+} catch (e: CancellationException) {
+  throw e
+} catch (e: Exception) {
+  AppLogger.e("PdfViewer", e) {
+    "Failed to initialize PDF renderer for document bytes=${documentBytes.size}"
+  }
+  null
 }

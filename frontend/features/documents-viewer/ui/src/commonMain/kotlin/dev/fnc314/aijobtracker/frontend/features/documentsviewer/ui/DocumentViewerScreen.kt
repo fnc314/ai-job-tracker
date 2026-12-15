@@ -39,8 +39,10 @@ import dev.fnc314.aijobtracker.frontend.core.artifacts.model.ArtifactsRepository
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileSaver
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.PdfViewer
+import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.ArtifactContent
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.LoadArtifactContentUseCase
 import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_documents_viewer_ui.generated.resources.artifact_previewer_action_save
@@ -96,26 +98,33 @@ public fun DocumentViewerScreen(
   val snackbarHostState = remember { SnackbarHostState() }
 
   var artifact by remember { mutableStateOf<TrackerArtifact?>(null) }
-  var content by remember { mutableStateOf<String?>(null) }
+  var content by remember { mutableStateOf<ArtifactContent?>(null) }
   var errorRes by remember { mutableStateOf<StringResource?>(null) }
   var isLoading by remember { mutableStateOf(true) }
 
   LaunchedEffect(applicationId, artifactId) {
     try {
+      AppLogger.d("AIJT:DocumentViewer") { "Loading app=$applicationId artifact=$artifactId" }
       artifact = artifactsRepo.getArtifact(applicationId, artifactId)
       if (artifact == null) {
+        AppLogger.w("AIJT:DocumentViewer") { "Artifact not found app=$applicationId artifact=$artifactId" }
         errorRes = Res.string.artifact_previewer_error_not_found
       } else {
         content =
           loadContent.invoke(
             LoadArtifactContentUseCase.Params(applicationId, artifactId),
           )
+        AppLogger.d(
+          "AIJT:DocumentViewer",
+        ) { "Loaded artifact=$artifactId type=${content?.let { it::class.simpleName }}" }
       }
     } catch (e: CancellationException) {
       throw e
     } catch (e: IOException) {
+      AppLogger.e("AIJT:DocumentViewer", e) { "IO failure loading artifact=$artifactId" }
       errorRes = mapLoadErrorRes(e)
     } catch (e: IllegalStateException) {
+      AppLogger.e("AIJT:DocumentViewer", e) { "State failure loading artifact=$artifactId" }
       errorRes = mapLoadErrorRes(e)
     } finally {
       isLoading = false
@@ -124,7 +133,7 @@ public fun DocumentViewerScreen(
 
   val filename = artifact?.filename ?: ""
   val actionSlot = LocalTopBarActionsSlot.current
-  val currentContent by rememberUpdatedState(content)
+  val currentText by rememberUpdatedState((content as? ArtifactContent.Text)?.text)
   val currentFilename by rememberUpdatedState(filename)
   val saveCd = stringResource(Res.string.artifact_previewer_action_save)
   val saveSuccessMsg = stringResource(Res.string.artifact_previewer_save_success)
@@ -133,18 +142,20 @@ public fun DocumentViewerScreen(
   // Contribute save action to the shared TopAppBar via SideEffect to avoid
   // concurrent state modifications during composition.
   SideEffect {
-    if (currentContent != null) {
+    if (currentText != null) {
       actionSlot.render.value = {
         IconButton(
           onClick = {
-            scope.launch {
-              val result =
-                PlatformFileSaver.saveText(
-                  content = currentContent!!,
-                  filename = currentFilename,
-                )
-              val message = if (result.isSuccess) saveSuccessMsg else saveErrorMsg
-              snackbarHostState.showSnackbar(message)
+            currentText?.let { text ->
+              scope.launch {
+                val result =
+                  PlatformFileSaver.saveText(
+                    content = text,
+                    filename = currentFilename,
+                  )
+                val message = if (result.isSuccess) saveSuccessMsg else saveErrorMsg
+                snackbarHostState.showSnackbar(message)
+              }
             }
           },
           modifier = Modifier.semantics { contentDescription = saveCd },
@@ -187,66 +198,66 @@ public fun DocumentViewerScreen(
       }
 
       content != null -> {
-        val isPdf =
-          filename.endsWith(".pdf", ignoreCase = true) ||
-            artifact?.contentType?.contains("pdf", ignoreCase = true) == true
+        when (val artifactContent = requireNotNull(content)) {
+          is ArtifactContent.Binary -> {
+            PdfViewer(
+              documentBytes = artifactContent.bytes,
+              modifier = Modifier.fillMaxSize(),
+            )
+          }
 
-        if (isPdf) {
-          PdfViewer(
-            documentBytes = content!!.encodeToByteArray(),
-            modifier = Modifier.fillMaxSize(),
-          )
-        } else {
-          Surface(
-            modifier = Modifier.fillMaxSize(),
-          ) {
-            val displayContent =
-              if (
-                filename.endsWith(".tex", ignoreCase = true) &&
-                !content!!.trimStart().startsWith("```")
-              ) {
-                "```latex\n${content!!}\n```"
-              } else {
-                content!!
-              }
-            SelectionContainer {
-              Markdown(
-                content = displayContent,
-                colors = markdownColor(),
-                typography =
-                markdownTypography(
-                  h1 = MaterialTheme.typography.headlineSmall,
-                  h2 = MaterialTheme.typography.titleLarge,
-                  h3 = MaterialTheme.typography.titleMedium,
-                  h4 = MaterialTheme.typography.titleSmall,
-                  h5 = MaterialTheme.typography.bodyLarge,
-                  h6 = MaterialTheme.typography.bodyMedium,
-                  paragraph = MaterialTheme.typography.bodyLarge,
-                  code = MaterialTheme.typography.bodyMedium,
-                  inlineCode = MaterialTheme.typography.bodyMedium,
-                  quote = MaterialTheme.typography.bodyMedium,
-                  ordered = MaterialTheme.typography.bodyLarge,
-                  bullet = MaterialTheme.typography.bodyLarge,
-                  list = MaterialTheme.typography.bodyLarge,
-                  textLink =
-                  TextLinkStyles(
-                    style =
-                    MaterialTheme.typography.bodyLarge
-                      .copy(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        textDecoration = TextDecoration.Underline,
-                      ).toSpanStyle(),
+          is ArtifactContent.Text -> {
+            Surface(
+              modifier = Modifier.fillMaxSize(),
+            ) {
+              val displayContent =
+                if (
+                  filename.endsWith(".tex", ignoreCase = true) &&
+                  !artifactContent.text.trimStart().startsWith("```")
+                ) {
+                  "```latex\n${artifactContent.text}\n```"
+                } else {
+                  artifactContent.text
+                }
+              SelectionContainer {
+                Markdown(
+                  content = displayContent,
+                  colors = markdownColor(),
+                  typography =
+                  markdownTypography(
+                    h1 = MaterialTheme.typography.headlineSmall,
+                    h2 = MaterialTheme.typography.titleLarge,
+                    h3 = MaterialTheme.typography.titleMedium,
+                    h4 = MaterialTheme.typography.titleSmall,
+                    h5 = MaterialTheme.typography.bodyLarge,
+                    h6 = MaterialTheme.typography.bodyMedium,
+                    paragraph = MaterialTheme.typography.bodyLarge,
+                    code = MaterialTheme.typography.bodyMedium,
+                    inlineCode = MaterialTheme.typography.bodyMedium,
+                    quote = MaterialTheme.typography.bodyMedium,
+                    ordered = MaterialTheme.typography.bodyLarge,
+                    bullet = MaterialTheme.typography.bodyLarge,
+                    list = MaterialTheme.typography.bodyLarge,
+                    textLink =
+                    TextLinkStyles(
+                      style =
+                      MaterialTheme.typography.bodyLarge
+                        .copy(
+                          color = MaterialTheme.colorScheme.primary,
+                          fontWeight = FontWeight.Bold,
+                          textDecoration = TextDecoration.Underline,
+                        ).toSpanStyle(),
+                    ),
+                    table = MaterialTheme.typography.bodyMedium,
+                    alertTitle = MaterialTheme.typography.bodyLarge,
                   ),
-                  table = MaterialTheme.typography.bodyMedium,
-                  alertTitle = MaterialTheme.typography.bodyLarge,
-                ),
-                modifier =
-                Modifier
-                  .fillMaxWidth()
-                  .verticalScroll(rememberScrollState())
-                  .padding(MaterialTheme.spacing.medium),
-              )
+                  modifier =
+                  Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(MaterialTheme.spacing.medium),
+                )
+              }
             }
           }
         }

@@ -13,6 +13,7 @@ kotlin {
   sourceSets {
     commonMain.dependencies {
       implementation(projects.core.data)
+      implementation(projects.core.logging)
       implementation(projects.core.network)
       implementation(libs.kotlinx.coroutines.core)
       implementation(libs.kotlinx.datetime)

@@ -87,51 +87,58 @@ internal fun ArtifactsList(
   ) {
     artifacts.forEach { artifact ->
       val isCloudArtifact = artifact.storage != null || artifact.externalUrl?.startsWith("gs://") == true
+      val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
+        artifact.contentType?.contains("pdf", ignoreCase = true) == true
+      val isMd = artifact.filename.endsWith(".md", ignoreCase = true) ||
+        artifact.contentType?.contains("text", ignoreCase = true) == true
       ArtifactItem(
         artifact = artifact,
         onClick = {
-          if (isCloudArtifact) {
-            onArtifactClick(artifact)
-          } else {
-            val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
-              artifact.contentType?.contains("pdf", ignoreCase = true) == true
-            val isMd = artifact.filename.endsWith(".md", ignoreCase = true) ||
-              artifact.contentType?.contains("text", ignoreCase = true) == true
+          when {
+            isCloudArtifact && isPdf -> {
+              navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
+            }
 
-            when {
-              isPdf -> {
+            isCloudArtifact && isMd && settings.renderMarkdownInternally -> {
+              navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
+            }
+
+            isCloudArtifact -> {
+              onArtifactClick(artifact)
+            }
+
+            isPdf -> {
+              val target = artifact.localPath
+                ?: artifact.externalUrl
+                ?: ""
+              if (target.isNotEmpty()) {
+                fileOpener.openPdf(target)
+              }
+              onArtifactClick(artifact)
+            }
+
+            isMd -> {
+              if (settings.renderMarkdownInternally) {
+                navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
+              } else {
                 val target = artifact.localPath
                   ?: artifact.externalUrl
                   ?: ""
                 if (target.isNotEmpty()) {
-                  fileOpener.openPdf(target)
+                  fileOpener.openFile(target)
                 }
                 onArtifactClick(artifact)
               }
+            }
 
-              isMd -> {
-                if (settings.renderMarkdownInternally) {
-                  navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
-                } else {
-                  val target = artifact.localPath
-                    ?: artifact.externalUrl
-                    ?: ""
-                  if (target.isNotEmpty()) {
-                    fileOpener.openFile(target)
-                  }
-                  onArtifactClick(artifact)
-                }
+            else -> {
+              val target = artifact.externalUrl
+                ?: artifact.localPath
+                ?: ""
+              if (target.isNotEmpty()) {
+                fileOpener.openUrl(target)
               }
-
-              else -> {
-                val target = artifact.externalUrl
-                  ?: artifact.localPath
-                  ?: ""
-                if (target.isNotEmpty()) {
-                  fileOpener.openUrl(target)
-                }
-                onArtifactClick(artifact)
-              }
+              onArtifactClick(artifact)
             }
           }
         },
@@ -147,7 +154,11 @@ internal fun ArtifactsList(
               ?: artifact.externalUrl
               ?: ""
             if (target.isNotEmpty()) {
-              fileOpener.openFile(target)
+              if (isPdf) {
+                fileOpener.openPdf(target)
+              } else {
+                fileOpener.openFile(target)
+              }
             }
           }
         },
@@ -250,24 +261,34 @@ internal fun ArtifactItem(
 
       // Action Buttons / Direct links
       if (isMd && settings.renderMarkdownInternally) {
-        FilledTonalButton(
-          onClick = onViewInternal,
-          contentPadding = PaddingValues(
-            horizontal = MaterialTheme.spacing.small,
-            vertical = MaterialTheme.spacing.extraSmall,
-          ),
-          shape = MaterialTheme.shapes.small,
-        ) {
-          Icon(
-            imageVector = Icons.Default.Search,
-            contentDescription = null,
-            modifier = Modifier.size(MaterialTheme.iconSizes.small),
-          )
-          Spacer(modifier = Modifier.width(MaterialTheme.spacing.extraSmall))
-          Text(stringResource(Res.string.artifacts_action_preview), style = MaterialTheme.typography.labelSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          FilledTonalButton(
+            onClick = onViewInternal,
+            contentPadding = PaddingValues(
+              horizontal = MaterialTheme.spacing.small,
+              vertical = MaterialTheme.spacing.extraSmall,
+            ),
+            shape = MaterialTheme.shapes.small,
+          ) {
+            Icon(
+              imageVector = Icons.Default.Search,
+              contentDescription = null,
+              modifier = Modifier.size(MaterialTheme.iconSizes.small),
+            )
+            Spacer(modifier = Modifier.width(MaterialTheme.spacing.extraSmall))
+            Text(stringResource(Res.string.artifacts_action_preview), style = MaterialTheme.typography.labelSmall)
+          }
+          IconButton(onClick = onOpenExternal) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+              contentDescription = stringResource(Res.string.artifacts_action_open),
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(MaterialTheme.iconSizes.standard),
+            )
+          }
         }
       } else {
-        IconButton(onClick = onClick) {
+        IconButton(onClick = onOpenExternal) {
           Icon(
             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
             contentDescription = stringResource(Res.string.artifacts_action_open),

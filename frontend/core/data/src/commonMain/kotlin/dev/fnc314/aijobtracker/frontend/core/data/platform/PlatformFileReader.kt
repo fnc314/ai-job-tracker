@@ -14,4 +14,12 @@ public expect object PlatformFileReader {
    * @return The file content as a String, or `null` if reading failed.
    */
   public fun readText(path: String): String?
+
+  /**
+   * Reads the raw contents of a local file.
+   *
+   * @param path Absolute or relative local filesystem path to the file.
+   * @return The file contents as bytes, or `null` if reading failed.
+   */
+  public fun readBytes(path: String): ByteArray?
 }

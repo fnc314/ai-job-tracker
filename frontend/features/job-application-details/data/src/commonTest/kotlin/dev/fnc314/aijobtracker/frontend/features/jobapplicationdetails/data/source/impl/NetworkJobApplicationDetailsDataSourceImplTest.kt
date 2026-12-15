@@ -49,10 +49,13 @@ internal class NetworkJobApplicationDetailsDataSourceImplTest {
     override val client: HttpClient
       get() = error("The test data source does not use a client")
 
-    override suspend fun get(url: String): String {
+    override suspend fun get(url: String, headers: Map<String, String>): String {
       requestedUrl = url
       return response
     }
+
+    override suspend fun getBytes(url: String, headers: Map<String, String>): ByteArray =
+      error("The test data source does not fetch binary content")
 
     override suspend fun postJson(
       url: String,

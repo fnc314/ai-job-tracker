@@ -13,9 +13,19 @@ public interface NetworkDataSource {
    * Executes an asynchronous HTTP GET request, returning the body text.
    *
    * @param url Fully-qualified HTTP/HTTPS endpoint URL.
+   * @param headers Optional HTTP headers to include in the request.
    * @return Response body as a string.
    */
-  public suspend fun get(url: String): String
+  public suspend fun get(url: String, headers: Map<String, String> = emptyMap()): String
+
+  /**
+   * Executes an asynchronous HTTP GET request, returning the response body as raw bytes.
+   *
+   * @param url Fully-qualified HTTP/HTTPS endpoint URL.
+   * @param headers Optional HTTP headers to include in the request.
+   * @return Response body as a byte array without text decoding.
+   */
+  public suspend fun getBytes(url: String, headers: Map<String, String> = emptyMap()): ByteArray
 
   /**
    * Executes an asynchronous HTTP POST request with a JSON body and custom headers, returning the response body text.

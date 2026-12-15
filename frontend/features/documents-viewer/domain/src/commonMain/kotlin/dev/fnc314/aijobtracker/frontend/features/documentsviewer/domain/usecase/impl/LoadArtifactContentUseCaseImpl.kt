@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.ArtifactsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileReader
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.repository.DocumentsViewerRepository
+import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.ArtifactContent
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.LoadArtifactContentUseCase
 
 internal class LoadArtifactContentUseCaseImpl(
@@ -10,55 +11,30 @@ internal class LoadArtifactContentUseCaseImpl(
   private val contentRepository: DocumentsViewerRepository,
 ) : LoadArtifactContentUseCase {
 
-  override suspend fun invoke(params: LoadArtifactContentUseCase.Params): String {
+  override suspend fun invoke(params: LoadArtifactContentUseCase.Params): ArtifactContent {
     val artifact = artifactsRepository.getArtifact(params.applicationId, params.artifactId)
       ?: error("Artifact not found: ${params.artifactId}")
 
+    val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
+      artifact.contentType?.contains("pdf", ignoreCase = true) == true
     val storage = artifact.storage
     val externalUrl = artifact.externalUrl
-    val localPath = artifact.localPath
-    val inlineContent = artifact.content
-    var fetched = false
-    var content: String? = null
 
-    // Try 1: Use inline content stored in Firestore (best for mobile)
-    if (!fetched && inlineContent != null) {
-      content = inlineContent
-      fetched = true
+    if (isPdf) {
+      val bytes = externalUrl?.let { contentRepository.fetchBytes(it) }
+        ?: storage?.let { contentRepository.fetchBytes("gs://${it.bucket}/${it.path}") }
+        ?: artifact.localPath?.let(PlatformFileReader::readBytes)
+
+      return bytes?.let(ArtifactContent::Binary)
+        ?: error("No content available for artifact: ${artifact.filename}")
     }
 
-    // Try 2: Fetch from external URL (signed URL or public link)
-    if (!fetched && externalUrl != null) {
-      val urlContent = contentRepository(externalUrl)
-      if (urlContent != null) {
-        content = urlContent
-        fetched = true
-      }
-    }
+    val text = artifact.content
+      ?: externalUrl?.let { contentRepository.fetchText(it) }
+      ?: storage?.let { contentRepository.fetchText("gs://${it.bucket}/${it.path}") }
+      ?: artifact.localPath?.let(PlatformFileReader::readText)
 
-    // Try 3: Fall back to GCS storage URL
-    if (!fetched && storage != null) {
-      val gcsUri = "gs://${storage.bucket}/${storage.path}"
-      val gcsContent = contentRepository(gcsUri)
-      if (gcsContent != null) {
-        content = gcsContent
-        fetched = true
-      }
-    }
-
-    // Try 4: Read from local filesystem (desktop/JVM only)
-    if (!fetched && localPath != null) {
-      val localContent = PlatformFileReader.readText(localPath)
-      if (localContent != null) {
-        content = localContent
-        fetched = true
-      }
-    }
-
-    if (!fetched) {
-      error("No content available for artifact: ${artifact.filename}")
-    }
-
-    return content!!
+    return text?.let(ArtifactContent::Text)
+      ?: error("No content available for artifact: ${artifact.filename}")
   }
 }

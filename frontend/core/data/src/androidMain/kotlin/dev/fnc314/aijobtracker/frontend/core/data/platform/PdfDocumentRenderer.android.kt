@@ -15,15 +15,36 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
 
   private val tempFile: File = File.createTempFile("pdf_render_", ".pdf").apply {
     deleteOnExit()
-    FileOutputStream(this).use { it.write(documentBytes) }
+    try {
+      FileOutputStream(this).use { it.write(documentBytes) }
+    } catch (e: Exception) {
+      delete()
+      throw e
+    }
   }
 
-  private val fileDescriptor: ParcelFileDescriptor = ParcelFileDescriptor.open(
-    tempFile,
-    ParcelFileDescriptor.MODE_READ_ONLY,
-  )
+  private val fileDescriptor: ParcelFileDescriptor = try {
+    ParcelFileDescriptor.open(
+      tempFile,
+      ParcelFileDescriptor.MODE_READ_ONLY,
+    )
+  } catch (e: Exception) {
+    tempFile.delete()
+    throw e
+  }
 
-  private val renderer: PdfRenderer = PdfRenderer(fileDescriptor)
+  private val renderer: PdfRenderer = try {
+    PdfRenderer(fileDescriptor)
+  } catch (e: Exception) {
+    Log.e(TAG, "Failed to initialize Android PdfRenderer: ${e.message}", e)
+    try {
+      fileDescriptor.close()
+    } catch (closeError: Exception) {
+      Log.e(TAG, "Failed to close PDF file descriptor after initialization error", closeError)
+    }
+    tempFile.delete()
+    throw e
+  }
 
   public actual val pageCount: Int = renderer.pageCount
 
@@ -50,10 +71,16 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
   public actual fun close() {
     try {
       renderer.close()
-      fileDescriptor.close()
-      tempFile.delete()
     } catch (e: Exception) {
       Log.e(TAG, "Error closing Android PdfRenderer: ${e.message}", e)
+    }
+    try {
+      fileDescriptor.close()
+    } catch (e: Exception) {
+      Log.e(TAG, "Error closing Android PDF file descriptor: ${e.message}", e)
+    }
+    if (!tempFile.delete()) {
+      Log.w(TAG, "Unable to delete temporary PDF file")
     }
   }
 }

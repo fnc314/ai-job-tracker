@@ -12,6 +12,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.documents)
+            implementation(projects.core.logging)
             implementation(projects.core.navigation)
             implementation(projects.core.widgets)
             implementation(projects.features.documentsViewer.domain)

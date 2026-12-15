@@ -15,4 +15,22 @@ public actual object PlatformFileReader {
   } catch (e: Exception) {
     null
   }
+
+  /**
+   * Reads a local file without decoding its contents.
+   *
+   * @param path Absolute or relative local filesystem path to the file.
+   * @return The file contents as bytes, or `null` if reading failed.
+   */
+  @Suppress("SwallowedException", "TooGenericExceptionCaught")
+  public actual fun readBytes(path: String): ByteArray? = try {
+    val file = File(path)
+    if (file.exists() && file.isFile) {
+      file.readBytes()
+    } else {
+      null
+    }
+  } catch (e: Exception) {
+    null
+  }
 }

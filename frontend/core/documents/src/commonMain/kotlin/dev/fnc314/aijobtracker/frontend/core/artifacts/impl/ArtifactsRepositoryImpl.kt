@@ -9,6 +9,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.MapRemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
+import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
@@ -37,17 +38,36 @@ internal class ArtifactsRepositoryImpl(private val remoteDataSource: RemoteDataS
   override suspend fun getArtifact(applicationId: String, artifactId: String): TrackerArtifact? =
     withContext(Dispatchers.Default) {
       val cachedMatch = cache[applicationId]?.find { it.id == artifactId }
-      if (cachedMatch != null) return@withContext cachedMatch
+      if (cachedMatch != null) {
+        AppLogger.d(TAG) { "getArtifact cache hit id=$artifactId file=${cachedMatch.filename}" }
+        return@withContext cachedMatch
+      }
       cache.remove(applicationId)
-      getArtifacts(applicationId).find { it.id == artifactId }
+      val found = getArtifacts(applicationId).find { it.id == artifactId }
+      AppLogger.d(TAG) {
+        "getArtifact fetched app=$applicationId id=$artifactId found=${found != null} " +
+          "storage=${found?.storage} ext=${found?.externalUrl} local=${found?.localPath}"
+      }
+      found
     }
 
+  private companion object {
+    const val TAG = "AIJT:ArtifactsRepo"
+  }
+
   private fun mapRecordToTrackerArtifact(record: RemoteRecord, fallbackApplicationId: String): TrackerArtifact {
-    val storage = (record.fields["storage"] as? Map<*, *>)?.let { storageMap ->
+    val mappedStorage = (record.fields["storage"] as? Map<*, *>)?.let { storageMap ->
       val bucket = storageMap["bucket"] as? String ?: ""
       val path = storageMap["path"] as? String ?: ""
       ArtifactStorage(bucket = bucket, path = path).takeIf { bucket.isNotBlank() && path.isNotBlank() }
     }
+    val remoteUrl = record.getString("remoteUrl")
+    val pdfRemoteUrl = record.getString("pdfRemoteUrl")
+    val explicitExternalUrl = record.getString("externalUrl")
+    val storage = mappedStorage
+      ?: ArtifactFactory.parseStorageUrl(remoteUrl.orEmpty())
+      ?: ArtifactFactory.parseStorageUrl(pdfRemoteUrl.orEmpty())
+      ?: ArtifactFactory.parseStorageUrl(explicitExternalUrl.orEmpty())
 
     val createdAtRaw = record.fields["createdAt"] ?: record.fields["created_at"]
     val createdAt = InstantParser.parse(createdAtRaw).takeIf { it != Instant.DISTANT_PAST }
@@ -63,7 +83,7 @@ internal class ArtifactsRepositoryImpl(private val remoteDataSource: RemoteDataS
       storage = storage,
       localPath = record.getString("localPath") ?: record.getString("driveUrl"),
       content = record.getString("content"),
-      externalUrl = record.getString("externalUrl"),
+      externalUrl = explicitExternalUrl ?: remoteUrl ?: pdfRemoteUrl,
       createdAt = createdAt,
     )
   }

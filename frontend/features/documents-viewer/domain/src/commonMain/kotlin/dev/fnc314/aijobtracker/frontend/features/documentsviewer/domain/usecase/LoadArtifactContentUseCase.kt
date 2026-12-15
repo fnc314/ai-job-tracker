@@ -3,10 +3,10 @@ package dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase
 import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
 
 /**
- * Domain use case that resolves the full text content of an artifact
+ * Domain use case that resolves the full content of an artifact
  * using a 4-tier pipeline: inline → external URL → GCS → local filesystem.
  */
-public fun interface LoadArtifactContentUseCase : UseCase<LoadArtifactContentUseCase.Params, String> {
+public fun interface LoadArtifactContentUseCase : UseCase<LoadArtifactContentUseCase.Params, ArtifactContent> {
   /**
    * Parameters specifying the target artifact to retrieve.
    *
