@@ -17,4 +17,4 @@ ARGS=()
 [[ -n "${usage_subcommand:-}" ]] && ARGS+=("$usage_subcommand")
 [[ -n "${usage_item_id:-}" ]] && ARGS+=("$usage_item_id")
 export APPS_TERMINAL_ROADMAP_OPTS="--enable-native-access=ALL-UNNAMED"
-exec "${TUI_BIN}" "${ARGS[@]}"
+"${TUI_BIN}" "${ARGS[@]}"

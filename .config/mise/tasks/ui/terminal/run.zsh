@@ -9,4 +9,4 @@ if [[ ! -f "${TUI_BIN}" ]]; then
   "${MISE_PROJECT_ROOT}/gradlew" :frontend:apps:terminal:installDist
 fi
 
-exec "${TUI_BIN}" "$@"
+"${TUI_BIN}" "$@"

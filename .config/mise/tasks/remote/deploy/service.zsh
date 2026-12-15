@@ -19,7 +19,7 @@ fi
 SERVICE_NAME="${REMOTE_SERVICE_NAME:-dev-fnc314-ai-job-tracker-backend}"
 IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT}/${SERVICE_NAME}/backend:latest"
 
-print -r -- "Building and deploying ${SERVICE_NAME} to ${REGION} in project ${PROJECT} (mode: ${MODE})..."
+print -r -- "Building and deploying $SERVICE_NAME to $REGION in project $PROJECT (mode: $MODE)..."
 
 "${MISE_PROJECT_ROOT}/gradlew" :backend:service:installDist
 

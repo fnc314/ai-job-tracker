@@ -11,7 +11,7 @@ if [[ -n "${DRY_RUN}" ]]; then
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--deduplicate-companies --dry-run"
 else
   if [[ "${TRACKER_ALLOW_WRITES:-0}" != "1" ]]; then
-    print -r -- "Error: TRACKER_ALLOW_WRITES=1 is required to mutate Firestore (or pass --dry-run)." >&2
+    print -u2 -r -- "Error: TRACKER_ALLOW_WRITES=1 is required to mutate Firestore (or pass --dry-run)." # noka: ZC1149 -- explicitly sent to stderr
     exit 1
   fi
   print -r -- "Running companies deduplication against Firestore..."

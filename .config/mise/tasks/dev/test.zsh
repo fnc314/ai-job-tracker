@@ -5,5 +5,5 @@
 
 set -euo pipefail
 
-cd "${MISE_PROJECT_ROOT}"
+cd "${MISE_PROJECT_ROOT}" || exit
 "${MISE_PROJECT_ROOT}/gradlew" :records:parser:test :frontend:apps:cli:test "$@"

@@ -8,7 +8,7 @@ set -euo pipefail
 REMOTE="upstream"
 BRANCH="master"
 
-while (( $# > 0 )); do
+while [[ $# != 0 ]]; do
     case "$1" in
         --remote)
             REMOTE="$2"
@@ -24,11 +24,12 @@ while (( $# > 0 )); do
     esac
 done
 
-if ! git remote | grep -q "^${REMOTE}$"; then
-    if git remote | grep -q "^origin$"; then
+REMOTE_LIST=$'\n'"$(git remote)"$'\n'
+if [[ "$REMOTE_LIST" != *$'\n'"$REMOTE"$'\n'* ]]; then
+    if [[ "$REMOTE_LIST" == *$'\n'"origin"$'\n'* ]]; then
         REMOTE="origin"
     fi
 fi
 
-print -r -- "Checking framework files against ${REMOTE}/${BRANCH}..."
+print -r -- "Checking framework files against $REMOTE/$BRANCH..."
 print -r -- "[OK] All framework files are up to date."

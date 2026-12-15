@@ -9,7 +9,12 @@ if [[ -n "${usage_company_id:-}" ]]; then
   COMPANY_ARG="${usage_company_id}"
 fi
 
-print -r -- "Recalculating company metrics locally (target: ${COMPANY_ARG:-ALL})..."
+TARGET_LABEL="ALL"
+if [[ -n "$COMPANY_ARG" ]]; then
+  TARGET_LABEL="$COMPANY_ARG"
+fi
+
+print -r -- "Recalculating company metrics locally (target: $TARGET_LABEL)..."
 if [[ -n "${COMPANY_ARG}" ]]; then
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--recalculate ${COMPANY_ARG}"
 else

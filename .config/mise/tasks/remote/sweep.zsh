@@ -14,9 +14,10 @@ if [[ -z "$ENDPOINT" ]]; then
 fi
 
 if [[ -z "$ENDPOINT" ]]; then
-  print -r -- "Error: REMOTE_SERVICE_URL is not set in environment and no --endpoint was provided." >&2
+  print -u2 -r -- "Error: REMOTE_SERVICE_URL is not set in environment and no --endpoint was provided." # noka: ZC1149 -- explicitly sent to stderr
   exit 1
 fi
 
-print -r -- "Triggering routine sweep on ${ENDPOINT}..."
-curl -s -X POST "${ENDPOINT}/tasks/sweep" | jq . || true
+print -r -- "Triggering routine sweep on $ENDPOINT..."
+RESPONSE=$(curl --fail --show-error --request POST -- "${ENDPOINT}/tasks/sweep")
+jq . <<< "$RESPONSE"

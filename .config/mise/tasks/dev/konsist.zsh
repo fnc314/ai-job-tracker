@@ -3,6 +3,6 @@
 #MISE alias="konsist"
 set -euo pipefail
 
-cd "${MISE_PROJECT_ROOT}"
-exec "${MISE_PROJECT_ROOT}/gradlew" :tests:architecture:test :tests:standards:test "$@"
+cd "${MISE_PROJECT_ROOT}" || exit
+"${MISE_PROJECT_ROOT}/gradlew" :tests:architecture:test :tests:standards:test "$@"
 

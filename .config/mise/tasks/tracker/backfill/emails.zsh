@@ -12,4 +12,4 @@ if [[ ! -f "${CLI_BIN}" ]]; then
   "${MISE_PROJECT_ROOT}/gradlew" :frontend:apps:cli:installDist
 fi
 
-exec "${CLI_BIN}" tracker backfill emails "$@"
+"${CLI_BIN}" tracker backfill emails "$@"

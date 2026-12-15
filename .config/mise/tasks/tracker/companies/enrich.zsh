@@ -17,8 +17,9 @@ if [[ -z "$DRY_RUN" ]]; then
   fi
 
   if [[ -n "$ENDPOINT" ]]; then
-    print -r -- "Triggering batch company enrichment on ${ENDPOINT}..."
-    curl -s -X POST "${ENDPOINT}/companies/tasks/enrich/batch" | jq . || true
+    print -r -- "Triggering batch company enrichment on $ENDPOINT..."
+    RESPONSE=$(curl --fail --show-error --request POST -- "${ENDPOINT}/companies/tasks/enrich/batch")
+    jq . <<< "$RESPONSE"
     exit 0
   fi
 

@@ -32,8 +32,11 @@ for arg in "$@"; do
     esac
 done
 
-CURRENT_TOML_VERSION=$(sed -n -E 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$TOML_FILE" | head -n1)
-LATEST_GIT_TAG=$(git tag --no-column -l "version/*" | tr -s '[:space:]' '\n' | sort -V | tail -n1 | sed 's|^version/||')
+TOML_VERSION_LINES=("${(@f)$(sed -n -E 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"([^"]+)"/\1/p' "$TOML_FILE")}")
+CURRENT_TOML_VERSION="${TOML_VERSION_LINES[1]:-}"
+LATEST_GIT_TAG_LINES=("${(@f)$(git tag --no-column -l "version/*" | sort -V)}")
+LATEST_GIT_TAG="${LATEST_GIT_TAG_LINES[-1]:-}"
+LATEST_GIT_TAG="${LATEST_GIT_TAG#version/}"
 
 if [[ -z "$VERSION" ]]; then
     print -r -- "Current toml version: ${CURRENT_TOML_VERSION:-None}"
@@ -51,13 +54,13 @@ fi
 
 TAG_NAME="version/$VERSION"
 
-if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
+if [[ "$(git tag --list "$TAG_NAME")" == "$TAG_NAME" ]]; then
     print -r -- "❌ Error: Git tag '$TAG_NAME' already exists." >&2
     exit 1
 fi
 
 # Ensure working tree is clean, or only gradle/local.versions.toml, gradle.properties, and CHANGELOG.md are dirty
-UNCOMMITTED=$(git status --porcelain | grep -v -- "$TOML_FILE" | grep -v -e -- "$PROPERTIES_FILE" -e "$CHANGELOG_FILE" || true)
+UNCOMMITTED=$(git status --porcelain | awk -v toml="$TOML_FILE" -v properties="$PROPERTIES_FILE" -v changelog="$CHANGELOG_FILE" 'substr($0, 4) != toml && substr($0, 4) != properties && substr($0, 4) != changelog')
 if [[ -n "$UNCOMMITTED" ]]; then
     print -r -- "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE:" >&2
     git status -s >&2
@@ -68,8 +71,7 @@ fi
 # Update gradle/local.versions.toml and gradle.properties
 if [[ -f "$TOML_FILE" ]]; then
     print -r -- "📝 Updating $TOML_FILE to version = \"$VERSION\"..."
-    # macOS-safe sed in-place
-    sed -i '' -E "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*\"[^\"]+\"/  version = \"$VERSION\"/" "$TOML_FILE"
+    perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*\"[^\"]+\"/  version = \"$VERSION\"/" "$TOML_FILE"
 else
     print -r -- "❌ Error: $TOML_FILE not found." >&2
     exit 1
@@ -77,7 +79,7 @@ fi
 
 if [[ -f "$PROPERTIES_FILE" ]]; then
     print -r -- "📝 Updating $PROPERTIES_FILE to version=$VERSION..."
-    sed -i '' -E "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
+    perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 fi
 
 if [[ -f "scripts/generate_changelog.py" ]]; then
@@ -89,7 +91,11 @@ git add "$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE"
 git commit -m "chore(release): bump version to $VERSION"
 print -r -- "✓ Committed $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE bump."
 
-BRANCH=$(git rev-parse --abbrev-ref HEAD)
+BRANCH=$(git branch --show-current)
+if [[ -z "$BRANCH" ]]; then
+    print -ru2 -- "❌ Error: Cannot create a release tag from a detached HEAD."
+    exit 1
+fi
 print -r -- "🚀 Creating git tag '$TAG_NAME' on branch '$BRANCH'..."
 git tag -a "$TAG_NAME" -m "Release version $VERSION"
 print -r -- "✓ Created annotated tag: $TAG_NAME"

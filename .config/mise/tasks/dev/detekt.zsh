@@ -7,7 +7,7 @@
 #USAGE flag "-f --fix" help="Auto-correct supported formatting and style violations" default="false"
 set -eu
 
-cd "${MISE_PROJECT_ROOT}"
+cd "${MISE_PROJECT_ROOT}" || exit
 
 target="${usage_target:-all}"
 TASKS=()
@@ -35,4 +35,4 @@ for arg in "$@"; do
   esac
 done
 
-exec "${MISE_PROJECT_ROOT}/gradlew" "${TASKS[@]}" "${GRADLE_ARGS[@]}"
+"${MISE_PROJECT_ROOT}/gradlew" "${TASKS[@]}" "${GRADLE_ARGS[@]}"

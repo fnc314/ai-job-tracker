@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-cd "${MISE_PROJECT_ROOT}"
+cd "${MISE_PROJECT_ROOT}" || exit
 
 MODE="${usage_mode:-auto}"
 QUERY="${usage_query:-Android}"
@@ -88,7 +88,7 @@ if [[ "$MODE" == "remote" || ( "$MODE" == "auto" && -n "$BACKEND_URL" ) ]]; then
     exit 0
   else
     rc=$?
-    if [[ "$rc" -eq 2 || "$MODE" == "remote" ]]; then
+    if (( rc == 2 )) || [[ "$MODE" == "remote" ]]; then
       printf '{"error":"Backend scrape offload failed at %s","code":"REMOTE_UNAVAILABLE"}\n' "$BACKEND_URL" >&2
       exit 1
     fi

@@ -3,5 +3,5 @@
 #MISE alias="run-skill"
 set -euo pipefail
 
-cd "${MISE_PROJECT_ROOT}"
-exec "${MISE_PROJECT_ROOT}/.agents/skills/_bin/run-skill.zsh" "$@"
+cd "${MISE_PROJECT_ROOT}" || exit
+"${MISE_PROJECT_ROOT}/.agents/skills/_bin/run-skill.zsh" "$@"

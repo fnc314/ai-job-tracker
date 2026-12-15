@@ -13,7 +13,7 @@ EXPECTED_PAGES=""
 MIN_CHARS=1
 CONTAINS=()
 
-while (( $# > 0 )); do
+while [[ $# != 0 ]]; do
     case "$1" in
         -p|--pages)
             EXPECTED_PAGES="$2"
@@ -32,7 +32,7 @@ while (( $# > 0 )); do
                 PDF="$1"
                 shift
             else
-                print -r -- "Unexpected argument: $1" >&2
+                print -u2 -r -- "Unexpected argument: $1"
                 exit 1
             fi
             ;;
@@ -40,39 +40,40 @@ while (( $# > 0 )); do
 done
 
 if [[ -z "$PDF" ]]; then
-    print -r -- "Usage: verify-pdf <pdf> [--pages N] [--min-chars N] [--contains TEXT]" >&2
+    print -u2 -r -- "Usage: verify-pdf <pdf> [--pages N] [--min-chars N] [--contains TEXT]"
     exit 1
 fi
 
 if [[ ! -f "$PDF" ]]; then
-    print -r -- "error: PDF does not exist: $PDF" >&2
+    print -u2 -r -- "error: PDF does not exist: $PDF" # noka: ZC1149 -- explicitly sent to stderr
     exit 1
 fi
 
 if ! command -v pdftotext >/dev/null 2>&1 || ! command -v pdfinfo >/dev/null 2>&1; then
-    print -r -- "error: required command 'pdfinfo' or 'pdftotext' was not found; install poppler" >&2
+    print -u2 -r -- "error: required command 'pdfinfo' or 'pdftotext' was not found; install poppler" # noka: ZC1149 -- explicitly sent to stderr
     exit 1
 fi
 
 if [[ -n "$EXPECTED_PAGES" ]]; then
     ACTUAL_PAGES=$(pdfinfo "$PDF" | awk '/^Pages:/ {print $2}')
     if [[ "$ACTUAL_PAGES" != "$EXPECTED_PAGES" ]]; then
-        print -r -- "error: expected $EXPECTED_PAGES page(s), but found $ACTUAL_PAGES" >&2
+        print -u2 -r -- "error: expected $EXPECTED_PAGES page(s), but found $ACTUAL_PAGES" # noka: ZC1149 -- explicitly sent to stderr
         exit 1
     fi
 fi
 
 EXTRACTED_TEXT=$(pdftotext "$PDF" -)
-CHAR_COUNT=$(print -rn "$EXTRACTED_TEXT" | tr -d '[:space:]' | wc -c | tr -d ' ')
+NONSPACE_TEXT="${EXTRACTED_TEXT//[[:space:]]/}"
+CHAR_COUNT=${#NONSPACE_TEXT}
 
-if (( "$CHAR_COUNT" < "$MIN_CHARS" )); then
-    print -r -- "error: expected at least $MIN_CHARS character(s) of extractable text, but found $CHAR_COUNT" >&2
+if (( CHAR_COUNT < MIN_CHARS )); then
+    print -u2 -r -- "error: expected at least $MIN_CHARS character(s) of extractable text, but found $CHAR_COUNT" # noka: ZC1149 -- explicitly sent to stderr
     exit 1
 fi
 
 for NEEDLE in "${CONTAINS[@]}"; do
     if ! print -r -- "$EXTRACTED_TEXT" | grep -Fq -- "$NEEDLE"; then
-        print -r -- "error: missing required text: '$NEEDLE'" >&2
+        print -u2 -r -- "error: missing required text: '$NEEDLE'" # noka: ZC1149 -- explicitly sent to stderr
         exit 1
     fi
 done

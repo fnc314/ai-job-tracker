@@ -12,10 +12,10 @@ if [[ ! -f "$ROADMAP" ]]; then
 fi
 
 awk '
-/^### \[RM-[0-9]+\]/ {
-    match($0, /RM-[0-9]+/)
+/^### \[RM-[[:digit:]]+\]/ {
+    match($0, /RM-[[:digit:]]+/)
     id = substr($0, RSTART, RLENGTH)
-    sub(/^### \[RM-[0-9]+\] */, "")
+    sub(/^### \[RM-[[:digit:]]+\] */, "")
     title[id] = $0
     curr = id
     order[++count] = id

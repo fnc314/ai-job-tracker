@@ -10,4 +10,4 @@ for arg in "$@"; do
   args_str+=" \"${escaped}\""
 done
 
-exec "${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${args_str}"
+"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${args_str}"
