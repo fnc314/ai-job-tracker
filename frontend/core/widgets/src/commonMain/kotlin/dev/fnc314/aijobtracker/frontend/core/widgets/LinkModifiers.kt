@@ -4,13 +4,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.launch
+
+internal expect fun createPlainTextClipEntry(text: String): ClipEntry
 
 /**
  * Modifier that configures an element as an accessible, clickable web/app hyperlink.
@@ -49,10 +53,10 @@ public fun Modifier.clickableUrl(url: String, role: Role = Role.Button): Modifie
  *
  * @param text The string content to place on the clipboard upon click.
  */
-@Suppress("DEPRECATION")
 @Composable
 public fun Modifier.copyableOnClick(text: String): Modifier {
-  val clipboardManager = LocalClipboardManager.current
+  val clipboard = LocalClipboard.current
+  val coroutineScope = rememberCoroutineScope()
   val interactionSource = remember { MutableInteractionSource() }
 
   return this
@@ -63,7 +67,9 @@ public fun Modifier.copyableOnClick(text: String): Modifier {
       role = Role.Button,
       onClick = {
         if (text.isNotBlank()) {
-          clipboardManager.setText(AnnotatedString(text))
+          coroutineScope.launch {
+            clipboard.setClipEntry(createPlainTextClipEntry(text))
+          }
         }
       },
     )
