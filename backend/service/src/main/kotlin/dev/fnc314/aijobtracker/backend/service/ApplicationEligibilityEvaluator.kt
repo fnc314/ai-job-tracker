@@ -84,6 +84,7 @@ internal object ApplicationEligibilityEvaluator {
 
         ApplicationLimitKind.APPLICATION_LIMIT_KIND_UNSPECIFIED,
         ApplicationLimitKind.UNRECOGNIZED,
+        null,
         -> Unit
       }
     }

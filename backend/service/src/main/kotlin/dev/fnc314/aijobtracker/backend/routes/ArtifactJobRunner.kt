@@ -73,7 +73,7 @@ internal object ArtifactJobRunner {
     jobs[jobId] = initialSnapshot
 
     if (persistToRemote) {
-      runCatching {
+      val _ = runCatching {
         RankedApplicationStore.transitionApplicationStatus(
           applicationId = applicationId,
           newStatus = "DRAFTING",
@@ -109,7 +109,7 @@ internal object ArtifactJobRunner {
   internal suspend fun executeArtifactJob(params: ArtifactExecutionParams): ArtifactJobSnapshot {
     assertMutableForSubmissionArtifacts(params.applicationId, params.persistToRemote)
     if (params.persistToRemote) {
-      runCatching {
+      val _ = runCatching {
         RankedApplicationStore.transitionApplicationStatus(
           applicationId = params.applicationId,
           newStatus = "DRAFTING",
@@ -226,7 +226,7 @@ internal object ArtifactJobRunner {
     val artifactUrl = result?.artifactUrl
     if (result?.success == true && !artifactUrl.isNullOrBlank()) {
       val out = File(artifactDir, "$baseName.pdf")
-      runCatching { File(artifactUrl).copyTo(out, overwrite = true) }
+      val _ = runCatching { File(artifactUrl).copyTo(out, overwrite = true) }
       return out.path
     }
     return fallbackTexFile.path
@@ -237,7 +237,7 @@ internal object ArtifactJobRunner {
     context: ArtifactPathContext,
     outcome: CompiledArtifactOutcome,
   ) {
-    runCatching {
+    val _ = runCatching {
       val snapshot = outcome.snapshot
       writeArtifactJobDocument(snapshot)
       if (snapshot.status != "SUCCESS") return@runCatching

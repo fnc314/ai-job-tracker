@@ -203,14 +203,11 @@ public object SkillModeRouter {
     }
     return try {
       remoteCall(trimmedUrl.trimEnd('/'), apiKey)
-    } catch (expected: SkillRemoteTransportException) {
-      expected.message
+    } catch (_: SkillRemoteTransportException) {
       localCall()
-    } catch (expected: HttpRequestTimeoutException) {
-      expected.message
+    } catch (_: HttpRequestTimeoutException) {
       localCall()
-    } catch (expected: IOException) {
-      expected.message
+    } catch (_: IOException) {
       localCall()
     }
   }

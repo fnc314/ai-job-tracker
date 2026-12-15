@@ -311,8 +311,8 @@ internal object CompanyMetricsService {
     }
 
     val appsByCompany = query.get().get().documents.groupBy(::resolveCompanySlug)
-    val emailMaps = db.collection("emails").get().get().documents.mapNotNull { document ->
-      document.data?.toMutableMap()?.apply { put("id", document.id) }?.toMap()
+    val emailMaps = db.collection("emails").get().get().documents.map { document ->
+      document.data.toMutableMap().apply { put("id", document.id) }.toMap()
     }
     val companyIds = (
       appsByCompany.keys + listOfNotNull(

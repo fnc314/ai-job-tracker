@@ -394,7 +394,7 @@ public object ApplyPipelineCoordinator {
   ): AiRankingResponse {
     val aiResponse = aiRankingService(request).getOrThrow()
     if (!applicationId.isNullOrBlank()) {
-      runCatching {
+      val _ = runCatching {
         val db = BackendService.remoteDatabase
         db.collection("applications").document(applicationId).set(
           mapOf(

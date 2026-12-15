@@ -39,9 +39,7 @@ public fun Route.artifactRoutes() {
   }
 }
 
-internal fun Route.artifactRoutes(
-  loadArtifactContent: suspend (bucketName: String, blobPath: String) -> ByteArray?,
-) {
+internal fun Route.artifactRoutes(loadArtifactContent: suspend (bucketName: String, blobPath: String) -> ByteArray?) {
   post("/artifacts/create") {
     handleCreateArtifact(call)
   }
