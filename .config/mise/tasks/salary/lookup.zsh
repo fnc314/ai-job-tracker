@@ -9,4 +9,17 @@
 
 set -euo pipefail
 
-"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="salary $*"
+cli_args=("salary" "$@")
+gradle_args=()
+for arg in "${cli_args[@]}"; do
+  if [[ "$arg" == *'"'* && "$arg" == *"'"* ]]; then
+    print -ru2 -- "Cannot pass an argument containing both single and double quotes through Gradle --args"
+    exit 2
+  elif [[ "$arg" == *'"'* ]]; then
+    gradle_args+=("'$arg'")
+  else
+    gradle_args+=("\"$arg\"")
+  fi
+done
+
+"${MISE_PROJECT_ROOT}/gradlew" -q :frontend:apps:cli:run --args="${(j: :)gradle_args}"
