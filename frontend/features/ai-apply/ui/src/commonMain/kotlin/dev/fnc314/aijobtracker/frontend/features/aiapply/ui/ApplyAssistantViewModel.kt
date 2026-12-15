@@ -138,6 +138,7 @@ public class ApplyAssistantViewModel(
 
   private var observedJobId: String? = null
   private var artifactJobCollector: Job? = null
+  private var lastAppliedPrefill: ApplyAssistantUiIntent.PrefillFromScrape? = null
 
   init {
     viewModelScope.launch {
@@ -340,6 +341,7 @@ public class ApplyAssistantViewModel(
   private fun handleReset() {
     observedJobId = null
     artifactJobCollector?.cancel()
+    lastAppliedPrefill = null
     viewModelScope.launch {
       resetApplySession()
       _uiState.value = ApplyAssistantUiState()
@@ -347,6 +349,10 @@ public class ApplyAssistantViewModel(
   }
 
   private fun prefillFromScrape(intent: ApplyAssistantUiIntent.PrefillFromScrape) {
+    if (intent == lastAppliedPrefill) {
+      return
+    }
+    lastAppliedPrefill = intent
     observedJobId = null
     artifactJobCollector?.cancel()
     viewModelScope.launch {

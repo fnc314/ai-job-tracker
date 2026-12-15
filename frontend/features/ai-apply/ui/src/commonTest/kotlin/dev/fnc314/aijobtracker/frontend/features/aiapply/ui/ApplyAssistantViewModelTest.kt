@@ -257,6 +257,27 @@ internal class ApplyAssistantViewModelTest {
   }
 
   @Test
+  fun prefillFromScrape_duplicateIntentPreservesActiveSession(): Unit = runTest(testDispatcher) {
+    val viewModel = createViewModel()
+    val prefill = ApplyAssistantUiIntent.PrefillFromScrape(
+      initialUrl = "https://jobs.example.com/scraped-role",
+      initialCompany = "Acme FinTech",
+      initialRole = "Staff Android Engineer",
+      initialDescription = "Build Kotlin and Compose experiences.",
+    )
+    viewModel.onIntent(prefill)
+    advanceUntilIdle()
+
+    viewModel.onIntent(ApplyAssistantUiIntent.SubmitEvaluation)
+    advanceUntilIdle()
+    val activeSession = assertNotNull(viewModel.uiState.value.session)
+
+    viewModel.onIntent(prefill)
+    advanceUntilIdle()
+    assertEquals(activeSession.id, viewModel.uiState.value.session?.id)
+  }
+
+  @Test
   fun descriptionModeBlankInput_SetsValidationErrorWithoutSubmitting(): Unit = runTest(testDispatcher) {
     val viewModel = createViewModel()
     runCurrent()
