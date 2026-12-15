@@ -64,8 +64,14 @@ internal fun ArtifactsList(
   applicationId: String = "",
 ) {
   val navigator = LocalAppNavigator.current
+  val visibleArtifacts = remember(artifacts) {
+    artifacts.filterNot {
+      it.filename.endsWith(".tex", ignoreCase = true) ||
+        it.contentType?.contains("x-tex", ignoreCase = true) == true
+    }
+  }
 
-  if (artifacts.isEmpty()) {
+  if (visibleArtifacts.isEmpty()) {
     Box(
       modifier = modifier
         .fillMaxWidth()
@@ -85,7 +91,7 @@ internal fun ArtifactsList(
     modifier = modifier.fillMaxWidth(),
     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
   ) {
-    artifacts.forEach { artifact ->
+    visibleArtifacts.forEach { artifact ->
       val isCloudArtifact = artifact.storage != null || artifact.externalUrl?.startsWith("gs://") == true
       val isPdf = artifact.filename.endsWith(".pdf", ignoreCase = true) ||
         artifact.contentType?.contains("pdf", ignoreCase = true) == true

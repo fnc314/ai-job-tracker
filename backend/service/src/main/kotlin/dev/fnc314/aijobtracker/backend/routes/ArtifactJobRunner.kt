@@ -245,9 +245,7 @@ internal object ArtifactJobRunner {
       val postingFile = File(context.artifactDir, "job-posting.md").apply { writeText(params.postingText) }
       val uploadTargets = listOfNotNull(
         snapshot.cvPdfUrl,
-        File(context.artifactDir, "${context.cvBaseName}.tex").path,
         snapshot.coverLetterPdfUrl,
-        File(context.artifactDir, "${context.coverBaseName}.tex").path,
         snapshot.outcomeUrl,
         postingFile.path,
       ).map(::File).filter { it.isFile }.distinctBy { it.absolutePath }
@@ -344,20 +342,20 @@ internal object ArtifactJobRunner {
         artifactId = snapshot.cvArtifactId ?: "cv_${context.fileStem}",
         applicationId = applicationId,
         kind = "artifact:cv",
-        filename = "${context.cvBaseName}.tex",
-        contentType = "text/x-tex",
-        localPath = snapshot.cvPdfUrl ?: File(context.artifactDir, "${context.cvBaseName}.tex").path,
-        content = outcome.cvTex,
+        filename = "${context.cvBaseName}.pdf",
+        contentType = "application/pdf",
+        localPath = snapshot.cvPdfUrl ?: File(context.artifactDir, "${context.cvBaseName}.pdf").path,
+        content = "",
         createdAt = now,
       ),
       artifactEntry(
         artifactId = snapshot.coverLetterArtifactId ?: "cover_${context.fileStem}",
         applicationId = applicationId,
         kind = "artifact:cover-letter",
-        filename = "${context.coverBaseName}.tex",
-        contentType = "text/x-tex",
-        localPath = snapshot.coverLetterPdfUrl ?: File(context.artifactDir, "${context.coverBaseName}.tex").path,
-        content = outcome.coverTex,
+        filename = "${context.coverBaseName}.pdf",
+        contentType = "application/pdf",
+        localPath = snapshot.coverLetterPdfUrl ?: File(context.artifactDir, "${context.coverBaseName}.pdf").path,
+        content = "",
         createdAt = now,
       ),
       artifactEntry(
