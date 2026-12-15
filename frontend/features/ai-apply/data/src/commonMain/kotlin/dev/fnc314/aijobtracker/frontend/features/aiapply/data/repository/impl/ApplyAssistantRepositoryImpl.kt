@@ -42,15 +42,17 @@ internal class ApplyAssistantRepositoryImpl(
   ): ApplySessionState {
     val now = Clock.System.now().toEpochMilliseconds()
     val eval = networkDataSource.evaluateDeterministic(url, text, company, role)
-    remoteDataSource.syncApplicationStatus(
-      applicationId = eval.applicationId,
-      company = eval.company,
-      role = eval.role,
-      status = TrackerStatus.RANKED,
-      fitRating = eval.score,
-      jobUrl = url,
-      note = "Evaluated fit score ${eval.score}/100 (${eval.verdict})",
-    )
+    if (!eval.persisted && !eval.blockedForReview) {
+      remoteDataSource.syncApplicationStatus(
+        applicationId = eval.applicationId,
+        company = eval.company,
+        role = eval.role,
+        status = TrackerStatus.RANKED,
+        fitRating = eval.score,
+        jobUrl = url,
+        note = "Evaluated fit score ${eval.score}/100 (${eval.verdict})",
+      )
+    }
     val evalModel = eval.toEvaluationResult()
     val session = ApplySessionState(
       id = Uuid7.generate().toString(),

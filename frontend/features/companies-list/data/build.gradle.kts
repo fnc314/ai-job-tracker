@@ -11,6 +11,7 @@ kotlin {
             implementation(projects.core.logging)
             implementation(projects.features.companiesList.domain)
             implementation(projects.core.data)
+            implementation(local.records.conventions)
             implementation(libs.kotlinx.coroutines.core)
         }
     }

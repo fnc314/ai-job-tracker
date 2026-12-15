@@ -8,6 +8,7 @@ import com.google.cloud.firestore.Query
 import com.google.cloud.firestore.SetOptions
 import dev.fnc314.aijobtracker.backend.BackendBootstrap
 import dev.fnc314.aijobtracker.records.ScrapedPostingStatus
+import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.MassPostingClusterRecord
 import dev.fnc314.aijobtracker.records.parser.PortalDetailResponseRecord
 import dev.fnc314.aijobtracker.records.parser.PostingCompanyRecord
@@ -17,7 +18,6 @@ import dev.fnc314.aijobtracker.records.parser.PostingEvaluationRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLocationRecord
 import dev.fnc314.aijobtracker.records.parser.PostingRoleRecord
-import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.PostingSourceRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapePortalsRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapeQueryRecord

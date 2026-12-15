@@ -23,5 +23,6 @@ versionCatalogsBuilder {
 
 rootProject.name = "ai-job-tracker_records"
 
+include(":conventions")
 include(":proto")
 include(":parser")

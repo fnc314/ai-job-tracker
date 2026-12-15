@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.data)
             implementation(projects.core.network)
             implementation(projects.features.aiApply.domain)
+            implementation(local.records.conventions)
             implementation(libs.bundles.ktor.client)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)

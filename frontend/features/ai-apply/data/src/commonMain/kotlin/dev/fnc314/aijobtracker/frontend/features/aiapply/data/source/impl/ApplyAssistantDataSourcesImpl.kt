@@ -22,6 +22,7 @@ import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplyMessa
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplyMessageType
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplySessionState
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplyWorkflowStep
+import dev.fnc314.aijobtracker.records.conventions.DocumentIdGenerator
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -161,27 +162,9 @@ internal object CanonicalArtifactHelper {
 
   fun currentIsoDate(): String = Clock.System.now().toString().take(ISO_DATE_LENGTH)
 
-  fun slug(value: String, fallback: String): String {
-    if (value.isBlank()) return fallback
-    val stripped = value.trim().replace(Regex("(?<=\\w)\\s*\\([A-Za-z0-9]+\\)"), "")
-    val rawTokens = stripped.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').split("-")
-    val expanded = rawTokens.mapNotNull { token ->
-      token.takeIf { it.isNotEmpty() }?.let { contractions[it] ?: it }
-    }
-    val filtered = expanded.filter { it !in stopWords && it !in corpSuffixes }.ifEmpty { expanded }
-    val deduped = mutableListOf<String>()
-    for (word in filtered) {
-      if (deduped.lastOrNull() != word) deduped.add(word)
-    }
-    val joined = deduped.joinToString("-")
-    return (companyAliases[joined] ?: joined).ifEmpty { fallback }
-  }
+  fun slug(value: String, fallback: String): String = DocumentIdGenerator.slug(value, fallback)
 
-  fun documentId(company: String, role: String?): String {
-    val companySlug = slug(company, "unknown-company")
-    val roleSlug = role?.let { slug(it, "") }.orEmpty()
-    return if (roleSlug.isNotEmpty()) "$companySlug--$roleSlug" else companySlug
-  }
+  fun documentId(company: String, role: String?): String = DocumentIdGenerator.documentId(company, role)
 
   fun forJob(
     company: String,
@@ -189,8 +172,8 @@ internal object CanonicalArtifactHelper {
     applicationId: String? = null,
     dateDir: String = currentIsoDate(),
   ): CanonicalArtifactSpec {
-    val companySlug = slug(company, "target-company")
-    val roleSlug = slug(role, "target-role")
+    val companySlug = DocumentIdGenerator.slug(company, "target-company")
+    val roleSlug = DocumentIdGenerator.roleSlug(company, role).ifEmpty { "target-role" }
     val fileStem = "${companySlug.replace('-', '_')}_${roleSlug.replace('-', '_')}"
     val dir = "job-applications/$dateDir/$companySlug/$roleSlug"
     val resolvedAppId = applicationId?.takeIf { it.isNotBlank() } ?: "$companySlug--$roleSlug"
@@ -364,6 +347,8 @@ internal object CanonicalArtifactHelper {
       dealBreakers = obj["dealBreakers"]?.toStringList().orEmpty(),
       extractedText = obj["postingText"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
         ?: text.orEmpty(),
+      persisted = obj["persisted"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: false,
+      blockedForReview = obj["blockedForReview"]?.jsonPrimitive?.contentOrNull?.toBooleanStrictOrNull() ?: false,
     )
   }
 
@@ -667,6 +652,7 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
       company?.takeIf { it.isNotBlank() }?.let { put("company", it) }
       role?.takeIf { it.isNotBlank() }?.let { put("title", it) }
       put("persist", true)
+      put("resolution", "MERGE")
     }.toString()
     val obj = postJson("/applications/apply", reqBody) ?: return null
     return CanonicalArtifactHelper.parseRemoteDeterministic(obj, text, company, role)

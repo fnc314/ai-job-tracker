@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.backend.scraping
 
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchProvider
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSkillDescriptor
+import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.PaginationMetaRecord
 import dev.fnc314.aijobtracker.records.parser.PortalSearchMetaRecord
 import dev.fnc314.aijobtracker.records.parser.PortalSearchResponseRecord
@@ -9,7 +10,6 @@ import dev.fnc314.aijobtracker.records.parser.PostingCompanyRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLocationRecord
 import dev.fnc314.aijobtracker.records.parser.PostingRoleRecord
-import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.PostingSourceRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapedPostingRecord
 import dev.fnc314.aijobtracker.records.parser.SkillId

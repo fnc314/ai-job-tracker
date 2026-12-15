@@ -4,12 +4,12 @@ import dev.fnc314.aijobtracker.backend.ranking.RankResult
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
 import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchQuery
+import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.parser.MassPostingClusterRecord
 import dev.fnc314.aijobtracker.records.parser.PostingEvaluationRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLinksRecord
 import dev.fnc314.aijobtracker.records.parser.PostingLocationRecord
-import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.ScrapePortalsRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapeQueryRecord
 import dev.fnc314.aijobtracker.records.parser.ScrapeSessionCountsRecord
@@ -206,8 +206,8 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
     posting: ScrapedPostingRecord,
     weights: ScoringWeights,
   ): ScrapedPostingRecord {
-    val companySlug = posting.company.slug.ifBlank { DocumentIdGenerator.normalizeDirName(posting.company.name) }
-    val titleSlug = posting.role.slug.ifBlank { DocumentIdGenerator.normalizeDirName(posting.role.title) }
+    val companySlug = posting.company.slug.ifBlank { DocumentIdGenerator.slug(posting.company.name) }
+    val titleSlug = posting.role.slug.ifBlank { DocumentIdGenerator.roleSlug(posting.company.name, posting.role.title) }
     val dedupKey = posting.dedupKey.ifBlank { "$companySlug--$titleSlug" }
     val primaryUrl = posting.links.canonicalApply.ifBlank { posting.links.source }
     val normalizedUrl = posting.links.normalized.ifBlank { UrlSanitizer.cleanUrl(primaryUrl).orEmpty() }

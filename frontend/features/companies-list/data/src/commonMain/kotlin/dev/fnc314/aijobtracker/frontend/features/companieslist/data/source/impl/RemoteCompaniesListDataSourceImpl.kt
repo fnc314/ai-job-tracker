@@ -11,47 +11,11 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteRecord
 import dev.fnc314.aijobtracker.frontend.core.data.util.InstantParser
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.companieslist.data.source.RemoteCompaniesListDataSource
+import dev.fnc314.aijobtracker.records.conventions.DocumentIdGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val STOP_WORDS = setOf("the", "a", "an", "of", "and")
-private val CORP_SUFFIXES = setOf("inc", "llc", "corp", "corporation", "ltd", "co", "company")
-private val SLUG_STRIP_REGEX = Regex("[^a-z0-9]+")
-private val PARENTHETICAL_REGEX = Regex("(?<=\\w)\\s*\\([A-Za-z0-9]+\\)")
-
-private val COMPANY_SLUG_ALIASES: Map<String, String> = mapOf(
-  "meta-platforms" to "meta",
-  "facebook" to "meta",
-  "motorola" to "motorola-solutions",
-  "motorola-mobility" to "motorola-solutions",
-  "ford-motor-company" to "ford-motor",
-  "ford" to "ford-motor",
-  "alphabet" to "google",
-  "square" to "block",
-  "pnc-financial-services" to "pnc",
-  "pnc-bank" to "pnc",
-  "jpmorgan" to "jpmorgan-chase",
-  "jp-morgan" to "jpmorgan-chase",
-  "jp-morgan-chase" to "jpmorgan-chase",
-)
-
-internal fun canonicalCompanySlug(raw: String): String {
-  if (raw.isBlank()) return ""
-  val stripped = raw.trim().replace(PARENTHETICAL_REGEX, "")
-  val rawSlug = SLUG_STRIP_REGEX.replace(stripped.lowercase(), "-").trim('-')
-  if (rawSlug.isEmpty()) return ""
-  val tokens = rawSlug.split("-").filter { it.isNotEmpty() }
-  val filtered = tokens.filter { it !in STOP_WORDS && it !in CORP_SUFFIXES }
-  val finalTokens = filtered.ifEmpty { tokens }
-  val deduped = mutableListOf<String>()
-  for (token in finalTokens) {
-    if (deduped.lastOrNull() != token) {
-      deduped.add(token)
-    }
-  }
-  val candidate = deduped.joinToString("-")
-  return COMPANY_SLUG_ALIASES[candidate] ?: candidate
-}
+internal fun canonicalCompanySlug(raw: String): String = DocumentIdGenerator.slug(raw)
 
 internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteCompaniesListDataSource {

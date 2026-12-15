@@ -6,8 +6,8 @@ import com.google.cloud.firestore.Firestore
 import com.google.cloud.firestore.SetOptions
 import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.backend.ranking.RankResult
+import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
-import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
 

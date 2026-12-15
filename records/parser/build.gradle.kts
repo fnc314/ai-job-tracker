@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+  api(projects.conventions)
   implementation(projects.proto)
   implementation(libs.protobuf.kotlin)
   implementation(libs.kotlinx.serialization.json)

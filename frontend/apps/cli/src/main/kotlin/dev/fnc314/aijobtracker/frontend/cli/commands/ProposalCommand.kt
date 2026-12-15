@@ -28,6 +28,12 @@ import java.time.format.DateTimeParseException
 
 private const val PROPOSAL_TERMINAL_WIDTH = 200
 
+private fun toMapList(raw: Any?): List<Map<String, Any?>> = (raw as? List<*>)?.mapNotNull { item ->
+  (item as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
+    (k as? String)?.let { it to v }
+  }?.toMap()
+}.orEmpty()
+
 /**
  * Top-level Clikt command managing proposals (`proposals list`, `proposals show`, `proposals approve`, `proposals reject`, `proposals expire`).
  */
@@ -145,12 +151,6 @@ internal class ShowProposalCommand : CliktCommand(name = "show") {
     val unmatched = toMapList(data["unmatched"])
     renderUnmatched(unmatched, t)
   }
-
-  private fun toMapList(raw: Any?): List<Map<String, Any?>> = (raw as? List<*>)?.mapNotNull { item ->
-    (item as? Map<*, *>)?.entries?.mapNotNull { (k, v) ->
-      (k as? String)?.let { it to v }
-    }?.toMap()
-  }.orEmpty()
 
   private fun renderChanges(changes: List<Map<String, Any?>>, t: Terminal) {
     t.println("\nProposed Changes (${changes.size}):")

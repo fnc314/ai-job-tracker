@@ -69,6 +69,8 @@ internal data class NetworkDeterministicResult(
   val gaps: List<String>,
   val dealBreakers: List<String>,
   val extractedText: String = "",
+  val persisted: Boolean = false,
+  val blockedForReview: Boolean = false,
 )
 
 internal data class NetworkAiRankingResult(

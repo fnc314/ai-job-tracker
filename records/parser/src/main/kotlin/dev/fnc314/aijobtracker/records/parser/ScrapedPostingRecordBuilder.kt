@@ -48,8 +48,8 @@ public object ScrapedPostingRecordBuilder {
   ): ScrapedPosting {
     val protoNow = currentProtoTimestamp()
     val uuidVal = if (id.isNotBlank()) id else UuidGenerator.newUuid()
-    val companySlugVal = DocumentIdGenerator.normalizeDirName(company)
-    val titleSlugVal = DocumentIdGenerator.normalizeDirName(title)
+    val companySlugVal = DocumentIdGenerator.slug(company)
+    val titleSlugVal = DocumentIdGenerator.roleSlug(company, title)
     val dedupKeyVal = "$companySlugVal--$titleSlugVal"
     val normalizedUrlVal = UrlSanitizer.cleanUrl(url).orEmpty()
 
@@ -88,7 +88,7 @@ public object ScrapedPostingRecordBuilder {
     val companySlugVal =
       record.company.slug.ifBlank { DocumentIdGenerator.normalizeDirName(record.company.name) }
     val titleSlugVal =
-      record.role.slug.ifBlank { DocumentIdGenerator.normalizeDirName(record.role.title) }
+      record.role.slug.ifBlank { DocumentIdGenerator.roleSlug(record.company.name, record.role.title) }
     val primaryUrl = record.links.canonicalApply.ifBlank { record.links.source }
     val normalizedUrlVal =
       record.links.normalized.ifBlank { UrlSanitizer.cleanUrl(primaryUrl).orEmpty() }

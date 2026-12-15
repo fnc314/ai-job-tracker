@@ -13,8 +13,8 @@ import dev.fnc314.aijobtracker.backend.ranking.RankResult
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
 import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
 import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
+import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
-import dev.fnc314.aijobtracker.records.parser.PostingSimilarity
 import kotlinx.serialization.Serializable
 import java.io.File
 import java.time.LocalDate

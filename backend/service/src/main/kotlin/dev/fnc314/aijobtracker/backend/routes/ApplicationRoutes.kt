@@ -34,6 +34,10 @@ public fun Route.applicationRoutes() {
         ?: payload?.get("role")?.jsonPrimitive?.contentOrNull
       val applicationId = payload?.get("applicationId")?.jsonPrimitive?.contentOrNull
       val persist = payload?.get("persist")?.jsonPrimitive?.booleanOrNull ?: true
+      val resolution = payload?.get("resolution")?.jsonPrimitive?.contentOrNull
+        ?.trim()
+        ?.uppercase()
+        ?.let { raw -> DuplicateResolution.entries.firstOrNull { it.name == raw } }
 
       val result = ApplyPipelineCoordinator.evaluateDeterministic(
         url = url,
@@ -42,6 +46,7 @@ public fun Route.applicationRoutes() {
         roleOverride = title,
         providedApplicationId = applicationId,
         persistToRemote = persist,
+        resolution = resolution,
       )
 
       call.respondText(

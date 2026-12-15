@@ -237,21 +237,22 @@ tasks.named("processResources") {
 }
 
 dependencies {
-    implementation(local.records.proto)
-    implementation(local.records.parser)
-    implementation(projects.core.data)
-    implementation(libs.clikt)
-    implementation(libs.mordant)
-    implementation(libs.firebase.admin)
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.datetime)
-    implementation(libs.kotlinx.serialization.json)
-    // backend modules published by composite build
-    implementation(local.backend.job.post.ranking)
-    implementation(local.backend.email.classification)
-    implementation(local.backend.service)
-    implementation(local.backend.artifact.compilation)
-    implementation(local.backend.ai.client)
+  implementation(local.records.proto)
+  implementation(local.records.parser)
+  implementation(local.records.conventions)
+  implementation(projects.core.data)
+  implementation(libs.clikt)
+  implementation(libs.mordant)
+  implementation(libs.firebase.admin)
+  implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.kotlinx.datetime)
+  implementation(libs.kotlinx.serialization.json)
+  // backend modules published by composite build
+  implementation(local.backend.job.post.ranking)
+  implementation(local.backend.email.classification)
+  implementation(local.backend.service)
+  implementation(local.backend.artifact.compilation)
+  implementation(local.backend.ai.client)
 
-    testImplementation(kotlin("test"))
+  testImplementation(kotlin("test"))
 }

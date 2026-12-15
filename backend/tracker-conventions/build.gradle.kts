@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    api(local.records.conventions)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(kotlin("test"))
