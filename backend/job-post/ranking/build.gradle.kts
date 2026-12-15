@@ -19,9 +19,6 @@ publishing {
     publications {
         create<MavenPublication>("maven") {
             from(components["java"])
-            groupId = "dev.fnc314.aijobtracker.backend"
-            artifactId = "job-post-ranking"
-            version = local.versions.version.get()
         }
     }
 }

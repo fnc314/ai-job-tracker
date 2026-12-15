@@ -26,6 +26,7 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
       "ai-job-tracker_frontend" ->
         if (subprojectPath.isEmpty()) "dev.fnc314.aijobtracker.frontend" else "dev.fnc314.aijobtracker.$subprojectPath"
       "ai-job-tracker_backend" -> when {
+        path.startsWith(":job-post:") -> "dev.fnc314.aijobtracker.backend.job-post"
         path.startsWith(":skills:search:") -> "dev.fnc314.aijobtracker.backend.skills.search"
         path.startsWith(":skills:") -> "dev.fnc314.aijobtracker.backend.skills"
         else -> "dev.fnc314.aijobtracker.backend"

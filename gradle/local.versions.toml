@@ -9,12 +9,12 @@
   tools-plugins-docs = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
   backend-ai-client = { group = "dev.fnc314.aijobtracker.backend", name = "client", version.ref = "version" }
   backend-service = { group = "dev.fnc314.aijobtracker.backend", name = "service", version.ref = "version" }
-  backend-job-post-ranking = { group = "dev.fnc314.aijobtracker.backend", name = "job-post-ranking", version.ref = "version" }
+  backend-job-post-ranking = { group = "dev.fnc314.aijobtracker.backend.job-post", name = "ranking", version.ref = "version" }
   backend-tracker-conventions = { group = "dev.fnc314.aijobtracker.backend", name = "tracker-conventions", version.ref = "version" }
   backend-email-classification = { group = "dev.fnc314.aijobtracker.backend", name = "email-classification", version.ref = "version" }
   backend-company-metadata-enrichment = { group = "dev.fnc314.aijobtracker.backend", name = "company-metadata-enrichment", version.ref = "version" }
   backend-event-chain = { group = "dev.fnc314.aijobtracker.backend", name = "event-chain", version.ref = "version" }
-  backend-job-post-scraping = { group = "dev.fnc314.aijobtracker.backend", name = "job-post-scraping", version.ref = "version" }
+  backend-job-post-scraping = { group = "dev.fnc314.aijobtracker.backend.job-post", name = "scraping", version.ref = "version" }
   backend-artifact-compilation = { group = "dev.fnc314.aijobtracker.backend", name = "artifact-compilation", version.ref = "version" }
   backend-skills-runtime = { group = "dev.fnc314.aijobtracker.backend.skills", name = "runtime", version.ref = "version" }
   backend-skills-search-core = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "core", version.ref = "version" }
