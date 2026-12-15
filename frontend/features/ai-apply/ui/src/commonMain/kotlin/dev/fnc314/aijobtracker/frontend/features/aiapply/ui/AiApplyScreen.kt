@@ -47,6 +47,7 @@ import dev.fnc314.aijobtracker.frontend.core.artifacts.model.ArtifactsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileOpener
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileSaver
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
+import dev.fnc314.aijobtracker.frontend.core.widgets.AppText
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.ExpressiveWaveformIndicator
 import dev.fnc314.aijobtracker.frontend.core.widgets.StatusBadge
@@ -339,11 +340,20 @@ private fun ApplyMessageItem(
             MaterialTheme.colorScheme.surfaceVariant
           },
         ) {
-          Text(
-            text = message.text,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(MaterialTheme.spacing.medium),
-          )
+          if (isUser) {
+            AppText(
+              text = message.text,
+              style = MaterialTheme.typography.bodyMedium,
+              modifier = Modifier.padding(MaterialTheme.spacing.medium),
+              autoLink = false,
+            )
+          } else {
+            Text(
+              text = message.text,
+              style = MaterialTheme.typography.bodyMedium,
+              modifier = Modifier.padding(MaterialTheme.spacing.medium),
+            )
+          }
         }
       }
     }
