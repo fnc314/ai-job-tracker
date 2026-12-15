@@ -16,7 +16,7 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
    *
    * @param target The Gradle [Project] being configured.
    */
-  public override fun apply(target: Project) {
+  public override fun apply(target: Project): Unit {
     target.configurePlugin()
   }
 

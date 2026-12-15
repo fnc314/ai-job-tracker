@@ -11,8 +11,8 @@ import org.gradle.plugin.use.PluginDependency
 
 /** Explicit binding between a Gradle version catalog name and its backing TOML file. */
 internal enum class CatalogSource(
-  val catalogName: String,
-  val tomlFile: String,
+  internal val catalogName: String,
+  internal val tomlFile: String,
 ) {
   LIBS("libs", "gradle/libs.versions.toml"),
   TOOLS("tools", "gradle/tools.versions.toml"),
@@ -20,7 +20,7 @@ internal enum class CatalogSource(
   VULNERABILITIES("vulnerabilities", "gradle/vulnerabilities.versions.toml"),
   ;
 
-  fun resolve(project: Project): VersionCatalog =
+  internal fun resolve(project: Project): VersionCatalog =
     project.extensions.getByType(VersionCatalogsExtension::class.java).named(catalogName)
 }
 
