@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.cli.commands
 
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.clikt.parameters.types.int
 import com.github.ajalt.mordant.rendering.TextColors.cyan
@@ -19,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 internal class ListApplicationsCommand : CliktCommand(name = "list") {
-  private val status: String? by option("--status", help = "Filter by status")
+  private val statuses: List<String> by option("--status", help = "Filter by status (repeatable)").multiple()
   private val openOnly: Boolean by option("--open", help = "Only open applications").flag(default = false)
   private val limit: Int? by option("--limit", help = "Max results to return").int()
   private val jsonOutput: Boolean by option("--json", help = "Output as JSON").flag(default = false)
@@ -44,7 +45,11 @@ internal class ListApplicationsCommand : CliktCommand(name = "list") {
   private fun fetchApplications(): List<Map<String, Any?>> {
     val db = RemoteDataSourceProvider.remote
     var query = db.collection("applications") as Query
-    status?.let { query = query.whereEqualTo("status", it) }
+    val distinctStatuses = statuses.distinct()
+    when {
+      distinctStatuses.size == 1 -> query = query.whereEqualTo("status", distinctStatuses.single())
+      distinctStatuses.size > 1 -> query = query.whereIn("status", distinctStatuses)
+    }
     if (openOnly) {
       query = query.whereEqualTo("isOpen", true)
     }
