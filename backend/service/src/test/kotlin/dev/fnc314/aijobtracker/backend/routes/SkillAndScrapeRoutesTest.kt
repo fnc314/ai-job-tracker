@@ -174,6 +174,13 @@ class SkillAndScrapeRoutesTest {
         .jsonObject["postingStatuses"]
         ?.jsonObject
       assertEquals("SCRAPED_POSTING_STATUS_REVIEWED", postingStatuses?.get(postingUuid)?.jsonPrimitive?.content)
+
+      val markAppliedResp = client.patch("/scrape/postings/$postingUuid/status") {
+        contentType(ContentType.Application.Json)
+        setBody("""{"status":"APPLIED","appliedToId":"openai--staff-android-engineer"}""")
+      }
+      assertEquals(HttpStatusCode.OK, markAppliedResp.status)
+      assertEquals("openai--staff-android-engineer", cache.getPosting(postingUuid)?.appliedToId)
     }
 
   @Test

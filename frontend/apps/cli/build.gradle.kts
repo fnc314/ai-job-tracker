@@ -17,6 +17,7 @@ import org.gradle.api.tasks.TaskAction
 
 plugins {
   alias(tools.plugins.projects.kotlin.jvm)
+  alias(libs.plugins.kotlinSerialization)
   application
 }
 

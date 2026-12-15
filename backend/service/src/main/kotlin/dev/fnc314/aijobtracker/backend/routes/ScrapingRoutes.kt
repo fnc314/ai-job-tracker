@@ -206,8 +206,10 @@ public data class ScrapePostingApplyResponse(
 public data class ScrapePostingStatusPatchRequest(
   /** Target lifecycle status (`NEW`, `REVIEWED`, `REJECTED`, `APPLIED`, `IGNORED`). */
   public val status: String,
-  /** Optional rejection or dismissal rationale. */
+  /** Optional rejection or dismissal rationale (e.g. `"No longer accepting applications"`). */
   public val rejectionReason: String? = null,
+  /** Optional tracker application ID to link when marking status as `APPLIED`. */
+  public val appliedToId: String? = null,
 )
 
 private const val DEFAULT_SESSION_LIMIT: Int = 20
@@ -601,7 +603,14 @@ private suspend fun handlePatchPostingStatus(call: ApplicationCall, cacheReposit
       call.respondText(SkillToolJson.encodeToString(err), ContentType.Application.Json, HttpStatusCode.BadRequest)
       return@executeRoute
     }
-    val updated = cacheRepository.updatePostingStatus(postingId, status, req.rejectionReason)
+    val updated = if (
+      status == ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED &&
+      !req.appliedToId.isNullOrBlank()
+    ) {
+      cacheRepository.markPostingApplied(postingId, req.appliedToId.trim())
+    } else {
+      cacheRepository.updatePostingStatus(postingId, status, req.rejectionReason)
+    }
     if (updated == null) {
       call.respondNotFound("Scraped posting '$postingId' not found.")
       return@executeRoute

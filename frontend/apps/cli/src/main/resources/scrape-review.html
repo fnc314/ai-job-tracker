@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unified /scrape Review · AI Job Tracker</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --seed: #2F5597;
+      --bg: light-dark(#f4f6fa, #11141a);
+      --surface: light-dark(#ffffff, #181c24);
+      --surface-alt: light-dark(#edf2f8, #202633);
+      --ink: light-dark(#17212b, #e8edf5);
+      --muted: light-dark(#526170, #9aa8b8);
+      --line: light-dark(#d7dfe8, #2c3545);
+      --primary: light-dark(#244b8f, #7ea8ff);
+      --primary-bg: light-dark(#e7effc, #1d2e4c);
+      --primary-ink: light-dark(#ffffff, #0e1a30);
+      --success: light-dark(#15653a, #6dd59c);
+      --success-bg: light-dark(#e5f5ec, #123824);
+      --warn: light-dark(#8a5300, #ffc266);
+      --warn-bg: light-dark(#fff3db, #3c2706);
+      --danger: light-dark(#a42828, #ff8a8a);
+      --danger-bg: light-dark(#fdeaea, #3f181a);
+      --neutral-bg: light-dark(#eef1f5, #252c38);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    :root[data-scheme="light"] { color-scheme: light; }
+    :root[data-scheme="dark"] { color-scheme: dark; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.45 var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 120px;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 18px clamp(16px, 3vw, 32px) 0;
+    }
+    .wrap { max-width: 1480px; margin: 0 auto; }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px 20px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--surface-alt);
+    }
+    .mode-pill.live { background: var(--success-bg); color: var(--success); border-color: transparent; }
+    .mode-pill.static { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+    .mode-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 14px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 8px 8px 0 0;
+    }
+    .tab-btn:hover { color: var(--ink); background: var(--surface-alt); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--neutral-bg);
+      color: var(--ink);
+    }
+    .tab-btn.active .badge { background: var(--primary-bg); color: var(--primary); }
+
+    main { padding: 18px clamp(16px, 3vw, 32px) 32px; }
+
+    .banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+    }
+    .banner.hidden { display: none; }
+    .banner code { font-family: var(--mono); font-size: 0.82rem; padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, currentColor 10%, transparent); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .stat dt { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat dd { margin: 3px 0 0; font-size: 1.35rem; font-weight: 700; }
+    .stat small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px 10px 0 0;
+      padding: 12px 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .field.grow { flex: 1 1 240px; }
+    .field input, .field select {
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--surface-alt);
+      border-inline: 1px solid var(--line);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .table-shell {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 0 0 10px 10px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1060px; }
+    th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-alt);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      z-index: 2;
+      border-top: none;
+    }
+    tr:hover td { background: color-mix(in srgb, var(--primary-bg) 35%, transparent); }
+    tr.selected td { background: color-mix(in srgb, var(--primary-bg) 60%, transparent); }
+
+    .check-col { width: 36px; text-align: center; }
+    .company { font-weight: 700; font-size: 0.95rem; }
+    .role-title { font-weight: 600; margin-bottom: 3px; }
+    .submeta { color: var(--muted); font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .mono { font-family: var(--mono); font-size: 0.78rem; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-new { background: var(--primary-bg); color: var(--primary); }
+    .pill-reviewed { background: var(--surface-alt); color: var(--ink); border: 1px solid var(--line); }
+    .pill-applied { background: var(--success-bg); color: var(--success); }
+    .pill-closed { background: var(--danger-bg); color: var(--danger); }
+    .pill-ignored { background: var(--neutral-bg); color: var(--muted); }
+    .pill-fit-high { background: var(--success-bg); color: var(--success); }
+    .pill-fit-medium { background: var(--warn-bg); color: var(--warn); }
+    .pill-fit-low { background: var(--neutral-bg); color: var(--muted); }
+    .pill-hint { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+
+    .date-cell { white-space: nowrap; }
+    .date-main { font-weight: 600; font-size: 0.86rem; }
+    .date-age { font-size: 0.76rem; color: var(--muted); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 5px; min-width: 240px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-alt); text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--primary); }
+    .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--line)); }
+    .btn-danger:hover { background: var(--danger-bg); }
+    .btn-success { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--line)); }
+    .btn-success:hover { background: var(--success-bg); }
+
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+    }
+    .empty.hidden { display: none; }
+
+    .bottom-bar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 18px rgb(0 0 0 / 10%);
+      padding: 10px clamp(16px, 3vw, 32px);
+      z-index: 20;
+    }
+    .bottom-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .cmd-box {
+      flex: 1 1 360px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 36px;
+      max-height: 92px;
+      resize: vertical;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      z-index: 30;
+      background: var(--ink);
+      color: var(--surface);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      max-width: 480px;
+    }
+    .toast.hidden { display: none; }
+    .toast button {
+      background: transparent;
+      color: #8ab4ff;
+      border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 20px;
+      width: min(520px, calc(100vw - 24px));
+      box-shadow: 0 18px 42px rgb(0 0 0 / 30%);
+    }
+    dialog::backdrop { background: rgb(0 0 0 / 45%); }
+    dialog h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    dialog p { margin: 0 0 12px; color: var(--muted); font-size: 0.88rem; }
+    .dialog-field { display: grid; gap: 5px; margin-bottom: 12px; font-size: 0.84rem; font-weight: 600; }
+    .dialog-field input, .dialog-field select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 400;
+    }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <h1>Unified /scrape Review</h1>
+          <p class="subtitle" id="snapshot-subtitle">Loading scraped postings…</p>
+        </div>
+        <div class="header-actions">
+          <span class="mode-pill static" id="mode-pill"><span class="mode-dot"></span><span id="mode-label">Checking sync mode…</span></span>
+          <button type="button" class="btn" id="refresh-btn" title="Reload from Firestore and seen_jobs.json">Refresh Data</button>
+          <select id="theme-select" aria-label="Color scheme" class="btn">
+            <option value="system">Theme: System</option>
+            <option value="light">Theme: Light</option>
+            <option value="dark">Theme: Dark</option>
+          </select>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Posting status views">
+        <button type="button" class="tab-btn active" data-tab="active" role="tab" aria-selected="true">Active <span class="badge" id="tab-count-active">0</span></button>
+        <button type="button" class="tab-btn" data-tab="applied" role="tab" aria-selected="false">Applied <span class="badge" id="tab-count-applied">0</span></button>
+        <button type="button" class="tab-btn" data-tab="closed" role="tab" aria-selected="false">Closed <span class="badge" id="tab-count-closed">0</span></button>
+        <button type="button" class="tab-btn" data-tab="ignored" role="tab" aria-selected="false">Ignored <span class="badge" id="tab-count-ignored">0</span></button>
+        <button type="button" class="tab-btn" data-tab="all" role="tab" aria-selected="false">All <span class="badge" id="tab-count-all">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="banner hidden" id="static-banner" role="status">
+      <div>
+        <strong>Static file mode:</strong> Browser buttons apply optimistically here and stage exact <code>mise run scrape:update</code> commands below.
+        Run <code>mise run scrape:serve --open</code> for 1-click live Firestore updates.
+      </div>
+      <button type="button" class="btn" id="copy-serve-btn">Copy serve command</button>
+    </div>
+
+    <dl class="stats" aria-label="Scrape summary">
+      <div class="stat"><dt>Active to review</dt><dd id="stat-active">0</dd><small>NEW &amp; REVIEWED</small></div>
+      <div class="stat"><dt>Already applied</dt><dd id="stat-applied">0</dd><small id="stat-automatched">0 auto-matched</small></div>
+      <div class="stat"><dt>Closed / Pulled</dt><dd id="stat-closed">0</dd><small>No longer accepting</small></div>
+      <div class="stat"><dt>Ignored</dt><dd id="stat-ignored">0</dd><small>Dismissed</small></div>
+      <div class="stat"><dt>Latest scrape</dt><dd id="stat-latest">—</dd><small id="stat-total">0 total roles</small></div>
+    </dl>
+
+    <div class="controls">
+      <label class="field grow">Search
+        <input id="search-input" type="search" autocomplete="off" placeholder="Company, title, location, portal, or ID…" />
+      </label>
+      <label class="field">Portal
+        <select id="portal-filter"><option value="">All portals</option></select>
+      </label>
+      <label class="field">Fit
+        <select id="fit-filter">
+          <option value="">All fits</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+          <option value="unrated">Unrated</option>
+        </select>
+      </label>
+      <label class="field">Scraped date
+        <select id="date-filter">
+          <option value="">All scrape dates</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </label>
+      <label class="field">Sort
+        <select id="sort-select">
+          <option value="scraped-desc">Newest scraped</option>
+          <option value="scraped-asc">Oldest scraped</option>
+          <option value="fit-desc">Highest fit</option>
+          <option value="company-asc">Company A–Z</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="subbar">
+      <span id="result-count" aria-live="polite">Showing 0 postings</span>
+      <span id="tracker-check-note"></span>
+    </div>
+
+    <div class="table-shell" role="region" aria-label="Scraped postings table" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th class="check-col"><input type="checkbox" id="select-all-cb" aria-label="Select all visible postings" /></th>
+            <th>Company &amp; Role</th>
+            <th>Scraped</th>
+            <th>Portal &amp; Fit</th>
+            <th>Status &amp; Tracker Match</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows-body"></tbody>
+      </table>
+    </div>
+    <div class="empty hidden" id="empty-state">No scraped postings match the current tab and filters.</div>
+  </main>
+
+  <div class="bottom-bar" role="region" aria-label="Bulk actions and CLI command bar">
+    <div class="bottom-inner">
+      <strong id="sel-summary">0 selected</strong>
+      <button type="button" class="btn btn-danger" id="bulk-closed-btn" disabled>Mark Closed</button>
+      <button type="button" class="btn btn-success" id="bulk-applied-btn" disabled>Mark Applied</button>
+      <button type="button" class="btn" id="bulk-ignore-btn" disabled>Ignore</button>
+      <button type="button" class="btn" id="bulk-apply-cmd-btn" disabled>Copy /apply</button>
+      <textarea id="cmd-output" class="cmd-box" rows="1" readonly placeholder="CLI commands appear here when queuing updates or copying /apply commands…"></textarea>
+      <button type="button" class="btn btn-primary" id="copy-cmd-btn">Copy CLI</button>
+      <button type="button" class="btn" id="clear-bar-btn">Clear</button>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo" class="hidden">Undo</button>
+  </div>
+
+  <dialog id="applied-dialog">
+    <h2 id="applied-dialog-title">Mark as Already Applied</h2>
+    <p id="applied-dialog-desc">Confirm that you have already applied to this posting. Optionally link an existing tracker application ID.</p>
+    <form method="dialog" id="applied-form">
+      <label class="dialog-field hidden" id="same-company-wrap">Existing applications at this company
+        <select id="same-company-select"></select>
+      </label>
+      <label class="dialog-field">Tracker Application ID (optional)
+        <input type="text" id="applied-id-input" placeholder="e.g. duolingo--senior-software-engineer-android" autocomplete="off" />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="applied-cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm Applied</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script id="scrape-review-bootstrap" type="application/json">__SCRAPE_REVIEW_BOOTSTRAP_JSON__</script>
+  <script>
+    "use strict";
+
+    const JSON_FILENAME = "__SCRAPE_REVIEW_JSON_FILENAME__";
+    const OVERLAY_STORAGE_KEY = "scrapeReview.pendingOverrides.v1";
+    const THEME_STORAGE_KEY = "scrapeReview.theme.v1";
+
+    let snapshot = { meta: {}, postings: [] };
+    let isLiveMode = false;
+    let activeTab = "active";
+    const selectedIds = new Set();
+    const queuedCommands = [];
+    let pendingAppliedPosting = null;
+    let lastUndoAction = null;
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme(value) {
+      const root = document.documentElement;
+      if (value === "light" || value === "dark") {
+        root.dataset.scheme = value;
+      } else {
+        delete root.dataset.scheme;
+      }
+      $("theme-select").value = value;
+      localStorage.setItem(THEME_STORAGE_KEY, value);
+    }
+
+    function shellQuote(value) {
+      return `'${String(value).split("'").join("'\\''")}'`;
+    }
+
+    function loadPendingOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(OVERLAY_STORAGE_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function savePendingOverrides(map) {
+      try {
+        localStorage.setItem(OVERLAY_STORAGE_KEY, JSON.stringify(map));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function applyLocalOverrides(data) {
+      const overrides = loadPendingOverrides();
+      let changed = false;
+      const postings = (data.postings || []).map((p) => {
+        const ov = overrides[p.id];
+        if (!ov) return p;
+        if (p.status === ov.status) {
+          delete overrides[p.id];
+          changed = true;
+          return p;
+        }
+        return {
+          ...p,
+          status: ov.status,
+          rejectionReason: ov.rejectionReason !== undefined ? ov.rejectionReason : p.rejectionReason,
+          appliedToId: ov.appliedToId !== undefined ? ov.appliedToId : p.appliedToId,
+          _localPending: true,
+        };
+      });
+      if (changed) savePendingOverrides(overrides);
+      return { ...data, postings };
+    }
+
+    function computeCounts(postings) {
+      let active = 0, applied = 0, closed = 0, ignored = 0, autoMatched = 0;
+      for (const p of postings) {
+        if (p.status === "APPLIED") applied++;
+        else if (p.status === "CLOSED") closed++;
+        else if (p.status === "IGNORED") ignored++;
+        else active++;
+        if (p.autoMatchedApplication) autoMatched++;
+      }
+      return { active, applied, closed, ignored, autoMatched, total: postings.length };
+    }
+
+    function safeHttpUrl(raw) {
+      if (!raw) return null;
+      try {
+        const u = new URL(raw);
+        return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function relativeAge(iso) {
+      if (!iso) return "";
+      const ts = Date.parse(iso);
+      if (!Number.isFinite(ts)) return "";
+      const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+      if (days === 0) return "today";
+      if (days === 1) return "1d ago";
+      return `${days}d ago`;
+    }
+
+    function showToast(message, undoPayload = null) {
+      const toast = $("toast");
+      $("toast-msg").textContent = message;
+      lastUndoAction = undoPayload;
+      $("toast-undo").classList.toggle("hidden", !undoPayload);
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 7000);
+    }
+
+    function buildCliUpdateCommand(posting, action, extra = {}) {
+      const target = posting.firestoreId || posting.url || posting.id;
+      const flag = action === "closed" ? "--closed"
+        : action === "applied" ? "--applied"
+        : action === "ignored" ? "--ignore"
+        : "--reopen";
+      const parts = ["mise run scrape:update", shellQuote(target), flag];
+      if (extra.reason) parts.push("--reason", shellQuote(extra.reason));
+      if (extra.applicationId) parts.push("--app-id", shellQuote(extra.applicationId));
+      return parts.join(" ");
+    }
+
+    function queueCommand(cmd) {
+      if (!queuedCommands.includes(cmd)) {
+        queuedCommands.push(cmd);
+      }
+      $("cmd-output").value = queuedCommands.join("\n");
+    }
+
+    function populateFilterOptions() {
+      const portalSelect = $("portal-filter");
+      const currentPortal = portalSelect.value;
+      const portals = Array.from(new Set(snapshot.postings.map((p) => p.portal).filter(Boolean))).sort();
+      portalSelect.replaceChildren(new Option("All portals", ""));
+      for (const portal of portals) {
+        portalSelect.append(new Option(portal, portal));
+      }
+      if (portals.includes(currentPortal)) portalSelect.value = currentPortal;
+
+      const dateSelect = $("date-filter");
+      const currentDate = dateSelect.value;
+      const dates = Array.from(new Set(snapshot.postings.map((p) => p.scrapedDate).filter(Boolean))).sort().reverse();
+      dateSelect.replaceChildren(
+        new Option("All scrape dates", ""),
+        new Option("Last 7 days", "7d"),
+        new Option("Last 30 days", "30d"),
+      );
+      for (const dt of dates) {
+        dateSelect.append(new Option(`Scraped ${dt}`, dt));
+      }
+      if ([...dateSelect.options].some((o) => o.value === currentDate)) {
+        dateSelect.value = currentDate;
+      }
+    }
+
+    function matchesTab(posting) {
+      if (activeTab === "active") return posting.status === "NEW" || posting.status === "REVIEWED";
+      if (activeTab === "applied") return posting.status === "APPLIED";
+      if (activeTab === "closed") return posting.status === "CLOSED";
+      if (activeTab === "ignored") return posting.status === "IGNORED";
+      return true;
+    }
+
+    function matchesFilters(posting) {
+      if (!matchesTab(posting)) return false;
+      const query = $("search-input").value.trim().toLowerCase();
+      if (query) {
+        const hay = [
+          posting.company,
+          posting.title,
+          posting.location,
+          posting.portal,
+          posting.id,
+          posting.url,
+          posting.appliedToId,
+          posting.rejectionReason,
+        ].join(" ").toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      const portal = $("portal-filter").value;
+      if (portal && posting.portal !== portal) return false;
+
+      const fit = $("fit-filter").value;
+      if (fit === "unrated") {
+        if (posting.fitBand) return false;
+      } else if (fit && posting.fitBand !== fit) {
+        return false;
+      }
+
+      const dateFilter = $("date-filter").value;
+      if (dateFilter === "7d" || dateFilter === "30d") {
+        const maxDays = dateFilter === "7d" ? 7 : 30;
+        const ts = Date.parse(posting.lastScrapedAt || posting.firstScrapedAt || "");
+        if (!Number.isFinite(ts) || (Date.now() - ts) > maxDays * 86400000) return false;
+      } else if (dateFilter && posting.scrapedDate !== dateFilter) {
+        return false;
+      }
+      return true;
+    }
+
+    function sortPostings(list) {
+      const mode = $("sort-select").value;
+      return list.slice().sort((a, b) => {
+        if (mode === "scraped-asc") {
+          return (a.lastScrapedAt || a.firstScrapedAt || "").localeCompare(b.lastScrapedAt || b.firstScrapedAt || "");
+        }
+        if (mode === "fit-desc") {
+          const fitRank = { high: 3, medium: 2, low: 1 };
+          const scoreDiff = (b.fitRating ?? -1) - (a.fitRating ?? -1);
+          if (scoreDiff !== 0) return scoreDiff;
+          return (fitRank[b.fitBand] || 0) - (fitRank[a.fitBand] || 0);
+        }
+        if (mode === "company-asc") {
+          return (a.company || "").localeCompare(b.company || "") || (a.title || "").localeCompare(b.title || "");
+        }
+        return (b.lastScrapedAt || b.firstScrapedAt || "").localeCompare(a.lastScrapedAt || a.firstScrapedAt || "")
+          || (b.fitRating ?? -1) - (a.fitRating ?? -1);
+      });
+    }
+
+    function statusPill(posting) {
+      const span = document.createElement("span");
+      const s = posting.status || "NEW";
+      span.className = `pill pill-${s.toLowerCase()}`;
+      span.textContent = posting._localPending ? `${s} (pending CLI)` : s;
+      return span;
+    }
+
+    function makeButton(label, className, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `btn ${className}`.trim();
+      btn.textContent = label;
+      btn.addEventListener("click", onClick);
+      return btn;
+    }
+
+    function renderRow(posting) {
+      const tr = document.createElement("tr");
+      if (selectedIds.has(posting.id)) tr.classList.add("selected");
+
+      // Checkbox
+      const tdCheck = document.createElement("td");
+      tdCheck.className = "check-col";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = selectedIds.has(posting.id);
+      cb.setAttribute("aria-label", `Select ${posting.company} ${posting.title}`);
+      cb.addEventListener("change", () => {
+        if (cb.checked) selectedIds.add(posting.id);
+        else selectedIds.delete(posting.id);
+        tr.classList.toggle("selected", cb.checked);
+        updateSelectionBar();
+      });
+      tdCheck.append(cb);
+      tr.append(tdCheck);
+
+      // Company & Role
+      const tdRole = document.createElement("td");
+      const companyDiv = document.createElement("div");
+      companyDiv.className = "company";
+      companyDiv.textContent = posting.company || "Unknown company";
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "role-title";
+      titleDiv.textContent = posting.title || "Untitled role";
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "submeta";
+      if (posting.location) {
+        const loc = document.createElement("span");
+        loc.textContent = posting.location;
+        metaDiv.append(loc);
+      }
+      const idSpan = document.createElement("span");
+      idSpan.className = "mono";
+      idSpan.textContent = posting.id;
+      metaDiv.append(idSpan);
+      tdRole.append(companyDiv, titleDiv, metaDiv);
+      tr.append(tdRole);
+
+      // Scraped Date
+      const tdDate = document.createElement("td");
+      tdDate.className = "date-cell";
+      const lastDate = posting.scrapedDate || formatShortDate(posting.lastScrapedAt || posting.firstScrapedAt);
+      const mainDate = document.createElement("div");
+      mainDate.className = "date-main";
+      mainDate.textContent = lastDate || "—";
+      const age = relativeAge(posting.lastScrapedAt || posting.firstScrapedAt);
+      const ageDiv = document.createElement("div");
+      ageDiv.className = "date-age";
+      const countText = posting.scrapeCount > 1 ? ` · ${posting.scrapeCount}×` : "";
+      ageDiv.textContent = `${age || "date unknown"}${countText}`;
+      tdDate.title = `First scraped: ${posting.firstScrapedAt || "—"}\nLast scraped: ${posting.lastScrapedAt || "—"}\nScrape count: ${posting.scrapeCount || 1}`;
+      tdDate.append(mainDate, ageDiv);
+      tr.append(tdDate);
+
+      // Portal & Fit
+      const tdPortal = document.createElement("td");
+      const portalDiv = document.createElement("div");
+      portalDiv.textContent = posting.portal || "—";
+      const fitWrap = document.createElement("div");
+      fitWrap.className = "submeta";
+      if (posting.fitBand) {
+        const fp = document.createElement("span");
+        fp.className = `pill pill-fit-${posting.fitBand}`;
+        fp.textContent = posting.fitRating != null ? `${posting.fitBand} · ${posting.fitRating}` : posting.fitBand;
+        fitWrap.append(fp);
+      } else if (posting.fitRating != null) {
+        const fp = document.createElement("span");
+        fp.className = "pill pill-reviewed";
+        fp.textContent = `score ${posting.fitRating}`;
+        fitWrap.append(fp);
+      }
+      tdPortal.append(portalDiv, fitWrap);
+      tr.append(tdPortal);
+
+      // Status & Tracker Match
+      const tdStatus = document.createElement("td");
+      const statusWrap = document.createElement("div");
+      statusWrap.className = "submeta";
+      statusWrap.append(statusPill(posting));
+      if (posting.autoMatchedApplication) {
+        const autoPill = document.createElement("span");
+        autoPill.className = "pill pill-reviewed";
+        autoPill.textContent = "auto-matched";
+        statusWrap.append(autoPill);
+      }
+      tdStatus.append(statusWrap);
+
+      if (posting.rejectionReason) {
+        const reasonDiv = document.createElement("div");
+        reasonDiv.className = "date-age";
+        reasonDiv.textContent = posting.rejectionReason;
+        tdStatus.append(reasonDiv);
+      }
+      if (posting.appliedToId) {
+        const appDiv = document.createElement("div");
+        appDiv.className = "date-age mono";
+        appDiv.textContent = `App: ${posting.appliedToId}`;
+        tdStatus.append(appDiv);
+      } else if (posting.matchedApplication) {
+        const m = posting.matchedApplication;
+        const mDiv = document.createElement("div");
+        mDiv.className = "date-age";
+        mDiv.textContent = `Match: ${m.id} (${m.status})`;
+        tdStatus.append(mDiv);
+      }
+      if ((posting.status === "NEW" || posting.status === "REVIEWED") && (posting.sameCompanyApplications || []).length > 0) {
+        const hint = document.createElement("div");
+        hint.style.marginTop = "4px";
+        const hintPill = document.createElement("span");
+        hintPill.className = "pill pill-hint";
+        const count = posting.sameCompanyApplications.length;
+        hintPill.textContent = `${count} tracker app${count > 1 ? "s" : ""} at company`;
+        hintPill.title = posting.sameCompanyApplications.map((a) => `${a.role} [${a.status}] (${a.id})`).join("\n");
+        hint.append(hintPill);
+        tdStatus.append(hint);
+      }
+      tr.append(tdStatus);
+
+      // Actions
+      const tdActions = document.createElement("td");
+      const actDiv = document.createElement("div");
+      actDiv.className = "actions";
+      const safeUrl = safeHttpUrl(posting.url);
+      if (safeUrl) {
+        const link = document.createElement("a");
+        link.className = "btn btn-primary";
+        link.href = safeUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open ↗";
+        actDiv.append(link);
+      }
+
+      if (posting.status === "NEW" || posting.status === "REVIEWED") {
+        actDiv.append(makeButton("Closed", "btn-danger", () => performUpdate([posting], "closed", { reason: "No longer accepting applications" })));
+        actDiv.append(makeButton("Already Applied", "btn-success", () => openAppliedDialog(posting)));
+        actDiv.append(makeButton("Ignore", "", () => performUpdate([posting], "ignored")));
+        if (safeUrl) {
+          actDiv.append(makeButton("Copy /apply", "", () => copySingleText(`/apply ${safeUrl}`, "Copied /apply command")));
+        }
+      } else {
+        actDiv.append(makeButton("Reopen", "", () => performUpdate([posting], "reopen")));
+        if (posting.status !== "CLOSED") {
+          actDiv.append(makeButton("Closed", "btn-danger", () => performUpdate([posting], "closed", { reason: "No longer accepting applications" })));
+        }
+        if (posting.status !== "APPLIED") {
+          actDiv.append(makeButton("Already Applied", "btn-success", () => openAppliedDialog(posting)));
+        }
+      }
+
+      tdActions.append(actDiv);
+      tr.append(tdActions);
+      return tr;
+    }
+
+    function updateSelectionBar() {
+      const count = selectedIds.size;
+      $("sel-summary").textContent = `${count} selected`;
+      const disabled = count === 0;
+      $("bulk-closed-btn").disabled = disabled;
+      $("bulk-applied-btn").disabled = disabled;
+      $("bulk-ignore-btn").disabled = disabled;
+      $("bulk-apply-cmd-btn").disabled = disabled;
+    }
+
+    function render() {
+      const counts = computeCounts(snapshot.postings);
+      $("tab-count-active").textContent = String(counts.active);
+      $("tab-count-applied").textContent = String(counts.applied);
+      $("tab-count-closed").textContent = String(counts.closed);
+      $("tab-count-ignored").textContent = String(counts.ignored);
+      $("tab-count-all").textContent = String(counts.total);
+
+      $("stat-active").textContent = String(counts.active);
+      $("stat-applied").textContent = String(counts.applied);
+      $("stat-automatched").textContent = `${counts.autoMatched} auto-matched from tracker`;
+      $("stat-closed").textContent = String(counts.closed);
+      $("stat-ignored").textContent = String(counts.ignored);
+      $("stat-latest").textContent = formatShortDate(snapshot.meta?.newestScrapeAt);
+      $("stat-total").textContent = `${counts.total} total unique roles`;
+
+      const genAt = snapshot.meta?.generatedAt ? new Date(snapshot.meta.generatedAt).toLocaleString() : "unknown";
+      $("snapshot-subtitle").textContent = `Single unified view of Firestore scraped-postings + seen_jobs.json · Updated ${genAt}`;
+      $("tracker-check-note").textContent = `Cross-checked against ${snapshot.meta?.applicationsCheckedCount ?? 0} tracked applications`;
+
+      const filtered = sortPostings(snapshot.postings.filter(matchesFilters));
+      const tbody = $("rows-body");
+      const frag = document.createDocumentFragment();
+      for (const posting of filtered) {
+        frag.append(renderRow(posting));
+      }
+      tbody.replaceChildren(frag);
+
+      $("result-count").textContent = `Showing ${filtered.length} of ${counts.total} postings`;
+      $("empty-state").classList.toggle("hidden", filtered.length > 0);
+      $("select-all-cb").checked = filtered.length > 0 && filtered.every((p) => selectedIds.has(p.id));
+      updateSelectionBar();
+    }
+
+    function openAppliedDialog(posting) {
+      pendingAppliedPosting = posting;
+      $("applied-dialog-title").textContent = `Already Applied · ${posting.company}`;
+      $("applied-dialog-desc").textContent = `${posting.title}`;
+      const same = posting.sameCompanyApplications || [];
+      const wrap = $("same-company-wrap");
+      const select = $("same-company-select");
+      const input = $("applied-id-input");
+
+      if (same.length > 0) {
+        wrap.classList.remove("hidden");
+        select.replaceChildren(new Option("— Don't link / enter custom ID —", ""));
+        for (const app of same) {
+          select.append(new Option(`${app.role} [${app.status}] (${app.date || "no date"}) — ${app.id}`, app.id));
+        }
+        select.value = posting.matchedApplication?.id || same[0].id || "";
+        input.value = select.value;
+      } else {
+        wrap.classList.add("hidden");
+        input.value = posting.appliedToId || posting.matchedApplication?.id || "";
+      }
+      $("applied-dialog").showModal();
+    }
+
+    async function performUpdate(postings, action, extra = {}) {
+      if (!postings.length) return;
+      const previous = postings.map((p) => ({
+        posting: { ...p },
+        prevAction: p.status === "CLOSED" ? "closed"
+          : p.status === "APPLIED" ? "applied"
+          : p.status === "IGNORED" ? "ignored"
+          : "reopen",
+      }));
+
+      if (isLiveMode) {
+        const items = postings.map((p) => ({
+          id: p.id,
+          url: p.url,
+          action,
+          reason: extra.reason || null,
+          applicationId: extra.applicationId || null,
+        }));
+        try {
+          const resp = await fetch("/api/scrape/update", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ items }),
+          });
+          const payload = await resp.json();
+          if (!resp.ok) throw new Error(payload.error || `HTTP ${resp.status}`);
+          snapshot = payload.snapshot;
+          for (const p of postings) selectedIds.delete(p.id);
+          populateFilterOptions();
+          render();
+          const label = postings.length === 1 ? `${postings[0].company} — ${postings[0].title}` : `${postings.length} postings`;
+          showToast(`Saved to Firestore: ${label} → ${action.toUpperCase()}`, { previous });
+        } catch (err) {
+          showToast(`Update failed: ${err.message}`);
+        }
+        return;
+      }
+
+      // Static mode: apply optimistic override in localStorage + stage exact CLI commands
+      const statusMap = { closed: "CLOSED", applied: "APPLIED", ignored: "IGNORED", reopen: "NEW" };
+      const targetStatus = statusMap[action] || "NEW";
+      const overrides = loadPendingOverrides();
+
+      for (const p of postings) {
+        overrides[p.id] = {
+          status: targetStatus,
+          rejectionReason: action === "closed" ? (extra.reason || "No longer accepting applications") : (action === "reopen" ? "" : p.rejectionReason),
+          appliedToId: action === "applied" ? (extra.applicationId || p.appliedToId || "") : (action === "reopen" ? "" : p.appliedToId),
+        };
+        queueCommand(buildCliUpdateCommand(p, action, extra));
+        selectedIds.delete(p.id);
+      }
+      savePendingOverrides(overrides);
+      snapshot = applyLocalOverrides(snapshot);
+      render();
+      const label = postings.length === 1 ? `${postings[0].company}` : `${postings.length} postings`;
+      showToast(`Staged ${label} → ${targetStatus}. Copy & run the CLI command below to persist.`, { previous });
+    }
+
+    async function copySingleText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        $("cmd-output").value = text;
+        $("cmd-output").focus();
+        $("cmd-output").select();
+        showToast("Selected command in box below — press Cmd+C to copy.");
+      }
+    }
+
+    async function loadSnapshot() {
+      const canProbeHttp = location.protocol === "http:" || location.protocol === "https:";
+      if (canProbeHttp) {
+        try {
+          const healthResp = await fetch("/api/scrape/health", { cache: "no-store" });
+          if (healthResp.ok) {
+            const health = await healthResp.json();
+            if (health.mode === "live") {
+              isLiveMode = true;
+            }
+          }
+        } catch {
+          isLiveMode = false;
+        }
+      }
+
+      const modePill = $("mode-pill");
+      if (isLiveMode) {
+        modePill.className = "mode-pill live";
+        $("mode-label").textContent = "Live Sync Connected";
+        $("static-banner").classList.add("hidden");
+        const dataResp = await fetch(`/${JSON_FILENAME}?t=${Date.now()}`, { cache: "no-store" });
+        if (dataResp.ok) {
+          snapshot = await dataResp.json();
+          localStorage.removeItem(OVERLAY_STORAGE_KEY);
+          populateFilterOptions();
+          render();
+          return;
+        }
+      }
+
+      modePill.className = "mode-pill static";
+      $("mode-label").textContent = "Static Snapshot (CLI Copy)";
+      $("static-banner").classList.remove("hidden");
+
+      const bootstrapEl = $("scrape-review-bootstrap");
+      const raw = bootstrapEl ? bootstrapEl.textContent : "{}";
+      snapshot = applyLocalOverrides(JSON.parse(raw));
+      populateFilterOptions();
+      render();
+    }
+
+    // Event bindings
+    $("theme-select").addEventListener("change", (e) => applyTheme(e.target.value));
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "system");
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const isCurrent = b === btn;
+          b.classList.toggle("active", isCurrent);
+          b.setAttribute("aria-selected", String(isCurrent));
+        });
+        render();
+      });
+    });
+
+    ["search-input", "portal-filter", "fit-filter", "date-filter", "sort-select"].forEach((id) => {
+      $(id).addEventListener(id === "search-input" ? "input" : "change", render);
+    });
+
+    $("select-all-cb").addEventListener("change", (e) => {
+      const visible = snapshot.postings.filter(matchesFilters);
+      for (const p of visible) {
+        if (e.target.checked) selectedIds.add(p.id);
+        else selectedIds.delete(p.id);
+      }
+      render();
+    });
+
+    function getSelectedPostings() {
+      return snapshot.postings.filter((p) => selectedIds.has(p.id));
+    }
+
+    $("bulk-closed-btn").addEventListener("click", () => {
+      performUpdate(getSelectedPostings(), "closed", { reason: "No longer accepting applications" });
+    });
+    $("bulk-applied-btn").addEventListener("click", () => {
+      performUpdate(getSelectedPostings(), "applied");
+    });
+    $("bulk-ignore-btn").addEventListener("click", () => {
+      performUpdate(getSelectedPostings(), "ignored");
+    });
+    $("bulk-apply-cmd-btn").addEventListener("click", () => {
+      const cmds = getSelectedPostings().map((p) => safeHttpUrl(p.url)).filter(Boolean).map((u) => `/apply ${u}`);
+      if (!cmds.length) return;
+      for (const c of cmds) queueCommand(c);
+      copySingleText(cmds.join("\n"), `Copied ${cmds.length} /apply command(s)`);
+    });
+
+    $("copy-cmd-btn").addEventListener("click", () => {
+      const text = $("cmd-output").value.trim();
+      if (text) copySingleText(text, "Copied CLI command(s)");
+    });
+    $("clear-bar-btn").addEventListener("click", () => {
+      selectedIds.clear();
+      queuedCommands.length = 0;
+      $("cmd-output").value = "";
+      render();
+    });
+    $("copy-serve-btn").addEventListener("click", () => {
+      copySingleText("mise run scrape:serve --open", "Copied: mise run scrape:serve --open");
+    });
+
+    $("refresh-btn").addEventListener("click", async () => {
+      if (!isLiveMode) {
+        copySingleText("mise run scrape:report", "Static mode — copied 'mise run scrape:report' to refresh snapshot");
+        return;
+      }
+      const btn = $("refresh-btn");
+      btn.disabled = true;
+      btn.textContent = "Refreshing…";
+      try {
+        const resp = await fetch("/api/scrape/refresh", { method: "POST" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        snapshot = await resp.json();
+        populateFilterOptions();
+        render();
+        showToast(`Refreshed ${snapshot.meta.totalCount} postings from Firestore.`);
+      } catch (err) {
+        showToast(`Refresh failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Refresh Data";
+      }
+    });
+
+    $("same-company-select").addEventListener("change", (e) => {
+      $("applied-id-input").value = e.target.value;
+    });
+    $("applied-cancel-btn").addEventListener("click", () => {
+      pendingAppliedPosting = null;
+      $("applied-dialog").close();
+    });
+    $("applied-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!pendingAppliedPosting) return;
+      const target = pendingAppliedPosting;
+      const appId = $("applied-id-input").value.trim();
+      pendingAppliedPosting = null;
+      $("applied-dialog").close();
+      performUpdate([target], "applied", { applicationId: appId || null });
+    });
+
+    $("toast-undo").addEventListener("click", async () => {
+      if (!lastUndoAction) return;
+      const undo = lastUndoAction;
+      lastUndoAction = null;
+      $("toast").classList.add("hidden");
+      if (isLiveMode) {
+        const items = undo.previous.map(({ posting, prevAction }) => ({
+          id: posting.id,
+          url: posting.url,
+          action: prevAction,
+          reason: posting.rejectionReason || null,
+          applicationId: posting.appliedToId || null,
+        }));
+        const resp = await fetch("/api/scrape/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items }),
+        });
+        if (resp.ok) {
+          const payload = await resp.json();
+          snapshot = payload.snapshot;
+          populateFilterOptions();
+          render();
+          showToast("Undid last update in Firestore.");
+        }
+      } else {
+        const overrides = loadPendingOverrides();
+        for (const { posting } of undo.previous) {
+          delete overrides[posting.id];
+        }
+        savePendingOverrides(overrides);
+        await loadSnapshot();
+        showToast("Reverted local staged change.");
+      }
+    });
+
+    loadSnapshot();
+  </script>
+</body>
+</html>

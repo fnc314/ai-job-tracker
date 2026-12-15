@@ -28,6 +28,7 @@ import dev.fnc314.aijobtracker.frontend.cli.commands.RankCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.ReclassifyCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.ReportCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.SalaryCommand
+import dev.fnc314.aijobtracker.frontend.cli.commands.ScrapeCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.SeedCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.UpdateScoreCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.UpdateStatusCommand
@@ -86,6 +87,7 @@ public fun main(args: Array<String>) {
       EmailCommand(),
       ArtifactsCommand(),
       ReportCommand(),
+      ScrapeCommand(),
     )
     .main(args)
 }
