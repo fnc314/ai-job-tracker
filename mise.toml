@@ -28,4 +28,4 @@
   firebase = "15.40.0"
   fnox = "1.53.0"
   "npm:skills" = "1.11.0"
-"github:afadesigns/zshellcheck" = "1.8.0"
+  "github:afadesigns/zshellcheck" = "1.8.0"
