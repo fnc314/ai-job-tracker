@@ -3,4 +3,4 @@
 #MISE alias="check"
 #MISE depends=["dev:lint", "records:test", "frontend:test"]
 
-echo "✅ Full monorepo validation passed: Detekt, Konsist, records tests, and frontend tests."
+print -r -- "✅ Full monorepo validation passed: Detekt, Konsist, records tests, and frontend tests."

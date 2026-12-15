@@ -13,7 +13,7 @@ EXPECTED_PAGES=""
 MIN_CHARS=1
 CONTAINS=()
 
-while [[ $# -gt 0 ]]; do
+while (( $# > 0 )); do
     case "$1" in
         -p|--pages)
             EXPECTED_PAGES="$2"
@@ -32,7 +32,7 @@ while [[ $# -gt 0 ]]; do
                 PDF="$1"
                 shift
             else
-                echo "Unexpected argument: $1" >&2
+                print -r -- "Unexpected argument: $1" >&2
                 exit 1
             fi
             ;;
@@ -40,41 +40,41 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$PDF" ]]; then
-    echo "Usage: verify-pdf <pdf> [--pages N] [--min-chars N] [--contains TEXT]" >&2
+    print -r -- "Usage: verify-pdf <pdf> [--pages N] [--min-chars N] [--contains TEXT]" >&2
     exit 1
 fi
 
 if [[ ! -f "$PDF" ]]; then
-    echo "error: PDF does not exist: $PDF" >&2
+    print -r -- "error: PDF does not exist: $PDF" >&2
     exit 1
 fi
 
 if ! command -v pdftotext >/dev/null 2>&1 || ! command -v pdfinfo >/dev/null 2>&1; then
-    echo "error: required command 'pdfinfo' or 'pdftotext' was not found; install poppler" >&2
+    print -r -- "error: required command 'pdfinfo' or 'pdftotext' was not found; install poppler" >&2
     exit 1
 fi
 
 if [[ -n "$EXPECTED_PAGES" ]]; then
     ACTUAL_PAGES=$(pdfinfo "$PDF" | awk '/^Pages:/ {print $2}')
     if [[ "$ACTUAL_PAGES" != "$EXPECTED_PAGES" ]]; then
-        echo "error: expected $EXPECTED_PAGES page(s), but found $ACTUAL_PAGES" >&2
+        print -r -- "error: expected $EXPECTED_PAGES page(s), but found $ACTUAL_PAGES" >&2
         exit 1
     fi
 fi
 
 EXTRACTED_TEXT=$(pdftotext "$PDF" -)
-CHAR_COUNT=$(echo -n "$EXTRACTED_TEXT" | tr -d '[:space:]' | wc -c | tr -d ' ')
+CHAR_COUNT=$(print -rn "$EXTRACTED_TEXT" | tr -d '[:space:]' | wc -c | tr -d ' ')
 
-if [[ "$CHAR_COUNT" -lt "$MIN_CHARS" ]]; then
-    echo "error: expected at least $MIN_CHARS character(s) of extractable text, but found $CHAR_COUNT" >&2
+if (( "$CHAR_COUNT" < "$MIN_CHARS" )); then
+    print -r -- "error: expected at least $MIN_CHARS character(s) of extractable text, but found $CHAR_COUNT" >&2
     exit 1
 fi
 
 for NEEDLE in "${CONTAINS[@]}"; do
-    if ! echo "$EXTRACTED_TEXT" | grep -Fq "$NEEDLE"; then
-        echo "error: missing required text: '$NEEDLE'" >&2
+    if ! print -r -- "$EXTRACTED_TEXT" | grep -Fq -- "$NEEDLE"; then
+        print -r -- "error: missing required text: '$NEEDLE'" >&2
         exit 1
     fi
 done
 
-echo "✓ PDF verification passed: $PDF"
+print -r -- "✓ PDF verification passed: $PDF"

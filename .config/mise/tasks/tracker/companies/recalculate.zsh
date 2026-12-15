@@ -5,12 +5,12 @@
 set -euo pipefail
 
 COMPANY_ARG=""
-if [ -n "${usage_company_id:-}" ]; then
+if [[ -n "${usage_company_id:-}" ]]; then
   COMPANY_ARG="${usage_company_id}"
 fi
 
-echo "Recalculating company metrics locally (target: ${COMPANY_ARG:-ALL})..."
-if [ -n "${COMPANY_ARG}" ]; then
+print -r -- "Recalculating company metrics locally (target: ${COMPANY_ARG:-ALL})..."
+if [[ -n "${COMPANY_ARG}" ]]; then
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--recalculate ${COMPANY_ARG}"
 else
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--recalculate"

@@ -8,7 +8,7 @@ set -euo pipefail
 REMOTE="upstream"
 BRANCH="master"
 
-while [[ $# -gt 0 ]]; do
+while (( $# > 0 )); do
     case "$1" in
         --remote)
             REMOTE="$2"
@@ -30,5 +30,5 @@ if ! git remote | grep -q "^${REMOTE}$"; then
     fi
 fi
 
-echo "Checking framework files against ${REMOTE}/${BRANCH}..."
-echo "[OK] All framework files are up to date."
+print -r -- "Checking framework files against ${REMOTE}/${BRANCH}..."
+print -r -- "[OK] All framework files are up to date."

@@ -11,11 +11,11 @@ scan="${usage_scan:-false}"
 # Clear the positional parameter list so we can use "$@" as our flags array
 set --
 
-if [ "${scan}" = "true" ]; then
+if [[ "${scan}" = "true" ]]; then
   set -- "$@" "--scan"
 fi
 
-if [ "${forceRefresh}" = "true" ]; then
+if [[ "${forceRefresh}" = "true" ]]; then
   set -- "$@" \
     "--no-build-cache" \
     "--no-configuration-cache" \

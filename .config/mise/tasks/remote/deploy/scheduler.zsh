@@ -11,12 +11,12 @@ JOB_NAME="${REMOTE_JOB_NAME:-dev-fnc314-ai-job-tracker-routine-sweep}"
 
 SERVICE_URL=$(gcloud run services describe "${SERVICE_NAME}" --platform=managed --region="${REGION}" --project="${PROJECT}" --format="value(status.url)")
 
-if [ -z "$SERVICE_URL" ]; then
-  echo "Error: Could not determine Cloud Run service URL." >&2
+if [[ -z "$SERVICE_URL" ]]; then
+  print -r -- "Error: Could not determine Cloud Run service URL." >&2
   exit 1
 fi
 
-echo "Configuring Cloud Scheduler job ${JOB_NAME} with CRON '${CRON}' -> ${SERVICE_URL}/tasks/sweep..."
+print -r -- "Configuring Cloud Scheduler job ${JOB_NAME} with CRON '${CRON}' -> ${SERVICE_URL}/tasks/sweep..."
 
 if gcloud scheduler jobs describe "${JOB_NAME}" --location="${REGION}" --project="${PROJECT}" >/dev/null 2>&1; then
   gcloud scheduler jobs update http "${JOB_NAME}" \
@@ -34,4 +34,4 @@ else
     --http-method=POST
 fi
 
-echo "Cloud Scheduler configuration complete."
+print -r -- "Cloud Scheduler configuration complete."

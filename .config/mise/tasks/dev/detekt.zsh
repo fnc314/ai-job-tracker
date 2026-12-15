@@ -19,13 +19,13 @@ case "${target}" in
     TASKS=(":${target}:detekt")
     ;;
   *)
-    echo "Unknown detekt target: '${target}'. Expected one of: all, records, backend, internal, tests, frontend." >&2
+    print -r -- "Unknown detekt target: '${target}'. Expected one of: all, records, backend, internal, tests, frontend." >&2
     exit 1
     ;;
 esac
 
 GRADLE_ARGS=()
-if [ "${usage_fix:-false}" = "true" ]; then
+if [[ "${usage_fix:-false}" = "true" ]]; then
   GRADLE_ARGS+=("-Pdetekt.autoCorrect=true")
 fi
 for arg in "$@"; do

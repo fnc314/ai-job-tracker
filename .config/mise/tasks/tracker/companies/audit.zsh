@@ -6,14 +6,14 @@ set -euo pipefail
 
 DRY_RUN="${usage_dry_run:-}"
 
-if [ -n "${DRY_RUN}" ]; then
-  echo "Running company audit in DRY-RUN mode..."
+if [[ -n "${DRY_RUN}" ]]; then
+  print -r -- "Running company audit in DRY-RUN mode..."
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--audit-companies --dry-run"
 else
-  if [ "${TRACKER_ALLOW_WRITES:-0}" != "1" ]; then
-    echo "Error: TRACKER_ALLOW_WRITES=1 is required to delete garbage companies (or pass --dry-run)." >&2
+  if [[ "${TRACKER_ALLOW_WRITES:-0}" != "1" ]]; then
+    print -r -- "Error: TRACKER_ALLOW_WRITES=1 is required to delete garbage companies (or pass --dry-run)." >&2
     exit 1
   fi
-  echo "Running company audit against Firestore (will delete garbage companies)..."
+  print -r -- "Running company audit against Firestore (will delete garbage companies)..."
   "${MISE_PROJECT_ROOT}/gradlew" :backend:service:run --args="--audit-companies"
 fi

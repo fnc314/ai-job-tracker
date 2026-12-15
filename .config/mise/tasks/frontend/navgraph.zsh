@@ -5,4 +5,4 @@ set -euo pipefail
 
 ./gradlew :frontend:apps:android:compileDebugKotlin :frontend:apps:android:inferNavEdges --console=plain
 python3 frontend/apps/android/build/export_assets.py
-echo "Navigation graph assets successfully generated in frontend/.agents/plans/2026-11-24/"
+print -r -- "Navigation graph assets successfully generated in frontend/.agents/plans/2026-11-24/"

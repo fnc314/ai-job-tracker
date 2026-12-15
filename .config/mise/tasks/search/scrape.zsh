@@ -92,7 +92,7 @@ if [[ "$MODE" == "remote" || ( "$MODE" == "auto" && -n "$BACKEND_URL" ) ]]; then
       printf '{"error":"Backend scrape offload failed at %s","code":"REMOTE_UNAVAILABLE"}\n' "$BACKEND_URL" >&2
       exit 1
     fi
-    echo "[search:scrape] Remote backend unreachable; falling back to local skill JARs." >&2
+    print -r -- "[search:scrape] Remote backend unreachable; falling back to local skill JARs." >&2
   fi
 fi
 
@@ -113,13 +113,13 @@ PORTAL_SKILLS=(
 
 for skill in "${PORTAL_SKILLS[@]}"; do
   skill_md="${MISE_PROJECT_ROOT}/.agents/skills/${skill}/SKILL.md"
-  if [[ -f "$skill_md" ]] && grep -qE '^enabled:\s*false\b' "$skill_md"; then
+  if [[ -f "$skill_md" ]] && grep -qE '^enabled:\s*false\b' -- "$skill_md"; then
     continue
   fi
   if [[ "${HEALTH_ONLY}" == "true" ]]; then
     "$RUNNER" "$skill" --mode local health --format json || true
   else
-    echo "=== ${skill} ==="
+    print -r -- "=== ${skill} ==="
     if [[ "$skill" == "linkedin-search" ]]; then
       "$RUNNER" "$skill" --mode local search -q "$QUERY" -l "Pittsburgh, PA" --limit "$LIMIT" --format "$FORMAT" || true
     else

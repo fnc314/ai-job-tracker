@@ -10,21 +10,21 @@ PROJECT="${REMOTE_GCP_PROJECT:-${TRACKER_PROJECT:-$(gcloud config get-value proj
 REGION="${REMOTE_GCP_REGION:-us-east1}"
 MODE="${REMOTE_BUILD_MODE:-local}"
 
-if [ "${usage_local:-false}" = "true" ]; then
+if [[ "${usage_local:-false}" = "true" ]]; then
   MODE="local"
-elif [ "${usage_cloud:-false}" = "true" ]; then
+elif [[ "${usage_cloud:-false}" = "true" ]]; then
   MODE="cloud"
 fi
 
 SERVICE_NAME="${REMOTE_SERVICE_NAME:-dev-fnc314-ai-job-tracker-backend}"
 IMAGE_URI="${REGION}-docker.pkg.dev/${PROJECT}/${SERVICE_NAME}/backend:latest"
 
-echo "Building and deploying ${SERVICE_NAME} to ${REGION} in project ${PROJECT} (mode: ${MODE})..."
+print -r -- "Building and deploying ${SERVICE_NAME} to ${REGION} in project ${PROJECT} (mode: ${MODE})..."
 
 "${MISE_PROJECT_ROOT}/gradlew" :backend:service:installDist
 
-if [ "$MODE" = "local" ]; then
-  docker build -t "${IMAGE_URI}" "${MISE_PROJECT_ROOT}/backend"
+if [[ "$MODE" = "local" ]]; then
+  docker build --no-cache -t "${IMAGE_URI}" "${MISE_PROJECT_ROOT}/backend"
   docker push "${IMAGE_URI}"
 else
   gcloud builds submit --tag "${IMAGE_URI}" "${MISE_PROJECT_ROOT}/backend" --project="${PROJECT}"
@@ -41,4 +41,4 @@ gcloud run deploy "${SERVICE_NAME}" \
   --memory=512Mi \
   --cpu=1
 
-echo "Deployment complete."
+print -r -- "Deployment complete."

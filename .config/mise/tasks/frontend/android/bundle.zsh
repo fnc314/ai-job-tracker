@@ -6,7 +6,7 @@ set -eu
 
 forceRefresh="${usage_force_refresh:-false}"
 
-if [ "${forceRefresh}" = "true" ]; then
+if [[ "${forceRefresh}" = "true" ]]; then
 	./gradlew :frontend:apps:android:bundleRelease --no-build-cache --no-configuration-cache --refresh-dependencies
 else
 	./gradlew :frontend:apps:android:bundleRelease

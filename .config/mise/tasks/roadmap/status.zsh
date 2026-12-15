@@ -7,7 +7,7 @@ REPO_ROOT="${MISE_PROJECT_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || p
 ROADMAP="${REPO_ROOT}/ROADMAP.md"
 
 if [[ ! -f "$ROADMAP" ]]; then
-    echo "ROADMAP.md not found at $ROADMAP" >&2
+    print -r -- "ROADMAP.md not found at $ROADMAP" >&2
     exit 1
 fi
 

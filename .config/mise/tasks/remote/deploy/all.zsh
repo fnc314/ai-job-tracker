@@ -7,9 +7,9 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-if [ "${usage_local:-false}" = "true" ]; then
+if [[ "${usage_local:-false}" = "true" ]]; then
   "${DIR}/service.zsh" --local
-elif [ "${usage_cloud:-false}" = "true" ]; then
+elif [[ "${usage_cloud:-false}" = "true" ]]; then
   "${DIR}/service.zsh" --cloud
 else
   "${DIR}/service.zsh"
@@ -17,4 +17,4 @@ fi
 
 "${DIR}/scheduler.zsh"
 
-echo "Complete remote pipeline deployed."
+print -r -- "Complete remote pipeline deployed."
