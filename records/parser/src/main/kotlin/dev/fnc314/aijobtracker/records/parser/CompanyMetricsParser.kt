@@ -14,84 +14,75 @@ public object CompanyMetricsParser {
   /**
    * Parses a raw map (from Firestore or JSON) into a strongly-typed [CompanyMetrics] proto message.
    */
-  @Suppress("UNCHECKED_CAST", "LongMethod", "CyclomaticComplexMethod")
   public fun fromMap(map: Map<String, Any?>): CompanyMetrics {
     val builder = CompanyMetrics.newBuilder()
 
-    val countsMap = map["counts"] as? Map<String, Any?>
-    if (countsMap != null) {
-      val countsBuilder = CompanyMetrics.Counts.newBuilder()
-      (countsMap["draft"] as? Number)?.let { countsBuilder.draft = it.toInt() }
-      (countsMap["submitted"] as? Number)?.let { countsBuilder.submitted = it.toInt() }
-      (countsMap["interviewing"] as? Number)?.let { countsBuilder.interviewing = it.toInt() }
-      (countsMap["offer"] as? Number)?.let { countsBuilder.offer = it.toInt() }
-      (countsMap["rejected"] as? Number)?.let { countsBuilder.rejected = it.toInt() }
-      (countsMap["total"] as? Number)?.let { countsBuilder.total = it.toInt() }
-      builder.counts = countsBuilder.build()
-    }
-
-    val percentagesMap = map["percentages"] as? Map<String, Any?>
-    if (percentagesMap != null) {
-      val percentagesBuilder = CompanyMetrics.Percentages.newBuilder()
-      (percentagesMap["draft"] as? Number)?.let { percentagesBuilder.draft = it.toFloat() }
-      (percentagesMap["submitted"] as? Number)?.let { percentagesBuilder.submitted = it.toFloat() }
-      (percentagesMap["interviewing"] as? Number)?.let { percentagesBuilder.interviewing = it.toFloat() }
-      (percentagesMap["offer"] as? Number)?.let { percentagesBuilder.offer = it.toFloat() }
-      (percentagesMap["rejected"] as? Number)?.let { percentagesBuilder.rejected = it.toFloat() }
-      builder.percentages = percentagesBuilder.build()
-    }
-
-    (map["averageFitScore"] as? Number)?.let {
-      builder.averageFitScore = it.toInt()
-    }
-
-    val salaryRangeMap = map["salaryRange"] as? Map<String, Any?>
-    if (salaryRangeMap != null) {
-      val salaryBuilder = CompanyMetrics.SalaryRange.newBuilder()
-      (salaryRangeMap["min"] as? Number)?.let { salaryBuilder.min = it.toDouble() }
-      (salaryRangeMap["max"] as? Number)?.let { salaryBuilder.max = it.toDouble() }
-      (salaryRangeMap["currency"] as? String)?.let { salaryBuilder.currency = it }
-      (salaryRangeMap["display"] as? String)?.let { salaryBuilder.display = it }
-      builder.salaryRange = salaryBuilder.build()
-    }
-
-    val primaryChannelStr = map["primaryChannel"] as? String
-    if (!primaryChannelStr.isNullOrBlank()) {
-      val channel =
-        try {
-          ApplicationChannel.valueOf(primaryChannelStr.uppercase())
-        } catch (_: IllegalArgumentException) {
-          ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED
-        }
-      builder.primaryChannel = channel
-    }
-
-    val locationsList = (map["locations"] as? List<*>)?.filterIsInstance<String>()
-    if (locationsList != null) {
-      builder.addAllLocations(locationsList)
-    }
-
-    val lastCalc = map["lastCalculatedAt"]
-    when (lastCalc) {
-      is String -> {
-        try {
-          builder.lastCalculatedAt = TimestampConverter.isoToTimestamp(lastCalc)
-        } catch (_: Exception) {
-          // Ignore unparseable date
-        }
-      }
-
-      is Timestamp -> {
-        builder.lastCalculatedAt = lastCalc
-      }
-    }
-
-    val eligibilityMap = map["applicationEligibility"] as? Map<String, Any?>
-    if (eligibilityMap != null) {
-      builder.applicationEligibility = parseEligibility(eligibilityMap)
+    parseCounts(map["counts"])?.let { builder.counts = it }
+    parsePercentages(map["percentages"])?.let { builder.percentages = it }
+    (map["averageFitScore"] as? Number)?.let { builder.averageFitScore = it.toInt() }
+    parseSalaryRange(map["salaryRange"])?.let { builder.salaryRange = it }
+    parsePrimaryChannel(map["primaryChannel"])?.let { builder.primaryChannel = it }
+    (map["locations"] as? List<*>)?.filterIsInstance<String>()?.let { builder.addAllLocations(it) }
+    parseLastCalculatedAt(map["lastCalculatedAt"])?.let { builder.lastCalculatedAt = it }
+    (map["applicationEligibility"] as? Map<*, *>)?.let {
+      builder.applicationEligibility = parseEligibility(it)
     }
 
     return builder.build()
+  }
+
+  private fun parseCounts(raw: Any?): CompanyMetrics.Counts? {
+    val map = raw as? Map<*, *> ?: return null
+    val builder = CompanyMetrics.Counts.newBuilder()
+    (map["draft"] as? Number)?.let { builder.draft = it.toInt() }
+    (map["submitted"] as? Number)?.let { builder.submitted = it.toInt() }
+    (map["interviewing"] as? Number)?.let { builder.interviewing = it.toInt() }
+    (map["offer"] as? Number)?.let { builder.offer = it.toInt() }
+    (map["rejected"] as? Number)?.let { builder.rejected = it.toInt() }
+    (map["total"] as? Number)?.let { builder.total = it.toInt() }
+    return builder.build()
+  }
+
+  private fun parsePercentages(raw: Any?): CompanyMetrics.Percentages? {
+    val map = raw as? Map<*, *> ?: return null
+    val builder = CompanyMetrics.Percentages.newBuilder()
+    (map["draft"] as? Number)?.let { builder.draft = it.toFloat() }
+    (map["submitted"] as? Number)?.let { builder.submitted = it.toFloat() }
+    (map["interviewing"] as? Number)?.let { builder.interviewing = it.toFloat() }
+    (map["offer"] as? Number)?.let { builder.offer = it.toFloat() }
+    (map["rejected"] as? Number)?.let { builder.rejected = it.toFloat() }
+    return builder.build()
+  }
+
+  private fun parseSalaryRange(raw: Any?): CompanyMetrics.SalaryRange? {
+    val map = raw as? Map<*, *> ?: return null
+    val builder = CompanyMetrics.SalaryRange.newBuilder()
+    (map["min"] as? Number)?.let { builder.min = it.toDouble() }
+    (map["max"] as? Number)?.let { builder.max = it.toDouble() }
+    (map["currency"] as? String)?.let { builder.currency = it }
+    (map["display"] as? String)?.let { builder.display = it }
+    return builder.build()
+  }
+
+  private fun parsePrimaryChannel(raw: Any?): ApplicationChannel? {
+    val channelName = (raw as? String)?.takeIf { it.isNotBlank() } ?: return null
+    return try {
+      ApplicationChannel.valueOf(channelName.uppercase())
+    } catch (_: IllegalArgumentException) {
+      ApplicationChannel.APPLICATION_CHANNEL_UNSPECIFIED
+    }
+  }
+
+  private fun parseLastCalculatedAt(raw: Any?): Timestamp? = when (raw) {
+    is String -> try {
+      TimestampConverter.isoToTimestamp(raw)
+    } catch (_: Exception) {
+      null
+    }
+
+    is Timestamp -> raw
+
+    else -> null
   }
 
   /**
@@ -160,7 +151,7 @@ public object CompanyMetricsParser {
     return result
   }
 
-  private fun parseEligibility(map: Map<String, Any?>): ApplicationEligibility {
+  private fun parseEligibility(map: Map<*, *>): ApplicationEligibility {
     val builder = ApplicationEligibility.newBuilder()
     val statusStr = map["status"] as? String
     if (!statusStr.isNullOrBlank()) {
@@ -199,7 +190,6 @@ public object CompanyMetricsParser {
     return builder.build()
   }
 
-  @Suppress("CyclomaticComplexMethod")
   private fun eligibilityToMap(eligibility: ApplicationEligibility): Map<String, Any> {
     val map = mutableMapOf<String, Any>()
     if (eligibility.status != EligibilityStatus.ELIGIBILITY_STATUS_UNSPECIFIED &&

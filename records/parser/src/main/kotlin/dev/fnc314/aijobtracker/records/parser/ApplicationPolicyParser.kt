@@ -16,13 +16,12 @@ public object ApplicationPolicyParser {
   /**
    * Parses a raw map (from Firestore or JSON) into an [ApplicationPolicy] proto message.
    */
-  @Suppress("UNCHECKED_CAST", "CyclomaticComplexMethod")
   public fun fromMap(map: Map<String, Any?>): ApplicationPolicy {
     val builder = ApplicationPolicy.newBuilder()
 
     val rawRules = map["rules"] as? List<*>
     rawRules?.forEach { item ->
-      val ruleMap = item as? Map<String, Any?> ?: return@forEach
+      val ruleMap = (item as? Map<*, *>)?.toStringKeyedMap() ?: return@forEach
       builder.addRules(ruleFromMap(ruleMap))
     }
 
@@ -77,7 +76,7 @@ public object ApplicationPolicyParser {
     return result
   }
 
-  private fun ruleFromMap(map: Map<String, Any?>): ApplicationLimitRule {
+  private fun ruleFromMap(map: Map<*, *>): ApplicationLimitRule {
     val builder = ApplicationLimitRule.newBuilder()
     builder.kind = parseEnum(
       raw = map["kind"] as? String,
@@ -134,4 +133,8 @@ public object ApplicationPolicyParser {
         fallback
       }
   }
+
+  private fun Map<*, *>.toStringKeyedMap(): Map<String, Any?> = entries.mapNotNull { (key, value) ->
+    (key as? String)?.let { it to value }
+  }.toMap()
 }

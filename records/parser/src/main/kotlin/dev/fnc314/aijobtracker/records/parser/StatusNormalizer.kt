@@ -79,44 +79,56 @@ public object StatusNormalizer {
       "status:pulled" to "PULLED",
     )
 
+  private const val RANK_NO_RESPONSE = 0
+  private const val RANK_OFFER_DECLINED = 1
+  private const val RANK_WITHDRAWN = 2
+  private const val RANK_REJECTED = 3
+  private const val RANK_DRAFT = 4
+  private const val RANK_SUBMITTED = 5
+  private const val RANK_SCREENED = 6
+  private const val RANK_INTERVIEWING = 7
+  private const val RANK_NEGOTIATING_PRE = 8
+  private const val RANK_OFFER = 9
+  private const val RANK_NEGOTIATING_POST = 10
+  private const val RANK_HIRED = 11
+
   /**
    * Numerical sort ranking assigned to each canonical status key (ranks 0-11).
    * Terminal inactive states (ranks 0-3), active funnel states (ranks 4-10), terminal success (rank 11).
    */
-  @Suppress("MagicNumber")
   public val statusRank: Map<String, Int> =
     mapOf(
-      UNSPECIFIED_STATUS to 4,
-      "NO_RESPONSE" to 0,
-      "OFFER_DECLINED" to 1,
-      "APPLICATION_WITHDRAWN" to 2,
-      "PULLED" to 2,
-      "REJECTED" to 3,
-      "DRAFTED" to 4,
-      "DRAFTING" to 4,
-      "RANKED" to 4,
-      "SUBMITTED" to 5,
-      "RECRUITER_SCREENED" to 6,
-      "INTERVIEWING" to 7,
-      "NEGOTIATING_PRE_OFFER" to 8,
-      "OFFER" to 9,
-      "NEGOTIATING_POST_OFFER" to 10,
-      "HIRED" to 11,
+      UNSPECIFIED_STATUS to RANK_DRAFT,
+      "NO_RESPONSE" to RANK_NO_RESPONSE,
+      "OFFER_DECLINED" to RANK_OFFER_DECLINED,
+      "APPLICATION_WITHDRAWN" to RANK_WITHDRAWN,
+      "PULLED" to RANK_WITHDRAWN,
+      "REJECTED" to RANK_REJECTED,
+      "DRAFTED" to RANK_DRAFT,
+      "DRAFTING" to RANK_DRAFT,
+      "RANKED" to RANK_DRAFT,
+      "SUBMITTED" to RANK_SUBMITTED,
+      "RECRUITER_SCREENED" to RANK_SCREENED,
+      "INTERVIEWING" to RANK_INTERVIEWING,
+      "NEGOTIATING_PRE_OFFER" to RANK_NEGOTIATING_PRE,
+      "OFFER" to RANK_OFFER,
+      "NEGOTIATING_POST_OFFER" to RANK_NEGOTIATING_POST,
+      "HIRED" to RANK_HIRED,
       // Legacy support
-      "LEAD" to 4,
-      "APPLIED" to 5,
-      "INTERVIEW" to 7,
-      "OFFER_EXPECTED" to 9,
-      "status:no-response" to 0,
-      "status:offer-declined" to 1,
-      "status:withdrawn" to 2,
-      "status:rejected" to 3,
-      "status:lead" to 4,
-      "status:drafting" to 4,
-      "status:applied" to 5,
-      "status:interview" to 7,
-      "status:offer" to 9,
-      "status:hired" to 11,
+      "LEAD" to RANK_DRAFT,
+      "APPLIED" to RANK_SUBMITTED,
+      "INTERVIEW" to RANK_INTERVIEWING,
+      "OFFER_EXPECTED" to RANK_OFFER,
+      "status:no-response" to RANK_NO_RESPONSE,
+      "status:offer-declined" to RANK_OFFER_DECLINED,
+      "status:withdrawn" to RANK_WITHDRAWN,
+      "status:rejected" to RANK_REJECTED,
+      "status:lead" to RANK_DRAFT,
+      "status:drafting" to RANK_DRAFT,
+      "status:applied" to RANK_SUBMITTED,
+      "status:interview" to RANK_INTERVIEWING,
+      "status:offer" to RANK_OFFER,
+      "status:hired" to RANK_HIRED,
     )
 
   /**
