@@ -40,7 +40,9 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
+import dev.fnc314.aijobtracker.frontend.core.widgets.ExpressiveWaveformIndicator
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
+import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
 import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.scrape_dismiss_error
@@ -87,7 +89,7 @@ internal fun ScrapeScreen(
   ) {
     when (val current = state) {
       ScrapeUiState.Loading -> {
-        Text("Loading scraped roles…", modifier = Modifier.padding(MaterialTheme.spacing.medium))
+        LoadingWidget(modifier = Modifier.fillMaxSize(), message = "Loading scraped roles…")
       }
 
       is ScrapeUiState.Error -> {
@@ -116,6 +118,12 @@ internal fun ScrapeScreen(
           Modifier.fillMaxSize()
         }
         Column(modifier = contentModifier) {
+          if (current.isScraping) {
+            ExpressiveWaveformIndicator(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+              message = current.scrapingProgressMessage ?: "Scraping job portals…",
+            )
+          }
           Row(
             modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
@@ -131,7 +139,7 @@ internal fun ScrapeScreen(
                 style = MaterialTheme.typography.bodySmall,
               )
             }
-            Button(onClick = { showLaunchSheet = true }) {
+            Button(onClick = { showLaunchSheet = true }, enabled = !current.isScraping) {
               Text("+ New Scrape")
             }
           }
@@ -163,7 +171,7 @@ internal fun ScrapeScreen(
             Text("No postings match this filter.", modifier = Modifier.padding(MaterialTheme.spacing.medium))
           } else {
             LazyColumn(
-              modifier = Modifier.fillMaxSize(),
+              modifier = Modifier.weight(1f),
               contentPadding = androidx.compose.foundation.layout.PaddingValues(MaterialTheme.spacing.medium),
               verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
             ) {

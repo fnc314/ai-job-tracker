@@ -36,7 +36,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 
 /**
- * Request body accepted by `POST /jobs/scrape` and `POST /skills/scrape/run`.
+ * Request body accepted by `POST /jobs/scrape` and `POST /skills/scrape/run`; `/jobs/scrape` also
+ * accepts `?async=true` to return a [ScrapeJobSnapshot] immediately.
  */
 @Serializable
 public data class ScrapeRunRequest(
@@ -61,7 +62,7 @@ public data class ScrapeRunRequest(
 )
 
 /**
- * Canonical JSON response returned by `POST /jobs/scrape` and `POST /skills/scrape/run`.
+ * Canonical JSON response returned by synchronous `POST /jobs/scrape` and `POST /skills/scrape/run`.
  */
 @Serializable
 public data class ScrapeRunResponse(
@@ -73,6 +74,46 @@ public data class ScrapeRunResponse(
   public val newPostingsCount: Int,
   /** Count of postings deduplicated against prior history. */
   public val duplicateCount: Int,
+)
+
+/**
+ * Progress for one portal in an asynchronous scrape job.
+ */
+@Serializable
+public data class ScrapePortalJobProgress(
+  /** Portal lifecycle status: PENDING, IN_PROGRESS, COMPLETED, or FAILED. */
+  public val status: String,
+  /** Number of search terms completed for this portal. */
+  public val completedQueries: Int,
+  /** Number of search terms scheduled for this portal. */
+  public val totalQueries: Int,
+  /** Failure reason when one or more portal queries fail. */
+  public val error: String? = null,
+)
+
+/**
+ * Current state of an asynchronous multi-portal scrape, returned by the accepted and polling routes.
+ */
+@Serializable
+public data class ScrapeJobSnapshot(
+  /** Unique job identifier used by `GET /scrape/jobs/{jobId}`. */
+  public val jobId: String,
+  /** Overall lifecycle status: IN_PROGRESS, COMPLETED, or FAILED. */
+  public val status: String,
+  /** Per-portal progress keyed by canonical portal slug. */
+  public val portals: Map<String, ScrapePortalJobProgress>,
+  /** Completed scrape session ID, when orchestration succeeds. */
+  public val sessionId: String? = null,
+  /** Number of postings discovered by the completed session. */
+  public val discoveredCount: Int = 0,
+  /** Number of newly discovered postings in the completed session. */
+  public val newPostingsCount: Int = 0,
+  /** Number of postings deduplicated against prior history. */
+  public val duplicateCount: Int = 0,
+  /** Failure message when the overall job fails. */
+  public val error: String? = null,
+  /** ISO-8601 timestamp of the most recent job update. */
+  public val updatedAt: String,
 )
 
 /**
@@ -175,7 +216,9 @@ private const val MEDIUM_FIT_THRESHOLD: Int = 45
 
 /**
  * Registers scraping orchestration, cached session inspection, and Compose role-triage endpoints
- * (`/jobs/scrape`, `/skills/scrape/run`, `/scrape/sessions`, `/scrape/postings/{id}/...`).
+ * (`/jobs/scrape`, `/skills/scrape/run`, `/scrape/sessions`, `/scrape/jobs/{jobId}`, and
+ * `/scrape/postings/{id}/...`). Scraping remains synchronous by default; `POST /jobs/scrape?async=true`
+ * starts a background job and `GET /scrape/jobs/{jobId}` returns its current snapshot.
  *
  * @param scraperService Registry-driven portal scraping service.
  * @param cacheRepository Persistence repository for scrape sessions and cached postings.
@@ -186,13 +229,47 @@ public fun Route.scrapingRoutes(
   cacheRepository: ScrapeCacheRepository = FirestoreScrapeCacheRepository(),
   scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository(),
 ) {
+  scrapingRoutes(scraperService, cacheRepository, scoringConfigRepository, ScrapeJobRunner())
+}
+
+internal fun Route.scrapingRoutes(
+  scraperService: JobScraperService,
+  cacheRepository: ScrapeCacheRepository,
+  scoringConfigRepository: ScoringConfigRepository,
+  scrapeJobRunner: ScrapeJobRunner,
+) {
   val orchestrator = ScrapeOrchestrator(scraperService)
 
   post("/jobs/scrape") {
-    handleRunScrape(call, orchestrator, cacheRepository, scoringConfigRepository)
+    handleRunScrape(
+      call,
+      orchestrator,
+      scraperService,
+      cacheRepository,
+      scoringConfigRepository,
+      scrapeJobRunner,
+      allowAsync = true,
+    )
   }
   post("/skills/scrape/run") {
-    handleRunScrape(call, orchestrator, cacheRepository, scoringConfigRepository)
+    handleRunScrape(
+      call,
+      orchestrator,
+      scraperService,
+      cacheRepository,
+      scoringConfigRepository,
+      scrapeJobRunner,
+      allowAsync = false,
+    )
+  }
+  get("/scrape/jobs/{jobId}") {
+    val jobId = call.parameters["jobId"].orEmpty()
+    val snapshot = scrapeJobRunner.getJobSnapshot(jobId)
+    if (snapshot == null) {
+      call.respondNotFound("Scrape job '$jobId' not found.")
+    } else {
+      call.respondText(SkillToolJson.encodeToString(snapshot), ContentType.Application.Json)
+    }
   }
   get("/scrape/sessions") {
     handleListSessions(call, cacheRepository)
@@ -223,8 +300,11 @@ public fun Route.scrapingRoutes(
 private suspend fun handleRunScrape(
   call: ApplicationCall,
   orchestrator: ScrapeOrchestrator,
+  scraperService: JobScraperService,
   cacheRepository: ScrapeCacheRepository,
   scoringConfigRepository: ScoringConfigRepository,
+  scrapeJobRunner: ScrapeJobRunner,
+  allowAsync: Boolean,
 ) {
   BackendRouteErrors.executeRoute(call) {
     val body = call.receiveText()
@@ -235,40 +315,32 @@ private suspend fun handleRunScrape(
     }
 
     val rawPortals = request.searches.ifEmpty { request.sources }
-    val resolvedPortals = resolveRequestedPortals(call, rawPortals) ?: return@executeRoute
-    val terms = request.terms.ifEmpty {
-      listOfNotNull(request.query.takeIf { it.isNotBlank() })
-    }
-    val dedupState = runCatching { cacheRepository.loadKnownDedupState() }
-      .getOrDefault(dev.fnc314.aijobtracker.backend.service.KnownScrapeDedupState())
-    val weights = runCatching { scoringConfigRepository.getScoringConfig().weights }
-      .getOrDefault(dev.fnc314.aijobtracker.backend.ranking.ScoringWeights.DEFAULT)
-
-    val result = orchestrator.execute(
-      ScrapeRequest(
-        terms = terms,
-        location = request.location,
+    val resolvedPortals = resolveRequestedPortals(call, rawPortals)
+    if (resolvedPortals == null && rawPortals.any { it.isNotBlank() }) return@executeRoute
+    val asyncRequested = allowAsync && call.request.queryParameters["async"].equals("true", ignoreCase = true)
+    if (asyncRequested) {
+      val requestedPortals = resolvedPortals?.toList() ?: scraperService.registry.registeredIds().toList()
+      val snapshot = scrapeJobRunner.startScrapeJob(
+        request = request,
         portals = resolvedPortals,
-        includeRemote = request.includeRemote,
-        targets = request.targets,
-        limit = request.limit,
-        weights = weights,
-        existingUrls = dedupState.existingUrls,
-        existingDedupKeys = dedupState.existingDedupKeys,
-        existingApplications = dedupState.existingApplications,
-      ),
-    )
-
-    if (request.saveSeen) {
-      cacheRepository.saveSession(result.session)
-      cacheRepository.upsertPostings(result.session.sessionId, result.postings)
+        requestedPortals = requestedPortals,
+        orchestrator = orchestrator,
+        cacheRepository = cacheRepository,
+        scoringConfigRepository = scoringConfigRepository,
+      )
+      call.respondText(
+        SkillToolJson.encodeToString(snapshot),
+        ContentType.Application.Json,
+        status = HttpStatusCode.Accepted,
+      )
+      return@executeRoute
     }
-
-    val payload = ScrapeRunResponse(
-      session = result.session,
-      postings = result.postings,
-      newPostingsCount = result.newPostings.size,
-      duplicateCount = result.duplicatePostings.size,
+    val payload = executeSynchronousScrape(
+      request,
+      resolvedPortals,
+      orchestrator,
+      cacheRepository,
+      scoringConfigRepository,
     )
     call.respondText(SkillToolJson.encodeToString(payload), ContentType.Application.Json)
   }

@@ -25,10 +25,18 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 
 private const val MAX_FIT_SCORE = 100
+private const val SCRAPE_JOB_POLL_INTERVAL_MS = 2_000L
 
 internal class NetworkScrapeDataSourceImpl(
   private val client: HttpClient,
@@ -65,8 +73,11 @@ internal class NetworkScrapeDataSourceImpl(
     }
   }
 
-  override suspend fun launch(config: ScrapeLaunchConfig): String {
-    val response = client.post(endpoint("/jobs/scrape")) {
+  override suspend fun launch(
+    config: ScrapeLaunchConfig,
+    onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+  ): String {
+    val response = client.post(endpoint("/jobs/scrape?async=true")) {
       authenticate()
       contentType(ContentType.Application.Json)
       setBody(
@@ -79,7 +90,14 @@ internal class NetworkScrapeDataSourceImpl(
       )
     }
     response.requireSuccess()
-    return response.body<ScrapeRunResponseDto>().session.sessionId
+    val launchResponse = SCRAPE_JOB_JSON.parseToJsonElement(response.bodyAsText()).jsonObject
+    val jobId = launchResponse.jobId()
+    if (jobId != null) {
+      launchResponse.emitProgress(config.selectedPortals.size, onProgress)
+      return awaitScrapeJob(jobId, config.selectedPortals.size, onProgress)
+    }
+    return launchResponse.sessionId()
+      ?: error("Scrape API response did not contain a session or job identifier")
   }
 
   override suspend fun archive(sessionId: String) {
@@ -111,12 +129,76 @@ internal class NetworkScrapeDataSourceImpl(
     return response.body()
   }
 
+  private suspend fun awaitScrapeJob(
+    jobId: String,
+    totalPortals: Int,
+    onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+  ): String {
+    while (true) {
+      delay(SCRAPE_JOB_POLL_INTERVAL_MS)
+      val response = client.get(endpoint("/scrape/jobs/$jobId")) { authenticate() }
+      response.requireSuccess()
+      val snapshot = SCRAPE_JOB_JSON.parseToJsonElement(response.bodyAsText()).jsonObject
+      snapshot.emitProgress(totalPortals, onProgress)
+      when (snapshot.string("status")?.uppercase()) {
+        "SUCCESS", "COMPLETED" -> return snapshot.sessionId()
+          ?: error("Scrape job '$jobId' succeeded without a session identifier")
+
+        "FAILED" -> throw IllegalStateException(
+          snapshot.string("message") ?: snapshot.string("error") ?: "Scrape job '$jobId' failed",
+        )
+      }
+    }
+  }
+
   private fun endpoint(path: String): String = "${baseUrl.trimEnd('/')}$path"
 
   private fun HttpRequestBuilder.authenticate() {
     apiKey?.takeIf(String::isNotBlank)?.let { header(RemoteNetworkConfig.API_KEY_HEADER, it) }
   }
 }
+
+private fun JsonObject.jobId(): String? {
+  val jobId = string("jobId") ?: (this["job"] as? JsonObject)?.string("jobId")
+  return jobId?.takeIf(String::isNotBlank)
+}
+
+private fun JsonObject.sessionId(): String? {
+  val session = this["session"] as? JsonObject
+  val result = this["result"] as? JsonObject
+  val sessionId = session?.string("sessionId")
+    ?: string("sessionId")
+    ?: result?.string("sessionId")
+    ?: (result?.get("session") as? JsonObject)?.string("sessionId")
+  return sessionId?.takeIf(String::isNotBlank)
+}
+
+private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+
+private fun JsonObject.emitProgress(
+  fallbackTotalPortals: Int,
+  onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+) {
+  val progress = this["progress"] as? JsonObject
+  val portals = this["portals"] as? JsonObject
+  val completedPortals = (
+    (this["completedPortals"] ?: progress?.get("completedPortals")) as? JsonPrimitive
+    )?.intOrNull ?: portals?.values?.count { portal ->
+    val status = (portal as? JsonObject)?.string("status")?.uppercase()
+    status == "COMPLETED" || status == "FAILED"
+  }
+  val totalPortals = (
+    (this["totalPortals"] ?: progress?.get("totalPortals")) as? JsonPrimitive
+    )?.intOrNull ?: portals?.size
+  if (completedPortals != null || totalPortals != null) {
+    onProgress(
+      completedPortals ?: 0,
+      totalPortals ?: fallbackTotalPortals,
+    )
+  }
+}
+
+private val SCRAPE_JOB_JSON: Json = Json { ignoreUnknownKeys = true }
 
 private suspend fun HttpResponse.requireSuccess() {
   if (!status.isSuccess()) {
@@ -271,9 +353,6 @@ private data class ScrapeLaunchRequestDto(
   @SerialName("includeRemote") val includeRemote: Boolean,
   @SerialName("saveSeen") val saveSeen: Boolean = true,
 )
-
-@Serializable
-private data class ScrapeRunResponseDto(@SerialName("session") val session: ScrapeSessionDto)
 
 @Serializable
 private data class ScrapeStatusPatchDto(@SerialName("status") val status: String)

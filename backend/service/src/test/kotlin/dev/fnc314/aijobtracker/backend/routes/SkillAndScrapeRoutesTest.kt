@@ -5,6 +5,8 @@ import dev.fnc314.aijobtracker.backend.scraping.PortalSkillRegistry
 import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthPlugin
 import dev.fnc314.aijobtracker.backend.security.ApiKeyAuthSettings
 import dev.fnc314.aijobtracker.backend.service.InMemoryScrapeCacheRepository
+import dev.fnc314.aijobtracker.backend.service.ScoringConfigRepository
+import dev.fnc314.aijobtracker.backend.service.ScoringConfigStore
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalDetailProvider
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchProvider
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSkillDescriptor
@@ -35,12 +37,16 @@ import io.ktor.server.application.install
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class SkillAndScrapeRoutesTest {
@@ -171,6 +177,105 @@ class SkillAndScrapeRoutesTest {
     }
 
   @Test
+  fun `given async scrape when polling job then progress, session, and notification are available`() = testApplication {
+    val searchStarted = CompletableDeferred<Unit>()
+    val releaseSearch = CompletableDeferred<Unit>()
+    val completed = CompletableDeferred<ScrapeJobSnapshot>()
+    val notified = CompletableDeferred<String>()
+    val writtenSnapshots = CopyOnWriteArrayList<ScrapeJobSnapshot>()
+    val cache = InMemoryScrapeCacheRepository()
+    val runner = ScrapeJobRunner(
+      snapshotWriter = { snapshot ->
+        writtenSnapshots.add(snapshot)
+        if (snapshot.status == "COMPLETED") completed.complete(snapshot)
+      },
+      snapshotReader = { null },
+      completionNotifier = { snapshot -> notified.complete(snapshot.jobId) },
+    )
+    val scraper = mockScraperService(
+      beforeSearch = {
+        searchStarted.complete(Unit)
+        releaseSearch.await()
+      },
+    )
+
+    application {
+      routing {
+        scrapingRoutes(scraper, cache, inMemoryScoringConfigRepository(), runner)
+      }
+    }
+
+    assertEquals(HttpStatusCode.NotFound, client.get("/scrape/jobs/unknown-job").status)
+
+    val acceptedResponse = client.post("/jobs/scrape?async=true") {
+      contentType(ContentType.Application.Json)
+      setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":true}""")
+    }
+    assertEquals(HttpStatusCode.Accepted, acceptedResponse.status)
+    val accepted = SkillToolJson.decodeFromString<ScrapeJobSnapshot>(acceptedResponse.bodyAsText())
+    assertEquals("IN_PROGRESS", accepted.status)
+
+    withTimeout(5_000) { searchStarted.await() }
+    val inProgressResponse = client.get("/scrape/jobs/${accepted.jobId}")
+    assertEquals(HttpStatusCode.OK, inProgressResponse.status)
+    val inProgress = SkillToolJson.decodeFromString<ScrapeJobSnapshot>(inProgressResponse.bodyAsText())
+    assertEquals(0, inProgress.portals["ashby-search"]?.completedQueries)
+
+    releaseSearch.complete(Unit)
+    val finalWrittenSnapshot = withTimeout(5_000) { completed.await() }
+    assertEquals(accepted.jobId, withTimeout(5_000) { notified.await() })
+
+    val finalResponse = client.get("/scrape/jobs/${accepted.jobId}")
+    assertEquals(HttpStatusCode.OK, finalResponse.status)
+    val finalSnapshot = SkillToolJson.decodeFromString<ScrapeJobSnapshot>(finalResponse.bodyAsText())
+    assertEquals("COMPLETED", finalSnapshot.status)
+    assertEquals("COMPLETED", finalSnapshot.portals["ashby-search"]?.status)
+    assertEquals(1, finalSnapshot.discoveredCount)
+    assertTrue(
+      writtenSnapshots.any {
+        it.status == "IN_PROGRESS" && it.portals["ashby-search"]?.completedQueries == 1
+      },
+    )
+    val sessionId = finalWrittenSnapshot.sessionId ?: error("Completed job should include its scrape session ID.")
+    assertNotNull(cache.getSession(sessionId))
+  }
+
+  @Test
+  fun `given portal failure when async scrape completes then failure is recorded per portal`() = testApplication {
+    val completed = CompletableDeferred<ScrapeJobSnapshot>()
+    val runner = ScrapeJobRunner(
+      snapshotWriter = { snapshot ->
+        if (snapshot.status == "COMPLETED") completed.complete(snapshot)
+      },
+      snapshotReader = { null },
+      completionNotifier = {},
+    )
+    application {
+      routing {
+        scrapingRoutes(
+          scraperService = mockScraperService(searchFailure = IllegalStateException("portal unavailable")),
+          cacheRepository = InMemoryScrapeCacheRepository(),
+          scoringConfigRepository = inMemoryScoringConfigRepository(),
+          scrapeJobRunner = runner,
+        )
+      }
+    }
+
+    val acceptedResponse = client.post("/jobs/scrape?async=true") {
+      contentType(ContentType.Application.Json)
+      setBody("""{"query":"Android","searches":["ashby-search"],"saveSeen":false}""")
+    }
+    assertEquals(HttpStatusCode.Accepted, acceptedResponse.status)
+    val accepted = SkillToolJson.decodeFromString<ScrapeJobSnapshot>(acceptedResponse.bodyAsText())
+    val finalSnapshot = withTimeout(5_000) { completed.await() }
+
+    assertEquals("COMPLETED", finalSnapshot.status)
+    assertEquals("FAILED", finalSnapshot.portals["ashby-search"]?.status)
+    assertEquals("portal unavailable", finalSnapshot.portals["ashby-search"]?.error)
+    assertEquals(accepted.jobId, finalSnapshot.jobId)
+  }
+
+  @Test
   fun `given includeRemote false when launching a scrape then remote postings are excluded`() = testApplication {
     val scraper = mockScraperService()
     application {
@@ -216,7 +321,10 @@ class SkillAndScrapeRoutesTest {
       assertEquals(HttpStatusCode.NotFound, client.delete("/scrape/sessions/$sessionId").status)
     }
 
-  private fun mockScraperService(): JobScraperService {
+  private fun mockScraperService(
+    beforeSearch: suspend () -> Unit = {},
+    searchFailure: Exception? = null,
+  ): JobScraperService {
     val sample = ScrapedPostingRecord(
       id = "job-1",
       source = PostingSourceRecord(portal = "ashby-search", channel = "ASHBY", board = "openai"),
@@ -234,6 +342,8 @@ class SkillAndScrapeRoutesTest {
       defaultTargets = listOf("openai"),
       supportsDetail = true,
       searchProvider = PortalSearchProvider { query ->
+        beforeSearch()
+        searchFailure?.let { throw it }
         PortalSearchResponseRecord(
           meta = PortalSearchMetaRecord(
             skillId = SkillId.Search.ASHBY,
@@ -252,4 +362,12 @@ class SkillAndScrapeRoutesTest {
     )
     return JobScraperService.create(PortalSkillRegistry(mapOf(SkillId.Search.ASHBY to descriptor)))
   }
+
+  private fun inMemoryScoringConfigRepository(): ScoringConfigRepository = ScoringConfigRepository(
+    store = object : ScoringConfigStore {
+      override fun readDocument(): Map<String, Any?>? = null
+
+      override fun writeDocument(fields: Map<String, Any?>) = Unit
+    },
+  )
 }

@@ -14,6 +14,8 @@ internal sealed interface ScrapeUiState {
     val portalOptions: List<ScrapePortalOption> = emptyList(),
     val isRefreshing: Boolean = false,
     val errorMessage: String? = null,
+    val isScraping: Boolean = false,
+    val scrapingProgressMessage: String? = null,
   ) : ScrapeUiState
 }
 

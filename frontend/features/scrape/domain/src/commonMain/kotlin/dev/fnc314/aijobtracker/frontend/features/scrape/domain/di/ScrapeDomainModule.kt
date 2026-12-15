@@ -1,6 +1,5 @@
 package dev.fnc314.aijobtracker.frontend.features.scrape.domain.di
 
-import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeLaunchConfig
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.repository.ScrapeRepository
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.usecase.ArchiveScrapeSessionUseCase
@@ -27,9 +26,10 @@ public val scrapeDomainModule: Module = module {
     }
   }
   factory<LaunchScrapeUseCase> {
-    LaunchScrapeUseCase { config: ScrapeLaunchConfig ->
+    LaunchScrapeUseCase { config, onProgress ->
       get<ScrapeRepository>().launch(
         config,
+        onProgress,
       )
     }
   }

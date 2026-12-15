@@ -12,7 +12,10 @@ internal class ScrapeRepositoryImpl(private val dataSource: ScrapeDataSource) : 
   override suspend fun getPortalOptions(): List<ScrapePortalOption> = dataSource.getPortalOptions()
   override suspend fun getSessions(): List<ScrapeSessionSummary> = dataSource.getSessions()
   override suspend fun getPostings(sessionId: String): List<ScrapedPostingCard> = dataSource.getPostings(sessionId)
-  override suspend fun launch(config: ScrapeLaunchConfig): String = dataSource.launch(config)
+  override suspend fun launch(
+    config: ScrapeLaunchConfig,
+    onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+  ): String = dataSource.launch(config, onProgress)
   override suspend fun archive(sessionId: String) = dataSource.archive(sessionId)
   override suspend fun updatePostingStatus(postingId: String, status: ScrapedPostingStatus) =
     dataSource.updatePostingStatus(postingId, status)

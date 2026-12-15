@@ -20,6 +20,7 @@ MODULES=(
     "features/company-details"
     "features/job-application-details"
     "features/job-applications-list"
+    "features/scrape"
     "features/settings"
     "features/sign-in"
     "features/tracker-edits"

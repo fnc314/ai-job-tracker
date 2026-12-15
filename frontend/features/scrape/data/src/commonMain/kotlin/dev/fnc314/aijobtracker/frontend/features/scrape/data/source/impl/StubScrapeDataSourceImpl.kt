@@ -94,7 +94,11 @@ internal class StubScrapeDataSourceImpl : ScrapeDataSource {
   override suspend fun getPostings(sessionId: String): List<ScrapedPostingCard> =
     postingsBySession[sessionId]?.toList().orEmpty()
 
-  override suspend fun launch(config: ScrapeLaunchConfig): String {
+  override suspend fun launch(
+    config: ScrapeLaunchConfig,
+    onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+  ): String {
+    onProgress(config.selectedPortals.size, config.selectedPortals.size)
     launchCounter += 1
     val sessionId = "fixture-new-$launchCounter"
     sessions.add(

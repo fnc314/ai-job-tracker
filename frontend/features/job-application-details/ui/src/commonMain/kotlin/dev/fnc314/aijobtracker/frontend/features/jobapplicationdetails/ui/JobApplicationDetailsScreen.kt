@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -49,6 +48,7 @@ import dev.fnc314.aijobtracker.frontend.core.widgets.AppText
 import dev.fnc314.aijobtracker.frontend.core.widgets.CompanyLogoImage
 import dev.fnc314.aijobtracker.frontend.core.widgets.CompanyLogoSize
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
+import dev.fnc314.aijobtracker.frontend.core.widgets.ExpressiveWaveformIndicator
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.StatusBadge
@@ -186,7 +186,7 @@ private fun JobApplicationDetailContent(
   Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
       if (state.isUpdating) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        ExpressiveWaveformIndicator(modifier = Modifier.fillMaxWidth())
       }
 
       Box(

@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -49,6 +48,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileOpener
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformFileSaver
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
+import dev.fnc314.aijobtracker.frontend.core.widgets.ExpressiveWaveformIndicator
 import dev.fnc314.aijobtracker.frontend.core.widgets.StatusBadge
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplyArtifactJobState
 import dev.fnc314.aijobtracker.frontend.features.aiapply.domain.model.ApplyChatMessage
@@ -159,7 +159,7 @@ public fun AiApplyScreen(
     modifier = modifier.fillMaxSize(),
   ) {
     if (state.isEvaluating || state.isSubmittingPrompt) {
-      LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+      ExpressiveWaveformIndicator(modifier = Modifier.fillMaxWidth())
     }
 
     state.errorMessage?.let { msg ->
@@ -577,7 +577,7 @@ private fun ArtifactsResultCard(
           style = MaterialTheme.typography.bodyMedium,
         )
         Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraSmall))
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        ExpressiveWaveformIndicator(modifier = Modifier.fillMaxWidth())
       } else {
         Text(
           text = stringResource(Res.string.apply_artifacts_section_title),

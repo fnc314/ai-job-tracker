@@ -97,6 +97,7 @@ internal class ScrapeViewModel(
 
       is ScrapeUiIntent.Launch -> {
         viewModelScope.launch {
+          updateScrapingState(isScraping = true)
           try {
             val sessionId = launchScrape(
               ScrapeLaunchConfig(
@@ -104,12 +105,20 @@ internal class ScrapeViewModel(
                 selectedPortals = intent.portals,
                 includeRemote = intent.includeRemote,
               ),
-            )
+            ) { completedPortals, totalPortals ->
+              updateScrapingState(
+                isScraping = true,
+                progressMessage = "Scraping job portals… $completedPortals of $totalPortals complete",
+              )
+            }
+            updateScrapingState(isScraping = false)
             refresh(preferredSessionId = sessionId)
           } catch (cancelled: CancellationException) {
             throw cancelled
           } catch (error: Exception) {
             showError(error.message ?: "Unable to launch scrape")
+          } finally {
+            updateScrapingState(isScraping = false)
           }
         }
       }
@@ -165,9 +174,22 @@ internal class ScrapeViewModel(
   private fun showError(message: String) {
     val current = _uiState.value
     _uiState.value = if (current is ScrapeUiState.Content) {
-      current.copy(isRefreshing = false, errorMessage = message)
+      current.copy(
+        isRefreshing = false,
+        isScraping = false,
+        scrapingProgressMessage = null,
+        errorMessage = message,
+      )
     } else {
       ScrapeUiState.Error(message)
     }
+  }
+
+  private fun updateScrapingState(isScraping: Boolean, progressMessage: String? = null) {
+    val current = _uiState.value as? ScrapeUiState.Content ?: return
+    _uiState.value = current.copy(
+      isScraping = isScraping,
+      scrapingProgressMessage = progressMessage,
+    )
   }
 }

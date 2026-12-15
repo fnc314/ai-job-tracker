@@ -26,8 +26,17 @@ public fun interface GetSessionPostingsUseCase {
 
 /** Creates a scrape session from user-selected options. */
 public fun interface LaunchScrapeUseCase {
-  /** @param config Selected role keywords, portals, and location preference. */
-  public suspend operator fun invoke(config: ScrapeLaunchConfig): String
+  /**
+   * Launches a scrape run and forwards portal completion progress as it becomes available.
+   *
+   * @param config Selected role keywords, portals, and remote-posting preference.
+   * @param onProgress Called with the number of completed portals and the total portal count.
+   * @return Identifier of the completed scrape session.
+   */
+  public suspend operator fun invoke(
+    config: ScrapeLaunchConfig,
+    onProgress: (completedPortals: Int, totalPortals: Int) -> Unit,
+  ): String
 }
 
 /** Archives a scrape session out of the active history. */

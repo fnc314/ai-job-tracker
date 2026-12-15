@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -131,6 +132,7 @@ internal class NetworkScrapeDataSourceImplTest {
     val ranked = source.rankPosting("posting-1")
 
     assertEquals("Ranked", ranked?.status?.name)
+    assertEquals("true", requests.first { it.url.encodedPath == "/jobs/scrape" }.url.parameters["async"])
     val launchBody = bodyText(requests.first { it.url.encodedPath == "/jobs/scrape" })
     val statusBody = bodyText(requests.first { it.method == HttpMethod.Patch })
     val rankBody = bodyText(requests.first { it.url.encodedPath.endsWith("/rank") })
@@ -138,6 +140,114 @@ internal class NetworkScrapeDataSourceImplTest {
     assertTrue(statusBody.contains("\"status\":\"IGNORED\""))
     assertTrue(rankBody.contains("\"useAi\":true"))
     assertFalse(requests.any { it.url.host != "backend.example.test" })
+    client.close()
+  }
+
+  @Test
+  fun `given accepted async scrape when polling then progress is emitted and session id is returned`() = runTest {
+    val requests = mutableListOf<HttpRequestData>()
+    val client = testClient { request ->
+      requests += request
+      when (request.method to request.url.encodedPath) {
+        HttpMethod.Post to "/jobs/scrape" -> {
+          respond(
+            """{"jobId":"scrape-job-1","status":"IN_PROGRESS","completedPortals":0,"totalPortals":2}""",
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
+
+        HttpMethod.Get to "/scrape/jobs/scrape-job-1" -> {
+          val pollNumber = requests.count { it.method == HttpMethod.Get }
+          val body = if (pollNumber == 1) {
+            """{"jobId":"scrape-job-1","status":"IN_PROGRESS","completedPortals":1,"totalPortals":2}"""
+          } else {
+            """{"jobId":"scrape-job-1","status":"SUCCESS","completedPortals":2,"totalPortals":2,"sessionId":"completed-session"}"""
+          }
+          respond(body, headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+
+        else -> {
+          error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+        }
+      }
+    }
+    val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
+    val progress = mutableListOf<Pair<Int, Int>>()
+
+    val sessionId = source.launch(
+      ScrapeLaunchConfig(listOf("Android Engineer"), listOf("ashby-search", "lever-search"), includeRemote = false),
+    ) { completedPortals, totalPortals -> progress += completedPortals to totalPortals }
+
+    assertEquals("completed-session", sessionId)
+    assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), progress)
+    assertEquals(2, requests.count { it.method == HttpMethod.Get && it.url.encodedPath == "/scrape/jobs/scrape-job-1" })
+    assertTrue(requests.all { it.headers["X-Api-Key"] == "test-key" })
+    client.close()
+  }
+
+  @Test
+  fun `given backend portal snapshots when polling then completed portal counts are emitted`() = runTest {
+    var pollNumber = 0
+    val client = testClient { request ->
+      when (request.method to request.url.encodedPath) {
+        HttpMethod.Post to "/jobs/scrape" -> {
+          respond(
+            """{"jobId":"scrape-job-3","status":"IN_PROGRESS","portals":{"ashby-search":{"status":"PENDING"},"lever-search":{"status":"PENDING"}}}""",
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
+
+        HttpMethod.Get to "/scrape/jobs/scrape-job-3" -> {
+          pollNumber += 1
+          val snapshot = if (pollNumber == 1) {
+            """{"jobId":"scrape-job-3","status":"IN_PROGRESS","portals":{"ashby-search":{"status":"COMPLETED"},"lever-search":{"status":"IN_PROGRESS"}}}"""
+          } else {
+            """{"jobId":"scrape-job-3","status":"COMPLETED","sessionId":"backend-session","portals":{"ashby-search":{"status":"COMPLETED"},"lever-search":{"status":"COMPLETED"}}}"""
+          }
+          respond(snapshot, headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+
+        else -> {
+          error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+        }
+      }
+    }
+    val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
+    val progress = mutableListOf<Pair<Int, Int>>()
+
+    val sessionId = source.launch(
+      ScrapeLaunchConfig(listOf("Android Engineer"), listOf("ashby-search", "lever-search"), includeRemote = false),
+    ) { completedPortals, totalPortals -> progress += completedPortals to totalPortals }
+
+    assertEquals("backend-session", sessionId)
+    assertEquals(listOf(0 to 2, 1 to 2, 2 to 2), progress)
+    client.close()
+  }
+
+  @Test
+  fun `given failed async scrape when polling then launch throws the backend error`() = runTest {
+    val client = testClient { request ->
+      when (request.method to request.url.encodedPath) {
+        HttpMethod.Post to "/jobs/scrape" -> respond(
+          """{"jobId":"scrape-job-2","status":"IN_PROGRESS"}""",
+          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+
+        HttpMethod.Get to "/scrape/jobs/scrape-job-2" -> respond(
+          """{"jobId":"scrape-job-2","status":"FAILED","error":"Portal search failed"}""",
+          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+
+        else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+      }
+    }
+    val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
+
+    val error = assertFailsWith<IllegalStateException> {
+      source.launch(ScrapeLaunchConfig(listOf("Android"), listOf("ashby-search"), includeRemote = true))
+    }
+
+    assertEquals("Portal search failed", error.message)
     client.close()
   }
 

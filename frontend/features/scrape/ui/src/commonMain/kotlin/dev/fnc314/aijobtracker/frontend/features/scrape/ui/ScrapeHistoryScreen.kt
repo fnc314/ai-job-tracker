@@ -46,6 +46,7 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadgeText
+import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeDateSortOrder
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
 import org.koin.compose.viewmodel.koinViewModel
@@ -92,10 +93,7 @@ internal fun ScrapeHistoryScreen(
   ) {
     when (val current = state) {
       ScrapeHistoryUiState.Loading -> {
-        Text(
-          "Loading scrape history…",
-          modifier = Modifier.padding(MaterialTheme.spacing.medium),
-        )
+        LoadingWidget(modifier = Modifier.fillMaxSize(), message = "Loading scrape history…")
       }
 
       is ScrapeHistoryUiState.Error -> {
