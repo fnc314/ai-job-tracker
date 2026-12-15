@@ -2,6 +2,22 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.11.0 (2026-12-15)
+
+- aligns all /plans/ with repo canonnical structure
+- junie rules
+- updates profile for keywords and skills
+- feat(scrape): unify current-run review pipeline
+- feat(scrape): add unified /scrape review HTML page, live update server, and CLI
+- fix(docs): validate generated site and releases
+- feat(job-details): support copying tracker IDs
+- fix(tracker): preserve status task arguments
+- fix(ai-apply): allow copying user chat messages
+- docs(tracker): document submission note flag
+- feat(cli): support multiple tracker statuses
+- refactor(records): extract DocumentIdGenerator and PostingSimilarity into records:conventions
+- style(widgets): format platform clipboard adapters
+
 ## version/5.10.0 (2026-12-15)
 
 - style(mise): fix indentation in mise.toml
