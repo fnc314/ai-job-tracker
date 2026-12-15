@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.cli.commands
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.cyan
 import com.github.ajalt.mordant.rendering.TextColors.green
@@ -54,7 +55,10 @@ public class EmailCommand : CliktCommand(name = "email") {
 
 internal class EmailSyncLabelsCommand : CliktCommand(name = "sync-labels") {
   private val verbose: Boolean by option("-v", "--verbose", help = "Print detailed progress").flag(default = false)
-  private val label: String? by option("--label", help = "Fetch only this label/folder")
+  private val labels: List<String> by option(
+    "--label",
+    help = "Fetch only these label(s)/folder(s) (repeatable or comma-separated)",
+  ).multiple()
   private val since: String? by option("--since", help = "Lookback start date, YYYY-MM-DD")
   private val timeout: String? by option("--timeout", help = "Timeout in seconds")
 
@@ -141,7 +145,10 @@ internal class EmailSyncLabelsCommand : CliktCommand(name = "sync-labels") {
 
 internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   private val verbose: Boolean by option("-v", "--verbose", help = "Print detailed progress").flag(default = false)
-  private val label: String? by option("--label", help = "Fetch only this label/folder")
+  private val labels: List<String> by option(
+    "--label",
+    help = "Fetch only these label(s)/folder(s) (repeatable or comma-separated)",
+  ).multiple()
   private val since: String? by option("--since", help = "Lookback start date, YYYY-MM-DD")
   private val max: String? by option("--max", help = "Total messages to collect")
   private val timeout: String? by option("--timeout", help = "Timeout in seconds")
@@ -164,21 +171,28 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
       t.println("Executing query: $fullQuery")
     }
 
-    val maxResults = max?.toIntOrNull() ?: DEFAULT_MAX_RESULTS
+    val effectiveLabels = effectiveLabels()
+    val maxResults = max?.toIntOrNull()
+      ?: if (effectiveLabels.isNotEmpty()) DEFAULT_MAX_RESULTS else DEFAULT_MAX_RESULTS * WHOLE_INBOX_MAX_MULTIPLIER
     val requestBody = buildFetchRequestBody(fullQuery, maxResults)
     fetchAndStoreInbox(composioBin, requestBody, fullQuery, generatedDir, t)
   }
 
+  private fun effectiveLabels(): List<String> =
+    labels.flatMap { it.split(",") }.map(String::trim).filter(String::isNotEmpty)
+
   private fun buildSearchQuery(generatedDir: File, t: Terminal): String {
-    val jobLabelsFile = File(generatedDir, "gmail-job-labels.json")
-    val labelQuery = when {
-      label != null -> "label:$label"
-      jobLabelsFile.exists() -> readLabelQueryFromCache(jobLabelsFile, t)
-      else -> "label:JOB"
-    }
-    val recipientQuery = "(to:fnc314@fnc314.com OR to:fnc314@fnc314.dev OR to:fnc314@gmail.com)"
+    val effectiveLabels = effectiveLabels()
+    val exclusionQuery = " -(from:amazon to:fnc314+1@gmail.com)"
     val sinceQuery = if (!since.isNullOrBlank()) " after:$since" else ""
-    return "($labelQuery OR $recipientQuery)$sinceQuery"
+    if (effectiveLabels.isNotEmpty()) {
+      val labelQuery = effectiveLabels.joinToString(" OR ") { "label:\"$it\"" }
+      return "($labelQuery)$exclusionQuery$sinceQuery"
+    }
+    val jobLabelsFile = File(generatedDir, "gmail-job-labels.json")
+    val labelQuery = if (jobLabelsFile.exists()) readLabelQueryFromCache(jobLabelsFile, t) else "label:JOB"
+    val recipientQuery = "(to:fnc314@fnc314.com OR to:fnc314@fnc314.dev OR to:fnc314@gmail.com)"
+    return "($labelQuery OR $recipientQuery)$exclusionQuery$sinceQuery"
   }
 
   private fun readLabelQueryFromCache(jobLabelsFile: File, t: Terminal): String = try {
@@ -311,6 +325,7 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
 
   private companion object {
     private const val DEFAULT_MAX_RESULTS = 50
+    private const val WHOLE_INBOX_MAX_MULTIPLIER = 3
     private const val SNIPPET_MAX_CHARS = 800
     private val STYLE_REGEX = Regex("<style[\\s\\S]*?</style>", RegexOption.IGNORE_CASE)
     private val SCRIPT_REGEX = Regex("<script[\\s\\S]*?</script>", RegexOption.IGNORE_CASE)
@@ -391,13 +406,26 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
       if (msgId in processedIds) {
         alreadyProcessed++
       } else {
-        newMessages.add(jsonObjectToFlatMap(obj))
+        val flatMsg = jsonObjectToFlatMap(obj)
+        if (!isExcludedAmazonAliasEmail(flatMsg)) {
+          newMessages.add(flatMsg)
+        }
       }
     }
     t.println(
       "Found ${messagesArray.size} total message(s) ($alreadyProcessed already processed, ${newMessages.size} new)",
     )
     return newMessages
+  }
+
+  private fun isExcludedAmazonAliasEmail(msg: Map<String, Any?>): Boolean {
+    val sender = (msg["sender"] as? String) ?: (msg["from"] as? String) ?: ""
+    val recipient = (msg["to"] as? String)
+      ?: (msg["recipient"] as? String)
+      ?: (msg["deliveredTo"] as? String)
+      ?: ""
+    return sender.contains("amazon", ignoreCase = true) &&
+      recipient.contains("fnc314+1@gmail.com", ignoreCase = true)
   }
 
   private fun jsonObjectToFlatMap(obj: JsonObject): Map<String, Any?> = obj.mapValues { (_, v) ->
@@ -410,7 +438,7 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
 
   private fun loadApplicationsMap(db: Firestore): Map<String, Map<String, Any?>> =
     db.collection("applications").get().get().documents.associate { doc ->
-      doc.id to (doc.data ?: emptyMap())
+      doc.id to doc.data
     }
 
   private fun classifyMessages(
