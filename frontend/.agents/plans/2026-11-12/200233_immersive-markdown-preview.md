@@ -1,5 +1,14 @@
 # Implementation Plan: Immersive Artifact Previewer
 
+**Status:** Completed  
+**Date:** 2026-11-12  
+**Target:** frontend  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+
+---
+
 **Status:** Proposed  
 **Date:** 2026-11-12  
 **Target:** `frontend`  
@@ -16,6 +25,7 @@ Replace the current dialog-based Markdown previewer (`MarkdownPreviewDialog` in 
 A new `core/artifacts` module will own `TrackerArtifact`, `TrackerArtifactKind`, `ArtifactStorage`, and `ArtifactsRepository` — extracting artifact-specific types from `core/data` so that `core/data` is not clogged with artifact concerns. This module depends on `core/data` for shared infrastructure (`WireContract`, `UseCase`, `NetworkDataSource`, `RemoteDataSource`, `LocalDataSource`).
 
 **Goals:**
+
 - Create `core/artifacts` module with `TrackerArtifact`, `TrackerArtifactKind`, `ArtifactStorage`, and `ArtifactsRepository` (Room cache first, then Firestore).
 - Move artifact models from `core/data/model/` to `core/artifacts/model/`.
 - Create `features/artifact-previewer` with `data`, `domain`, `ui` submodules following the established feature pattern.
@@ -29,6 +39,7 @@ A new `core/artifacts` module will own `TrackerArtifact`, `TrackerArtifactKind`,
 ## 2. Architecture & Design Principles
 
 ### Current Implementation
+
 - **`DetailDialogs.kt`** (lines 265-410): `MarkdownPreviewDialog` is an `AlertDialog` that loads content via `LaunchedEffect` and renders it with `com.mikepenz.markdown.m3.Markdown`. It accepts `TrackerArtifact`, `onDismiss`, and `fetchContent: suspend (String) -> String?`.
 - **`ArtifactsList.kt`** (lines 68-76): Holds local state `previewMarkdownArtifact` and shows the dialog when non-null. Triggered from `ArtifactItem.onClick` and `onViewInternal`.
 - **`JobApplicationDetailsScreen.kt`** (line 165-167): Creates `fetchContent` from `NetworkDataSource.get(url)` and passes it to `ArtifactsList`.
@@ -38,6 +49,7 @@ A new `core/artifacts` module will own `TrackerArtifact`, `TrackerArtifactKind`,
 - **DI pattern**: `apps/core/di/AppDI.kt` includes `coreDataModule`, `coreNetworkModule`, `coreWidgetsModule`, and all feature aggregate modules. Feature `ui` modules depend on their own `domain` and `data` modules only.
 
 ### Key Decisions
+
 - **`core/artifacts` new module**: `TrackerArtifact`, `TrackerArtifactKind`, `ArtifactStorage`, and `ArtifactsRepository` are moved from `core/data/model/` into a dedicated `core/artifacts` module. This keeps `core/data` focused on general data infrastructure (database, network, settings) and prevents artifact-specific types from clogging it. `core/artifacts` depends on `core/data` for `WireContract` (used by `TrackerArtifactKind`), `UseCase`, `NetworkDataSource`, `RemoteDataSource`, and `LocalDataSource`. `WireContract` stays in `core/data` because it's used by many other enums (e.g., `TrackerStatus`, `TrackerEventType`, `Region`, etc.).
 - **`ArtifactsRepository` in `core/artifacts`**: The artifact fetching logic (get artifacts by applicationId, Room cache, Firestore fetch, content resolution) lives in `core/artifacts` as `ArtifactsRepository` interface and `ArtifactsRepositoryImpl`. This is the single source of truth for artifact data, injectable by any feature. Registered in `coreArtifactsModule` (Koin).
 - **No cross-feature dependencies**: `artifact-previewer` depends only on `core/artifacts`, `core/navigation`, `core/widgets`, and its own `domain`/`data` submodules. It does NOT depend on `job-application-details` or any other feature. The `job-application-details` feature will also migrate to use `ArtifactsRepository` from `core/artifacts` instead of its own artifact-fetching logic.
@@ -101,20 +113,24 @@ frontend/core/artifacts/
 ```
 
 **`build.gradle.kts`**:
+
 - Plugins: `kotlin-multiplatform`, `android-kmp-library`, `compose`, `dependencies-compose`, `dependencies-serialization`, `dependencies-di`, `dependencies-datasource`, `dependencies-firebase` (same as `core/data`).
 - Dependencies: `implementation(projects.coreData)` and `implementation(projects.coreNetwork)`.
 - The `projectCollections` plugin with `depth=2` for `core` in `frontend/settings.gradle.kts` will auto-discover the new module.
 
 **Moved files** (change package from `dev.fnc314.tools.jobtracker.core.data.model` to `dev.fnc314.tools.jobtracker.core.artifacts.model`):
+
 - `TrackerArtifact.kt`: Data class with `id`, `applicationId`, `kind`, `filename`, `contentType`, `size`, `sha256`, `storage`, `localPath`, `content`, `externalUrl`, `createdAt`.
 - `TrackerArtifactKind.kt`: Sealed interface extending `WireContract` (still imported from `core/data`). Contains `Known` enum and `Unrecognized` class.
 - `ArtifactStorage` will be co-located with `TrackerArtifact` (currently defined in the same file).
 
 **`ArtifactsRepository` interface**:
+
 - `suspend fun getArtifacts(applicationId: String): List<TrackerArtifact>` — Room cache first, then Firestore fallback.
 - `suspend fun getArtifact(applicationId: String, artifactId: String): TrackerArtifact?` — convenience method filtering by artifact ID.
 
 **`ArtifactsRepositoryImpl`**:
+
 - Injects `DatabaseHolder` (from `core/data`, for Room access via `JobApplicationDao`) and `RemoteDataSource` (from `core/data`, for Firestore).
 - Room cache: Artifacts are stored as part of the `JobApplicationEntity` or in an in-memory cache keyed by `applicationId`. If Room has the application cached, extract artifacts from the cached record.
 - Firestore fallback: Query `applications/{applicationId}/artifacts` subcollection via `RemoteDataSource.getCollection()` and map to `TrackerArtifact` list using `ArtifactFactory.createTrackerArtifact()` (in `core/artifacts`).
@@ -124,6 +140,7 @@ frontend/core/artifacts/
 **`CoreArtifactsModule.kt`**: Koin module that binds `ArtifactsRepository`. Included in `AppDI.kt` alongside `coreDataModule`.
 
 **Updated files in `core/data`**:
+
 - Remove `TrackerArtifact.kt`, `TrackerArtifactKind.kt` from `core/data/model/`.
 - `core/data/factory/Factory.kt`: Update `createTrackerArtifact()` to import `TrackerArtifact` and `TrackerArtifactKind` from `core/artifacts` instead of local model. (This requires `core/data` to depend on `core/artifacts`, creating a circular dependency — **resolve by moving `createTrackerArtifact()` to `core/artifacts` instead, or inlining the constructor call at the call site in `RemoteJobApplicationDetailsDataSourceImpl`**.)
 - `core/data/di/CoreDataModule.kt`: No artifact bindings added (they go to `coreArtifactsModule`).
@@ -131,6 +148,7 @@ frontend/core/artifacts/
 - `core/data/src/commonTest/EnumLogicTest.kt`: Move `TrackerArtifactKind` test cases to `core/artifacts` tests.
 
 **Circular dependency resolution**: `core/artifacts` depends on `core/data` (for `WireContract`, `RemoteDataSource`, etc.), but `core/data/factory/Factory.createTrackerArtifact()` references `TrackerArtifact`. To avoid a circular dependency:
+
 - **Option chosen**: Move `createTrackerArtifact()` out of `Factory` in `core/data` and into a standalone `ArtifactFactory` object in `core/artifacts`. The call site in `RemoteJobApplicationDetailsDataSourceImpl` (in `job-application-details/data`) will import from `core/artifacts` instead of `core/data/Factory`.
 - Remove `createTrackerArtifact()` from `Factory.kt` in `core/data`.
 - Create `ArtifactFactory.kt` in `core/artifacts` with the same signature.
@@ -167,18 +185,21 @@ frontend/features/artifact-previewer/
 ```
 
 **`data` module**:
+
 - `build.gradle.kts`: Dependencies on `projects.coreArtifacts` and `projects.coreData` only (no feature dependencies).
 - `ArtifactPreviewerRepository` interface: `suspend fun fetchContent(url: String): String?`.
 - `ArtifactPreviewerRepositoryImpl`: Injects `NetworkDataSource` for URL fetching.
 - `ArtifactPreviewerDataModule.kt`: Koin module binding the repository.
 
 **`domain` module**:
+
 - `build.gradle.kts`: Dependencies on `projects.coreArtifacts`, `projects.coreData` and `projects.featuresArtifactPreviewerData`.
 - `LoadArtifactContentUseCase` interface: `UseCase<LoadArtifactContentUseCase.Params, String>` where `Params(applicationId, artifactId)`.
 - `LoadArtifactContentUseCaseImpl`: Injects `ArtifactsRepository` (from `core/artifacts`) to get artifact, then applies 4-tier content resolution (inline → external URL → GCS → local via `PlatformFileReader`).
 - `ArtifactPreviewerDomainModule.kt`: Koin module binding the use case.
 
 **`ui` module**:
+
 - `build.gradle.kts`: Dependencies on `projects.coreArtifacts`, `projects.coreData`, `projects.coreNavigation`, `projects.coreWidgets`, `projects.featuresArtifactPreviewerDomain`, `projects.featuresArtifactPreviewerData`, `libs.bundles.androidx.lifecycle.compose`, `libs.kotlinx.coroutines.core`, `libs.markdown.renderer.m3`.
 - `ArtifactPreviewerNavigation.kt`: `@Serializable data class ArtifactPreviewRoute(applicationId: String, artifactId: String) : JobApplicationsTrackerNavKey` with `@Transient override val titleRes`. `ArtifactPreviewerEntryRegistry : FeatureEntryRegistry`.
 - `ArtifactPreviewScreen.kt`: Full-page composable that:
@@ -213,6 +234,7 @@ frontend/features/artifact-previewer/
 ### ✓ Step 3: Update `core/data` to remove artifact models and add `PlatformFileSaver`
 
 **Remove from `core/data`**:
+
 - Delete `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/TrackerArtifact.kt` (moved to `core/artifacts`).
 - Delete `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/TrackerArtifactKind.kt` (moved to `core/artifacts`).
 - Remove `createTrackerArtifact()` from `Factory.kt` (moved to `ArtifactFactory` in `core/artifacts`).
@@ -239,17 +261,21 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 ### ✓ Step 4: Migrate `job-application-details` to use `ArtifactsRepository` from `core/artifacts`
 
 **`JobApplicationDetailsRepository` (domain)**:
+
 - Remove `getArtifacts()` and `getArtifactSignedUrl()` methods from the interface.
 - These are now provided by `ArtifactsRepository` in `core/artifacts`.
 
 **`JobApplicationDetailsRepositoryImpl` (data)**:
+
 - Remove `getArtifacts()` and `getArtifactSignedUrl()` implementations.
 - Remove `NetworkJobApplicationDetailsDataSource` dependency if only used for signed URLs.
 
 **`LoadArtifactsUseCase` and `GetArtifactSignedUrlUseCase` (domain)**:
+
 - Remove these use cases — replaced by `ArtifactsRepository` in `core/artifacts`.
 
 **`JobApplicationDetailsScreen.kt`**:
+
 - Replace `LoadArtifactsUseCase` with `ArtifactsRepository` from `core/artifacts`.
 - Remove `fetchContent` lambda creation.
 - Remove `fetchContent` parameter from `ArtifactsList` calls.
@@ -261,12 +287,14 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 **`JobApplicationDetailsDataModule.kt`**: Remove `NetworkJobApplicationDetailsDataSource` if no longer needed.
 
 **`RemoteJobApplicationDetailsDataSourceImpl` (data)**:
+
 - Update `Factory.createTrackerArtifact()` calls to use `ArtifactFactory.createTrackerArtifact()` from `core/artifacts`.
 - Add `implementation(projects.coreArtifacts)` to `job-application-details/data/build.gradle.kts`.
 
 ### ✓ Step 5: Update `job-application-details` to navigate and remove dialog
 
 **`ArtifactsList.kt`**:
+
 - Remove `previewMarkdownArtifact` state.
 - Remove `MarkdownPreviewDialog` call.
 - Remove `fetchContent` parameter.
@@ -275,20 +303,24 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 - Update `TrackerArtifact` imports to use `core/artifacts` package.
 
 **`DetailDialogs.kt`**:
+
 - Remove `MarkdownPreviewDialog` composable entirely.
 - Remove unused imports (`com.mikepenz.markdown.m3.Markdown`, `PlatformFileReader`, etc.).
 - Update `TrackerArtifact` imports to use `core/artifacts` package.
 
 **`App.kt`**:
+
 - Import `ArtifactPreviewerEntryRegistry` and `ArtifactPreviewRoute`.
 - Add `koinInject<ArtifactPreviewerEntryRegistry>()` to `entryRegistries` list.
 - Add `subclass(ArtifactPreviewRoute::class, ArtifactPreviewRoute.serializer())` to `serializersModule`.
 
 **`apps/core/di/AppDI.kt`**:
+
 - Add `coreArtifactsModule` to the `appModule` includes list (alongside `coreDataModule`).
 - Add `artifactPreviewerFeatureModule` to the `appModule` includes list.
 
 **`job-application-details/ui/build.gradle.kts`**:
+
 - Add `implementation(projects.featuresArtifactPreviewerUi)` dependency.
 - Add `implementation(projects.coreArtifacts)` dependency for `TrackerArtifact` imports.
 
@@ -297,6 +329,7 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 ## 4. Verification Plan & Testing Checklist
 
 ### Key Scenarios
+
 1. **Navigate to artifact preview**: Tap a `.md` artifact in the ArtifactsList → app navigates to full-screen preview → Markdown renders with font-scaled typography.
 2. **Back navigation**: Press back from the preview screen → return to the job application details screen.
 3. **Content resolution**: Verify inline content loads (best case), and fallback to external URL / GCS / local path works.
@@ -310,6 +343,7 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 11. **No circular dependencies**: Verify `core/data` does NOT depend on `core/artifacts` (one-way: `core/artifacts` → `core/data`).
 
 ### Edge Cases
+
 - Artifact not found in the application's artifact list (error state).
 - Empty inline content with no fallback URLs (error state).
 - Configuration change (rotation) during preview — Navigation 3 should restore state via serialization.
@@ -318,6 +352,7 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 - Local-cache-first: Verify Room is queried before Firestore (check via logging or test).
 
 ### Build Verification
+
 - `frontend:build` succeeds with the new modules.
 - `frontend:detekt` passes on new code.
 - No unused imports in `DetailDialogs.kt` after removal.
@@ -327,6 +362,7 @@ frontend/core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/p
 - All `TrackerArtifact` and `TrackerArtifactKind` imports point to `core/artifacts` package.
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `frontend/.agents/plans/YYYY-MM-DD/HHMMSS_immersive-artifact-previewer.md`
 - [ ] Registry `frontend/.agents/plans/README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

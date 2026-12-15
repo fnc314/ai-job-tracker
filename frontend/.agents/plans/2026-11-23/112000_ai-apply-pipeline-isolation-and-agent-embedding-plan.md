@@ -4,7 +4,7 @@
 **Date:** 2026-11-23  
 **Target:** frontend  
 **Harness:** Antigravity  
-**Model:** Gemini 3.8 Flash  
+**Model:** gemini-3.8-flash  
 **Session:** d78db87b-e36f-4141-a06f-73efa520110f  
 
 ---

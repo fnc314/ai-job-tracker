@@ -1,10 +1,10 @@
 # Implementation Plan: Detekt 2.0.0-alpha.7 Upgrade & Unified Java 21 Migration
 
-**Status:** Completed
+**Status:** Completed  
 **Date:** 2026-12-01  
 **Target:** repository-wide  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (High)  
+**Model:** gemini-4-neon-high  
 **Session:** 4fcd9b85-a89a-4441-87df-aa16037261e4  
 
 ---

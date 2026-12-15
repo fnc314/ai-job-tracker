@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-15  
 **Target:** `.github/workflows/pages.yml`, `.config/mise/tasks/admin/release.py`, `docs/site/`, `docs/naming-inconsistencies.md`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -11,6 +14,7 @@
 Establish an automated, professional public documentation site for the repository hosted on **GitHub Pages** with the custom domain **`https://ai-job-tracker.fnc314.dev`**, deployed via a dedicated GitHub Actions workflow triggered whenever a tag matching `version/*` is pushed.
 
 The public documentation deployment will assemble and publish:
+
 1. **Root [README.md](file:///Users/fnc314/Work/Search/ai-job-search/README.md)** (rendered with clean responsive HTML and styling).
 2. **Aggregated Dokka API Documentation** (generated at workspace root via `mise run docs:generate` -> `dokka/`).
 3. **Mise Task Documentation** (rendered from `docs/mise/`).
@@ -18,6 +22,7 @@ The public documentation deployment will assemble and publish:
 5. **Custom Domain & DNS Integration**: Bundling `CNAME` for `ai-job-tracker.fnc314.dev` and `.nojekyll` bypass. DNS records on Cloudflare (which manages `fnc314.dev`) can be created or verified directly via the **Cloudflare CLI / MCP tools**.
 
 Additionally, this plan introduces an interactive and CLI-scriptable `mise` task (`mise run admin:release` / `mise run release`) that:
+
 - Detects the current highest semantic version from existing git tags (or defaults to `1.0.0` if none exist).
 - Prompts the user for the new version with the current version displayed, or accepts a version argument directly.
 - Validates semantic version syntax (`X.Y.Z`).
@@ -38,6 +43,7 @@ Lastly, we audit and compile an explicit inventory of repository naming inconsis
 > [!IMPORTANT]
 > **Material 3 Theme Styling (CSS Design Tokens)**:
 > The landing page and documentation wrapper will utilize full Material 3 design tokens exported in the format of the official **Material Theme Builder**:
+>
 > - Canonical Seed: `#2F5597` (Professional Blue).
 > - Tokens for both Light and Dark modes: `--md-sys-color-primary`, `--md-sys-color-on-primary`, `--md-sys-color-primary-container`, `--md-sys-color-surface`, `--md-sys-color-surface-container`, `--md-sys-color-surface-variant`, `--md-sys-color-outline`, `--md-sys-typescale-*`, `--md-sys-shape-*`.
 > - Auto theme switching via `@media (prefers-color-scheme: dark)` with a manual toggle stored in `localStorage`.
@@ -81,7 +87,9 @@ sequenceDiagram
 We establish Material 3 tokens generated from the `#2F5597` seed and an automated site assembler in `scripts/build_docs_site.py`.
 
 #### [NEW] `docs/site/css/material3-tokens.css`
+
 Complete CSS token set based on Material Theme Builder:
+
 ```css
 :root {
   /* Seed: #2F5597 (Professional Blue) - Light Theme */
@@ -162,7 +170,9 @@ Complete CSS token set based on Material Theme Builder:
 ```
 
 #### [NEW] `scripts/build_docs_site.py`
+
 A zero-dependency Python script that:
+
 - Reads `docs/site/templates/landing.html` and injects dynamic version, date, and navigation.
 - Converts `README.md` to styled HTML inside a Material 3 themed layout container.
 - Converts markdown files in `docs/mise/` into indexed HTML task references.
@@ -170,7 +180,9 @@ A zero-dependency Python script that:
 - Injects `build/gh-pages/CNAME` (`ai-job-tracker.fnc314.dev`) and `build/gh-pages/.nojekyll`.
 
 #### [NEW] `docs/site/templates/landing.html`
+
 Responsive M3-styled landing page:
+
 - M3 Top App Bar with repository link, dark/light toggle, and version tag badge (`v1.0.0`).
 - M3 Hero Card with headline, primary CTA ("Browse Multiplatform API"), secondary CTA ("Architecture Guide").
 - Grid of elevated M3 Cards for:
@@ -184,6 +196,7 @@ Responsive M3-styled landing page:
 ### Component 2: GitHub Pages Action Workflow
 
 #### [NEW] `.github/workflows/pages.yml`
+
 ```yaml
 name: Deploy Documentation to GitHub Pages
 
@@ -247,7 +260,9 @@ jobs:
 ### Component 3: Release Automation Mise Task
 
 #### [NEW] `.config/mise/tasks/admin/release.py`
+
 A task file with embedded `#MISE` configuration:
+
 ```python
 #!/usr/bin/env python3
 #MISE description="Automate semantic version tag creation (version/X.Y.Z) and release publishing"
@@ -257,14 +272,17 @@ A task file with embedded `#MISE` configuration:
 ```
 
 **Functionality**:
+
 1. Queries existing git tags matching `version/*` (`git tag -l "version/*"`).
 2. Extracts and calculates current highest version (defaulting to `0.0.0` or `None` if no tags exist).
 3. If `<version>` argument is provided, validates semver syntax (`^\d+\.\d+\.\d+$`).
 4. If `<version>` is omitted, prompts user:
+
    ```text
    Current version: 1.0.0 (or "None")
    Enter new version (e.g. 1.0.1 or 1.1.0): 
    ```
+
 5. Checks working tree status (`git status --porcelain`). If dirty, warns or stops with instructions to commit.
 6. Checks if tag `version/<version>` already exists.
 7. Executes `git tag -a "version/<version>" -m "Release version <version>"`.
@@ -309,6 +327,7 @@ Document an explicit reference document at [docs/naming-inconsistencies.md](file
 ## Verification Plan
 
 ### Automated Verification
+
 1. **Release Task Dry-Run & Semver Validation**:
    - Test semver parsing with invalid strings (e.g. `v1.0`, `1.0`, `abc`) to ensure clean error messages.
    - Run `mise run release --help` to verify `#USAGE` parsing and documentation generation.
@@ -321,6 +340,7 @@ Document an explicit reference document at [docs/naming-inconsistencies.md](file
    - `mise run dev:lint`: Ensure skill and command linter passes.
 
 ### Manual Verification
+
 1. Inspect generated `build/gh-pages/index.html` in browser to confirm responsive design, M3 color tokens, dark/light theme switching, and navigation links.
 2. Verify git tag creation: `git tag -l "version/*"`.
 3. Following remote push, inspect GitHub Actions run under `.github/workflows/pages.yml` to confirm successful build and Pages deployment.

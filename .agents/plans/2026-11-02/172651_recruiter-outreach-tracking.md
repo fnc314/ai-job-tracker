@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-02  
 **Target:** records and tracker (CLI & Schema)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -22,6 +25,7 @@ Support tracking recruiter-initiated outreach (e.g., a LinkedIn message from a C
 ### Scope
 
 **In Scope:**
+
 - New `status:lead` status in the funnel
 - Namespaced channel values (`channel:outreach:linkedin`, `channel:outreach:email`, etc.)
 - New `process:recruiter:outreach` tag
@@ -31,6 +35,7 @@ Support tracking recruiter-initiated outreach (e.g., a LinkedIn message from a C
 - Web dashboard showing all entries with lead status support and quick-filter buttons
 
 **Out of Scope:**
+
 - `add --interactive` / `-i` flag (planned for a follow-up)
 - Automated outreach record creation (all outreach proposals require human approval)
 
@@ -67,6 +72,7 @@ Support tracking recruiter-initiated outreach (e.g., a LinkedIn message from a C
 ### Proposed Changes
 
 **Schema (`tracker.schema.json`):**
+
 - Bump `schemaVersion` from 4 to 5
 - Add `status:lead` to `statusValue` enum with rank 0; shift existing ranks up by 1
 - Add `channel:outreach:linkedin`, `channel:outreach:email`, `channel:outreach:referral` to `channelValue`
@@ -77,17 +83,20 @@ Support tracking recruiter-initiated outreach (e.g., a LinkedIn message from a C
 - Add revision log entry for v5
 
 **CLI (`scripts/tracker.py`):**
+
 - New `lead` subcommand: `--company` (required), `--channel` (default `outreach:linkedin`), `--contact`, `--note`, `--dry-run`
 - `commandLead()` handler: builds minimal payload with `status:lead`, calls `buildApplication()`, writes to Firestore
 - Update `normalizeChannel()` to accept namespaced values
 - No changes to `collect` flow: it continues to call `proposalsModule.buildProposal()` which now handles outreach detection
 
 **TUI (`ui/terminal/tracker_tui.py`):**
+
 - Unified list: all entries sorted by `createdAt` descending
 - Quick-filter keys: `l` leads, `o` open, `r` rejected, `a` all
 - Visual distinction for `status:lead` entries
 
 **Web Dashboard (`ui/web/application-dashboard.html`):**
+
 - Add `--lead` CSS variable (e.g., `#a855f7` purple) for lead status styling
 - Add lead summary card in the cards section (between Active and Interview)
 - Add `.badge.lead` CSS class for lead status badges
@@ -97,12 +106,14 @@ Support tracking recruiter-initiated outreach (e.g., a LinkedIn message from a C
 - Add JavaScript for quick-filter button handling to show/hide rows by status
 
 **Proposals module (`scripts/proposals.py`):**
+
 - Add `event:recruiter-outreach` classifier with patterns for recruiter outreach (e.g., "came across your profile", "we have opportunities", "would you be interested", "exciting role")
 - When an outreach email has no matching application, create a `lead` change instead of `unmatched` entry
 - The `lead` change includes: company (extracted from sender/subject), channel (`channel:outreach:email`), source email metadata
 - On `proposals approve`, if a change has `eventType: event:recruiter-outreach` and no `applicationId`, create a new lead record instead of emitting an event
 
 **New file (`scripts/specs/lead.usage.kdl`):**
+
 - CLI spec for zsh completions
 
 ### Architecture Diagram
@@ -136,7 +147,7 @@ graph LR
 ### Files Modified
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `tracker.schema.json` | Schema v5, new enums (lead status, outreach channels, outreach event, lead proposal kind) |
 | `scripts/tracker.py` | New `lead` subcommand, updated `normalizeChannel` |
 | `scripts/proposals.py` | New outreach classifier, lead proposal staging, lead creation on approve |
@@ -172,7 +183,9 @@ graph LR
 # Delivery Steps
 
 ### ✓ Step 1: Update schema to v5 with lead status, namespaced channels, and outreach event
+
 Add `status:lead`, namespaced channel values, outreach event type, and lead proposal kind to the tracker schema.
+
 - Bump `schemaVersion` from 4 to 5 in `tracker.schema.json`.
 - Add `status:lead` to `statusValue` enum with rank 0; shift all existing status ranks up by 1.
 - Add `channel:outreach:linkedin`, `channel:outreach:email`, `channel:outreach:referral` to `channelValue`.
@@ -183,14 +196,18 @@ Add `status:lead`, namespaced channel values, outreach event type, and lead prop
 - Add revision log entry for v5.
 
 ### ✓ Step 2: Implement tracker.py lead subcommand
+
 Add the `lead` CLI subcommand to create minimal lead records from recruiter outreach.
+
 - Add `lead` subparser to `buildParser()` in `scripts/tracker.py` with `--company`, `--channel`, `--contact`, `--note`, `--dry-run`.
 - Implement `commandLead()`: builds payload with `status:lead`, calls `buildApplication()`, writes to Firestore.
 - Update `normalizeChannel()` to accept namespaced values like `outreach:linkedin`.
 - Create `scripts/specs/lead.usage.kdl` for completions.
 
 ### ✓ Step 3: Add Gmail outreach detection to proposals module
+
 Enable `collect` to detect recruiter outreach emails and stage them as lead proposals for human review.
+
 - Add `event:recruiter-outreach` classifier to `CLASSIFIERS` in `scripts/proposals.py` with patterns for outreach (e.g., "came across your profile", "we have opportunities", "would you be interested").
 - In `buildProposal()`: when an outreach email has no matching application, create a `lead` change entry instead of `unmatched`.
 - The `lead` change includes: company extracted from sender/subject, channel `channel:outreach:email`, source email metadata.
@@ -198,14 +215,18 @@ Enable `collect` to detect recruiter outreach emails and stage them as lead prop
 - Outreach emails from companies with existing applications continue to be matched normally (not treated as leads).
 
 ### ✓ Step 4: Update TUI for unified list, quick-filters, and proposals badge
+
 Make the TUI show all entries with quick-filter keybindings and a pending proposals indicator.
+
 - Update `tracker_tui.py` to fetch all applications and sort by `createdAt` descending.
 - Add quick-filter keys: `l` leads, `o` open, `r` rejected, `a` all.
 - Add visual distinction for `status:lead` entries (different color or "LEAD" prefix).
 - Update status column rendering for the new `lead` status.
 
 ### ✓ Step 5: Update web dashboard for lead status, quick-filters, and proposals badge
+
 Add equivalent lead support, quick-filter buttons, and proposals indicator to the web dashboard.
+
 - Add `--lead` CSS variable (e.g., `#a855f7`) to `:root` in `application-dashboard.html`.
 - Add `.card.lead` and `.badge.lead` CSS classes for lead styling.
 - Add a "Lead" summary card in the cards section (between Active and Interview).
@@ -215,7 +236,9 @@ Add equivalent lead support, quick-filter buttons, and proposals indicator to th
 - Add a pending proposals badge or notification area.
 
 ### ✓ Step 6: Validate end-to-end workflow
+
 Verify the complete lead workflow from CLI creation, Gmail detection, through TUI/web display.
+
 - Run `tracker.py lead` and verify the Firestore record.
 - Run `tracker.py list --status lead` and verify filtering.
 - Run `tracker.py status <id> drafting` and verify the transition event.

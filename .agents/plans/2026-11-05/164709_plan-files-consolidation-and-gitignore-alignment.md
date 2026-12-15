@@ -3,11 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** repository-wide (root .agents/plans, .gitignore)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Overview & Goal
+
 Ensure that all architecture, design, and migration plan documents across the entire repository (as well as related user environment sessions) are correctly categorized and persisted inside their respective `.agents/plans/` directories, and universally align `.gitignore` across the entire repository tree:
+
 1. **`ui/kmp` specific plans** reside exclusively in [`ui/kmp/.agents/plans/`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/.agents/plans/).
 2. **Repository-wide / root plans** reside exclusively in [`/.agents/plans/`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/).
 3. Legacy plans stored in `.junie/plans/` and `ui/kmp/.junie/plans/` are moved/copied to their canonical `.agents/plans/` locations.
@@ -23,14 +28,18 @@ Ensure that all architecture, design, and migration plan documents across the en
 ## Gitignore Universal Alignment Specification
 
 ### Current State
+
 Root `.gitignore` has scattered, piecemeal rules:
+
 - Line 38: `.idea/` (does not explicitly cover nested modules or IDE projects).
 - Line 149-150: `records/**/build/`, `records/.gradle/`.
 - Line 178-184: `ui/kmp/build/`, `ui/kmp/.gradle/`, `ui/kmp/.idea/`, `ui/kmp/gradle/tools/.gradle/`, `ui/kmp/gradle/tools/build/`, `ui/kmp/gradle/tools/project-plugins/build/`, `ui/kotlin-toolchain/build/`.
 - `.kotlin` is **not ignored anywhere**.
 
 ### Proposed Update
+
 Replace scattered rules with clean, universal directory ignores:
+
 ```gitignore
 # IDE & Tooling
 .idea/
@@ -48,6 +57,7 @@ build/
 dokka/
 **/dokka/
 ```
+
 Remove redundant piecemeal rules (`records/**/build/`, `records/.gradle/`, `ui/kmp/build/`, `ui/kmp/.gradle/`, `ui/kmp/.idea/`, etc.) from root `.gitignore`.
 
 ---
@@ -84,12 +94,14 @@ Remove redundant piecemeal rules (`records/**/build/`, `records/.gradle/`, `ui/k
 Every duplicate candidate across `/.agents/plans`, `ui/kmp/.agents/plans`, `/.junie/plans`, `ui/kmp/.junie/plans`, and `~/.gemini/.../71ca985f-...` was hashed (SHA-256) and compared by modification timestamp and git status:
 
 ### 1. `dokka-and-comprehensive-kdocs-plan.md`
+
 - **`ui/kmp/.agents/plans/`**: SHA `dbeb5453738e` (19,821 bytes, latest edited in session). **Canonical Location.**
 - **`/.agents/plans/`**: SHA `dbeb5453738e` (Identical content). **Misplaced in root directory.**
   - **Action**: Delete `/Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/dokka-and-comprehensive-kdocs-plan.md`.
 - **`~/.gemini/.../71ca985f/...`**: SHA `5f9be647d470` (19,668 bytes). Older draft prior to composite build refinement.
 
 ### 2. `m3-theming-adaptive-layout-and-widgets.md`
+
 - **`ui/kmp/.agents/plans/`**: SHA `ab117c0491e6` (5,084 bytes). **Canonical Location.**
 - **`/.agents/plans/`**: SHA `ab117c0491e6` (Identical content). **Misplaced in root directory.**
   - **Action**: Delete `/Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/m3-theming-adaptive-layout-and-widgets.md`.
@@ -97,6 +109,7 @@ Every duplicate candidate across `/.agents/plans`, `ui/kmp/.agents/plans`, `/.ju
   - **Action**: Delete from `ui/kmp/.junie/plans/`.
 
 ### 3. `repackaging-shared-and-job-applications-modularization.md`
+
 - **`ui/kmp/.agents/plans/`**: SHA `8f0db795e6ad` (13,968 bytes). **Latest & Completed version** with all phases verified (`[x]`). **Canonical Location.**
 - **`/.agents/plans/`**: SHA `6ff4bfba8834` (13,966 bytes). **Older uncompleted draft** (`[ ]`). **Misplaced in root directory.**
   - **Action**: Delete `/Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/repackaging-shared-and-job-applications-modularization.md`.
@@ -104,6 +117,7 @@ Every duplicate candidate across `/.agents/plans`, `ui/kmp/.agents/plans`, `/.ju
   - **Action**: Delete from `ui/kmp/.junie/plans/`.
 
 ### 4. `ui-flow-improvements-and-modularization.md`
+
 - **`ui/kmp/.agents/plans/`**: SHA `670d86aee2fa` (5,558 bytes). **Canonical Location.**
 - **`/.agents/plans/`**: SHA `670d86aee2fa` (Identical content). **Misplaced in root directory.**
   - **Action**: Delete `/Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/ui-flow-improvements-and-modularization.md`.
@@ -111,6 +125,7 @@ Every duplicate candidate across `/.agents/plans`, `ui/kmp/.agents/plans`, `/.ju
   - **Action**: Delete from `ui/kmp/.junie/plans/`.
 
 ### 5. `room3-platform-support-and-caching-plan.md`
+
 - **`ui/kmp/.agents/plans/`**: SHA `5b7aa29f4e52` (29,943 bytes). **Canonical Location.**
 - **`~/.gemini/.../71ca985f/...`**: SHA `5b7aa29f4e52` (Identical content).
 
@@ -119,6 +134,7 @@ Every duplicate candidate across `/.agents/plans`, `ui/kmp/.agents/plans`, `/.ju
 ## Target Plan Categorization
 
 ### 1. Root Repository Plans (Target: `/.agents/plans/`)
+
 These plans concern repository infrastructure, data models, Python CLI/TUI tools, contracts, and general tooling:
 
 | Plan File | Source Directory | Target Location | Description |
@@ -131,6 +147,7 @@ These plans concern repository infrastructure, data models, Python CLI/TUI tools
 | `tui-log-rotation-and-cleanup.md` | `/.junie/plans/` | `/.agents/plans/` | Curses TUI log rotation and cleanup mechanism |
 
 ### 2. Kotlin Multiplatform Plans (Target: `ui/kmp/.agents/plans/`)
+
 These plans concern KMP modules, Compose Multiplatform UI, MVI, Material 3, Room, and Android/Desktop/Web targets:
 
 | Plan File | Source Location | Action Needed |

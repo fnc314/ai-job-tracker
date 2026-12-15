@@ -1,12 +1,13 @@
 # Implementation Plan: Apply Assistant Android (Dual-Rank, CLI-Aligned, Edits Destination Replacement & Zero FAB)
 
-**Status:** Completed
-**Date:** 2026-11-18
-**Target:** `frontend`, `backend`, and `records` (cross-subsystem)
-**Harness:** Antigravity
-**Model:** gemini-2.5-pro
-**Evaluates:** [`apply-assistant-android.md`](../../.junie/plans/apply-assistant-android.md), [`session-261118-102429-10p9`](/Users/fnc314/.junie/sessions/session-261118-102429-10p9/transcript.md)
-**Schema Authority:** [`tracker.schema.json`](../tracker.schema.json)
+**Status:** Completed  
+**Date:** 2026-11-18  
+**Target:** `frontend`, `backend`, and `records` (cross-subsystem)  
+**Harness:** Antigravity  
+**Model:** gemini-2.5-pro  
+**Session:** <UNRECORDED>  
+**Evaluates:** [`apply-assistant-android.md`](../../.junie/plans/apply-assistant-android.md), [`session-261118-102429-10p9`](/Users/fnc314/.junie/sessions/session-261118-102429-10p9/transcript.md)  
+**Schema Authority:** [`tracker.schema.json`](../tracker.schema.json)  
 
 ---
 
@@ -15,7 +16,9 @@
 Unify the job evaluation and application drafting pipeline so that **CLI invocations, `mise` tasks, and Android UI all drive the exact same underlying services**. Regardless of whether `/apply` is triggered via the agent CLI, `mise run search:apply <target>`, or the Android app, changes are persisted as real-time append-only events in Firebase/Firestore where statuses seamlessly transition across each step.
 
 ### Dual-Expose Ranking Architecture (Instant Deterministic + Animated AI Evaluation)
+
 Expose the backend AI client module as `backend:ai-client` (`dev.fnc314.tools.jobtracker.backend:ai-client:1.0.0` or `backend/ai/client/`), supporting a two-tier evaluation model:
+
 1. **Tier 1 (Instant & Free — Deterministic):** `RankScorer` evaluates instantly (<1s, $0 cost) via `POST /applications/apply` (or `POST /jobs/rank`). The UI renders the deterministic baseline score immediately.
 2. **Tier 2 (AI Semantic Evaluation — Optional / Asynchronous):** `POST /ai/rank` invokes the AI model to perform deep semantic evaluation, nuance detection, and calibrated compensation benchmarking.
 3. **Animated UI Transition:** In the Android UI, the evaluation card loads instantaneously with the Tier 1 deterministic score. When the Tier 2 `ai/rank` result resolves asynchronously, the score counter and breakdown fluidly animate to the refined AI score.
@@ -23,6 +26,7 @@ Expose the backend AI client module as `backend:ai-client` (`dev.fnc314.tools.jo
 Simultaneously, transform the in-app `Edits` destination (`Pencil` icon) directly into the **Apply Assistant** (disabling the existing proposal edits flow for now; single dedicated view, no tabs), and **eliminate all floating action buttons (`FAB`s)** across the entire app while keeping the top app bar strictly clean (only title, `Refresh`, and `Settings`).
 
 ### Lifecycle & Interaction Flow
+
 1. **Unified Pipeline via CLI / Service Invocations:**
    - The same pipeline driving `/apply` drives Android and `mise`:
      - CLI command: `mise run search:apply <target>` or `apps-cli apply <target>`
@@ -56,8 +60,11 @@ Simultaneously, transform the in-app `Edits` destination (`Pencil` icon) directl
 ## 2. Architectural Invariants & Codebase Compliance
 
 ### Invariant 1: Single Abstract Method (SAM) & Functional Interfaces
+
 Per repository rule and `SingleAbstractMethodArchitectureTest.kt`:
+
 - Every domain use case with a single abstract method MUST be declared as `fun interface`:
+
   ```kotlin
   public fun interface EvaluateJobUseCase {
       public suspend operator fun invoke(input: EvaluateJobInput): Result<RankResult>
@@ -67,10 +74,13 @@ Per repository rule and `SingleAbstractMethodArchitectureTest.kt`:
       public suspend operator fun invoke(input: EvaluateJobInput): Result<RankResult>
   }
   ```
+
 - All callers must invoke instances directly via `invoke` operator syntax (`evaluateJobUseCase(input)`).
 
 ### Invariant 2: Interface-First Naming & `ai/client` Module
+
 Per repository rule and `../../../docs/interface-naming-baseline.md`:
+
 - All public interfaces must use abstraction vocabulary:
   - `NetworkApplyAssistantDataSource` (raw HTTP to backend Ktor)
   - `RemoteApplyAssistantDataSource` (Firestore listener and mutations)
@@ -81,12 +91,14 @@ Per repository rule and `../../../docs/interface-naming-baseline.md`:
 - Internal implementations reside in `impl/` packages hiding vendor SDK details.
 
 ### Invariant 3: Multiplatform Room 3 Database Schema & Version Bump
+
 - Register `ApplySessionEntity` and `ApplyMessageEntity` in `AppDatabase`.
 - **Room Database Version Bump:** Increment database version from `1` to `2` in `AppDatabase.kt`.
 - Expose `ApplyAssistantDao` from `AppDatabase`.
 - `features/apply-assistant/data` leverages `AppDatabase` provided via Koin.
 
 ### Invariant 4: Zero FABs & Uncluttered Top Bar
+
 - Remove `FloatingActionButton` from `JobApplicationsListScreen.kt` and `JobApplicationDetailsScreen.kt`.
 - Do NOT introduce any FAB in `AppScaffold`.
 - Top app bar only contains `Refresh` and `Settings` (no new action buttons).
@@ -97,7 +109,9 @@ Per repository rule and `../../../docs/interface-naming-baseline.md`:
 ## 3. Data Models & Wire Contracts
 
 ### 3.1 Protobuf & Tracker Schema (Un-versioned package `tracker`)
+
 - Remove `/v1/` path segment and package versioning: Protos live under `tracker/enums.proto` with package `tracker`:
+
   ```protobuf
   syntax = "proto3";
 
@@ -130,9 +144,11 @@ Per repository rule and `../../../docs/interface-naming-baseline.md`:
     HIRED = 5;
   }
   ```
+
 - **Records Version Bump:** Bump `records` version from `1.0.0` to `1.1.0` in `gradle/libs.versions.toml` and `records/build.gradle.kts`.
 
 ### 3.2 Frontend `TrackerStatus` (Eliminate `wireKey`, Use `name`)
+
 ```kotlin
 public enum class Known(
     public val wireTag: Int = -1,
@@ -155,12 +171,15 @@ public enum class Known(
     override fun toRemote(): String = name
 }
 ```
+
 - User-facing display labels are localized via Compose resources in `strings.xml`.
 
 ### 3.3 Backend HTTP & CLI API Contracts
 
 #### `POST /applications/apply` (Tier 1: Deterministic `RankScorer`)
+
 Instant response (<1s, $0 cost).
+
 ```json
 // Request Body:
 {
@@ -183,7 +202,9 @@ Instant response (<1s, $0 cost).
 ```
 
 #### `POST /ai/rank` (Tier 2: AI-Refined Semantic Evaluation)
+
 Asynchronous or secondary response with deeper reasoning.
+
 ```json
 // Request Body:
 {
@@ -205,6 +226,7 @@ Asynchronous or secondary response with deeper reasoning.
 ```
 
 #### `POST /artifacts/create` (Async Job)
+
 ```json
 // Request Body:
 {
@@ -222,6 +244,7 @@ Asynchronous or secondary response with deeper reasoning.
 ```
 
 #### Firestore Collection: `artifact_jobs/{jobId}`
+
 ```json
 {
   "jobId": "job_art_abc123",
@@ -241,6 +264,7 @@ Asynchronous or secondary response with deeper reasoning.
 ## 4. Implementation Steps
 
 ### Phase 1: Records & Proto Harmonization (Drop v1 & Bump Version)
+
 1. Drop `v1` pathing/package in `records/proto/src/main/proto/tracker/`. Update package to `tracker`.
 2. Add `DRAFTING = 11`, `DRAFTED = 12`, `RANKED = 13` to proto `TrackerStatus`.
 3. Update `tracker.schema.json` to include `"DRAFTING"`, `"DRAFTED"`, `"RANKED"`.
@@ -250,20 +274,25 @@ Asynchronous or secondary response with deeper reasoning.
 7. Run `mise run records:build` and verify proto code generation.
 
 ### Phase 2: Dual Ranking & Backend `ai/client` Module
+
 1. In `backend/`:
    - Create module `backend/ai/client` (registered in `backend/settings.gradle.kts` as `:ai:client` or `:ai-client`).
    - Define public SAM `ArtifactDraftingService`:
+
      ```kotlin
      public fun interface ArtifactDraftingService {
          public suspend operator fun invoke(request: DraftingRequest): Result<DraftingResponse>
      }
      ```
+
    - Define public SAM `AiRankingService`:
+
      ```kotlin
      public fun interface AiRankingService {
          public suspend operator fun invoke(request: AiRankingRequest): Result<RankResult>
      }
      ```
+
    - Internal implementations use Google GenAI SDK (`gemini-2.5-flash` or `gemini-2.0-flash-lite`).
 2. In `backend/service/.../ApplicationRoutes.kt`:
    - Route `POST /applications/apply` executes instant deterministic `RankScorer.evaluate()`.
@@ -275,6 +304,7 @@ Asynchronous or secondary response with deeper reasoning.
    - Background job generates LaTeX CV/Cover Letter, compiles to PDF via `DocumentCompiler`, updates Firestore document `artifact_jobs/{jobId}` with status `SUCCESS` and artifact URLs, and updates application document status from `DRAFTING` to `DRAFTED`.
 
 ### Phase 3: Frontend Core Data & Database Updates (Version Bump)
+
 1. Add `ApplySessionEntity`, `ApplyMessageEntity`, and `ApplyAssistantDao` in `frontend/core/data/src/commonMain/kotlin/.../database/`.
 2. Update `AppDatabase.kt` to include the new entities and DAO method. **Bump database version to 2**.
 3. Expose repository abstractions:
@@ -284,6 +314,7 @@ Asynchronous or secondary response with deeper reasoning.
 4. Register components in `coreDataModule`.
 
 ### Phase 4: Edits Destination Replacement, Zero FAB & Animated Dual-Score UI
+
 1. **Remove all FABs:**
    - Remove `FloatingActionButton` from `JobApplicationsListScreen.kt`.
    - Remove `FloatingActionButton` from `JobApplicationDetailsScreen.kt`.

@@ -5,6 +5,7 @@
 **Target:** `records`, `backend` (cross-subsystem)  
 **Harness:** Junie  
 **Model:** Qwen/Qwen3.6-27B-FP8  
+**Session:** <UNRECORDED>  
 **Depends On:** [`185800_deterministic-fit-score-unification.md`](./2026-11-12/185800_deterministic-fit-score-unification.md)  
 
 ---
@@ -14,6 +15,7 @@
 The `185800_deterministic-fit-score-unification` plan successfully extracted `RankScorer` into `backend/job-post-ranking/` as a standalone library. This plan extracts **all other deterministic, idempotent processes** embedded in AI command flows into isolated Kotlin libraries under `backend/`.
 
 ### Key Objectives
+
 1. Extract `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, `UuidGenerator` into `tracker-conventions/`
 2. Extract `ProposalClassifier` (renamed to `EmailClassifier`) into `email-classification/`
 3. Extract Hunter.io API integration into `company-metadata-enrichment/`
@@ -35,18 +37,23 @@ Each module is an isolation boundary designed as if exposed behind a URL. Pure m
 ## 3. Proposed Changes & Implementation Steps
 
 ### Step 1: Create `backend/tracker-conventions/`
+
 Extracted `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, `UuidGenerator` with `ContractError` into a pure Kotlin library. Package: `dev.fnc314.tools.jobtracker.conventions`.
 
 ### Step 2: Create `backend/email-classification/`
+
 Extracted `ProposalClassifier` renamed to `EmailClassifier` with renamed data classes (`EmailClassificationResult`, `StagedEmailChange`, `UnmatchedEmail`, `EmailClassifierRule`). Added `@Deprecated` to the old `ProposalClassifier`. Package: `dev.fnc314.tools.jobtracker.classification`.
 
 ### Step 3: Create `backend/company-metadata-enrichment/`
+
 Created `HunterClient` interface, `HunterHttpClient` implementation, `HunterCompanyInfo` data class, and `CompanySectorResolver` with keyword-based sector mapping. Package: `dev.fnc314.tools.jobtracker.enrichment`.
 
 ### Step 4: Create `backend/event-chain/`
+
 Extracted `EventChainBuilder` and `EventChainVerifier` with proto type dependencies. Package: `dev.fnc314.tools.jobtracker.eventchain`.
 
 ### Step 5: Update AI Commands and Bookkeeping
+
 Updated `/gmail-sync` command to note `EmailClassifier` module availability. Registered plan in `.agents/plans/README.md`.
 
 ## 4. Verification Plan & Testing Checklist
@@ -57,6 +64,7 @@ Updated `/gmail-sync` command to note `EmailClassifier` module availability. Reg
 - `event-chain`: Hash chain verification tests (to be added)
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-12/192800_extract-deterministic-ai-flow-processes.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

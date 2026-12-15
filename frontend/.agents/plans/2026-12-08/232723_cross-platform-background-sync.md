@@ -5,7 +5,7 @@
 **Target:** `frontend`  
 **Harness:** Antigravity  
 **Model:** gemini-3.1-pro  
-**Session:** `dba86dc5-4888-42ae-91ea-968e01e4f329`  
+**Session:** dba86dc5-4888-42ae-91ea-968e01e4f329  
 **Depends On:** [`212304_align-frontend-koin-best-practices.md`](./212304_align-frontend-koin-best-practices.md)  
 
 ---

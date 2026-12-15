@@ -1,8 +1,11 @@
 # Bug Fix Plan: Roadmap TUI stty non-blocking read infinite loop
 
-**Status:** Completed
-**Date:** 2026-11-11
-**Target:** `frontend/apps/terminal/src/main/kotlin/dev/fnc314/tools/jobtracker/terminal/roadmap/RoadmapApp.kt`
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** `frontend/apps/terminal/src/main/kotlin/dev/fnc314/tools/jobtracker/terminal/roadmap/RoadmapApp.kt`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 

@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** tracker  
+**Harness:** Junie  
+**Model:** gemini-4-argon  
+**Session:** session-261106-031638-spsm  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 
 ---
@@ -51,6 +54,7 @@ Replace the static `job-scraper/seen_jobs.json` file with a Firestore collection
 ### Scope
 
 **In Scope:**
+
 - New `scraped-postings` collection schema and Firestore indexes
 - `scripts/scrape.py` modifications to use Firestore
 - Migration of existing `seen_jobs.json` data
@@ -63,6 +67,7 @@ Replace the static `job-scraper/seen_jobs.json` file with a Firestore collection
 - Adherence to existing protocols for code changes
 
 **Out of Scope:**
+
 - UI changes (TUI/dashboard) for viewing scraped postings (future work)
 - Portal CLI modifications
 - Gmail collection pipeline changes
@@ -136,6 +141,7 @@ Add a new `$defs` section for `ScrapedPosting` with all fields, enums (`fitStatu
 #### 2. Add Firestore composite indexes
 
 Define in `firestore.indexes.json`:
+
 - Single field index on `normalizedUrl` (ascending)
 - Single field index on `dedupKey` (ascending)
 - Composite index on `lastScrapedAt` (descending) + `fitStatus` (ascending) for "recent new postings" queries

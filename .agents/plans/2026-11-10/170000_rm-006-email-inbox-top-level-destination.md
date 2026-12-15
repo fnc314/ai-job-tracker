@@ -1,10 +1,20 @@
 # Implementation Plan: RM-006 Email Inbox Top-Level Destination
 
+**Status:** Completed  
+**Date:** 2026-11-10  
+**Target:** records and frontend (cross-subsystem)  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+
+---
+
 ## 1. Executive Summary & Goals
 
 The RM-006 item requests a new top-level Email Inbox destination in the Compose Multiplatform app. This inbox surfaces the evidence emails used behind automated tracker decisions, showing `from`, `subject`, `body` (snippet), `labels`, and `date received`, tied to existing companies and job applications. The goal is to make the reasoning behind automated decisions transparent and auditable.
 
 ### Goals
+
 1. Create a new top-level `emails` collection in Firestore, populated by a backfill command that reads from `generated/gmail-inbox.json` and correlates with existing applications.
 2. Add a new "Emails" feature module in `frontend/features/email-inbox/` following the established data/domain/ui layered pattern.
 3. Add "Emails" as a 5th top-level navigation destination in `AppScaffold`.
@@ -14,6 +24,7 @@ The RM-006 item requests a new top-level Email Inbox destination in the Compose 
 ### Scope
 
 **In Scope:**
+
 - Backend: `POST /emails/tasks/backfill` endpoint to populate the `emails` collection from `gmail-inbox.json` + Firestore correlation
 - Backend: `POST /emails/rectify` endpoint to reassign an email to a different application or mark as noise
 - Mise task: `tracker:emails:backfill` wrapping the backend backfill endpoint
@@ -25,6 +36,7 @@ The RM-006 item requests a new top-level Email Inbox destination in the Compose 
 - Frontend: Navigation integration in `App.kt`
 
 **Out of Scope:**
+
 - Real-time Gmail synchronization (uses cached `gmail-inbox.json` populated by existing `mise` tasks)
 - Email sending capabilities
 - Reading full email bodies (snippet-only for privacy and performance)
@@ -32,6 +44,7 @@ The RM-006 item requests a new top-level Email Inbox destination in the Compose 
 - Web dashboard (HTML) changes
 
 ### User Stories
+
 - As a user, I want to see all emails related to my job applications in one place so I can understand the evidence behind tracker decisions.
 - As a user, I want to tap an email to see its details (from, subject, snippet, date, labels) and which application it's linked to.
 - As a user, I want to reassign an email to a different application if it was misattributed, so my records stay accurate.
@@ -42,17 +55,20 @@ The RM-006 item requests a new top-level Email Inbox destination in the Compose 
 ### Current Implementation
 
 **Firestore Data:**
+
 - `applications/{id}` documents have `emailMessageIds: string[]` — a list of Gmail message IDs associated with the application
 - `applications/{id}/events/{eventId}` documents have `emailMessageId: string?` — a single email ID on each event
 - No top-level `emails` collection exists yet
 
 **Email Infrastructure:**
+
 - `generated/gmail-inbox.json` — cached inbox messages with `messageId`, `subject`, `sender`, `snippet`, `receivedAt`
 - `gmail-sync/state.json` — processed message IDs from Gmail sync
 - `BackfillEmailsCommand.kt` — CLI command that correlates Gmail messages with applications and writes `emailMessageIds` to Firestore
 - `BackfillEmailsCommand.InboxMessage` — local data class with `messageId`, `subject`, `sender`, `snippet`, `receivedAt`
 
 **Frontend Feature Pattern (from `companies-list`):**
+
 - `data/` layer: `Repository` interface, `RemoteDataSource` + `LocalDataSource`, `RepositoryImpl`, DI module
 - `domain/` layer: Use cases (LoadAll, Filter, Sort), DI module
 - `ui/` layer: `XxxRoute` (NavKey), `XxxNavHook`, `XxxScreen`, `XxxViewModel`, `XxxUiState`, `XxxUiIntent`, `XxxUiModel`, components, DI module
@@ -61,6 +77,7 @@ The RM-006 item requests a new top-level Email Inbox destination in the Compose 
 - Top-level destinations defined in `AppScaffold.kt` `topLevelDestinations` list
 
 **Navigation Pattern:**
+
 - `@Serializable data object XxxRoute : NavKey` with `titleRes`
 - `FeatureNavigationHook` factory function
 - Polymorphic serializer registered in `App.kt` `navigationSavedStateConfig`
@@ -135,6 +152,7 @@ AA --> AS
 Add two new endpoints to the backend service:
 
 **`POST /emails/tasks/backfill`** in `BackendService.kt`:
+
 - Reads `generated/gmail-inbox.json` (or accepts messages in the request body for remote execution)
 - For each message, looks up which application(s) have this `messageId` in their `emailMessageIds` array
 - Writes a document to `emails/{messageId}` with fields: `messageId`, `from`, `subject`, `snippet`, `labels`, `receivedAt`, `applicationId`, `companyId`, `isNoise=false`
@@ -142,18 +160,21 @@ Add two new endpoints to the backend service:
 - Returns summary: total processed, new documents, skipped duplicates
 
 **`POST /emails/rectify`** in `BackendService.kt`:
+
 - Accepts: `messageId`, `applicationId` (nullable — null means mark as noise), `isNoise` (boolean)
 - Updates the email document's `applicationId`, `isNoise`, and `rectifiedAt`
 - If `applicationId` changed, removes the `messageId` from the old application's `emailMessageIds` and adds it to the new application's `emailMessageIds`
 - Returns the updated email document
 
 **Mise task `tracker:emails:backfill`**:
+
 - Follows `remote/sweep.sh` pattern: resolves Cloud Run endpoint, calls `POST /emails/tasks/backfill`
 - Local fallback via `gradlew -p backend run --args="--emails-backfill"`
 
 ### Step 2: Firestore `emails` data model and domain layer
 
 **`Email.kt`** in `frontend/core/data/src/commonMain/.../model/`:
+
 ```
 kotlin
 data class Email(
@@ -171,6 +192,7 @@ data class Email(
 ```
 
 **`EmailInboxRepository`** interface in `features/email-inbox/data/`:
+
 - `invoke(forceRefresh: Boolean): List<Email>` — load all emails
 - `rectify(messageId: String, applicationId: String?, isNoise: Boolean): Email` — reassign email
 
@@ -178,6 +200,7 @@ data class Email(
 **`LocalEmailDataSource`**: Room 3 entity + DAO for local cache (following `JobApplicationEntity` pattern)
 
 **Domain use cases**:
+
 - `LoadAllEmailsUseCase` — loads all emails from repository
 - `FilterEmailsUseCase` — filters by search query, application ID, noise flag
 - `SortEmailsUseCase` — sorts by received date (newest first by default)
@@ -185,6 +208,7 @@ data class Email(
 ### Step 3: Email inbox UI feature module
 
 **`EmailInboxRoute.kt`** (Navigation):
+
 ```
 kotlin
 @Serializable
@@ -199,6 +223,7 @@ fun emailInboxNavHook(
 ```
 
 **`EmailInboxScreen.kt`**:
+
 - Pull-to-refresh list of `EmailCard` components
 - Search bar for filtering by subject/sender
 - Filter chip to show/hide noise emails
@@ -207,6 +232,7 @@ fun emailInboxNavHook(
 - Rectification button in detail dialog (reassign to different application or mark as noise)
 
 **`EmailCardUiModel`**:
+
 ```
 kotlin
 data class EmailCardUiModel(
@@ -223,11 +249,13 @@ data class EmailCardUiModel(
 ```
 
 **`EmailInboxViewModel`**:
+
 - `uiState: StateFlow<EmailInboxUiState>`
 - `onIntent(intent: EmailInboxUiIntent)`
 - Intents: Refresh, Search, FilterByApplication, ToggleNoise, RectifyEmail, SelectEmail
 
 **String resources** in `composeResources/values/strings.xml`:
+
 - `emails_route_title`, `emails_empty_message`, `emails_search_placeholder`
 - `emails_detail_from`, `emails_detail_subject`, `emails_detail_date`
 - `emails_detail_application`, `emails_detail_rectify`, `emails_detail_mark_noise`
@@ -236,11 +264,13 @@ data class EmailCardUiModel(
 ### Step 4: Navigation integration
 
 **`App.kt`** changes:
+
 - Add `EmailInboxRoute` to `navigationSavedStateConfig` polymorphic serializers
 - Add `emailInboxNavHook` to `entryProvider`
 - Pass callbacks to navigate to application details from emails
 
 **`AppScaffold.kt`** changes:
+
 - Add `isEmailsSelected` destination check
 - Add `EmailInboxRoute` to `topLevelDestinations` list with `Icons.Filled.Email` / `Icons.Outlined.Email`
 - Add `EmailInboxRoute` to `titleText` when block
@@ -248,9 +278,11 @@ data class EmailCardUiModel(
 - Add `isEmailsSelected` to `isTopLevelDestination`
 
 **`AppDI.kt`** changes:
+
 - Add `emailInboxFeatureModule` to `includes(...)` in `MainApplication`
 
 **New string resources** in `apps/core` resources:
+
 - `app_nav_emails`, `app_nav_emails_cd`
 
 ## 4. Verification Plan & Testing Checklist
@@ -268,6 +300,7 @@ data class EmailCardUiModel(
 - [ ] Verify no regression in existing navigation (Applications, Companies, Edits, Settings)
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/2026-11-10/162000_email-inbox-top-level-destination.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Update RM-006 status to `IN_PROGRESS` in `ROADMAP.md`

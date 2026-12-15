@@ -3,17 +3,22 @@
 **Status:** Completed  
 **Date:** 2026-11-15  
 **Target:** Monorepo (`records`, `frontend`, `backend`, `internal`, `scripts`, `.config/mise`, `docs`)  
-**Evaluates:** [docs/naming-inconsistencies.md](../../../docs/naming-inconsistencies.md)
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Evaluates:** [docs/naming-inconsistencies.md](../../../docs/naming-inconsistencies.md)  
 
 ---
 
 ## 1. Goal Description
+
 The repository currently functions cleanly at `version/1.0.0` with documentation published at `https://ai-job-tracker.fnc314.dev`. However, historical evolution has created naming and package inconsistencies across the codebase.
 
 The goal is to cleanly standardize all packages, directories, project coordinates, and build plugins on:
 `dev.fnc314.aijobtracker.*` (dropping `.tools.`)
 
 We will execute this systematically:
+
 1. **`gradle/libs.versions.toml` + `gradle/tools/*`**: Update plugin IDs, package declarations, group IDs, and convention logic.
 2. **Directory Structure Matching**: Ensure every file's directory structure strictly matches its package declaration (`src/main/kotlin/dev/fnc314/aijobtracker/...`).
 3. **Konsist Enforcement & Tracking**: Add Konsist architecture rules verifying package prefixes and directory matching to track and validate progress across subsystems.
@@ -52,6 +57,7 @@ graph TD
 ## 4. Proposed Changes in Detail
 
 ### Phase 1: `gradle/libs.versions.toml` + `gradle/tools/project-plugins`
+
 1. **`gradle/libs.versions.toml`**:
    - Change plugin IDs: `dev.fnc314.tools.jobtracker.<name>` $\rightarrow$ `dev.fnc314.aijobtracker.<name>`.
    - Update `project-plugins` module coordinate: `dev.fnc314.aijobtracker.tools:ai-job-tracker_gradle-tools_project-plugins`.
@@ -77,6 +83,7 @@ graph TD
 ---
 
 ## 6. Decisions & Alignment
+
 1. **Namespace Target**: `dev.fnc314.aijobtracker.*` (dropping `.tools.`).
 2. **Directory Matching**: Mandatory 1:1 match between package declarations and physical filesystem directories.
 3. **Konsist as Progress Tracker**: Konsist rules will assert the target package prefix and directory match.

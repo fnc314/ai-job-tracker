@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-06  
 **Target:** `ui/kmp`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -27,10 +30,13 @@ To strengthen encapsulation and adhere to the principle of least privilege, feat
 ## 3. Proposed Changes & Implementation Steps
 
 ### Step 1: Add Konsist Rule for Data Source Internal Visibility
+
 #### [MODIFY] [KonsistArchitectureTest.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/apps/core/src/jvmTest/kotlin/dev/fnc314/tools/jobtracker/architecture/KonsistArchitectureTest.kt)
+
 - Add test: `all datasource interfaces and implementations are internal`.
 
 ### Step 2: Refactor Template Data Modules (`features/settings/data`, `features/job-applications-list/data`)
+
 - Change `public interface *DataSource` to `internal interface *DataSource` and ensure `internal class *Impl` is internal.
 
 ---

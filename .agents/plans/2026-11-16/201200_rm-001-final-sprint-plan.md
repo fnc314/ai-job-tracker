@@ -1,18 +1,23 @@
 # Migration Plan: RM-001 Final Sprint (Python Eradication & Kotlin Conversion)
 
-**Status:** COMPLETED
-**Date:** 2026-11-16
-**Target:** Finalize RM-001, migrate/archive remaining Python scripts, convert `.config/mise/tasks` to POSIX shell / Kotlin, and update `ROADMAP.md` to 100% DONE.
-**Depends On:** `.agents/plans/2026-11-16/200053_rm-001-domain-scripts-and-lead-plan.md`
+**Status:** Completed  
+**Date:** 2026-11-16  
+**Target:** Finalize RM-001, migrate/archive remaining Python scripts, convert `.config/mise/tasks` to POSIX shell / Kotlin, and update `ROADMAP.md` to 100% DONE.  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Depends On:** `.agents/plans/2026-11-16/200053_rm-001-domain-scripts-and-lead-plan.md`  
 
 ---
 
 ## 1. Context & Motivation
+
 RM-001 represents the repository-wide migration from legacy Python scripts to Kotlin Multiplatform and CLI tools. As of commit `4cd68155` and `a959e8a2`, RM-001 stands at 90% completion. The goal of this final sprint plan is to systematically migrate, wrap, or archive the remaining 24 Python scripts and 31 Python mise tasks, ultimately achieving 100% completion on RM-001.
 
 ## 2. Inventory of Remaining Python Surfaces
 
 ### A. Subsystems & Tasks
+
 1. **`tracker/` subcommands:**
    - `tracker:edit` → already implemented in Kotlin `EditCommand.kt`. Convert `.config/mise/tasks/tracker/edit.py` → `edit.sh`.
    - `tracker:proposals` → already implemented in Kotlin `ProposalCommand.kt`. Convert `.config/mise/tasks/tracker/proposals.py` → `proposals.sh`.
@@ -39,21 +44,25 @@ RM-001 represents the repository-wide migration from legacy Python scripts to Ko
 ## 3. Execution Slices
 
 ### Slice 1: Tracker Task Wrapping & Porting (Edit, Proposals, Upsert, Labels)
+
 - Convert `tracker/edit.py` and `tracker/proposals.py` to `.sh` wrappers.
 - Implement Kotlin CLI subcommands for `labels`, `upsert`, and `bulk` if needed, and convert mise tasks to `.sh`.
 - Test and verify with `:frontend:apps-cli:run`.
 
 ### Slice 2: Roadmap Status & Shell Migration
+
 - Port `roadmap:status` to native Kotlin subcommand `RoadmapStatusCommand` in `frontend/apps/cli/commands/` or `.sh`.
 - Convert `roadmap/status.py` to `status.sh`.
 - Verify `mise run roadmap:status`.
 
 ### Slice 3: Archive Deprecated Python Scripts & Clean scripts/
+
 - Relocate remaining Python scripts from `scripts/` to `archive/scripts/`.
 - Convert remaining Python mise tasks in `admin/`, `artifacts/`, `dev/`, `email/`, `search/` to shell wrappers.
 - Verify `find scripts -name "*.py"` is empty or contains zero runnable entrypoints.
 
 ### Slice 4: Update Documentation, Completions, and Close RM-001
+
 - Update `ROADMAP.md` setting RM-001 status to `DONE` with 100% completion.
 - Re-run `mise run docs:tasks` and `mise run completions:generate`.
 - Run `mise run dev:check` and verify all tests pass.

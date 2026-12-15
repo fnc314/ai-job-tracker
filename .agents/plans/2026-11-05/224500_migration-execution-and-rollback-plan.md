@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** repository-wide  
+**Harness:** Junie  
+**Model:** gemini-4-argon  
+**Session:** session-261106-031638-spsm  
 **Evaluates:** [`recorded-values-to-enum-name-migration-plan.md`](./2026-11-05/220500_recorded-values-to-enum-name-migration-plan.md)  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Depends On:** [`recorded-values-to-enum-name-migration-plan.md`](./2026-11-05/220500_recorded-values-to-enum-name-migration-plan.md)  
@@ -12,11 +15,13 @@
 ## 1. Executive Summary & Goals
 
 ### 1.1 Context
+
 In the previous phase, all codebase definitions across `records/proto`, `records/parser`, `ui/kmp` (Room DB entities & domain models), and `scripts/contract.py` were modernized to **Schema Version 8**, replacing hyphenated/namespaced wire keys with uppercase `Enum.name` values (e.g., `status:drafting` $\rightarrow$ `DRAFTING`, `work-mode:remote` $\rightarrow$ `REMOTE` via `RoleLocation`, `confidence:high` $\rightarrow$ `HIGH_CONFIDENCE`, `region:us-remote` $\rightarrow$ `US_REMOTE`).
 
 The active live Firestore database (`job-search-fnc314-dev`) currently stores legacy (Schema Version 7) wire strings across **112 applications**, **108 events**, **98 artifacts**, **14 pending proposals**, and **11 sync requests**.
 
 ### 1.2 Objective
+
 Execute the live database migration with **100% deterministic fidelity** and **guaranteed rollback safety**.
 Because there is only one user (the candidate), data can be fully backed up offline, transformed deterministically, verified via dry-run, written atomically, and restored cleanly in the event of any failure.
 
@@ -50,7 +55,9 @@ A complete topology scan of the Firestore database confirms:
 ## 3. Migration & Rollback Architecture
 
 ### 3.1 Pre-Migration Backup (`scripts/backup_firestore.py`)
+
 Prior to running any mutating operations:
+
 1. Export every document and subcollection from Firestore into a structured JSON file: `generated/backup_v7_<timestamp>.json`.
 2. Compute document counts and SHA-256 checksums of the raw exported state.
 3. Validate that:
@@ -58,6 +65,7 @@ Prior to running any mutating operations:
    - All subcollections are correctly associated with their parent document ID.
 
 ### 3.2 Offline Transformation & Dry-Run (`scripts/migrate_v8.py`)
+
 1. Read the pre-migration backup JSON file offline without connecting to Firestore.
 2. Apply value-normalization mappings:
    - **Status**: `drafting` $\rightarrow$ `DRAFTING`, `applied` $\rightarrow$ `APPLIED`, `rejected` $\rightarrow$ `REJECTED`, etc.
@@ -72,13 +80,16 @@ Prior to running any mutating operations:
 3. Emit a diff report (`generated/migration_v8_preview.diff`) highlighting transformed documents and verify zero unrecognized values.
 
 ### 3.3 Execution via Batch Writes (`scripts/migrate_v8.py --execute`)
+
 1. Assert write safety: Check `TRACKER_ALLOW_WRITES=1`.
 2. Group operations into Firestore `WriteBatch` chunks ($\le 400$ writes per batch to respect Firestore's 500-write limit).
 3. Execute parent document updates first, followed by subcollection document updates.
 4. Update `meta/schema` configuration document to `schemaVersion: 8`.
 
 ### 3.4 Guaranteed Rollback Procedure (`scripts/restore_firestore.py`)
+
 If any step fails or tests identify an inconsistency:
+
 1. Read `generated/backup_v7_<timestamp>.json`.
 2. Run `python3 scripts/restore_firestore.py --backup generated/backup_v7_<timestamp>.json`:
    - Overwrite all documents and subcollections with their exact pre-migration state.
@@ -91,11 +102,13 @@ If any step fails or tests identify an inconsistency:
 ## 4. Implementation Steps
 
 ### Step 1: Create Backup Utility (`scripts/backup_firestore.py`)
+
 - Traverse `applications` (and nested `events`, `artifacts`), `pending-proposals`, `sync-requests`, `companies`, `contacts`.
 - Serialize Firestore Timestamps, GeoPoints, and primitives cleanly to ISO-8601 strings and raw values.
 - Save to `generated/backup_v7_<timestamp>.json`.
 
 ### Step 2: Refine Migration Script (`scripts/migrate_v8.py`)
+
 - Enhance `scripts/migrate_v8.py` to support:
   - `--input <backup_file>` (offline mode).
   - `--dry-run` (writes summary diff without touching Firestore).
@@ -103,16 +116,20 @@ If any step fails or tests identify an inconsistency:
 - Map all subcollection documents (`events`, `artifacts`) and queue documents (`pending-proposals`, `sync-requests`).
 
 ### Step 3: Create Restore Utility (`scripts/restore_firestore.py`)
+
 - Implement a dedicated restore script that takes a backup JSON file and restores all collections and subcollections using batched writes with `merge=False`.
 
 ### Step 4: Run Dry-Run and Inspect Diffs
+
 - Execute `backup_firestore.py` to create the snapshot.
 - Execute `migrate_v8.py --dry-run` and inspect transformed diffs.
 
 ### Step 5: Execute Migration
+
 - Run `TRACKER_ALLOW_WRITES=1 python3 scripts/migrate_v8.py --apply`.
 
 ### Step 6: Post-Migration Verification
+
 - Run `mise run tracker check` / `python3 scripts/contract.py` validation.
 - Run KMP Room database sync and test suites (`cd ui/kmp && ./gradlew :core-data:jvmTest`).
 - Run records parser test suites (`cd records && ./gradlew :records-parser:test`).
@@ -133,5 +150,6 @@ If any step fails or tests identify an inconsistency:
 ---
 
 ## 6. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-05/224500_migration-execution-and-rollback-plan.md`
 - [x] Registry `README.md` row added / status synchronized

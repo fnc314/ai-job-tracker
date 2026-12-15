@@ -5,6 +5,7 @@
 **Target:** tracker (cross-subsystem: backend, scripts, Firestore, GCS, local filesystem)  
 **Harness:** Junie  
 **Model:** Qwen/Qwen3.6-27B-FP8  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -13,6 +14,7 @@
 When a company slug alias changes (e.g., `ford-motor` → `ford`), all artifacts across the system must be migrated atomically so no residues remain. This plan documents the complete migration pipeline and serves as a reusable template for future slug changes.
 
 **Goals:**
+
 - Rename Firestore application document IDs to match the new canonical slug
 - Migrate all subcollections (events, artifacts) to the new document
 - Update all email references pointing to the old document ID
@@ -26,7 +28,7 @@ When a company slug alias changes (e.g., `ford-motor` → `ford`), all artifacts
 ### Artifact Locations for a Company Slug
 
 | Layer | Path Pattern | Example (old → new) |
-|---|---|---|
+| --- | --- | --- |
 | Firestore `applications` | `applications/{docId}` | `ford-motor--staff-android-app` → `ford--staff-android-app` |
 | Firestore subcollections | `applications/{docId}/events/`, `applications/{docId}/artifacts/` | Follows document ID |
 | Firestore `emails` | `emails/{messageId}` with `applicationId` field | `applicationId` updated |
@@ -45,6 +47,7 @@ When a company slug alias changes (e.g., `ford-motor` → `ford`), all artifacts
 ### Step 1: Update Slug Aliases (Both Kotlin and Python)
 
 **Files:**
+
 - `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/DocumentIdGenerator.kt`
 - `scripts/contract.py`
 - `scripts/tracker.py` (domain aliases)
@@ -57,6 +60,7 @@ When a company slug alias changes (e.g., `ford-motor` → `ford`), all artifacts
 **Command:** `TRACKER_ALLOW_WRITES=1 mise run tracker:companies:deduplicate`
 
 **What it does (BackendService.kt):**
+
 1. Merges duplicate company documents into the canonical `companies/{canonicalId}`
 2. Deletes non-canonical company documents
 3. Updates `companyId` field on all applications
@@ -71,6 +75,7 @@ When a company slug alias changes (e.g., `ford-motor` → `ford`), all artifacts
 **Script:** `scripts/relocate_gcs_blobs.py`
 
 **Commands:**
+
 ```bash
 # Preview
 python scripts/relocate_gcs_blobs.py --dry-run
@@ -82,6 +87,7 @@ TRACKER_ALLOW_WRITES=1 python scripts/relocate_gcs_blobs.py --old-slug ford-moto
 ```
 
 **What it does:**
+
 1. Lists all blobs under `applications/{old-slug}/`
 2. Copies each blob to `applications/{new-slug}/` preserving metadata
 3. Updates all Firestore artifact documents referencing the old path
@@ -92,10 +98,12 @@ TRACKER_ALLOW_WRITES=1 python scripts/relocate_gcs_blobs.py --old-slug ford-moto
 **Command:** `TRACKER_ALLOW_WRITES=1 mise run tracker align`
 
 **What it does (alignment.py):**
+
 - Detects role subfolders under old slug and renames them
 - Updates `outcome.md` files with canonical slugs
 
 **Manual fallback:**
+
 ```bash
 mv job-applications/{old-slug}/ job-applications/{new-slug}/
 ```
@@ -103,6 +111,7 @@ mv job-applications/{old-slug}/ job-applications/{new-slug}/
 ### Step 5: Update Tests
 
 **Files to update:**
+
 - `records/parser/src/test/kotlin/dev/fnc314/tools/jobsearch/records/parser/DocumentIdGeneratorTest.kt`
 - `records/parser/src/test/kotlin/dev/fnc314/tools/jobsearch/records/parser/CompanySectorNormalizerTest.kt`
 - `scripts/tests/test_logo_fetch.py`
@@ -123,7 +132,7 @@ mv job-applications/{old-slug}/ job-applications/{new-slug}/
 ### Ford Migration Results (2026-11-11)
 
 | Artifact | Status | Details |
-|---|---|---|
+| --- | --- | --- |
 | Firestore `companies/ford` | ✓ Merged | `ford-motor`, `ford-motor-company` deleted |
 | Firestore `applications/ford--staff-android-application-developer` | ✓ Renamed | From `ford-motor--staff-android-application-developer` |
 | Subcollections (events) | ✓ Migrated | 3 events preserved |

@@ -4,7 +4,7 @@
 **Date:** 2026-12-02  
 **Target:** `backend/job-post-scraping`, `backend/service`, `firestore.rules`, `firestore.indexes.json`  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (High)  
+**Model:** gemini-4-neon-high  
 **Session:** 25e5b33c-33f3-405f-9c8b-94f3be407770  
 **Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
 **Depends On:** [`011500_records-skill-contracts-and-on-the-fly-jar-framework.md`](./011500_records-skill-contracts-and-on-the-fly-jar-framework.md)  

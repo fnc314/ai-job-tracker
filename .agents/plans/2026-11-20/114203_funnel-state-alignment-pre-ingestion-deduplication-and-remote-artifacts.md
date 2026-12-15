@@ -4,7 +4,7 @@
 **Date:** 2026-11-20  
 **Target:** repository-wide  
 **Harness:** Antigravity  
-**Model:** Gemini 3.8 Flash  
+**Model:** gemini-3.8-flash  
 **Session:** abbfb0e8-5323-4b16-ab25-0ca4d047341d  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Supersedes:** [`113038_funnel-state-alignment-pre-ingestion-deduplication-and-remote-artifacts.md`](./113038_funnel-state-alignment-pre-ingestion-deduplication-and-remote-artifacts.md)  
@@ -14,7 +14,9 @@
 ## 1. Executive Summary & Goals
 
 ### Problem Statement & Real-World Audit Findings
+
 Through real-world execution of `/scrape`, `/rank`, and `/apply` against postings such as `https://stripe.com/careers/listing/android-engineer-identity/8311069?gh_src=73vnei`:
+
 1. **Premature Funnel Progression:** The apply workflows (`ApplyCommand.kt`, `ApplyPipelineCoordinator.kt`, `.agents/commands/apply.md`) previously set new application records directly to `SUBMITTED` (or legacy `APPLIED`), completely skipping `DRAFTING` and `DRAFTED`.
 2. **Missing Deduplication & Ambiguity Blocking Gate:** Ingestion logic risks inserting stub records into Firestore before full deduplication and multi-channel aggregation completes. When a new posting is similar to an existing active or terminal application, the system does not pause or route to the user, creating duplicate records.
 3. **Artifact Isolation on Local Filesystem:** Generated LaTeX CVs, cover letters, `job-posting.md`, and `outcome.md` lived only in local directories (`job-applications/<company>/<role>/<date>/`) without being uploaded to remote object storage (GCS) or linked as typed `TrackerArtifact` entities in the Firestore `applications/{id}` document.
@@ -22,6 +24,7 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
 5. **Missing UI Refresh Action in Companies List:** The `CompaniesListScreen` in `@frontend/features/companies-list/ui` has a defined string resource (`companies_refresh_tooltip`) and an existing `CompaniesListUiIntent.Refresh` intent in MVI, but lacks a visible `Refresh` button in its toolbar row, unlike `JobApplicationsListScreen`.
 
 ### Goals & Target State
+
 1. **Gate 0 Enforcement:** Mandatory pre-ingestion deduplication and ambiguity routing. If a newly discovered posting is similar to an existing application, the pipeline **blocks** and prompts the user for clarification before any database mutation.
 2. **Canonical State Progression:**
    - `/scrape` $\rightarrow$ `TRACKER_STATUS_UNSPECIFIED` (or `SCRAPED` if formalized in schema).
@@ -56,12 +59,14 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
 ## 3. Proposed Changes & Implementation Steps
 
 ### Phase 0: Baseline Snapshot & State Persistence
+
 - **0.1 Push Local State to Remote:** Verify and flush all live tracker states to Firestore.
 - **0.2 Export Canonical Snapshot:** Capture `generated/snapshot-2026-11-20.ndjson` (146 documents) using `TRACKER_ALLOW_WRITES=1 ./gradlew -q :frontend:apps-cli:run --args="tracker export --ndjson"`.
 - **0.3 Purge Legacy Dumps:** Remove older dump files (`generated/backup_v7_*.json`) to enforce the single active snapshot policy.
 - **0.4 Document in Root Authority:** Author [`SNAPSHOTS.md`](file:///Users/fnc314/Work/Search/ai-job-tracker/SNAPSHOTS.md) outlining export formats, dry-run checks (`mise run admin:restore <file> --dry-run`), live restores, and pre-migration backup protocols.
 
 ### Phase 1: Deduplication Gate & Disambiguation Routing (Gate 0)
+
 - **1.1 Ambiguity Detection:** Enhance deduplication logic (in `DocumentIdGenerator.kt`, `scripts/contract.py`, and `search:rank`/`scrape`) to compute similarity between discovered postings and existing `applications` (matching on `companyId`, sanitized title tokens, and job URLs).
 - **1.2 Interactive Clarification Prompt:** If title/company similarity exceeds 75% or matches an active/terminal record:
   - Halt automated ingestion.
@@ -69,6 +74,7 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
   - Await explicit user instruction: `[M]erge as re-post / update URL`, `[N]ew distinct opening`, or `[S]kip duplicate`.
 
 ### Phase 2: Funnel State Progression & Lifecycle Fixes
+
 - **2.1 Schema & Enums Alignment:**
   - Verify `TrackerStatus.TRACKER_STATUS_UNSPECIFIED`, `RANKED`, `DRAFTING`, `DRAFTED`, `SUBMITTED` in `records/proto/src/main/proto/tracker/enums.proto` and `records/parser/src/main/kotlin/.../JobApplicationStatus.kt`.
   - Update `StatusNormalizer.kt` and `tracker.schema.json` to reject premature jumps directly to `SUBMITTED` during apply initialization.
@@ -80,6 +86,7 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
   - Update workflow markdown instructions to mandate the `DRAFTING` $\rightarrow$ `DRAFTED` sequence.
 
 ### Phase 3: Remote Object Storage (GCS) Upload & Record Association
+
 - **3.1 Remote Artifact Ingestion:**
   - Standardize artifact kinds in `records/proto/src/main/proto/tracker/enums.proto`: `CV`, `COVER_LETTER`, `OUTCOME`, `POSTING`.
   - Wire GCS upload directly into `ApplyPipelineCoordinator.kt` / `DefaultArtifactDraftingService.kt`:
@@ -91,10 +98,12 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
   - Atomically update the Firestore `applications/{id}` document with the populated `artifacts` array containing `artifactId`, `kind`, `filename`, `remoteUrl`, `sha256`, and `sizeBytes`.
 
 ### Phase 4: `@frontend/features/companies-list/ui` Refresh Button & Visibility
+
 - **4.1 Companies List Screen Toolbar Update (`CompaniesListScreen.kt`):**
   - In `CompaniesListContent` toolbar row 1, add a `Row` container next to `CompanyFilterMenu` holding:
     - Sort Menu dropdown (`Icons.AutoMirrored.Filled.List`)
     - **Refresh Button (`Icons.Default.Refresh`)**:
+
       ```kotlin
       TooltipIconButton(
           tooltip = stringResource(Res.string.companies_refresh_tooltip),
@@ -102,11 +111,13 @@ Through real-world execution of `/scrape`, `/rank`, and `/apply` against posting
           onClick = { onIntent(CompaniesListUiIntent.Refresh) },
       )
       ```
+
 - **4.2 Resource & Import Verification:**
   - Import `androidx.compose.material.icons.filled.Refresh`.
   - Use existing resource `Res.string.companies_refresh_tooltip`.
 
 ### Phase 5: Submission & Email Reconciliation Loop
+
 - **5.1 Submission State Trigger:**
   - Transition from `DRAFTED` to `SUBMITTED` occurs *only* when:
     - User executes explicit status change (e.g. `mise run tracker status <id> SUBMITTED`), or

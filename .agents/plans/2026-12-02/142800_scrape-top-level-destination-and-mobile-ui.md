@@ -1,9 +1,10 @@
 # Implementation Plan: `Scrape` Top-Level Destination, Soft-Delete History & Mobile Role Triage
 
-**Status:** Draft / Proposed  
+**Status:** In Progress  
 **Date:** 2026-12-02  
 **Target:** `records`, `backend`, `firestore.rules`, and `frontend` (cross-subsystem)  
 **Harness:** Antigravity  
+**Model:** gemini-4-neon-high  
 **Session:** 25e5b33c-33f3-405f-9c8b-94f3be407770  
 **Depends On:** [`011500_records-skill-contracts-and-on-the-fly-jar-framework.md`](./011500_records-skill-contracts-and-on-the-fly-jar-framework.md), [`011501_backend-skill-offloading-and-cached-scrape-apis.md`](./011501_backend-skill-offloading-and-cached-scrape-apis.md), [`011502_migrate-search-skills-to-kotlin-and-retire-bun.md`](./011502_migrate-search-skills-to-kotlin-and-retire-bun.md)  
 

@@ -3,18 +3,23 @@
 **Status:** Completed  
 **Date:** 2026-11-09  
 **Target:** `frontend/apps/terminal`, `frontend/apps/web`, `scripts/tracker.py`, repository-wide  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Executive Summary & Goals
 
 The legacy `ui/` directory originally housed:
+
 1. `ui/terminal/tracker_tui.py`: A Python curses-based terminal user interface providing application tracking, status updates, detail panes, and an interactive proposal approval mode (`--proposals`).
 2. `ui/web/application-dashboard-server.py` & `ui/web/application-dashboard.html`: A static HTML report preview server.
 
 As part of the monorepo evolution, the repository is consolidating into clean domain subsystems (`records/`, `backend/`, and `frontend/`). The Compose Multiplatform (KMC) web target (`frontend/apps/web`) replaces the static HTML web dashboard, while the Kotlin terminal application (`frontend/apps/terminal`) replaces the Python curses script.
 
 However, `frontend/apps/terminal` is currently an initial prototype and lacks:
+
 - **`--proposals` interactive mode**: Required by `mise tracker proposals approve -i` and `scripts/tracker.py`, which review and approve/reject staged email proposals.
 - **Offline & sandbox resilience**: Inability to fall back to `generated/tracker-cache.json` when Firestore network access is unavailable.
 - **Feature parity with `tracker_tui.py`**: Rich application inspection, browser link opening, fit recalculation queueing (`.recalc_queue`), sorting, and filtering via CLI flags/environment variables.
@@ -56,6 +61,7 @@ flowchart TD
 ### 3.1. `frontend/apps/terminal`: Full Feature Parity Implementation
 
 #### A. Interactive Proposals Review Mode (`--proposals`)
+
 - **CLI Flag Support**: Parse `--proposals` flag or `proposals` subcommand.
 - **Data Loading**: Query `pending-proposals` from Firestore (filter `state == "proposal:pending"` or `"PENDING"`). Fall back to `generated/tracker-cache.json` (`pendingProposals`) if offline.
 - **Zero Pending Proposals**:
@@ -74,6 +80,7 @@ flowchart TD
   - When exiting, output JSON to stdout: `{"ok": true, "remaining_pending": <count>, "summary": "proposals review complete"}`. This maintains 100% compatibility with `scripts/tracker.py`'s `_interactive_proposal_approve`.
 
 #### B. Pipeline Navigation & Dashboard
+
 - **Banner & Aggregated Metrics**: Total applications, Open count, Interviews, Offers, Leads.
 - **Mordant Table**:
   - Columns: ID, Company, Role, Status (with color formatting: green for applied/offer, yellow for interview, red for rejected), Fit Rating, Sync Cues (`[AUTO-SYNCED]`), Linked Email Count.
@@ -85,6 +92,7 @@ flowchart TD
   - `sort <col>`: Sort by `id`, `company`, `role`, `status`, `fit`, `date`.
   - `all` / `reset`: Reset active filters.
   - `r <id>`: Write fit recalculation request to `.recalc_queue` at repository root:
+
     ```json
     {
       "schemaVersion": 4,
@@ -96,6 +104,7 @@ flowchart TD
       "currentFitRating": "88"
     }
     ```
+
   - `b <id>`: Open Job URL or Portal URL in default system browser using `java.awt.Desktop.getDesktop().browse(URI)`.
   - `i <id>` / `inspect <id>`: Deep inspection panel:
     - Company, Role, Status, Channel, Location, Fit, UUID.
@@ -105,6 +114,7 @@ flowchart TD
     - Full timeline events table (Timestamp, Type, Actor, EmailMsgId, Notes).
 
 #### C. Offline & Sandbox Resilience
+
 - Wrap Firestore calls in `RemotePlatform.initialize()` with `try/catch` catching `ExecutionException`, `UnavailableException`, `StatusRuntimeException`, and connection errors.
 - If offline or `TRACKER_SOURCE == "cache"`, parse `generated/tracker-cache.json` using `kotlinx.serialization.json`:
   - Load `applications` list into memory.
@@ -113,6 +123,7 @@ flowchart TD
   - Display badge `[SOURCE: CACHE (OFFLINE)]` in the dashboard banner.
 
 #### D. Environment Variable & CLI Flag Invariants
+
 - Support flags: `--open`, `--status <status>`, `--tag <tag>`, `--limit <n>`, `--proposals`, `--cache`.
 - Respect env vars: `TRACKER_FILTER_OPEN=1`, `TRACKER_FILTER_STATUS`, `TRACKER_FILTER_TAG`, `TRACKER_FILTER_LIMIT`, `TRACKER_SOURCE`.
 
@@ -121,18 +132,24 @@ flowchart TD
 ### 3.2. Integration & Replacement in `scripts/tracker.py`
 
 #### A. Interactive Proposal Approve (`_interactive_proposal_approve`)
+
 Update `scripts/tracker.py` line 2474:
+
 - Replace `tui_path = client.REPO_ROOT / "ui" / "terminal" / "tracker_tui.py"` with:
+
   ```python
   tui_bin = client.REPO_ROOT / "frontend" / "apps" / "terminal" / "build" / "install" / "apps-terminal" / "bin" / "apps-terminal"
   if not tui_bin.exists():
       subprocess.run([str(client.REPO_ROOT / "gradlew"), ":frontend:apps-terminal:installDist"], check=True)
   cmd = [str(tui_bin), "--proposals"]
   ```
+
 - Retain stdout JSON capture and `summary = json.loads(proc.stdout.strip())` check.
 
 #### B. Tracker CLI TUI Hand-off (`_launch_tui`)
+
 Update `scripts/tracker.py` line 307:
+
 - Replace `tui_script = repo_root / "ui" / "terminal" / "tracker_tui.py"` with `tui_bin`.
 - Forward filter flags via environment variables (`TRACKER_FILTER_OPEN`, `TRACKER_FILTER_STATUS`, etc.).
 
@@ -167,6 +184,7 @@ Update `scripts/tracker.py` line 307:
 ## 4. Verification Plan
 
 ### Automated Verification
+
 ```bash
 # 1. Build the Kotlin terminal binary
 ./gradlew :frontend:apps-terminal:installDist
@@ -188,6 +206,7 @@ mise run dev:test
 ```
 
 ### Manual Verification
+
 1. Run `mise tui` and interactively filter by open, inspect an application, view related emails, and exit cleanly.
 2. Run `mise tracker proposals approve -i` in a terminal window, review proposals, toggle inspection, approve or reject, and verify summary.
 3. Verify that `ui/` directory is completely absent from repository root.

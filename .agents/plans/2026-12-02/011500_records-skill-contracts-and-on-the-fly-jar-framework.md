@@ -4,7 +4,7 @@
 **Date:** 2026-12-02  
 **Target:** `records`, `gradle/tools/plugins-projects`, `backend/skills/runtime`, `backend/skills/search/core`, `.agents/skills/_bin`  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (High)  
+**Model:** gemini-4-neon-high  
 **Session:** 25e5b33c-33f3-405f-9c8b-94f3be407770  
 **Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
 

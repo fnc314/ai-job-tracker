@@ -3,10 +3,14 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:core:data  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Expand the Room 3 Kotlin Multiplatform (KMP) database setup in `ui/kmp` to provide full platform support across Android, Desktop JVM, iOS, and Web (`wasmJs` / `js`), implement bidirectional entity mappers, and enforce an **offline-first caching and synchronization policy** across all feature repositories.
 
 Furthermore, preserve the isolation of newer feature-specific data models (such as `ApplicationAge`, `FilterCriteria`, `SortCriteria`, `JobApplicationItemUiModel`, `JobApplicationDetailUiModel`, `AddJobApplicationFormUiModel`, `TrackerEditItemUiModel`, `SettingsUiModel`, etc.) so they remain decoupled from Room SQL persistence.
@@ -16,6 +20,7 @@ Furthermore, preserve the isolation of newer feature-specific data models (such 
 ## Records Verification (`../../records` & `tracker.schema.json`)
 
 Verification against the canonical records and schema confirms the exact shape of UUIDv7 fields:
+
 1. **`records/proto/src/main/proto/tracker/v1/application.proto`**:
    - `string id = 1;`: The human-readable slug document identifier (e.g., `2026-03-pnc-lead`), used as the Firestore document key (`applications/{id}`).
    - `string uuid = 22;`: The canonical, RFC 4122 variant UUIDv7 identifier.
@@ -29,6 +34,7 @@ Verification against the canonical records and schema confirms the exact shape o
    - `uuidTimestamp(val)` extracts the 48-bit timestamp from the first 80 bits.
 
 Therefore, in SQLite:
+
 - `JobApplicationEntity` uses `@PrimaryKey public val uuid: Uuid7` as the primary key.
 - `public val slugId: String` preserves the human-readable slug with a unique index.
 - Lookups can query by either `uuid` or `slugId` via `getByIdOrUuid(id)`.
@@ -40,6 +46,7 @@ Therefore, in SQLite:
 > [!IMPORTANT]
 > **KSP (Kotlin Symbol Processing) for Room 3 Compiler**:
 > Room 3.0 exclusively uses KSP to generate database implementations (`AppDatabase_Impl`), DAOs, and SQLite statements across Kotlin Multiplatform targets. We will:
+>
 > 1. Register `ksp` and `androidx-room3-compiler` in `gradle/libs.versions.toml` within a new bundle `room-compiler = ["androidx-room3-compiler"]`.
 > 2. Add `implementation(libs.ksp.gradle.plugin)` to `gradle/tools/project-plugins/build.gradle.kts`.
 > 3. Update `DataSourceDependenciesConventionPlugin` to automatically apply `com.google.devtools.ksp` and bind `androidx-room3-compiler` across all multiplatform target configurations (`kspCommonMainMetadata`, `kspAndroid`, `kspJvm`, `kspIosSimulatorArm64`, `kspIosArm64`, `kspWasmJs`, `kspJs`).
@@ -56,7 +63,9 @@ Therefore, in SQLite:
 ### Component 0: Gradle Catalog & Project Plugins — KSP & Room Compiler
 
 #### [MODIFY] `gradle/libs.versions.toml`
+
 Add `androidx-room3-compiler` directly into the existing `room` bundle and add the KSP plugin:
+
 ```toml
 [versions]
   ksp = "2.4.21-1.0.31"
@@ -77,7 +86,9 @@ Add `androidx-room3-compiler` directly into the existing `room` bundle and add t
 ```
 
 #### [MODIFY] `gradle/tools/project-plugins/build.gradle.kts`
+
 Add KSP Gradle plugin to classpath:
+
 ```kotlin
 dependencies {
   gradleApi()
@@ -89,7 +100,9 @@ dependencies {
 ```
 
 #### [MODIFY] `gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt`
+
 Extend the existing `enum class` declarations in `CatalogTypes`:
+
 ```kotlin
     public enum class Libraries(
         override val catalogKey: String,
@@ -106,10 +119,13 @@ Extend the existing `enum class` declarations in `CatalogTypes`:
         KSP("ksp");
     }
 ```
+
 *(Note: `Bundles.ROOM("room")` already exists as an enum member and now includes `androidx-room3-compiler`)*
 
 #### [MODIFY] `gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/plugins/config/DataSourceDependenciesConventionPlugin.kt`
+
 Configure KSP plugin and compiler dependencies using the existing `Bundles.ROOM`:
+
 ```kotlin
 // Apply KSP plugin to target project
 target.pluginManager.apply(CatalogTypes.Plugins.KSP(target).get().pluginId)
@@ -130,7 +146,9 @@ targets.forEach { configName ->
 We will implement expect/actual factory functions providing concrete platform-specific `RoomDatabase.Builder<AppDatabase>` instances.
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.kt`
+
 - Declares:
+
   ```kotlin
   public expect fun createAppDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>
 
@@ -138,10 +156,13 @@ We will implement expect/actual factory functions providing concrete platform-sp
       builder: RoomDatabase.Builder<AppDatabase> = createAppDatabaseBuilder()
   ): AppDatabase
   ```
+
 - Configures common builder options: `fallbackToDestructiveMigration(true)` and `setQueryCoroutineContext(Dispatchers.IO)`.
 
 #### [NEW] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.android.kt`
+
 - Implements `createAppDatabaseBuilder()` using `ApplicationContextHolder.context`:
+
   ```kotlin
   public actual fun createAppDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
       val context = ApplicationContextHolder.context
@@ -154,7 +175,9 @@ We will implement expect/actual factory functions providing concrete platform-sp
   ```
 
 #### [NEW] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.jvm.kt`
+
 - Implements `createAppDatabaseBuilder()` using user home directory and `BundledSQLiteDriver()`:
+
   ```kotlin
   public actual fun createAppDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
       val userHome = System.getProperty("user.home")
@@ -167,7 +190,9 @@ We will implement expect/actual factory functions providing concrete platform-sp
   ```
 
 #### [NEW] `core/data/src/iosMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.ios.kt`
+
 - Implements `createAppDatabaseBuilder()` using iOS application documents directory and `BundledSQLiteDriver()`:
+
   ```kotlin
   public actual fun createAppDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
       val documentDirectory = NSSearchPathForDirectoriesInDomains(
@@ -183,7 +208,9 @@ We will implement expect/actual factory functions providing concrete platform-sp
   ```
 
 #### [NEW] `core/data/src/wasmJsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.wasmJs.kt`
+
 #### [NEW] `core/data/src/jsMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.js.kt`
+
 - Implements `createAppDatabaseBuilder()` returning `Room.inMemoryDatabaseBuilder<AppDatabase>()` for web targets.
 
 ---
@@ -191,7 +218,9 @@ We will implement expect/actual factory functions providing concrete platform-sp
 ### Component 2: Core Data (`core:data`) — Comprehensive Entity, Standard Library `kotlin.uuid.Uuid`, & Mappers
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/Uuid7.kt`
+
 Leveraging Kotlin's standard library **`kotlin.uuid.Uuid`** (standardized in Kotlin stdlib 2.0.20+ with built-in `Uuid.generateV7()`), we provide a type-safe `Uuid7` value class:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.model
 
@@ -275,7 +304,9 @@ public value class Uuid7(public val value: Uuid) : Comparable<Uuid7> {
 ```
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/converter/DatabaseConverters.kt`
+
 Room TypeConverters allowing Room to persist `Uuid` and `Uuid7` directly as `TEXT`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.database.converter
 
@@ -301,7 +332,9 @@ public class DatabaseConverters {
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/entity/JobApplicationEntity.kt`
+
 Expand `JobApplicationEntity` to use `Uuid7` as the primary key datum, while retaining the human-readable slug `id` (e.g. `2026-03-pnc-lead`) mirroring `application.proto`, and enforcing `schemaVersion = 7` per `tracker.schema.json`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.database.entity
 
@@ -340,6 +373,7 @@ public data class JobApplicationEntity(
     public val contactIdsCsv: String = "",
 )
 ```
+
     public val updatedAt: String? = null,
     public val createdAt: String? = null,
     public val notesRendered: String? = null,
@@ -347,6 +381,7 @@ public data class JobApplicationEntity(
     public val tagsCsv: String = "",
     public val contactIdsCsv: String = "",
 )
+
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/dao/JobApplicationDao.kt`
@@ -375,7 +410,9 @@ public interface JobApplicationDao {
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/AppDatabase.kt`
+
 Register `DatabaseConverters`:
+
 ```kotlin
 @Database(entities = [JobApplicationEntity::class], version = 1)
 @TypeConverters(DatabaseConverters::class)
@@ -385,7 +422,9 @@ public abstract class AppDatabase : RoomDatabase() {
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/JobApplication.kt`
+
 Add the optional `uuid: Uuid7? = null` property to `JobApplication`, matching line 40 of `application.proto` (`string uuid = 22`):
+
 ```kotlin
 public data class JobApplication(
     public val id: String,
@@ -413,18 +452,24 @@ public data class JobApplication(
     public val schemaVersion: Int = 7,
 )
 ```
+
 Update `Factory.createJobApplication` with `uuid: Uuid7? = null` and `schemaVersion: Int = 7`.
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/mapper/JobApplicationMapper.kt`
+
 Bidirectional mapping functions resolving `uuid` (generating a fresh `Uuid7` if not present) and `slugId`:
+
 ```kotlin
 public fun JobApplicationEntity.toDomain(): JobApplication
 public fun JobApplication.toEntity(fallbackUuid: Uuid7? = null): JobApplicationEntity
 ```
+
 Ensures complete fidelity with `Factory.createJobApplication(...)` for default missing fields, parses comma-separated lists for `tags` and `contactIds`, and binds `uuid` to `JobApplication`.
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/di/CoreDataModule.kt`
+
 Register Room database bindings:
+
 ```kotlin
 single<AppDatabase> { createAppDatabase() }
 single<JobApplicationDao> { get<AppDatabase>().jobApplicationDao() }
@@ -435,7 +480,9 @@ single<JobApplicationDao> { get<AppDatabase>().jobApplicationDao() }
 ### Component 3: Feature Data Sources — Database Integration with Fallback
 
 #### [MODIFY] `features/job-applications-list/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/data/source/LocalJobApplicationsListDataSource.kt`
+
 Update `LocalJobApplicationsListDataSourceImpl`:
+
 - Inject `jobApplicationDao: JobApplicationDao? = null` (or `appDatabase: AppDatabase? = null`).
 - In `getJobApplications()`:
   - Query DAO entities and map with `.toDomain()`.
@@ -445,7 +492,9 @@ Update `LocalJobApplicationsListDataSourceImpl`:
   - Update memory cache.
 
 #### [MODIFY] `jobapplicationdetails`
+
 Update `LocalJobApplicationDetailsDataSourceImpl`:
+
 - In `getJobApplication(id)`:
   - Query `jobApplicationDao.getById(id)?.toDomain()`.
   - Fall back to memory cache.
@@ -454,7 +503,9 @@ Update `LocalJobApplicationDetailsDataSourceImpl`:
   - Update memory cache.
 
 #### [MODIFY] `features/add-job-application/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/addjobapplication/data/source/LocalAddJobApplicationDataSource.kt`
+
 Update `LocalAddJobApplicationDataSourceImpl`:
+
 - In `saveJobApplication(application)`:
   - Persist to `jobApplicationDao.insert(application.toEntity())`.
 
@@ -463,11 +514,14 @@ Update `LocalAddJobApplicationDataSourceImpl`:
 ### Component 4: Feature Repositories — Synchronization & Caching Policies (Cache-First Reads, Remote-First Writes)
 
 The synchronization contract across all repositories strictly distinguishes between **Reads** and **Writes/Mutations**:
+
 1. **Reads (Cache-First)**: Queries read from the local Room SQLite database first for instant zero-latency UI rendering and full offline visibility. Background or forced refreshes query the remote source and persist updates locally.
 2. **Writes / Mutations (Remote-First)**: Updates and inserts (`updateStatus`, `saveJobApplication`, `approveEdit`, `rejectEdit`, `recordEvent`) are **pushed to the remote authoritative backend FIRST**. Only upon successful remote confirmation is the resulting record reflected and persisted to the local Room database. If the remote operation fails (e.g., validation rejection or network error), the local database is not corrupted with unconfirmed state.
 
 #### [MODIFY] `features/job-applications-list/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/domain/repository/JobApplicationsListRepository.kt`
+
 Update contract to support optional force-refresh:
+
 ```kotlin
 public interface JobApplicationsListRepository {
     public suspend fun getJobApplications(forceRefresh: Boolean = false): List<JobApplication>
@@ -475,7 +529,9 @@ public interface JobApplicationsListRepository {
 ```
 
 #### [MODIFY] `../../../features/job-applications-list/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/data/repository/impl/JobApplicationsListRepositoryImpl.kt`
+
 Implement **Cache-First with Remote Synchronization**:
+
 ```kotlin
 internal class JobApplicationsListRepositoryImpl(
     private val remoteDataSource: RemoteJobApplicationsListDataSource,
@@ -505,10 +561,13 @@ internal class JobApplicationsListRepositoryImpl(
 ```
 
 #### [MODIFY] `../../../features/job-applications-list/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/domain/usecase/impl/LoadAllJobApplicationsUseCaseImpl.kt`
+
 Pass `params.forceRefresh` to `repository.getJobApplications(params.forceRefresh)`.
 
 #### [MODIFY] `jobapplicationdetails`
+
 Implement Cache-First reads and **Remote-First writes**:
+
 ```kotlin
 internal class JobApplicationsDetailsRepositoryImpl(
     private val remoteDataSource: RemoteJobApplicationsDetailsDataSource,
@@ -554,7 +613,9 @@ internal class JobApplicationsDetailsRepositoryImpl(
 ```
 
 #### [MODIFY] `features/add-job-application/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/addjobapplication/data/repository/AddJobApplicationRepositoryImpl.kt`
+
 Implement **Remote-First writes**:
+
 ```kotlin
 internal class AddJobApplicationRepositoryImpl(
     private val remoteDataSource: RemoteAddJobApplicationDataSource,
@@ -580,6 +641,7 @@ internal class AddJobApplicationRepositoryImpl(
 ### Component 5: Feature Models Preservation Guarantee
 
 The newer models in each feature remain untouched and decoupled:
+
 - **`features:job-applications-list`**: `ApplicationAge`, `FilterCriteria`, `SortCriteria`, `JobApplicationItemUiModel`
 - **`features:job-applications-details`**: `JobApplicationDetailUiModel`, `DetailRoute`
 - **`features:add-job-application`**: `AddJobApplicationFormUiModel`, `AddLeadFormUiModel`
@@ -594,12 +656,16 @@ These models continue to consume `JobApplication` (from `core:data:model`), with
 ### Component 6: Protos Regeneration & Terminal TUI Double Verification via `mise`
 
 #### 1. Proto Regeneration
+
 Ensure proto definitions remain in sync across the workspace:
+
 - Command: `./gradlew :records:records-proto:generateProto :records:records-proto:assemble`
 - Rebuilds and packages `:records:records-proto` and `:records:records-parser`.
 
 #### 2. Terminal TUI & Tracker 2x Verification via `mise` Tasks
+
 Per the repo invariant, direct execution of python binaries is strictly avoided in favor of the canonical `mise` task interface:
+
 - **Verification 1 (Contract & Schema Validation)**: Execute `mise run //:tracker check --offline` to verify that the schema contract (`schemaVersion: 7`), document IDs, enums, and UUID definitions resolve and pass validation cleanly.
 - **Verification 2 (Record Querying & TUI Interoperability)**:
   - Execute `mise run //:tracker list --limit 1` to confirm live application records deserialize and project through the CLI without errors.
@@ -610,6 +676,7 @@ Per the repo invariant, direct execution of python binaries is strictly avoided 
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Mapper & Entity Tests**:
    - `core/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/core/data/database/JobApplicationMapperTest.kt`:
      - Test `toEntity()` extracts all core fields, converts collections to CSV, sets timestamps, and populates `schemaVersion = 7`.
@@ -625,6 +692,7 @@ Per the repo invariant, direct execution of python binaries is strictly avoided 
    - Run `mise run //:tracker check --offline` to verify schema, definitions, and contract integrity.
    - Run `mise run //:tracker list --limit 1` to verify record projection and deserialization.
 5. **KMP Build & README Validation**:
+
    ```bash
    ./gradlew compileCommonMainKotlinMetadata
    ./gradlew :core-data:jvmTest :features-job-applications-list-data:jvmTest :features-job-applications-details-data:jvmTest
@@ -633,6 +701,7 @@ Per the repo invariant, direct execution of python binaries is strictly avoided 
    ```
 
 ### Manual Verification
+
 - Verify that calling `getJobApplications()` without internet connectivity retrieves previously stored applications from Room SQLite database.
 - Verify that `apps-android` debug APK compiles and includes Room SQLite runtime without symbol clashes.
 - Verify `mise run //:tui` opens the terminal curses tracker cleanly.

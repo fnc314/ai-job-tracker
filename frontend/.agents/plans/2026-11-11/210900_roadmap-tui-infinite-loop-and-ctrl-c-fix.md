@@ -1,8 +1,11 @@
 # Bug Fix Plan: Roadmap TUI Infinite Loop and Ctrl+C Fix
 
-**Status:** Completed
-**Date:** 2026-11-11
-**Target:** `frontend/apps/terminal/src/main/kotlin/.../Main.kt` (RoadmapApp)
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** `frontend/apps/terminal/src/main/kotlin/.../Main.kt` (RoadmapApp)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 

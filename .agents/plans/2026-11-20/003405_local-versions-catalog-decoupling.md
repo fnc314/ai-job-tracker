@@ -1,8 +1,11 @@
 # Architecture Plan: Decouple Local Project Catalog into `local.versions.toml`
 
-**Status:** Completed
-**Date:** 2026-11-20
-**Target:** `gradle/local.versions.toml`, `gradle/libs.versions.toml`, `settings.gradle.kts`, `gradle/tools/settings-plugins/subsystem.settings.gradle.kts`, `build.gradle.kts`
+**Status:** Completed  
+**Date:** 2026-11-20  
+**Target:** `gradle/local.versions.toml`, `gradle/libs.versions.toml`, `settings.gradle.kts`, `gradle/tools/settings-plugins/subsystem.settings.gradle.kts`, `build.gradle.kts`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -11,6 +14,7 @@
 Currently, `gradle/libs.versions.toml` mixes external third-party dependencies (Kotlin, AGP, Coroutines, Firebase, etc.) with local internal project coordinate definitions (`records`, `project-plugins`, `dev-fnc314-aijobtracker`). Furthermore, `build.gradle.kts` declares raw GAV strings for ~40 internal modules across the `backend`, `frontend`, and `internal` subsystems.
 
 The user's goal:
+
 1. Extract all `dev-fnc314-aijobtracker` project and subsystem declarations into a separate version catalog file: `gradle/local.versions.toml`.
 2. Maintain a single `[versions]` declaration therein (`version = "2.7.2"`), strictly aligned with `gradle.properties` (`version=2.7.2`).
 3. Define clean catalog bundles (`local.bundles.dev.fnc314.aijobtracker.backend`, `local.bundles.dev.fnc314.aijobtracker.frontend`, `local.bundles.dev.fnc314.aijobtracker.internal`, `local.bundles.dev.fnc314.aijobtracker.records`) to replace all hardcoded strings in root `build.gradle.kts` and inter-module dependencies.
@@ -21,6 +25,7 @@ The user's goal:
 ## 2. Catalog Specifications
 
 ### `gradle/local.versions.toml`
+
 ```toml
 [versions]
   version = "2.7.2"
@@ -163,6 +168,7 @@ The user's goal:
 ## 3. Integration & Settings Configuration
 
 In `gradle/tools/settings-plugins/subsystem.settings.gradle.kts`, root `settings.gradle.kts`, and `gradle/tools/project-plugins/settings.gradle.kts`:
+
 ```kotlin
 dependencyResolutionManagement {
     versionCatalogs {
@@ -182,6 +188,7 @@ dependencyResolutionManagement {
 1. Subsystem root build files (`backend/build.gradle.kts`, `records/build.gradle.kts`, `frontend/build.gradle.kts`, `internal/build.gradle.kts`, `gradle/tools/project-plugins/build.gradle.kts`):
    - Version assigned via `local.versions.version.get()`
 2. Root `build.gradle.kts` Dokka block:
+
    ```kotlin
    dependencies {
        // Records Subsystem
@@ -200,6 +207,7 @@ dependencyResolutionManagement {
        dokka(local.bundles.internal)
    }
    ```
+
 3. `frontend/apps/cli/build.gradle.kts`:
    - Replace literal backend strings with `local.backend.job.post.ranking`, `local.backend.email.classification`, `local.backend.service`, `local.backend.ai.client`.
 4. Clean up `gradle/libs.versions.toml`:
@@ -208,5 +216,6 @@ dependencyResolutionManagement {
 ---
 
 ## 5. Verification Plan
+
 - Run `./gradlew :tests:test` to verify all architecture and consistency rules pass.
 - Run `./gradlew buildAll` to verify composite builds assemble cleanly.

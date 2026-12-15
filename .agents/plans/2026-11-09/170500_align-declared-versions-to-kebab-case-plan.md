@@ -1,10 +1,13 @@
 # Implementation Plan: Align Declared Versions into Kebab-Casing Format
 
-**Status:** Superseded
-**Date:** 2026-11-09
-**Target:** `gradle/libs.versions.toml` & version catalog consumers
-**Evaluates:** Systematic kebab-case normalization for all catalog `[versions]` keys, `version.ref` synchronization, `CatalogTypes` key updates, and Kotlin build script type-safe accessor alignment
-**Schema Authority:** [`tracker.schema.json`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/tracker.schema.json)
+**Status:** Superseded  
+**Date:** 2026-11-09  
+**Target:** `gradle/libs.versions.toml` & version catalog consumers  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Evaluates:** Systematic kebab-case normalization for all catalog `[versions]` keys, `version.ref` synchronization, `CatalogTypes` key updates, and Kotlin build script type-safe accessor alignment  
+**Schema Authority:** [`tracker.schema.json`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/tracker.schema.json)  
 
 ---
 
@@ -21,6 +24,7 @@ This change systematically normalizes **100% of declared version keys** in `[ver
 > [!IMPORTANT]
 > **Gradle Type-Safe Accessor Mapping**:
 > When a catalog version key contains hyphens (`-`), Gradle's generated type-safe project accessors create nested properties for each hyphen:
+>
 > - `android-compileSdk` was accessed as `libs.versions.android.compileSdk`
 > - `android-compile-sdk` will be accessed as `libs.versions.android.compile.sdk`
 > - `java-toolchain` will be accessed as `libs.versions.jvm.toolchain`
@@ -30,9 +34,11 @@ This change systematically normalizes **100% of declared version keys** in `[ver
 > [!NOTE]
 > **Java Toolchain Value Unification**:
 > Per earlier guidance, duplicate keys `javaToolchain = "26"` and `java-toolchains = "26"` are consolidated into a single kebab-case key:
+>
 > ```toml
 > java-toolchain = "17"
 > ```
+>
 > Setting this to `"17"` aligns the Kotlin compilation toolchains across all modules with `jvm = "17"`, and automatically resolves the Detekt `--jvm-target 26` error without ad-hoc workarounds.
 
 ---
@@ -48,7 +54,7 @@ This change systematically normalizes **100% of declared version keys** in `[ver
 | `androidx-testRunner` | `androidx-test-runner` | `androidx-testRunner` | N/A |
 | `composeMultiplatform` | `compose-multiplatform` | `compose-*`, `compose-gradle-plugin`, `composeMultiplatform` plugin | N/A |
 | `composeMaterialIcons` | `compose-material-icons` | (retained for icon dependencies) | N/A |
-| `composeConstraintLayout` | `compose-constraint-layout`| `compose-constraint` | N/A |
+| `composeConstraintLayout` | `compose-constraint-layout` | `compose-constraint` | N/A |
 | `javaToolchain` / `java-toolchains` | `java-toolchain` | N/A | `records/parser`, `records/proto`, `project-plugins`, `CatalogTypes.kt` |
 | `googlePlayServices` | `google-play-services` | `google-play-services` plugin | N/A |
 | `protobufGradlePlugin` | `protobuf-gradle-plugin` | `protobuf` plugin | N/A |
@@ -61,6 +67,7 @@ This change systematically normalizes **100% of declared version keys** in `[ver
 ### Component 1: Version Catalogs
 
 #### [MODIFY] `gradle/libs.versions.toml` & `gradle/tools/version-catalogs/src/main/resources/libs.versions.toml`
+
 - Normalize all 12 camelCase version keys in `[versions]` to strict kebab-case.
 - Consolidate `javaToolchain = "26"` and `java-toolchains = "26"` to `java-toolchain = "17"`.
 - Update all corresponding `version.ref = "..."` attributes in `[libraries]` and `[plugins]`.
@@ -129,7 +136,9 @@ This change systematically normalizes **100% of declared version keys** in `[ver
 ### Component 2: Build Plugins & CatalogTypes
 
 #### [MODIFY] `frontend/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt`
+
 Update catalog key strings to kebab-case:
+
 ```kotlin
     public enum class Versions(
         override val catalogKey: String,
@@ -147,7 +156,9 @@ Update catalog key strings to kebab-case:
 ```
 
 #### [MODIFY] `frontend/gradle/tools/project-plugins/build.gradle.kts`
+
 Update accessor from `libs.versions.javaToolchain` to:
+
 ```kotlin
 kotlin {
   explicitApi()
@@ -162,7 +173,9 @@ kotlin {
 ### Component 3: Subsystem Build Scripts
 
 #### [MODIFY] `frontend/apps/android/build.gradle.kts`
+
 Update SDK accessors to reflect nested hyphen structure:
+
 ```kotlin
 android {
   namespace = "dev.fnc314.tools.jobtracker.app.android"
@@ -178,7 +191,9 @@ android {
 ```
 
 #### [MODIFY] `records/parser/build.gradle.kts`
+
 Update toolchain accessor:
+
 ```kotlin
 kotlin {
   jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
@@ -186,7 +201,9 @@ kotlin {
 ```
 
 #### [MODIFY] `records/proto/build.gradle.kts`
+
 Update toolchain accessor:
+
 ```kotlin
 kotlin {
   jvmToolchain(libs.versions.jvm.toolchain.get().toInt())
@@ -197,6 +214,7 @@ kotlin {
 ## 5. Verification Plan
 
 ### Automated Verification
+
 ```bash
 # 1. Verify TOML formatting with tombi
 tombi format --check gradle/libs.versions.toml
@@ -216,11 +234,13 @@ tombi format --check gradle/tools/version-catalogs/src/main/resources/libs.versi
 ```
 
 ### Manual Verification
+
 - Inspect generated `buildAll` logs to confirm zero catalog lookup warnings and no missing version errors.
 
 ---
 
 ## 6. Bookkeeping & Completion
+
 - Plan registered at `.agents/plans/2026-11-09/170500_align_declared_versions_to_kebab_case_plan.md`
 - Registry `README.md` updated
 - Commit message: `170500_align_declared_versions_to_kebab_case_plan.md`

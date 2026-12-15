@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-06  
 **Target:** `ui/kmp`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -23,12 +26,15 @@ Integrate `kmp-inspector` across Ktor network clients (`core:network`), Room dat
 ## 3. Proposed Changes & Implementation Steps
 
 ### [MODIFY] [NetworkClient.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/core/network/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/network/NetworkClient.kt)
+
 - Conditionally install `KmpInspector` plugin into Ktor client.
 
 ### [MODIFY] [DatabaseBuilder.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/DatabaseBuilder.kt)
+
 - Attach `kmp-inspector-room` query inspector for database diagnostics.
 
 ### [MODIFY] [JobTrackerApplication.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/apps/android/src/main/kotlin/dev/fnc314/tools/jobtracker/JobTrackerApplication.kt)
+
 - Verify `KmpInspector.install(this)` invocation.
 
 ---

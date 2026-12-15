@@ -3,12 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:apps:core, ui/kmp:features  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Executive Summary & Design Decisions
 
 Layout, scaffolding, and navigation responsibilities are being inverted so that `apps-core` serves as the central root orchestrator:
+
 1. **Root `CenterAlignedTopAppBar`**: Clean, centered `"Job Applications"` header with no icons on either side (for now).
 2. **Adaptive Navigation Scaffolding**:
    - **Compact width** (Mobile): Bottom `NavigationBar` for primary destinations (`Applications`, `Pending Edits`, `Settings`).
@@ -54,6 +58,7 @@ flowchart TD
 ## 3. Detailed Component Design
 
 ### A. Root `CenterAlignedTopAppBar` & Header
+
 - **Component:** `CenterAlignedTopAppBar` from Material 3.
 - **Title:** `Text("Job Applications", style = MaterialTheme.typography.titleLarge)`.
 - **Navigation Icon:** None (`navigationIcon = {}`).
@@ -61,7 +66,9 @@ flowchart TD
 - **Insets:** `TopAppBarDefaults.windowInsets`.
 
 ### B. Adaptive Navigation Hierarchy (Rail vs. BottomBar)
+
 Using `LocalWindowSizeClass.current`:
+
 - When `windowWidthSizeClass == WindowWidthSizeClass.Compact`:
   - Show bottom `NavigationBar` with 3 items:
     1. **Applications** (`ListRoute`)
@@ -73,7 +80,9 @@ Using `LocalWindowSizeClass.current`:
   - Active tab highlighting matches current route in the backstack.
 
 ### C. Details Screen `MenuFAB`
+
 On [`JobApplicationDetailsScreen`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationsdetails/ui/JobApplicationsDetailsScreen.kt):
+
 - Remove `TopAppBar` and its 3 action buttons.
 - Introduce an expandable `MenuFAB` in the bottom-right corner:
   - Main FAB: Primary action or Menu toggle (`Icons.Default.Edit` or `Icons.Default.MoreVert`).
@@ -84,18 +93,23 @@ On [`JobApplicationDetailsScreen`](file:///Users/fnc314/Work/Search/waleedtarbos
 - Triggers the existing `UpdateStatusDialog`, `RecordEventDialog`, and `UpdateFitScoreDialog`.
 
 ### D. Centralized Insets & Safe Area Management
+
 - Root `Scaffold` manages `contentWindowInsets = WindowInsets.safeDrawing`.
 - Inner padding `paddingValues` is applied to the root content container using:
+
   ```kotlin
   Modifier
       .fillMaxSize()
       .padding(paddingValues)
       .consumeWindowInsets(paddingValues)
   ```
+
 - All child feature screens receive clean bounding boxes without needing individual status/navigation bar compensations.
 
 ### E. Navigation 2.10.0 Type-Safe Routing
+
 - Replace handwritten `NavigationState.kt` / `Navigator` with standard `androidx.navigation.compose`:
+
   ```kotlin
   val navController = rememberNavController()
 

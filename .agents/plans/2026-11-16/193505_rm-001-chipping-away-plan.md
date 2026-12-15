@@ -8,9 +8,12 @@
 **Session:** 7093357f-5e5a-45e0-9093-a854e5ab458a  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Depends On:** [`192641_rm-001-python-to-kotlin-migration-plan.md`](../2026-11-10/192641_rm-001-python-to-kotlin-migration-plan.md)  
-**Related Items:** `RM-001` (Kotlin-Only Migration), `RM-003` (Backend Functionality Abstraction)  
 
 ---
+
+> **Additional metadata:**
+>
+> - **Related Items:** `RM-001` (Kotlin-Only Migration), `RM-003` (Backend Functionality Abstraction)
 
 ## 1. Executive Summary & Goals
 
@@ -40,7 +43,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 ## 2. Inventory & Triage of Remaining Python Scripts (41 Total)
 
 | Script | Status / Triage | Target Destination |
-|---|---|---|
+| --- | --- | --- |
 | **One-Time / Obsolete (Archive Immediately)** | | |
 | `scripts/importer.py` | One-off CSV import | Move to `archive/scripts/importer.py` |
 | `scripts/reconcile_submissions.py` | One-off submission reconciler | Move to `archive/scripts/reconcile_submissions.py` |
@@ -75,6 +78,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 ## 3. Proposed Slices
 
 ### Slice A: Archival of One-Time Scripts (Bite 1) — **COMPLETED**
+
 - Moved verified historical one-off scripts to `archive/scripts/`:
   - `importer.py`
   - `reconcile_submissions.py`
@@ -88,6 +92,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 - Updated `ROADMAP.md` RM-001 completion to 75% and committed (`132968d2`).
 
 ### Slice B: Proposals Management in Kotlin CLI (Bite 2) — **COMPLETED**
+
 - Created `ProposalCommand.kt` in `frontend/apps/cli/commands/` implementing subcommands: `list`, `show`, `approve`, `reject`, `expire`.
 - Registered `ProposalCommand` in `JobSearchCli` and `TrackerCommand` entry points.
 - Fixed `RemotePlatform.jvm.kt` fallback to target `dev-fnc314-ai-job-tracker`.
@@ -98,6 +103,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 - Committed changes (`bf5e1d04`).
 
 ### Slice C: Salary Benchmark Lookup in Kotlin (Bite 3) — **COMPLETED**
+
 - Created `SalaryBenchmarkEngine.kt` in `records/parser/` providing `normalizeCompanyName()`, fuzzy search, and JSON serialization.
 - Authored and verified unit tests in `SalaryBenchmarkEngineTest.kt` (100% pass).
 - Created `SalaryCommand.kt` in `frontend/apps/cli/commands/` supporting `--city`, `--json`, `--list-all`, and `--validate`.
@@ -108,6 +114,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 - Updated `ROADMAP.md` RM-001 completion to 80% and committed (`078d35f4`).
 
 ### Slice D: Final Verification & Plan Alignment — **COMPLETED**
+
 - Verified filename adheres strictly to `.agents/plans/TEMPLATE.md`: `.agents/plans/2026-11-16/193505_rm-001-chipping-away-plan.md` (lowercase kebab-case prefix with 24-hr timestamp).
 - Verified frontmatter adheres strictly to TEMPLATE.md (Status, Date, Target, Harness, Model, Session, Schema Authority, Depends On, Related Items).
 - Verified all quality gates pass: `mise run dev:guards`, `mise run dev:konsist`, and `mise run records:test`.
@@ -116,11 +123,13 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 ---
 
 ## 5. Bookkeeping Checklist
+
 - [x] Plan persisted at `.agents/plans/2026-11-16/193505_rm-001-chipping-away-plan.md` (kebab-case title)
 - [x] Registry `.agents/plans/README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files
 - [x] Stage changed files and craft a commit message based on the name of this file
 - [x] Note SSH agent/passphrase constraints when pushing to remote origin (`git push origin main`)
+
 1. **Add `ProposalCommand` to `frontend/apps/cli`**:
    - Subcommands:
      - `proposals list [--state <state>]`
@@ -135,6 +144,7 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 3. **Register `ProposalCommand` in `JobSearchCli` (`frontend/apps/cli/src/main/kotlin/.../Main.kt`)**.
 
 ### Slice C: Salary Benchmark Lookup in Kotlin (Bite 3)
+
 1. Implement `SalaryLookupService.kt` in `records/parser/` to parse and query `data/salary_benchmarks.json`.
 2. Add `SalaryCommand` (`salary lookup <role> <location>`) to `frontend/apps/cli`.
 3. Convert `.config/mise/tasks/salary/lookup.py` to `lookup.sh`.
@@ -144,11 +154,13 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 ## 4. Verification Plan
 
 ### Automated Tests
+
 1. **CLI Tests**: Run `:frontend:apps-cli:test` to verify argument parsing and subcommand delegation.
 2. **Domain Tests**: Run `:records:parser:test` and `:records:test` to verify proposal approval logic and salary lookup computations.
 3. **Architecture & Naming Tests**: Run `mise run dev:konsist` and `mise run dev:guards` to guarantee zero interface-naming baseline regressions.
 
 ### Manual Verification
+
 1. Run `mise run proposals:list` using the new Kotlin runner and confirm identical output format.
 2. Run `mise run salary:lookup --role "Senior Android Engineer" --location "Pittsburgh, PA"` and verify output matches the Python behavior.
 3. Verify `archive/scripts/` contains the retired one-off scripts and git status is clean.
@@ -160,10 +172,11 @@ Rather than an unmanageable all-at-once rewrite, this plan tackles the migration
 > [!IMPORTANT]
 > **Stage/Slice Change Invariant:**
 > At each slice transition and stage change, all documentation must be regenerated:
+>
 > - `mise run docs:all` (or `mise run docs:tasks`, `mise run records:docs`, `mise run frontend:docs`, `mise run backend:docs`)
 > - `mise run completions:generate`
 >
 > **Final Commit Protocol:**
+>
 > - Ensure all files are tracked, code is verified via tests/guards, and commit changes cleanly with descriptive conventional commit messages.
 > - Note SSH agent/passphrase constraints when pushing to remote origin.
-

@@ -3,20 +3,26 @@
 **Status:** Completed  
 **Date:** 2026-11-09  
 **Target:** `ui/kmp` (`features:job-application-details`, `apps:core`, `core:navigation`, `features:job-applications-list`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Goal Description & Problem Analysis
 
 ### 1.1 The Problems
+
 1. **Details Page Glaring Red Error Box**:
    - When navigating to `DetailRoute(applicationId)`, the screen immediately displays an `ErrorBannerWidget` with `"Error: Application not found"`.
    - **Root Cause**:
      1. In `ui/kmp/features/job-application-details/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/data/source/impl/RemoteJobApplicationDetailsDataSourceImpl.kt`:
+
         ```kotlin
         override suspend fun getJobApplication(id: String): JobApplication? = null
         override suspend fun getCompanies(): List<Company> = emptyList()
         ```
+
         `RemoteJobApplicationDetailsDataSourceImpl` was left as a stub returning `null` for `getJobApplication(id)` and `emptyList()` for `getCompanies()`.
      2. In `JobApplicationDetailsDataModule.kt`, dependencies were declared with `singleOf(::RemoteJobApplicationDetailsDataSourceImpl)` and `singleOf(::LocalJobApplicationDetailsDataSourceImpl)`. In `ui/kmp/core/data/di/CoreDataModule.kt`, the remote client is registered as `RemoteDataSource` (not nullable) and the database container is `DatabaseHolder` (not nullable). Because constructor parameters were defined as nullable without explicit DI injection (`get()`), Koin resolved them with null values, so neither `RemoteDataSource` nor `DatabaseHolder` was supplied to the data sources!
      3. When an application is clicked from the list, `JobApplicationDetailsRepositoryImpl` checks `localDataSource.getJobApplication(id)` (which looks in Room SQLite DAO or memory cache). If the application hasn't been cached locally yet, it queries `remoteDataSource.getJobApplication(id)` which returned `null`, causing `JobApplicationDetailViewModel.handleLoad(id)` to immediately fail with `"Application not found"`.
@@ -24,6 +30,7 @@
 2. **Navigation Stuck in a Loop / Unable to Leave Broken Details Page**:
    - In `JobApplicationsListViewModel`, processing `SelectApplication(id)` sets `_uiState.value = JobApplicationsListUiState.NavigateToDetail(applicationId = id)`.
    - In `JobApplicationsListScreen.kt`:
+
      ```kotlin
      is JobApplicationsListUiState.NavigateToDetail -> {
          LaunchedEffect(s) {
@@ -32,6 +39,7 @@
          ...
      }
      ```
+
      `JobApplicationsListViewModel` never reset or shifted its `_uiState` back to `Content`!
      When the user on the Details screen presses the top bar Back arrow (`navigator.popBackStack()`) or the hardware back button, the top entry `DetailRoute` is popped off `Navigator.backStack`, returning to `ListRoute`.
      Because `JobApplicationsListViewModel.uiState` is STILL `JobApplicationsListUiState.NavigateToDetail`, as soon as `JobApplicationsListScreen` recomposes upon returning, its `LaunchedEffect(s)` re-executes and immediately calls `onApplicationClick(s.applicationId)`, navigating straight back into `DetailRoute`! This creates the inescapable navigation loop.
@@ -44,7 +52,9 @@
 ## 2. Architecture & Design Principles
 
 ### 2.1 Full Details Data Pipeline Resolution (No Nulls In DI)
+
 Connect `features/job-application-details/data` to live `RemoteDataSource` and `DatabaseHolder`:
+
 1. **Eliminate Null Injection & Enforce Live Dependencies**:
    - `RemoteJobApplicationDetailsDataSourceImpl`:
      Change constructor from `(remoteDataSource: RemoteDataSource? = null)` to non-null `(remoteDataSource: RemoteDataSource)`.
@@ -52,6 +62,7 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
      Change constructor to accept `(databaseHolder: DatabaseHolder)` directly.
    - `JobApplicationDetailsDataModule`:
      Register with explicit dependencies:
+
      ```kotlin
      public val jobApplicationDetailsDataModule: Module = module {
          single<RemoteJobApplicationDetailsDataSource> {
@@ -72,6 +83,7 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
          }
      }
      ```
+
 2. **`RemoteJobApplicationDetailsDataSourceImpl` Implementation**:
    - `getJobApplication(id: String): JobApplication?`:
      - Fetch document from Firestore: `remoteDataSource.getDocument("applications", id)`.
@@ -88,9 +100,11 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
    - Ensure `getCompanies()` also populates local cache.
 
 ### 2.2 Navigation Loop Fix & State Transition
+
 1. **Shift State Upon Seeing Navigation Intent / Event**:
    - As soon as navigation is triggered (or seen by the screen), the UI state shifts back to what it should be if/when someone returns to this screen (`lastContent`).
    - In `JobApplicationsListScreen.kt`, for all navigation states (`NavigateToDetail`, `NavigateToAddApplication`, `NavigateToAddLead`, `NavigateToEdits`, `NavigateToSettings`), when `LaunchedEffect(s)` fires:
+
      ```kotlin
      is JobApplicationsListUiState.NavigateToDetail -> {
          LaunchedEffect(s) {
@@ -100,6 +114,7 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
          ...
      }
      ```
+
      `JobApplicationsListViewModel` handles `ResetNavigation` by setting `_uiState.value = lastContentState`. When the user pops back from details, the list screen is sitting happily in `Content` and does NOT loop.
 2. **Scaffolding Invariant (Single Chrome Layer)**:
    - Verify that `JobApplicationDetailsScreen.kt` does **NOT** instantiate its own `Scaffold` or duplicate `TopAppBar`.
@@ -119,9 +134,11 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 ### Component 1: `features:job-application-details:data`
 
 #### [MODIFY] `JobApplicationDetailsDataModule.kt`
+
 - Explicitly wire dependencies `get()` for `RemoteDataSource`, `DatabaseHolder`, and `NetworkDataSource`. Remove null injection.
 
 #### [MODIFY] `RemoteJobApplicationDetailsDataSourceImpl.kt`
+
 - Take non-null `RemoteDataSource`.
 - Implement `getJobApplication(id)` querying `remoteDataSource.getDocument("applications", id)`.
 - Map `RemoteRecord` to `JobApplication`.
@@ -129,6 +146,7 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 - Implement status update, fit score update, and event recording.
 
 #### [MODIFY] `LocalJobApplicationDetailsDataSourceImpl.kt`
+
 - Take non-null `DatabaseHolder` and query Room DAO or fallback to memory cache.
 
 ---
@@ -136,12 +154,15 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 ### Component 2: `features:job-applications-list:ui`
 
 #### [MODIFY] `JobApplicationsListUiIntent.kt`
+
 - Add `public data object ResetNavigation : JobApplicationsListUiIntent`.
 
 #### [MODIFY] `JobApplicationsListViewModel.kt`
+
 - Handle `ResetNavigation` by updating `_uiState.value` to the cached `Content` state.
 
 #### [MODIFY] `JobApplicationsListScreen.kt`
+
 - In `LaunchedEffect(s)` for `NavigateToDetail` and other navigation states, invoke `onIntent(JobApplicationsListUiIntent.ResetNavigation)` immediately after dispatching the navigation callback.
 
 ---
@@ -149,6 +170,7 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 ### Component 3: `features:job-application-details:ui`
 
 #### [MODIFY] `JobApplicationDetailsScreen.kt`
+
 - Verify no nested `Scaffold` or duplicate toolbar exists.
 - Add `BackHandler(enabled = true) { onNavigateBack() }`.
 - In `JobApplicationDetailUiState.Error`, add a "Go Back" button alongside "Retry" using `onNavigateBack()`.
@@ -158,7 +180,9 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 ### Component 4: `mise` Task Automation
 
 #### [MODIFY] `.config/mise/tasks/ui/kmp/test.sh`
+
 - Expose parameterized test execution by forwarding CLI arguments (`"$@"`) to Gradle:
+
   ```sh
   #!/usr/bin/env sh
   #MISE description="Run KMP unit tests across shared modules"
@@ -176,8 +200,11 @@ Connect `features/job-application-details/data` to live `RemoteDataSource` and `
 ## 4. Verification Plan
 
 ### Automated Tests
+
 Run via `mise`:
+
 1. **KMP Test Suite**:
+
    ```bash
    mise run ui:kmp:test
    # Or targeting individual modules:
@@ -186,20 +213,27 @@ Run via `mise`:
    mise run ui:kmp:test -- :features:job-application-details:domain:jvmTest
    mise run ui:kmp:test -- :features:job-applications-list:ui:jvmTest
    ```
+
 2. **Konsist Architecture Invariants**:
+
    ```bash
    mise run dev:konsist
    ```
+
 3. **Detekt Static Analysis**:
+
    ```bash
    mise run ui:kmp:detekt
    ```
+
 4. **Android Build**:
+
    ```bash
    mise run ui:kmp:android:assemble
    ```
 
 ### Manual Verification
+
 1. **Details Screen Load**:
    - Open app -> Tap any application in the list.
    - Verify that the full details load (Company, Role, Status, Fit Score, Timeline, Artifacts) instead of the red error box.

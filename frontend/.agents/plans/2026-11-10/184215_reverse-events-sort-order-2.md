@@ -1,8 +1,13 @@
----
-sessionId: session-261110-184215-1j6w
----
+# Implementation Plan: Reverse Events Sort Order (Part 2)
 
-# Technical Design
+**Status:** Completed  
+**Date:** 2026-11-10  
+**Target:** frontend  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** session-261110-184215-1j6w  
+
+---
 
 ### Current Implementation
 
@@ -26,10 +31,11 @@ if (events.isNotEmpty()) return events.sortedBy { it.createdAt }.toImmutableList
 
 No tests exist for `deriveTimelineEvents()`, and no other files reference the sort order. This is a single-line change with no cascading impacts.
 
-
 # Delivery Steps
 
-###   Step 1: Reverse event sort order in JobApplicationDetailUiModel
+### Step 1: Reverse event sort order in JobApplicationDetailUiModel
+
 Change `sortedByDescending` to `sortedBy` in `deriveTimelineEvents()` so events display chronologically (oldest first).
+
 - Update line 155 in `JobApplicationDetailUiModel.kt` to sort ascending by `createdAt`.
 - Verify the build passes (`./gradlew :frontend:features:job-application-details:ui:compileKotlin`).

@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-08  
 **Target:** `ui/kmp` (`features/job-applications-list`, `features/job-application-details`, `core/data`, `core/design-system`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Depends On:** [`ui/kmp/.agents/plans/2026-11-08/162542_sorting-and-timestamp-investigation-and-fix.md`](./162542_sorting-and-timestamp-investigation-and-fix.md)  
 
 ---
@@ -10,7 +13,9 @@
 ## 1. Executive Summary & Problem Analysis
 
 ### Problem Statement
+
 On Android, the UI fails to display dates across cards, timelines, and details screens:
+
 - Closed cards show dangling prefixes like `"Created on "` with no trailing date.
 - Expanded tiles show blank spaces for "Applied on" and "Updated".
 - Details screens either drop timeline events or omit relative update timestamps.
@@ -18,7 +23,9 @@ On Android, the UI fails to display dates across cards, timelines, and details s
 - Relative timestamp formatting previously hardcoded English strings (`"just now"`, `"$totalMinutes hours ago"`, `"1 day ago"`) inside `core/data`, violating UI localization standards.
 
 ### Root Cause & Firestore SDK Return Types Analysis
+
 `RemoteDataSource` calls `doc.data` on Firebase `DocumentSnapshot`. In the official SDKs:
+
 - **Android Firebase SDK (`com.google.firebase:firebase-firestore:27.1.0`)**:
   - `DocumentSnapshot.getData()` returns `Map<String, Any?>` where values map to native Java types:
     - **Firestore Timestamp** -> `com.google.firebase.Timestamp` (properties: `seconds: Long`, `nanoseconds: Int`, method: `toDate(): Date`)
@@ -35,6 +42,7 @@ On Android, the UI fails to display dates across cards, timelines, and details s
   - `DocumentSnapshot.getData()` returns `Map<String, Any?>` where timestamps are `com.google.cloud.Timestamp` (properties: `seconds: Long`, `nanos: Int`, method: `toDate(): Date`).
 
 ### User Directives & Refinements
+
 1. **Typed SDK Boundary Conversion (No Regex or String Assumptions)**:
    - Convert typed `Timestamp` instances into `kotlin.time.Instant` at the platform boundary (`RemoteDataSource.android.kt` and `RemoteDataSource.jvm.kt`) calling official SDK accessors directly (`.seconds` and `.nanoseconds` / `.nanos`).
    - Platform SDK types never cross into common multiplatform code.
@@ -85,17 +93,20 @@ flowchart TD
 ```
 
 ### 1. Platform Boundary Conversion Details
+
 - Android: `com.google.firebase.Timestamp` -> `Instant.fromEpochSeconds(value.seconds, value.nanoseconds.toLong())`.
 - JVM: `com.google.cloud.Timestamp` -> `Instant.fromEpochSeconds(value.seconds, value.nanos.toLong())`.
 - Collections (maps, lists) are traversed recursively so nested timestamps inside `timeline` or audit blocks are converted before reaching domain repositories.
 
 ### 2. Room Cross-Platform Preservation (No Migrations)
+
 - In `JobApplicationEntity.kt`: `createdAt: Instant?` and `updatedAt: Instant?` remain nullable. SQLite schema version remains `8`.
 - In `JobApplicationMapper.kt`:
   - `toDomain`: `createdAt = entity.createdAt ?: Instant.DISTANT_PAST`, `updatedAt = entity.updatedAt ?: Instant.DISTANT_PAST`
   - `toEntity`: `createdAt = if (domain.createdAt == Instant.DISTANT_PAST) null else domain.createdAt`, `updatedAt = if (domain.updatedAt == Instant.DISTANT_PAST) null else domain.updatedAt`
 
 ### 3. Model Encapsulation & Localized Relative Time
+
 - In `JobApplicationItemUiModel`:
   - Holds non-null raw domain properties (`createdAt: Instant`, `updatedAt: Instant`, `firstActivityAt: Instant`, `fitScore: Int?`).
   - Encapsulates display methods accepting localized fallback strings:
@@ -112,7 +123,9 @@ flowchart TD
 ### 3.1 `core/data`: Platform Boundary Conversions
 
 #### [MODIFY] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/source/RemoteDataSource.android.kt`
+
 Use imports for `com.google.firebase.Timestamp` and `kotlin.time.Instant`. Recursively sanitize incoming Firestore document data:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.source
 
@@ -187,7 +200,9 @@ private fun sanitizeFirestoreValue(value: Any?): Any? {
 ```
 
 #### [MODIFY] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/source/RemoteDataSource.jvm.kt`
+
 Use imports for `com.google.cloud.Timestamp` and `kotlin.time.Instant`. Recursively sanitize incoming Cloud Firestore document data:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.source
 
@@ -259,7 +274,9 @@ private fun sanitizeFirestoreValue(value: Any?): Any? {
 ### 3.2 `core/data`: Dedicated Utility & Formatter
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/util/InstantParser.kt`
+
 Dedicated utility object parsing known multiplatform types:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.util
 
@@ -305,14 +322,18 @@ public object InstantParser {
 ### 3.3 `core/data`: Domain Model Alignment & Room Isolation
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/JobApplication.kt`
+
 Convert `createdAt` and `updatedAt` to non-null `Instant`:
+
 ```kotlin
 public val createdAt: Instant = Instant.DISTANT_PAST,
 public val updatedAt: Instant = Instant.DISTANT_PAST,
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/Timeline.kt`
+
 Convert timestamp properties to non-null `Instant`:
+
 ```kotlin
 public data class Timeline(
     public val firstActivityAt: Instant = Instant.DISTANT_PAST,
@@ -323,16 +344,21 @@ public data class Timeline(
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/TrackerEvent.kt`
+
 Convert `createdAt` to non-null `Instant`:
+
 ```kotlin
 public val createdAt: Instant = Instant.DISTANT_PAST,
 ```
 
 #### [NO CHANGE] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/entity/JobApplicationEntity.kt`
+
 Leave `createdAt: Instant?` and `updatedAt: Instant?` nullable in Room entity to preserve SQLite table schema across Android, JVM, and iOS without migrations.
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/database/JobApplicationMapper.kt`
+
 Map between domain `Instant` and Room `Instant?`:
+
 ```kotlin
 public fun toEntity(domain: JobApplication): JobApplicationEntity {
     return JobApplicationEntity(
@@ -354,6 +380,7 @@ public fun toDomain(entity: JobApplicationEntity): JobApplication {
 ```
 
 #### [MODIFY] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/factory/Factory.kt`
+
 Update factory default values for `createdAt` and `updatedAt` to `Clock.System.now()`.
 
 ---
@@ -361,7 +388,9 @@ Update factory default values for `createdAt` and `updatedAt` to `Clock.System.n
 ### 3.4 `features/job-applications-list`: Deserialization & Localized UI Model
 
 #### [MODIFY] `RemoteJobApplicationsListDataSourceImpl.kt`
+
 Parse `createdAt`, `updatedAt`, and `timeline` using `InstantParser.parse()`:
+
 ```kotlin
 val createdAt = InstantParser.parse(record.fields["createdAt"] ?: record.fields["created_at"])
 val updatedAt = InstantParser.parse(record.fields["updatedAt"] ?: record.fields["updated_at"])
@@ -378,7 +407,9 @@ val timeline = timelineMap?.let { map ->
 ```
 
 #### [MODIFY] `ui/kmp/features/job-applications-list/ui/src/commonMain/composeResources/values/strings.xml`
+
 Add localized string resources for all displayed text, relative time units, and fallbacks:
+
 ```xml
     <string name="list_row_created">Created %s</string>
     <string name="list_row_created_applied">Created %1$s • Applied %2$s</string>
@@ -404,7 +435,9 @@ Add localized string resources for all displayed text, relative time units, and 
 ```
 
 #### [NEW] `features/job-applications-list/ui/.../util/RelativeTimeFormatter.kt`
+
 Fully localized relative time formatter resolving strictly through `Res.string`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.features.jobapplicationslist.ui.util
 
@@ -481,7 +514,9 @@ public fun formatRelativeInstant(
 ```
 
 #### [MODIFY] `JobApplicationItemUiModel.kt`
+
 Encapsulate fallback formatting directly on the model:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.features.jobapplicationslist.ui
 
@@ -548,7 +583,9 @@ public data class JobApplicationItemUiModel(
 ```
 
 #### [MODIFY] `JobApplicationsListViewModel.kt`
+
 Pass domain `Instant`s directly into `JobApplicationItemUiModel`:
+
 ```kotlin
 JobApplicationItemUiModel(
     id = id,
@@ -568,7 +605,9 @@ JobApplicationItemUiModel(
 ```
 
 #### [MODIFY] `JobApplicationRow.kt`
+
 Flatten the expanded hierarchy using `ConstraintLayout` and bind display methods directly:
+
 ```kotlin
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -720,7 +759,9 @@ Text(
 ### 3.5 `features/job-application-details`: Timeline & Header Presentation
 
 #### [MODIFY] `ui/kmp/features/job-application-details/ui/src/commonMain/composeResources/values/strings.xml`
+
 Add localized string resources:
+
 ```xml
     <string name="detail_last_updated">Last updated %s</string>
     <string name="data_missing">DATA MISSING</string>
@@ -740,7 +781,9 @@ Add localized string resources:
 ```
 
 #### [MODIFY] `JobApplicationDetailUiModel.kt`
+
 Encapsulate fallback formatting on the detail UI model:
+
 ```kotlin
 @Composable
 public fun lastUpdatedDisplay(backup: String = stringResource(Res.string.data_missing)): String {
@@ -756,8 +799,10 @@ public fun lastUpdatedDisplay(backup: String = stringResource(Res.string.data_mi
 ```
 
 #### [MODIFY] `EventsTimeline.kt`
+
 - Replace `MaterialTheme.colorScheme.outline` with `MaterialTheme.colorScheme.onSurfaceVariant`.
 - Render localized date using `formatRelativeInstant` and fallback:
+
 ```kotlin
 import fnc314jobsearchtracker.features_job_application_details_ui.generated.resources.Res
 import fnc314jobsearchtracker.features_job_application_details_ui.generated.resources.data_missing
@@ -777,7 +822,9 @@ Text(
 ```
 
 #### [MODIFY] `JobApplicationDetailsScreen.kt`
+
 - Display localized `detail_last_updated`:
+
 ```kotlin
 Text(
     text = stringResource(
@@ -794,6 +841,7 @@ Text(
 ## 4. Verification Plan & Testing Checklist
 
 ### Automated Unit Tests
+
 1. **`InstantParserTest`**:
    - Verify `InstantParser.parse(instant)` passthrough.
    - Verify epoch milliseconds and epoch seconds conversion.
@@ -809,15 +857,19 @@ Text(
    - Verify that `JobApplicationMapper` cleanly maps between SQLite nullable `Instant?` and domain non-null `Instant` (`Instant.DISTANT_PAST`).
    - Verify that Room database compilation succeeds with zero schema version conflicts or missing migration errors.
 5. **Execute Multiplatform Tests**:
+
    ```bash
    mise run ui:kmp:test
    ```
 
 ### Manual & Build Verification
+
 1. Assemble Android application:
+
    ```bash
    mise run ui:kmp:android:assemble
    ```
+
 2. Verify visual rendering:
    - On compact Android devices, "Created YYYY-MM-DD" is clearly legible in `onSurfaceVariant` without string concatenation bugs.
    - Expanded tile rendered via `ConstraintLayout` shows three aligned columns with headers and values loaded via `Res.string`.

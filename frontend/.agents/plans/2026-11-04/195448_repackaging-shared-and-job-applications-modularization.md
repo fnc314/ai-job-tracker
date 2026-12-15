@@ -3,7 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-04  
 **Target:** ui/kmp:apps:core, ui/kmp:features  
-**Author:** Antigravity  
+**Harness:** Antigravity  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -103,10 +105,11 @@ graph TD
 ## 3. Package & File Migration Matrix
 
 ### 3.1. Foundation Data & Models -> Relocated to `core/data` (`:core-data`)
+
 To completely eliminate circular dependencies between features and `apps:core`, all shared entities, repository contracts, and base data sources reside in `core/data`:
 
 | Source in `shared/` | Destination in `core/data/` | Target Package |
-|---|---|---|
+| --- | --- | --- |
 | `data/model/JobApplication.kt` | `src/commonMain/.../model/JobApplication.kt` | `dev.fnc314.tools.jobtracker.core.data.model` |
 | `data/model/TrackerFit.kt` | `src/commonMain/.../model/TrackerFit.kt` | `dev.fnc314.tools.jobtracker.core.data.model` |
 | `data/model/Enums.kt` | `src/commonMain/.../model/Enums.kt` | `dev.fnc314.tools.jobtracker.core.data.model` |
@@ -127,6 +130,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 ### 3.2. List Feature -> Relocated to `features/job-applications-list/`
 
 #### A. Domain (`features/job-applications-list/domain`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationslist.domain`
 - **Files:**
   - `LoadAllJobApplicationsUseCase.kt`
@@ -134,6 +138,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
   - `SortJobApplicationsUseCase.kt`
 
 #### B. Data (`features/job-applications-list/data`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationslist.data`
 - **Files:**
   - `LoadAllJobApplicationsUseCaseImpl.kt`
@@ -142,6 +147,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
   - `JobApplicationsListDataModule.kt` (Koin definitions for list use cases)
 
 #### C. UI (`features/job-applications-list/ui`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationslist.ui`
 - **Files:**
   - `JobApplicationsListScreen.kt`
@@ -157,6 +163,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 ### 3.3. Details Feature -> Relocated to `features/job-application-details/`
 
 #### A. Domain (`features/job-application-details/domain`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationsdetails.domain`
 - **Files:**
   - `LoadJobApplicationUseCase.kt`
@@ -167,6 +174,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
   - `LoadCompaniesUseCase.kt`
 
 #### B. Data (`features/job-application-details/data`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationsdetails.data`
 - **Files:**
   - `LoadJobApplicationUseCaseImpl.kt`
@@ -178,6 +186,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
   - `JobApplicationsDetailsModule.kt` (Koin definitions for details use cases)
 
 #### C. UI (`features/job-application-details/ui`)
+
 - **Package:** `dev.fnc314.tools.jobtracker.features.jobapplicationsdetails.ui`
 - **Files:**
   - `JobApplicationDetailScreen.kt`
@@ -189,6 +198,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 ---
 
 ### 3.4. App Shell & Coordinator -> Relocated to `apps/core` (`:apps-core`)
+
 - **Location:** `apps/core/`
 - **Gradle Accessor:** `projects.appsCore`
 - **Package:** `dev.fnc314.tools.jobtracker.apps.core`
@@ -207,28 +217,33 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 ## 4. Phased Execution Roadmap
 
 ### Phase 1: Test Daemon & Pre-Flight Baseline
+
 - [x] Initialize continuous test monitoring daemon.
 - [x] Verify baseline tests pass (`:shared:jvmTest`, `:core-data:test`).
 
 ### Phase 2: Relocate Foundation Data & Entities to `core/data`
+
 - [x] Move entity models (`JobApplication`, `TrackerFit`, `Enums`, etc.) from `shared` to `core/data`.
 - [x] Move repository interfaces (`JobApplicationRepository`, etc.) and `Factory.kt` to `core/data`.
 - [x] Move platform Firestore repositories to `core/data`.
 - [x] Validate compilation: `./gradlew :core-data:assemble`.
 
 ### Phase 3: Relocate `features-job-applications-list`
+
 - [x] Populate `features/job-applications-list/domain`: move list use cases and contracts.
 - [x] Populate `features/job-applications-list/data`: move usecase implementations and register `jobApplicationsListModule`.
 - [x] Populate `features/job-applications-list/ui`: move `JobApplicationsListScreen`, `JobApplicationsListViewModel`, and components.
 - [x] Validate compilation: `./gradlew :features-job-applications-list-ui:assemble`.
 
 ### Phase 4: Relocate `features-job-applications-details`
+
 - [x] Populate `features/job-application-details/domain`: move detail use cases and contracts.
 - [x] Populate `features/job-application-details/data`: move implementations and register `jobApplicationsDetailsModule`.
 - [x] Populate `features/job-application-details/ui`: move `JobApplicationDetailScreen`, `JobApplicationDetailViewModel`, dialogs, and components.
 - [x] Validate compilation: `./gradlew :features-job-applications-details-ui:assemble`.
 
 ### Phase 5: Create `apps/core` & Retire `shared`
+
 - [x] Create `apps/core/build.gradle.kts` with dependencies on `core-data`, `core-design-system`, `core-widgets`, `features-sign-in-ui`, `features-job-applications-list-ui`, and `features-job-applications-details-ui`.
 - [x] Move `App.kt`, `NavigationState.kt`, `BackHandler`, and root `KoinModule.kt` into `apps/core`.
 - [x] Update `settings.gradle.kts`: remove `include(":shared")` (`apps/core` is auto-included as `:apps-core` by `registerProjectCollection("apps")`).
@@ -236,6 +251,7 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 - [x] Delete retired `shared/` directory.
 
 ### Phase 6: Full Verification & Sanity Check
+
 - [x] Run full test suites across all modules (`:apps-core:jvmTest`, `:core-data:test`, etc.).
 - [x] Build `:apps-android:assembleDebug` and `:apps-desktop:assemble`.
 - [x] Verify clean git status and zero broken dependencies.
@@ -247,7 +263,9 @@ To completely eliminate circular dependencies between features and `apps:core`, 
 To guarantee that breaking changes, missing imports, or circular dependencies are immediately caught during relocation:
 
 ### Tier 1: Continuous Background Test Daemon (Active File Watcher)
+
 Run Gradle in continuous watch mode (`-t` / `--continuous`) targeting the active test suites:
+
 ```bash
 ./gradlew --continuous \
     :core-data:jvmTest \
@@ -255,16 +273,21 @@ Run Gradle in continuous watch mode (`-t` / `--continuous`) targeting the active
     :features-job-applications-details-domain:jvmTest \
     :shared:jvmTest
 ```
+
 *(Transitioning to `:apps-core:jvmTest` once Phase 5 completes).*
 
 ### Tier 2: Incremental Domain & UI Test Harness
+
 Unit tests run on JVM without launching Android emulators or desktop windows, providing sub-2-second feedback:
+
 1. **Model & Serialization Tests**: Verify `JobApplication` and `TrackerFit` mapping in `core:data`.
 2. **List Sorting & Filtering Tests**: Verify `SortJobApplicationsUseCase` and `FilterJobApplicationsUseCase` in `features:job-applications-list:domain`.
 3. **Details Scoring & Status Tests**: Verify `UpdateFitScoreUseCase` and `UpdateApplicationStatusUseCase` in `features:job-applications-details:domain`.
 
 ### Tier 3: Binary Compilation Gates
+
 Before declaring any phase complete, compile all entry points:
+
 ```bash
 ./gradlew \
     :apps-core:assemble \

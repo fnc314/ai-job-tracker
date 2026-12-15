@@ -3,6 +3,7 @@
 **Status:** Completed  
 **Date:** 2026-11-09  
 **Target:** repository-wide  
+**Harness:** <UNRECORDED>  
 **Model:** gemini-3.8-flash  
 **Session:** 3e3f750b-aea3-46d6-8014-70592ca54e5d  
 **Schema Authority:** [`tracker.schema.json`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/tracker.schema.json)  
@@ -12,6 +13,7 @@
 ## 1. Executive Summary & Goals
 
 The AI Job Search repository is evolving into a full **Screaming Monorepo** where the top-level directory structure unambiguously reflects system domains rather than framework leftovers:
+
 1. **`records/`**: The immutable data contract and wire protocol layer (Protobuf v3, serialization, parsers).
 2. **`backend/`**: Headless Cloud Run execution service (Kotlin Ktor) executing scheduled routine sweeps (4x/day), Composio/email scanning, staging inbox payloads, and linking matched email IDs to job application records.
 3. **`frontend/`**: Flattened, unified user application workspace (renamed from `ui/kmp`), housing:
@@ -65,8 +67,10 @@ flowchart TD
 ```
 
 ### 2.1 Shared DRY `settings.gradle.kts` via Convention Script
+
 To ensure absolute DRY configuration across all included builds without duplicated boilerplate, root provides:
 `gradle/conventions/subsystem.settings.gradle.kts`:
+
 ```kotlin
 // gradle/conventions/subsystem.settings.gradle.kts
 pluginManagement {
@@ -82,12 +86,15 @@ dependencyResolutionManagement {
     }
 }
 ```
+
 In `records/settings.gradle.kts`, `backend/settings.gradle.kts`, and `frontend/settings.gradle.kts`:
+
 ```kotlin
 apply(from = "../gradle/conventions/subsystem.settings.gradle.kts")
 ```
 
 ### 2.2 Strictly Typed Project Accessors, Version Catalog References & TOML Formatting
+
 **ZERO string-based dependencies in build scripts.**
 In `gradle/tools/version-catalogs` (and `libs.versions.toml`), all entries are strictly formatted using `tombi` on `$PATH` where keys inside tables are indented by 2 spaces:
 
@@ -107,6 +114,7 @@ In `gradle/tools/version-catalogs` (and `libs.versions.toml`), all entries are s
 ```
 
 In `backend/build.gradle.kts`:
+
 ```kotlin
 dependencies {
     implementation(libs.records.proto)
@@ -115,7 +123,9 @@ dependencies {
     implementation(libs.google.cloud.firestore)
 }
 ```
+
 In `frontend/apps/cli/build.gradle.kts` and `frontend/apps/terminal/build.gradle.kts`:
+
 ```kotlin
 dependencies {
     implementation(libs.records.proto)
@@ -145,10 +155,12 @@ dependencies {
 ## 4. Email ID Association & Retroactive Historical Backfill Plan
 
 ### 4.1 Schema Contract
+
 - `JobApplication` maintains `repeated string emailMessageIds = 23;` representing all linked email correspondence.
 - `TrackerEvent` carries `emailMessageId = 7`.
 
 ### 4.2 Retroactive Historical Backfill Plan
+
 1. **Source Discovery**:
    - Extract processed message IDs from `gmail-sync/state.json` (200+ historical message IDs).
    - Read all existing timeline events in Firestore `applications/{id}/events` that have non-null `emailMessageId` fields.
@@ -165,6 +177,7 @@ dependencies {
 ## 5. UI Visual Indicators (Scoped: Visuals Only, No Push Notifications)
 
 Per requirements, push notifications are out of scope. Visual cues and treatments in user interfaces are the core mechanism for communicating automated background activity:
+
 1. **Application List Badges**:
    - Records updated or created via automated cloud sweeps display a subtle indicator badge (e.g. `[AUTO-SYNCED]` or a cloud glyph with relative timestamp like `2h ago`).
 2. **Application Detail Status Tag**:
@@ -179,6 +192,7 @@ Per requirements, push notifications are out of scope. Visual cues and treatment
 All remote deployment and scheduled sweep operations must strictly remain **$0 or negligible fractions of a cent per month** using Google Cloud Free Tier limits:
 
 ### 6.1 Google Cloud Free Tier Guarantees
+
 - **Cloud Run**:
   - Free tier includes **2 million requests/month**, **360,000 vCPU-seconds**, and **180,000 GiB-seconds** of memory.
   - Scale-to-zero is enforced (`--min-instances=0 --max-instances=1`). When no sweep is running, compute allocation is $0.
@@ -189,7 +203,9 @@ All remote deployment and scheduled sweep operations must strictly remain **$0 o
   - 50k reads, 20k writes/day free tier. Cloud Build includes 120 free build-minutes/day. Artifact Registry provides 0.5GB/month free storage.
 
 ### 6.2 Plainly Configurable via Environment (`.env.example` & `.env.local`)
+
 Update `.env.example` to document all remote deployment settings:
+
 ```bash
 # ==============================================================================
 # Remote Cloud Run & Scheduler Settings (Optional / Remote Offload)
@@ -212,7 +228,9 @@ REMOTE_BUILD_MODE=local
 ```
 
 ### 6.3 Dual-Mode Container Builds & Deployment Tasks via `mise`
+
 Developers can build containers **either locally with Docker** (ideal for local testing or avoiding Cloud Build quotas) **or remotely via Cloud Build**:
+
 1. **Local Build & Push Mode (`REMOTE_BUILD_MODE=local` or `--local`)**:
    - `./gradlew :backend:installDist` builds the JRE distribution locally.
    - `docker build -t ${IMAGE_URI} backend/` builds the container locally.
@@ -223,13 +241,16 @@ Developers can build containers **either locally with Docker** (ideal for local 
    - Deploys image to Cloud Run.
 
 Tasks hidden behind `mise`:
+
 - `mise run remote:deploy:service [--local|--cloud]`: Builds container (local Docker or Cloud Build) and deploys to Cloud Run with scale-to-zero settings.
 - `mise run remote:deploy:scheduler`: Creates or updates the Cloud Scheduler CRON job pointing to `/tasks/sweep` using the configured `REMOTE_SWEEP_CRON`.
 - `mise run remote:deploy:all`: Runs service and scheduler deployments sequentially.
 - `mise run remote:destroy`: Tears down the Cloud Run service and scheduler job to instantly prevent any remote execution and guarantee zero cost.
 
 ### 6.4 Documentation Updates in `SETUP.md`
+
 `SETUP.md` will be updated with a dedicated section:
+
 - **Prerequisites**: Installing `gcloud` CLI and authenticating (`gcloud auth login`, `gcloud auth application-default login`, `gcloud config set project <project-id>`).
 - **Enabling APIs**: Single `gcloud services enable run.googleapis.com cloudscheduler.googleapis.com artifactregistry.googleapis.com cloudbuild.googleapis.com` command.
 - **Artifact Registry**: Creating repository `job-tracker-backend`.
@@ -240,6 +261,7 @@ Tasks hidden behind `mise`:
 ## 7. Mise Task Integration (All Operations Hidden Behind `mise`)
 
 All local, build, format, and remote invocations remain strictly hidden behind `mise` tasks:
+
 1. **Local Commands (`mise run tracker:*`)**:
    - Thin wrappers invoking `frontend/apps/cli/build/libs/jobsearch-cli.jar tracker <subcommand> "$@"`.
    - `mise` task lifecycle ensures the CLI JAR is built/fresh before running.
@@ -267,6 +289,7 @@ All local, build, format, and remote invocations remain strictly hidden behind `
 ## 8. Phased Implementation Strategy
 
 ### Phase 1: Root Composite Build & Shared Settings Convention
+
 - Set up root `settings.gradle.kts` and `build.gradle.kts`.
 - Create `gradle/tools/version-catalogs` included build with typed library accessors (`libs.records.proto`, `libs.records.parser`).
 - Format all TOML files using `tombi format` with 2-space table entry indentation.
@@ -274,6 +297,7 @@ All local, build, format, and remote invocations remain strictly hidden behind `
 - Update `records/settings.gradle.kts` using `apply(from = "../gradle/conventions/subsystem.settings.gradle.kts")` and verify via `mise run dev:test`.
 
 ### Phase 2: Frontend Flattening (`ui/kmp` -> `frontend`) & CLI Modules
+
 - Move `ui/kmp` to `frontend/`.
 - Wire `frontend/settings.gradle.kts` to consume shared settings convention.
 - Add `frontend/apps/cli` module (Clikt + shared records typed accessors) and wire `mise run tracker:*` tasks.
@@ -281,11 +305,13 @@ All local, build, format, and remote invocations remain strictly hidden behind `
 - Remove legacy `ui/web` and `ui/kotlin-toolchain`.
 
 ### Phase 3: Retroactive Historical Email Backfill & Ingestion
+
 - Implement `JobApplication.emailMessageIds` schema integration.
 - Implement `mise run tracker:backfill:emails` command to correlate and backfill historical email IDs from `gmail-sync/state.json` and timeline events.
 - Surface linked email list on application detail views in `terminal` and Compose UI.
 
 ### Phase 4: Backend Cloud Run Service (`backend/`) & Deployment Tasks
+
 - Create `backend/` Ktor JVM module in root composite build using `apply(from = "../gradle/conventions/subsystem.settings.gradle.kts")`.
 - Implement atomic task handlers:
   - Email inbox scanning via Composio API credentials (stored in Secret Manager).
@@ -297,6 +323,7 @@ All local, build, format, and remote invocations remain strictly hidden behind `
 - Update `.env.example` and `SETUP.md` with prerequisite `gcloud` and environment variable instructions.
 
 ### Phase 5: UI Visual Treatments
+
 - Update `frontend/core` and `frontend/apps/*` to render visual indicator badges for auto-updated records.
 
 ---
@@ -304,6 +331,7 @@ All local, build, format, and remote invocations remain strictly hidden behind `
 ## 9. Verification Plan
 
 ### Automated Verification
+
 ```bash
 # Build all composite subsystems
 mise run dev:build
@@ -319,6 +347,7 @@ mise run dev:lint
 ```
 
 ### Manual Verification
+
 1. **CLI Execution**: Run `mise run tracker:list` and confirm instant response from `frontend/apps/cli`.
 2. **Terminal TUI**: Run `mise run tui` and verify interactive keyboard navigation, email ID detail display, and auto-sync badge rendering.
 3. **Retroactive Email Backfill**: Run `mise run tracker:backfill:emails` and confirm historical application records reflect linked email IDs.
@@ -329,6 +358,7 @@ mise run dev:lint
 ---
 
 ## 10. Bookkeeping & Completion
+
 - [x] Plan persisted at `.agents/plans/2026-11-09/125800_kotlin_cloud_run_remote_tasks_and_tui_plan.md`
 - [x] Registry `README.md` row updated
 - [x] Root composite build and shared convention settings established

@@ -1,8 +1,13 @@
----
-sessionId: session-261111-025449-1q7s
----
+# Implementation Plan: Consolidate Version Catalogs
 
-# Analysis
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** repository-wide  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** session-261111-025449-1q7s  
+
+---
 
 ### Current State
 
@@ -29,6 +34,7 @@ The module at `gradle/tools/version-catalogs/` is a standalone Gradle build (wit
 ### Differences between the two TOML files
 
 The root `gradle/libs.versions.toml` has a few entries the version-catalogs copy lacks:
+
 - `markdown-renderer` version and `markdown-renderer-m3` library
 - `compose-material-icons-extended` library and its bundle entry
 
@@ -47,7 +53,9 @@ These are likely the result of drift — the root catalog was updated but the ve
 # Delivery Steps
 
 ### ✓ Step 1: Remove the unused version-catalogs module
+
 Delete the `gradle/tools/version-catalogs/` directory and all its contents, as it is not consumed by any build in the project.
 
 ### ✓ Step 2: Verify all builds still resolve the libs catalog
+
 Run `./gradlew projects` and `./gradlew dependencies` (or `mise run records:build` / `frontend:build`) to confirm all composite builds still resolve the `libs` catalog from `gradle/libs.versions.toml` without issues.

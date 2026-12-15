@@ -3,13 +3,17 @@
 **Status:** Completed  
 **Date:** 2026-11-04  
 **Target:** ui/kmp:features  
-**Author:** Antigravity  
+**Harness:** Antigravity  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Objective
+
 Implement a suite of user experience, design system, and navigation upgrades to the KMP Job Tracker:
 0. Architect & migrate UI flows from `shared` into dedicated `features/<Flow Name>/{domain,data,ui}` Gradle modules.
+
 1. Replace `ColumnHeader`s with a layered drop-down/menu approach (Column selection + Ascending/Descending toggle, Mac-toolbar style).
 2. Semantic timestamp formatting with strict precedence: `updatedAt` -> `createdAt` -> nothing.
    - `< 24 hours`: X hours ago

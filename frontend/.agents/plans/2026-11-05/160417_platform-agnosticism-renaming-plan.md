@@ -3,13 +3,18 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Audit and rename all files, classes, and conventions across the multiplatform workspace (`ui/kmp`) that reference specific technology vendors, libraries, or framework solutions by name (e.g., `Firebase` / `Firestore` $\to$ `Remote`, `Ktor` $\to$ `Network`, `Koin` $\to$ `DI`, `SignInWithGoogle` $\to$ `SignIn`).
 
 Adhere strictly to:
+
 - **Exceptions**: `ViewModel` and `Nav` are preserved.
 - **Screen Naming**: All screen files end in `Screen` (zero `Compose` or `Composable` suffixes).
 - **Core Widgets**: `NotesWidget` is retained. Enhance `NotesWidget` to use `ImmutableList<String>` (from `kotlinx.collections.immutable`) for `initialNotes` and callbacks to prevent unnecessary Compose recompositions.
@@ -61,6 +66,7 @@ Adhere strictly to:
 ### Component 1: `core:widgets` Stability Optimization
 
 #### [MODIFY] `core/widgets/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/widgets/NotesWidget.kt`
+
 - Keep file and composable name `NotesWidget`.
 - Upgrade parameters from unstable `List<String>` to `ImmutableList<String>` from `kotlinx.collections.immutable`:
 
@@ -83,7 +89,8 @@ public fun NotesWidget(
 }
 ```
 
-#### [MODIFY] Call sites of `NotesWidget`:
+#### [MODIFY] Call sites of `NotesWidget`
+
 - `features/add-job-application/ui/.../AddJobApplicationScreen.kt`: Pass and handle `ImmutableList<String>`.
 - `features/add-job-application/ui/.../AddLeadScreen.kt`: Pass and handle `ImmutableList<String>`.
 - `features/job-application-details/ui/.../JobApplicationsDetailsScreen.kt`: Pass and handle `ImmutableList<String>`.
@@ -93,28 +100,40 @@ public fun NotesWidget(
 ### Component 2: `core:data`
 
 #### [DELETE] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/FirestoreJobApplicationRepository.kt`
+
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/RemoteJobApplicationRepository.kt`
+
 - Rename class `FirestoreJobApplicationRepository` $\to$ `RemoteJobApplicationRepository`.
 
 #### [DELETE] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/AndroidFirestoreJobApplicationRepository.kt`
+
 #### [NEW] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/RemoteJobApplicationRepository.android.kt`
+
 - Rename class `AndroidFirestoreJobApplicationRepository` $\to$ `AndroidRemoteJobApplicationRepository`.
 
 #### [DELETE] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/JVMJobApplicationRepository.kt`
+
 #### [NEW] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/RemoteJobApplicationRepository.jvm.kt`
+
 - Rename class `JVMJobApplicationRepository` $\to$ `JvmRemoteJobApplicationRepository`.
 - Reference `RemotePlatform.initialize()`.
 
 #### [DELETE] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/KtorStorageRepository.kt`
+
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/repository/NetworkStorageRepository.kt`
+
 - Rename class `KtorStorageRepository` $\to$ `NetworkStorageRepository`.
 
 #### [DELETE] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/platform/RemoteJVM.kt`
+
 #### [NEW] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/platform/RemotePlatform.jvm.kt`
+
 - Rename object `RemoteJVM` $\to$ `RemotePlatform`.
 
 #### [DELETE] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/AndroidApplicationContextHolder.kt`
+
 #### [NEW] `core/data/src/androidMain/kotlin/dev/fnc314/tools/jobtracker/core/data/ApplicationContextHolder.android.kt`
+
 - Rename object `AndroidApplicationContextHolder` $\to$ `ApplicationContextHolder`.
 
 ---
@@ -122,13 +141,17 @@ public fun NotesWidget(
 ### Component 3: `features:tracker-edits`
 
 #### [DELETE] `features/tracker-edits/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/trackeredits/data/FirestoreTrackerEditsRepository.kt`
+
 #### [NEW] `features/tracker-edits/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/trackeredits/data/RemoteTrackerEditsRepository.kt`
+
 - Rename class `FirestoreTrackerEditsRepository` $\to$ `RemoteTrackerEditsRepository`.
 
 #### [MODIFY] `features/tracker-edits/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/trackeredits/data/TrackerEditsDataModule.kt`
+
 - Update binding: `single<TrackerEditsRepository> { RemoteTrackerEditsRepository() }`.
 
 #### [MODIFY] `features/tracker-edits/data/src/commonTest/kotlin/.../TrackerEditsUseCasesTest.kt`
+
 - Ensure tests verify `TrackerEditsRepository` contracts and mock/test implementations.
 
 ---
@@ -136,25 +159,34 @@ public fun NotesWidget(
 ### Component 4: `features:sign-in`
 
 #### [DELETE] `features/sign-in/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/domain/usecase/SignInWithGoogleUseCase.kt`
+
 #### [NEW] `features/sign-in/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/domain/usecase/SignInUseCase.kt`
+
 - Rename interface `SignInWithGoogleUseCase` $\to$ `SignInUseCase`.
 
 #### [DELETE] `features/sign-in/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/data/SignInWithGoogleUseCaseImpl.kt`
+
 #### [NEW] `features/sign-in/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/data/SignInUseCaseImpl.kt`
+
 - Rename class `SignInWithGoogleUseCaseImpl` $\to$ `SignInUseCaseImpl`.
 
 #### [MODIFY] `features/sign-in/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/data/SignInDataModule.kt`
+
 - Bind `factoryOf(::SignInUseCaseImpl) bind SignInUseCase::class`.
 
 #### [MODIFY] `features/sign-in/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/data/DefaultAuthRepository.kt`
+
 - Expose `suspend fun signIn(): Result<UserAccount>` (renamed from `signInWithGoogle()`).
 
 #### [MODIFY] `features/sign-in/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/signin/ui/SignInViewModel.kt`
+
 - Inject `signInUseCase: SignInUseCase`.
 - Expose `public fun signIn()` (renamed from `signInWithGoogle()`).
 
 #### [MODIFY] `features/sign-in/domain/src/commonTest/kotlin/.../AuthUseCasesTest.kt`
+
 - Adjust tests to target `SignInUseCase` and assert expected `Result<UserAccount>` behavior:
+
 ```kotlin
 @Test
 fun testSignInUseCase_success() = runTest {
@@ -171,10 +203,13 @@ fun testSignInUseCase_success() = runTest {
 ### Component 5: Decouple DI from ViewModels
 
 #### [MODIFY] `features/job-applications-list/ui/src/commonMain/kotlin/.../JobApplicationsListViewModel.kt`
+
 - Remove unused `KoinComponent` interface implementation.
 
 #### [MODIFY] `features/job-application-details/ui/src/commonMain/kotlin/.../JobApplicationDetailViewModel.kt`
+
 - Convert property injection `by inject()` into constructor parameters:
+
 ```kotlin
 public class JobApplicationDetailViewModel(
     private val loadApplicationUseCase: LoadJobApplicationUseCase,
@@ -185,6 +220,7 @@ public class JobApplicationDetailViewModel(
     private val getSignedUrlUseCase: GetArtifactSignedUrlUseCase,
 ) : ViewModel() { ... }
 ```
+
 - Completely remove `KoinComponent` and `import org.koin...` from the file.
 
 ---
@@ -192,13 +228,17 @@ public class JobApplicationDetailViewModel(
 ### Component 6: `apps:core` & Entrypoints
 
 #### [DELETE] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/di`
+
 #### [NEW] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/di`
+
 - Rename val `appKoinModule` $\to$ `appDIModule`.
 
 #### [DELETE] `apps/core/src/commonMain/composeResources/drawable/compose-multiplatform.xml`
+
 - Delete dead template graphic per user decision.
 
-#### [MODIFY] Application Entrypoints:
+#### [MODIFY] Application Entrypoints
+
 - `../../../apps/android/src/main/kotlin/dev/fnc314/tools/jobtracker/app/android/MainActivity.kt`: Reference `appDIModule`.
 - `../../../apps/desktop/src/main/kotlin/dev/fnc314/tools/jobtracker/app/desktop/main.kt`: Reference `appDIModule`.
 - `apps/web/src/webMain/kotlin/dev/fnc314/tools/jobtracker/main.kt`: Reference `appDIModule`.
@@ -208,16 +248,21 @@ public class JobApplicationDetailViewModel(
 ### Component 7: Convention Plugins & Version Catalog
 
 #### [DELETE] `gradle/tools/project-plugins/src/main/kotlin/.../config/KoinDependenciesConventionPlugin.kt`
+
 #### [NEW] `gradle/tools/project-plugins/src/main/kotlin/.../config/DIDependenciesConventionPlugin.kt`
+
 - Class `DIDependenciesConventionPlugin : Plugin<Project>, BaseConventionPlugin`.
 
-#### [MODIFY] `gradle/tools/project-plugins/build.gradle.kts`:
+#### [MODIFY] `gradle/tools/project-plugins/build.gradle.kts`
+
 - Register `dev.fnc314.tools.jobtracker.dependencies.di` with ID `local.dependencies.di` (and retain `local.dependencies.koin` as alias).
 
-#### [MODIFY] `gradle/libs.versions.toml`:
+#### [MODIFY] `gradle/libs.versions.toml`
+
 - Add `local-dependencies-di = { id = "local.dependencies.di" }`.
 
-#### [MODIFY] `build.gradle.kts` in feature and app modules:
+#### [MODIFY] `build.gradle.kts` in feature and app modules
+
 - Update `alias(libs.plugins.local.dependencies.koin)` $\to$ `alias(libs.plugins.local.dependencies.di)`.
 
 ---
@@ -225,6 +270,7 @@ public class JobApplicationDetailViewModel(
 ### Component 8: Documentation Synchronization
 
 Update `README.md` across affected modules:
+
 - `apps/core/README.md`: Update references from `KoinModule.kt` to `AppDI.kt` (`appDIModule`).
 - `core/data/README.md`: Update architecture tree and table to reflect `RemoteJobApplicationRepository` (with `.android.kt` and `.jvm.kt`), `NetworkStorageRepository`, `RemotePlatform.jvm.kt`, and `ApplicationContextHolder.android.kt`.
 - `core/widgets/README.md`: Document `NotesWidget` and its `ImmutableList<String>` stability contract.
@@ -236,21 +282,30 @@ Update `README.md` across affected modules:
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Metadata Compilation Check**:
+
    ```bash
    mise exec -- ./gradlew compileCommonMainKotlinMetadata
    ```
+
 2. **Desktop Application Assemble**:
+
    ```bash
    mise exec -- ./gradlew :apps-desktop:assemble
    ```
+
 3. **Android Debug APK Assemble**:
+
    ```bash
    mise exec -- ./gradlew :apps-android:assembleDebug
    ```
+
 4. **Unit Tests**:
+
    ```bash
    mise exec -- ./gradlew :core-data:jvmTest :features-sign-in-domain:allTests :features-tracker-edits-data:allTests :features-job-applications-details-data:allTests :features-job-applications-list-domain:allTests
    ```
+
 5. **Agnostic Naming Audit**:
    Verify zero source files match `*Firebase*`, `*Firestore*`, `*Koin*`, `*Ktor*`, `*Room*`, or `*Composable*.kt`.

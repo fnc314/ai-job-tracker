@@ -1,9 +1,12 @@
 # Implementation Plan: Fix Email Collect Contract Error
 
-**Status:** Completed
-**Date:** 2026-11-08
-**Target:** tracker
-**Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)
+**Status:** Completed  
+**Date:** 2026-11-08  
+**Target:** tracker  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 
 ---
 
@@ -18,7 +21,7 @@
 ### Mismatches Found
 
 | Field | Code Produces | Schema Expects |
-|---|---|---|
+| --- | --- | --- |
 | `kind` | `proposal:gmail-sync` | `EMAIL_SYNC` |
 | `state` | `proposal:pending` | `PENDING` |
 | `trigger` | `trigger:manual` | `MANUAL` |
@@ -54,6 +57,7 @@
 ### Changes in `proposals.py` (both `scripts/` and `lib/`)
 
 **CLASSIFIERS table:** Replaced all namespaced values with canonical enum names:
+
 - `event:rejection` → `REJECT`, `status:rejected` → `REJECTED`, `high` → `HIGH_CONFIDENCE`
 - `event:offer` → `OFFER`, `status:offer` → `OFFER_EXPECTED`, `high` → `HIGH_CONFIDENCE`
 - `event:interview-scheduled` → `SCHEDULE_INTERVIEW`, `status:interview` → `INTERVIEW`, `medium` → `MEDIUM_CONFIDENCE`
@@ -62,6 +66,7 @@
 - `event:recruiter-outreach` → `RECRUITER_OUTREACH`, `medium` → `MEDIUM_CONFIDENCE`
 
 **Constants & functions:**
+
 - `PENDING` constant: `proposal:pending` → `PENDING`
 - `buildProposal()`: `kind: proposal:gmail-sync` → `kind: EMAIL_SYNC`, default trigger `trigger:manual` → `MANUAL`
 - `approve()`: `actor:gmail-sync` → `EMAIL_SYNC`, `derivedFrom:gmail` → `EMAIL`, `status:lead` → `LEAD`, `channel:outreach:email` → `OUTREACH_EMAIL`, `state: proposal:approved` → `APPROVED`

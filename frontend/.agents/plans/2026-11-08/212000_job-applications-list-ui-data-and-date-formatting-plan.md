@@ -3,6 +3,7 @@
 **Status:** Completed  
 **Date:** 2026-11-08  
 **Target:** `ui/kmp`  
+**Harness:** <UNRECORDED>  
 **Model:** claude-opus-4-6  
 **Session:** 7119f97b-15f3-4a20-8cf2-b66898a0dd22  
 **Depends On:** [`191000_android-date-display-and-style-fix-plan.md`](./191000_android-date-display-and-style-fix-plan.md)  
@@ -38,10 +39,13 @@ Based on a visual and code audit of the Android `Job Applications` list screen s
 ## 2. Architecture & Design Principles
 
 ### 2.1 Compose Multiplatform Positional Format Specifier Invariant
+
 All parameterized `<string>` entries in `composeResources/values/strings.xml` across `ui/kmp` MUST use 1-based indexed placeholders (`%1$s`, `%1$d`, `%2$s`, etc.). A Konsist architecture test in [`KonsistArchitectureTest.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/apps/core/src/jvmTest/kotlin/dev/fnc314/tools/jobtracker/app/core/architecture/KonsistArchitectureTest.kt) will enforce that no `strings.xml` file contains unindexed `%s` or `%d`.
 
 ### 2.2 Stateful Logo Rendering & Aspect-Ratio Guard
+
 In [`CompanyLogoImage`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/features/job-applications-list/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/ui/component/JobApplicationRow.kt#L78-L106):
+
 - Track Coil's `AsyncImagePainter.State` via `onState`.
 - Inspect the loaded painter's `intrinsicSize` on `AsyncImagePainter.State.Success`:
   - Reject non-square promotional banners (where width/height aspect ratio deviates significantly from `1:1`, e.g., ratio `< 0.8f` or `> 1.25f`, such as `Affirm`'s `1200x630` OpenGraph banner) or tiny sprite sheets, treating them as invalid logos so they fall back cleanly to the monogram initial avatar.
@@ -116,6 +120,7 @@ Update every single-argument `%s` -> `%1$s` and `%d` -> `%1$d` in:
 ### Step 3: Fix `CompanyLogoImage` Transparency Bleed-Through & Non-Square Banner Guard
 
 In [`JobApplicationRow.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/features/job-applications-list/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/ui/component/JobApplicationRow.kt):
+
 - Update `CompanyLogoImage` to track Coil state:
   - Observe `onState = { state -> ... }`.
   - When `state is AsyncImagePainter.State.Success`, inspect `state.painter.intrinsicSize`:
@@ -153,6 +158,7 @@ In [`JobApplicationRow.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - [x] Run `mise run :ui:kmp:android:assemble` from repository root and verify `BUILD SUCCESSFUL` with 0 warnings.
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `ui/kmp/.agents/plans/2026-11-08/212000_job-applications-list-ui-data-and-date-formatting-plan.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

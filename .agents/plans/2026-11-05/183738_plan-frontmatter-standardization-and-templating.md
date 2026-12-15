@@ -3,16 +3,21 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** repository-wide (root, `records`, `ui/kmp` plan directories & agent rules)  
-**Schema Source:** [`175500_canonical-enum-mapping-and-wire-contracts-plan.md`](./175500_canonical-enum-mapping-and-wire-contracts-plan.md)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Schema Authority:** [`175500_canonical-enum-mapping-and-wire-contracts-plan.md`](./175500_canonical-enum-mapping-and-wire-contracts-plan.md)  
 
 ---
 
 ## Overview & Goal
-Standardize the opening frontmatter across all `.md` architecture and implementation plan files repository-wide to match the canonical format established in [`.agents/plans/2026-11-05/175500_canonical-enum-mapping-and-wire-contracts-plan.md`](./175500_canonical-enum-mapping-and-wire-contracts-plan.md). 
+
+Standardize the opening frontmatter across all `.md` architecture and implementation plan files repository-wide to match the canonical format established in [`.agents/plans/2026-11-05/175500_canonical-enum-mapping-and-wire-contracts-plan.md`](./175500_canonical-enum-mapping-and-wire-contracts-plan.md).
 
 Furthermore, create a permanent `.agents/plans/TEMPLATE.md` and update **every** `AGENTS.md` and `.agents/plans/README.md` in the repository — root, `records/`, and `ui/kmp/` — so each one states the frontmatter invariant and links to the single canonical template.
 
 ### Scope Summary (revised per review)
+
 | Area | Action |
 | :--- | :--- |
 | Root `.agents/plans/` (10 plans) | Apply canonical frontmatter |
@@ -27,6 +32,7 @@ Furthermore, create a permanent `.agents/plans/TEMPLATE.md` and update **every**
 ## The Canonical Frontmatter Standard
 
 Derived from `175500_canonical-enum-mapping-and-wire-contracts-plan.md`:
+
 ```markdown
 # <Plan Type>: <Title>
 
@@ -41,9 +47,10 @@ Derived from `175500_canonical-enum-mapping-and-wire-contracts-plan.md`:
 ---
 ```
 
-### Key Formatting Rules:
+### Key Formatting Rules
+
 1. **Title H1**: `# <Type> Plan: <Title>` (e.g., `Architecture Plan`, `Implementation Plan`, `Migration Plan`, `Requirements & Architecture Plan`).
-2. **Metadata Key-Values**: Bold key with colon (`**Key:** Value`), followed by two trailing spaces (`  \n`) for Markdown hard line breaks.
+2. **Metadata Key-Values**: Bold key with colon (`**Key:** Value`), followed by two trailing spaces (`\n`) for Markdown hard line breaks.
 3. **Mandatory Fields**:
    - `**Status:**` One of `Completed`, `In Review`, `In Progress`, `Draft / Proposed`, `Superseded`, `Canonical`.
    - `**Date:**` ISO creation date (`YYYY-MM-DD`) matching the parent date folder.
@@ -60,6 +67,7 @@ Derived from `175500_canonical-enum-mapping-and-wire-contracts-plan.md`:
 > [!IMPORTANT]
 > **Repository-Wide Scope & Document Taxonomy**:
 > The repository contains several categories of `.md` files. We classify them as follows:
+>
 > 1. **Plan Documents (Direct Alignment - 33 files)**: All `.md` plans in `.agents/plans/` (10) and `ui/kmp/.agents/plans/` (22), plus the migrated `tracker-migration-plan.md` (1). `records/.agents/plans/` has no plans yet. `ai-job-search-plan.md` is explicitly excluded.
 > 2. **Plan Registry Index Files (`README.md` in plans directories - 3 files)**: Updated to document the mandatory frontmatter invariant and reference `TEMPLATE.md`.
 > 3. **Non-Plan Markdown Files**:
@@ -75,7 +83,9 @@ Derived from `175500_canonical-enum-mapping-and-wire-contracts-plan.md`:
 ### Phase 1: Reusable Template & Agent Rules Codification
 
 #### [NEW] [`.agents/plans/TEMPLATE.md`](../TEMPLATE.md)
+
 Canonical template containing standard frontmatter and structural sections:
+
 ```markdown
 # [Architecture | Implementation | Migration] Plan: <Plan Title>
 
@@ -99,17 +109,22 @@ Canonical template containing standard frontmatter and structural sections:
 ```
 
 #### [MODIFY] AGENTS.md ×3 — [root](../../../AGENTS.md), [records](../../../records/AGENTS.md), [ui/kmp](../../../ui/kmp/AGENTS.md)
+
 Add to each plan-rules section (root: "Architecture & Design Plans"; `records`: Rule 1; `ui/kmp`: Rule 6):
+
 ```markdown
 - **Mandatory Opening Frontmatter**: Every plan must begin by copying the canonical template
   [`.agents/plans/TEMPLATE.md`](<relative>/.agents/plans/TEMPLATE.md): an H1 `# <Type> Plan: <Title>`,
   then `**Status:**`, `**Date:**`, `**Target:**` (plus optional `Evaluates` / `Schema Authority` /
   `Depends On` / `Supersedes`), then `---`. No YAML `sessionId` blocks.
 ```
+
 Relative links: root `./.agents/plans/TEMPLATE.md`; `records` `../.agents/plans/TEMPLATE.md`; `ui/kmp` `../../.agents/plans/TEMPLATE.md` (single template, no copies).
 
 #### [MODIFY] Plan registries ×3 — [root](../README.md), [records](../../../records/.agents/plans/README.md), [ui/kmp](../../../ui/kmp/.agents/plans/README.md)
+
 Append invariant to `## Plan Invariants (MANDATORY)` (#5 root/ui-kmp, #4 records):
+
 - **Mandatory Opening Frontmatter**: Start from [`TEMPLATE.md`](…); `Status` must match this registry row.
 
 Root registry: remove the `docs/tracker-migration-plan.md` row; add `tracker-migration-plan.md` → `./2026-10-31/021052_tracker-migration-plan.md` (Completed); add a "Template" line pointing to `./TEMPLATE.md`. Leave the `ai-job-search-plan.md` row alone.
@@ -134,7 +149,9 @@ Root registry: remove the `docs/tracker-migration-plan.md` row; add `tracker-mig
 ### Phase 2b: Migrate `docs/tracker-migration-plan.md` → `.agents/plans/`
 
 #### [DELETE → NEW] `git mv docs/tracker-migration-plan.md .agents/plans/2026-10-31/021052_tracker-migration-plan.md`
+
 Preserves history. Existing bespoke header fields are folded into the canonical block (no info lost):
+
 ```diff
 -# Tracker Migration Plan — CSV → Firestore
 -
@@ -159,9 +176,11 @@ Preserves history. Existing bespoke header fields are folded into the canonical 
 +
 +---
 ```
+
 Any relative links inside the body are re-based from `docs/` to `.agents/plans/2026-10-31/` (prefix `../../../`).
 
 #### Inbound link updates
+
 | File | Change |
 | :--- | :--- |
 | `.agents/plans/README.md` | registry row (above) |
@@ -247,6 +266,7 @@ Standardize all 22 plans in `ui/kmp/.agents/plans/` using the registry index dat
 ---
 
 ### Phase 4: Bookkeeping, Live Progress & Commit
+
 - [x] Persist this plan in-repo as `.agents/plans/2026-11-05/183738_plan-frontmatter-standardization-and-templating.md` (itself using the new frontmatter) and register it in the root registry.
 - [x] **Live progress list**: tick off all items in `frontmatter-progress.md`.
 - [x] Stage **only** the touched paths (`git add <paths>`).
@@ -256,13 +276,17 @@ Standardize all 22 plans in `ui/kmp/.agents/plans/` using the registry index dat
 
 ## Verification Plan
 
-### Automated Checks:
+### Automated Checks
+
 1. Verify no orphan `sessionId:` blocks remain across `.agents/plans/`:
+
    ```bash
    git grep "sessionId:" -- ".agents/plans/" "ui/kmp/.agents/plans/"
    ```
+
 2. Verify no stale links: `git grep -n "docs/tracker-migration-plan" -- . ':!memory' ':!.agents/plans/2026-11-05/164709_*'` returns nothing.
 3. Verify all plan files contain `**Status:**`, `**Date:**`, and `**Target:**` on their initial lines:
+
    ```bash
    for f in $(find .agents/plans ui/kmp/.agents/plans -name "*.md" -not -name "README.md" -not -name "TEMPLATE.md"); do
        head -n 8 "$f" | grep -q "\*\*Status:\*\*" || echo "Missing status in $f"
@@ -270,11 +294,14 @@ Standardize all 22 plans in `ui/kmp/.agents/plans/` using the registry index dat
        head -n 8 "$f" | grep -q "\*\*Target:\*\*" || echo "Missing target in $f"
    done
    ```
+
 4. Run workspace linters and checks to ensure zero regression:
+
    ```bash
    mise run lint
    mise run ui:kmp:docs:readmes
    ```
 
-### Manual Verification:
+### Manual Verification
+
 - Verify Markdown rendering of headings and metadata blocks in both `.agents/plans/` and `ui/kmp/.agents/plans/`.

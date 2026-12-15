@@ -1,11 +1,11 @@
 # Implementation Plan: Align tracker:list Help With the Kotlin CLI
 
-**Status:** Completed\
-**Date:** 2026-12-10\
-**Target:** `tracker`\
-**Harness:** Junie\
-**Model:** gpt-6-luna\
-**Session:** junie-session-261210-213637-1ukv\
+**Status:** Completed  
+**Date:** 2026-12-10  
+**Target:** `tracker`  
+**Harness:** Junie  
+**Model:** gpt-6-luna  
+**Session:** junie-session-261210-213637-1ukv  
 
 ---
 

@@ -3,10 +3,14 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:core:design-system, ui/kmp:features  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Eradicate all hardcoded string literals across the presentation layer (`@Composable` functions, tooltips, dialogs, button labels, content descriptions, and form placeholders) by migrating static and template UI text into Compose Multiplatform `composeResources` (`values/strings.xml`).
 
 Dynamic data (such as company names, dates, email addresses, and status badges) will be formatted into rich localized template strings fed from `*UiModel`s. All scaffold, navigational, and state strings will be accessed via `stringResource(Res.string.<key>, ...)`.
@@ -66,6 +70,7 @@ flowchart TD
 ```
 
 Each module defines a canonical `packageOfResClass`:
+
 - `core:widgets`: `dev.fnc314.tools.jobtracker.core.widgets.generated.resources` (`publicResClass = true`)
 - `features:job-applications-list:ui`: `dev.fnc314.tools.jobtracker.features.jobapplicationslist.ui.generated.resources`
 - `features:job-applications-details:ui`: `dev.fnc314.tools.jobtracker.features.jobapplicationsdetails.ui.generated.resources`
@@ -81,7 +86,9 @@ Each module defines a canonical `packageOfResClass`:
 ### 1. `core:navigation` StringResource Contracts
 
 #### [MODIFY] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/NavKey.kt`
+
 - Add `titleRes: StringResource` to `NavKeyRoute`:
+
   ```kotlin
   public interface NavKeyRoute {
       public val titleRes: StringResource
@@ -89,7 +96,9 @@ Each module defines a canonical `packageOfResClass`:
   ```
 
 #### [MODIFY] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/TopLevelDestination.kt`
+
 - Update properties to `StringResource`:
+
   ```kotlin
   public interface TopLevelDestination {
       public val route: NavKeyRoute
@@ -106,6 +115,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 2. `core:widgets` State Widgets & Notes Accessibility
 
 #### [NEW] `core/widgets/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <!-- NotesWidget Localized Resources -->
@@ -124,9 +134,11 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [NEW] `core/widgets/.../LoadingWidget.kt`, `ErrorBannerWidget.kt`, `EmptyStateWidget.kt`
+
 - Encapsulate common state layouts into reusable widgets using `core:widgets` resources.
 
 #### [MODIFY] `NotesWidget.kt`
+
 - Pass 1-based indices into content descriptions and text labels:
   - `stringResource(Res.string.notes_cd_delete, index + 1)`
   - `stringResource(Res.string.notes_cd_reorder, fromIndex + 1, toIndex + 1)`
@@ -137,6 +149,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 3. `features/sign-in/ui`
 
 #### [NEW] `features/sign-in/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="sign_in_route_title">Sign In</string>
@@ -151,6 +164,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `SignInScreen.kt` & `SignInNavigation.kt`
+
 - `SignInRoute.titleRes = Res.string.sign_in_route_title`.
 - Use `stringResource(Res.string.sign_in_action, stringResource(Res.string.sign_in_provider_google))`.
 
@@ -159,6 +173,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 4. `features/settings/ui`
 
 #### [NEW] `features/settings/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="settings_route_title">Settings</string>
@@ -179,6 +194,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `SettingsScreen.kt` & `SettingsNavigation.kt`
+
 - `SettingsRoute.titleRes = Res.string.settings_route_title`.
 - Bind template strings: `stringResource(Res.string.settings_signed_in_as, model.displayName)`.
 
@@ -187,6 +203,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 5. `features/job-applications-list/ui`
 
 #### [NEW] `features/job-applications-list/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="list_route_title">Job Applications</string>
@@ -221,6 +238,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `JobApplicationsListScreen.kt`, `SortMenu.kt`, `FilterMenu.kt`, `JobApplicationRow.kt`, `JobApplicationsListNavigation.kt`
+
 - `ListRoute.titleRes = Res.string.list_route_title`.
 - Use template strings: `stringResource(Res.string.list_row_click_cd, model.companyName)`.
 
@@ -229,6 +247,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 6. `features/job-application-details/ui`
 
 #### [NEW] `features/job-application-details/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="detail_route_title">Application Details</string>
@@ -257,6 +276,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `JobApplicationDetailsScreen.kt`, `DetailDialogs.kt`, `EventsTimeline.kt`, `ArtifactsList.kt`, `JobApplicationDetailsNavigation.kt`
+
 - `DetailRoute.titleRes = Res.string.detail_route_title`.
 - Bind target-paired actions: `stringResource(Res.string.detail_action_update_status, model.companyName)`.
 
@@ -265,6 +285,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 7. `features/add-job-application/ui`
 
 #### [NEW] `features/add-job-application/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="add_app_route_title">Add Application</string>
@@ -293,6 +314,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `AddJobApplicationScreen.kt`, `AddLeadScreen.kt`, `AddJobApplicationNavigation.kt`
+
 - `AddApplicationRoute.titleRes = Res.string.add_app_route_title`.
 - `AddLeadRoute.titleRes = Res.string.add_lead_route_title`.
 - Dynamically format submit button: if company is entered, `"Save Application for Acme Corp"`, else `"Save Application"`.
@@ -302,6 +324,7 @@ Each module defines a canonical `packageOfResClass`:
 ### 8. `features/tracker-edits/ui`
 
 #### [NEW] `features/tracker-edits/ui/src/commonMain/composeResources/values/strings.xml`
+
 ```xml
 <resources>
     <string name="edits_route_title">Pending Edits</string>
@@ -316,6 +339,7 @@ Each module defines a canonical `packageOfResClass`:
 ```
 
 #### [MODIFY] `TrackerEditsScreen.kt`, `TrackerEditsNavigation.kt`
+
 - `EditsRoute.titleRes = Res.string.edits_route_title`.
 - Action buttons display entity-paired labels: `stringResource(Res.string.edits_action_approve, item.companyName)`.
 
@@ -324,7 +348,9 @@ Each module defines a canonical `packageOfResClass`:
 ### 9. `apps:core` Scaffold & Navigation Decoupling
 
 #### [MODIFY] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/ui`
+
 - Replace hardcoded `when` title block with dynamic route lookup:
+
   ```kotlin
   val currentRoute = when {
       isListSelected -> ListRoute
@@ -337,6 +363,7 @@ Each module defines a canonical `packageOfResClass`:
   }
   val title = stringResource(currentRoute.titleRes)
   ```
+
 - Top-level destinations bind `stringResource(destination.labelRes)` and `stringResource(destination.contentDescriptionRes)`.
 - Global content descriptions (`app_cd_search`, `app_cd_calendar`, `app_cd_navigate_back`) accessed via `apps:core` strings.
 
@@ -345,22 +372,29 @@ Each module defines a canonical `packageOfResClass`:
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Metadata & Resource Generation Compilation**:
+
    ```bash
    mise exec -- ./gradlew compileCommonMainKotlinMetadata
    ```
+
 2. **UI & Domain Unit Tests**:
+
    ```bash
    mise exec -- ./gradlew :core-widgets:jvmTest :features-sign-in-ui:jvmTest :features-settings-ui:jvmTest :features-tracker-edits-ui:jvmTest :features-job-applications-list-ui:jvmTest :features-job-applications-details-ui:jvmTest
    ```
+
 3. **Android Target Build (Primary Focus)**:
+
    ```bash
    mise exec -- ./gradlew :apps-android:assembleDebug
    ```
 
 ### Manual Verification
+
 - Deploy/run Android debug build (`mise run ui:kmp:android:assemble`):
   1. Verify the navigation bar and top app bar display route titles dynamically through `route.titleRes`.
   2. In `NotesWidget`, verify that talkback/screen readers announce 1-based indices (e.g. "Delete Note 1", "Delete Note 4").
-  3. Verify that action buttons display their paired targets (e.g. "Save Application for Acme Corp", "Approve Edit for Acme Corp", "Sign Out of user@example.com").
+  3. Verify that action buttons display their paired targets (e.g. "Save Application for Acme Corp", "Approve Edit for Acme Corp", "Sign Out of <user@example.com>").
   4. Verify that empty states and error banners use the unified state widgets.

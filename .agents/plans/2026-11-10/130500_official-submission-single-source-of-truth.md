@@ -1,8 +1,11 @@
 # Implementation Plan: Official Submission Single-Source-of-Truth & Immutable Event Hash Chain
 
-**Status:** In Review  
+**Status:** Superseded  
 **Date:** 2026-11-10  
 **Target:** `records`, `backend`, `frontend`, `tracker.schema.json`, and Firestore Database (Repository-Wide Foundation)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Depends On:** [`records/proto/src/main/proto/tracker/v1/application.proto`](../../records/proto/src/main/proto/tracker/v1/application.proto), [`backend/src/main/kotlin/dev/fnc314/tools/jobtracker/backend/BackendService.kt`](../../backend/src/main/kotlin/dev/fnc314/tools/jobtracker/backend/BackendService.kt)  
 
@@ -11,6 +14,7 @@
 ## 1. Executive Summary & Foundation-Shifting Goals
 
 ### The Problem & Context
+
 1. **Proliferation of Unaligned Date Fields:**
    - Over time, tracking application submission has drifted across multiple divergent representations: Firestore top-level `date`, `createdAt`, `updatedAt`, `appliedAt` (added in `frontend` details), `firstActivityAt`, and email `receivedAt`.
    - As the user noted, the naming and tracking is currently fragmented: *"I'm having a hard time tracing the fields through the layers. This shouldn't be so complicated (and it should not be tracked multiple ways as it is now...)"*.
@@ -21,6 +25,7 @@
    - The user requests that the sequence of read-only `events` tied to a particular `JobApplication` be akin to a **blockchain**: verifiably sequential, immutable, and cryptographically chained.
 
 ### Core Objectives
+
 1. **Single Source of Truth for Official Submission (`submittedAt` & `submissionConfirmedAt`):**
    - Eliminate redundant and confusing timestamp derivations.
    - Ground `submittedAt` in the invocation of `/outcome` (or interactive `/apply` completion) when the application is officially marked submitted.
@@ -41,9 +46,11 @@
 ## 2. Review of Recent Changes (`frontend` / `job-application-details`)
 
 In recent commits to `frontend`:
+
 - `RemoteRecord` and `MapRemoteRecord` introduced `getInstant(key: String): Instant`.
 - `JobApplicationDetailUiModel`, `JobApplication`, and `JobApplicationEntity` added `appliedAt: Instant?`.
 - In `RemoteJobApplicationDetailsDataSourceImpl.kt`:
+
   ```kotlin
   private fun resolveAppliedAt(record: RemoteRecord): Instant {
     return when (val rawData = record.getInstant("date")) {
@@ -52,7 +59,9 @@ In recent commits to `frontend`:
     }
   }
   ```
-### Fixes & Cleanups:
+
+### Fixes & Cleanups
+
 1. **Unify `appliedAt` with Canonical `submittedAt`:**
    - Rename and align domain/UI fields from `appliedAt` to canonical `submittedAt` (or consolidate `date` into `submittedAt` in the schema).
    - Leverage `record.getInstant("submittedAt")` directly instead of falling back to legacy `date` aliases.
@@ -83,7 +92,8 @@ graph LR
     Event_1 --> Event_2 --> Event_3
 ```
 
-### Event Hash Specification:
+### Event Hash Specification
+
 - **Canonical Hash Input:**
   `"${sequenceNumber}|${prevEventHash}|${eventId}|${applicationId}|${type}|${tsIso}|${statusTo ?: ''}|${actor}"`
 - **Algorithm:** SHA-256 (standard hex string).
@@ -143,28 +153,40 @@ classDiagram
 ## 5. Detailed Proposed Changes
 
 ### Component 1: Protobuf Contracts (`records/proto` & `records/parser`)
+
 #### [MODIFY] `records/proto/src/main/proto/tracker/v1/event.proto`
+
 - Add blockchain verification fields to `TrackerEvent`:
+
   ```protobuf
   int64 sequenceNumber = 13;
   string prevEventHash = 14;
   string eventHash = 15;
   ```
+
 #### [MODIFY] `records/proto/src/main/proto/tracker/v1/timeline.proto`
+
 - Add:
+
   ```protobuf
   google.protobuf.Timestamp submittedAt = 5;
   google.protobuf.Timestamp submissionConfirmedAt = 6;
   ```
+
 #### [MODIFY] `records/proto/src/main/proto/tracker/v1/application.proto`
+
 - Add `SubmissionConfirmation submissionConfirmation = 24;`.
+
 #### [NEW / MODIFY] `records/parser/.../EventChainVerifier.kt`
+
 - Kotlin implementation of SHA-256 event chain validation and builder.
 
 ---
 
 ### Component 2: Schema Contract (`tracker.schema.json`)
+
 #### [MODIFY] `tracker.schema.json`
+
 - In `$defs/event`: Add `sequenceNumber`, `prevEventHash`, and `eventHash`.
 - In `$defs/timeline`: Add `submittedAt` and `submissionConfirmedAt`.
 - In `$defs/application`: Add `submissionConfirmation` and align `submittedAt`.
@@ -173,12 +195,18 @@ classDiagram
 ---
 
 ### Component 3: Backend & CLI Tasks (`backend`, `lib/`, `scripts/`)
+
 #### [MODIFY] `lib/events.py`
+
 - Add `computeEventHash(...)` and `buildChainedEvent(events, type, ...)`.
 - Update `readEvents` to verify the cryptographic chain on read and raise `ChainIntegrityError` if tampering is detected.
+
 #### [MODIFY] `scripts/apply.py` & `.agents/commands/outcome.md`
+
 - Ensure `/outcome` and `/apply` completion consistently call `events.buildChainedEvent("APPLY", ...)` and populate `submittedAt`.
+
 #### [NEW] `scripts/backfill_event_chain.py` (`mise run tracker:chain:backfill`)
+
 - Backfills `sequenceNumber`, `prevEventHash`, and `eventHash` across all historical events in Firestore.
 - Backfills missing on-disk records from `job-applications/` (Marriott, AARP, PatientPoint, Tekgence, Capital One Senior Lead).
 - Updates Capital One pre-November applications to `REJECTED` and latest November application to `INTERVIEW`.
@@ -186,7 +214,9 @@ classDiagram
 ---
 
 ### Component 4: Frontend Subsystem (`frontend`)
+
 #### [MODIFY] `frontend/core/data/.../JobApplication.kt` & `JobApplicationMapper.kt`
+
 - Cleanly standardize on `submittedAt: Instant?` across domain models, Room entities, and mappers.
 - Adopt `record.getInstant("submittedAt")` across `RemoteJobApplicationDetailsDataSourceImpl.kt`.
 
@@ -195,22 +225,29 @@ classDiagram
 ## 6. Verification Plan
 
 ### Automated Tests
+
 1. **Event Chain Verification Unit Tests:**
+
    ```bash
    mise run records:test
    python3 -m unittest scripts/tests/test_event_chain.py
    ```
+
 2. **Backend & Schema Tests:**
+
    ```bash
    ./gradlew :backend:test
    mise run tracker:check
    mise run dev:guards
    ```
+
 3. **Frontend Integration Tests:**
+
    ```bash
    ./gradlew :frontend:core:data:test
    ```
 
 ### Manual Verification
+
 1. Inspect Firestore application documents: verify `submittedAt`, `submissionConfirmation`, and the chained SHA-256 hashes on `events/{eventId}`.
 2. Run `mise run tracker:list` and open the app in `mise run tui` or desktop UI to confirm dates and statuses display seamlessly.

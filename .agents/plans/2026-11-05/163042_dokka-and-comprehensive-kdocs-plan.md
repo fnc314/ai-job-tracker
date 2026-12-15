@@ -3,10 +3,14 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** records and ui/kmp (cross-subsystem)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Introduce **Dokka 2.3.0** documentation engine across `ui/kmp` and `records`, backed by dedicated convention plugins in `gradle/tools/project-plugins`. Systematically author thorough, structured, self-referencing, and navigable KDocs for every `public` declaration across all modules (`core/*`, `features/*`, `apps/*`, `gradle/tools/project-plugins`, and `records`), ensuring clear architectural context, parameter tags, return semantics, exception behavior, and cross-type linking (`[Type]`).
 
 ---
@@ -16,6 +20,7 @@ Introduce **Dokka 2.3.0** documentation engine across `ui/kmp` and `records`, ba
 > [!IMPORTANT]
 > **Unified Multi-Project Dokka Architecture (Modeled after kotlin-stdlib)**:
 > In alignment with standard Kotlin multi-module documentation (e.g. [`kotlin-stdlib`](https://kotlinlang.org/api/core/kotlin-stdlib/)):
+>
 > 1. All modules—including KMP subprojects, `records` (`records-parser`, `records-proto`), and `gradle/tools/project-plugins`—are registered as subprojects within Dokka and **bundled into 1 single unified Dokka documentation set**.
 > 2. On the root landing page (`ui/kmp/dokka/index.html`), all participating projects are listed in a unified "Modules" table with their respective summaries.
 > 3. The left navigation sidebar renders a single, shared, collapsible tree containing all modules, packages, and classes, with unified full-text search across the entire workspace.
@@ -78,7 +83,9 @@ graph TD
 ### Component 0: Dokka 2.3.0 Setup & Convention Plugins
 
 #### [MODIFY] `ui/kmp/gradle/libs.versions.toml`
+
 Add Dokka version, library, and plugin coordinates:
+
 ```toml
 [versions]
   dokka = "2.3.0"
@@ -93,7 +100,9 @@ Add Dokka version, library, and plugin coordinates:
 ```
 
 #### [MODIFY] `ui/kmp/gradle/tools/project-plugins/build.gradle.kts`
+
 Apply Dokka plugin, add Dokka Gradle plugin dependency, register convention plugin, and configure documentation generation for `project-plugins`:
+
 ```kotlin
 plugins {
   alias(libs.plugins.kotlinJvm)
@@ -133,7 +142,9 @@ gradlePlugin {
 ```
 
 #### [MODIFY] `ui/kmp/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt`
+
 Add Dokka enum entries:
+
 ```kotlin
 public enum class Libraries(...) {
     ...
@@ -148,7 +159,9 @@ public enum class Plugins(...) {
 ```
 
 #### [NEW] `ui/kmp/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/plugins/config/DokkaConventionPlugin.kt`
+
 Configure HTML publication format, output directories, source links, and markdown overview integration:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.kmp.gradle.plugins.config
 
@@ -179,7 +192,9 @@ public class DokkaConventionPlugin : Plugin<Project>, BaseConventionPlugin {
 ```
 
 #### [MODIFY] `ui/kmp/build.gradle.kts`
+
 Apply root Dokka plugin, declare module aggregation using **Type-Safe Project Accessors exclusively** for KMP submodules, declare composite dependencies for included builds to bundle them into **1 final Dokka set** (mirroring `kotlin-stdlib`), and configure output to `ui/kmp/dokka`:
+
 ```kotlin
 plugins {
     alias(libs.plugins.dokka)
@@ -240,7 +255,9 @@ tasks.named("dokkaGenerate") {
 ```
 
 #### [MODIFY] `records/gradle/libs.versions.toml` & `records/build.gradle.kts`
+
 Introduce Dokka into `records`:
+
 - Add `dokka = "2.3.0"` and `plugins.dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }` to `records/gradle/libs.versions.toml`.
 - Configure `records/build.gradle.kts` to apply Dokka across `records-proto` and `records-parser`.
 
@@ -249,7 +266,9 @@ Introduce Dokka into `records`:
 ### Component 1: Comprehensive KDocs for `records`
 
 #### [MODIFY] `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/`
+
 Add exhaustive KDoc documentation with `@param`, `@return`, and cross references:
+
 - **`EnumMapping.kt`**: Document bidirectional conversions between namespaced Firestore strings (e.g. `status:applied`) and protobuf enum definitions (`TrackerStatus`, `TrackerEventType`, `ApplicationChannel`, `WorkMode`, etc.).
 - **`JPypeBridge.kt` / `TrackerParser.kt`**: Document all `@JvmStatic` bridge methods called by Python / TUI via JPype, explaining timestamp conversion, legacy row projection, status normalization, and exception semantics.
 - **`LegacyRowProjector.kt`**: Document flat-row dictionary transformations (`rowFromStore`) and projection of nested proto fields into legacy terminal table columns (`LEGACY_KEYS`).
@@ -261,6 +280,7 @@ Add exhaustive KDoc documentation with `@param`, `@return`, and cross references
 ### Component 2: Comprehensive KDocs for `core/data`
 
 #### [MODIFY] Core Models & Entities (`core/data/src/commonMain/.../model/`)
+
 - **`JobApplication.kt`**: Document all 22 properties including `uuid: Uuid7`, `schemaVersion: Int = 7`, `status: TrackerStatus`, `fitScore`, `timeline`, and contact references.
 - **`Uuid7.kt`**: Expand existing rich KDocs detailing RFC 4122 Variant UUIDv7 format, 48-bit millisecond timestamp structure, monotonicity guarantees, and zero-allocation inline value class semantics.
 - **`Company.kt`**, **`Compensation.kt`**, **`Contact.kt`**, **`Location.kt`**, **`Timeline.kt`**, **`TrackerArtifact.kt`**, **`TrackerCounts.kt`**, **`TrackerEdit.kt`**, **`TrackerEvent.kt`**, **`TrackerFit.kt`**, **`AuthModels.kt`**: Document every public property, nullability contract, and invariant.
@@ -269,10 +289,12 @@ Add exhaustive KDoc documentation with `@param`, `@return`, and cross references
   - Document self-contained helper methods: `displayName()`, `toFirestore()`, `containerColor()`, `contentColor()`, `isTerminal`, `isActive`, `icon`.
 
 #### [MODIFY] Factory & Serialization (`core/data/src/commonMain/.../factory/` & `json/`)
+
 - **`Factory.kt`**: Document `createJobApplication()`, `createTrackerEvent()`, `createTrackerArtifact()`, `createTrackerEdit()`, and key-value builders. Document default values, UUID synthesis, and defensive copying.
 - **`JsonProvider.kt`**: Document `globalJson` configuration (ignoring unknown keys, encode defaults, naming policies).
 
 #### [MODIFY] Relational Database & DAOs (`core/data/src/commonMain/.../database/`)
+
 - **`AppDatabase.kt`**: Document database schema version, entity registry, and DAO accessors.
 - **`JobApplicationDao.kt`**: Document `observeAll()`, `getAll()`, `getByUuid()`, `getBySlugId()`, `getByIdOrUuid()`, `insertAll()`, `insert()`, `deleteByUuid()`, `deleteBySlugId()`, and `deleteAll()`.
 - **`JobApplicationEntity.kt`**: Document SQLite entity mapping, indices, and schema v7 alignment.
@@ -282,6 +304,7 @@ Add exhaustive KDoc documentation with `@param`, `@return`, and cross references
 - **`JobApplicationMapper.kt`**: Document bidirectional mappings `toEntity()`, `toDomain()`, `toEntityList()`, and `toDomainList()`.
 
 #### [MODIFY] Data Sources & Platform (`core/data/src/commonMain/.../source/` & `platform/`)
+
 - **`LocalDataSource.kt`**, **`NetworkDataSource.kt`**, **`RemoteDataSource.kt`**, **`RemoteRecord.kt`**, **`DataResult.kt`**, **`UseCase.kt`**: Document contract interfaces, error handling conventions, and suspend mechanics.
 - **`AppSettings.kt`** & **`SettingsStorage.kt`**: Document settings storage abstraction, theme mode preferences, and seed color persistence.
 - **`PlatformFileOpener.kt`**: Document platform-native document viewing.
@@ -291,10 +314,12 @@ Add exhaustive KDoc documentation with `@param`, `@return`, and cross references
 ### Component 3: Comprehensive KDocs for `core/design-system` & `core/widgets`
 
 #### [MODIFY] `core/design-system/src/commonMain/.../`
+
 - Document `Theme.kt`, `Color.kt`, `SeedColors.kt`, `AppColors.kt`, `Type.kt`, `Spacing.kt`, `Shape.kt`, `WindowSizeClass.kt`, `WindowAdaptiveInfo.kt`.
 - Emphasize Rule 3 (Zero Rogue `Color()` calls), seed-to-scheme derivation, and responsive breakpoints.
 
 #### [MODIFY] `core/widgets/src/commonMain/.../`
+
 - Document all reusable UI components: `StatusBadge`, `FitBadge`, `NotesWidget`, `TooltipIconButton`, etc.
 - Detail preview states, accessibility descriptions, and parameters.
 
@@ -303,7 +328,9 @@ Add exhaustive KDoc documentation with `@param`, `@return`, and cross references
 ### Component 4: Comprehensive KDocs for `features/*` (Domain & UI)
 
 #### [MODIFY] Feature Domain Modules (`features/*/domain/`)
+
 Document all use cases, repository contracts, and domain models:
+
 - **`job-applications-list/domain`**:
   - `JobApplicationsListRepository`: `getJobApplications()`
   - `LoadAllJobApplicationsUseCase`: Execution flow and forced refresh
@@ -324,7 +351,9 @@ Document all use cases, repository contracts, and domain models:
   - `SignInRepository`, `ObserveAuthStateUseCase`, `SignInUseCase`, `SignOutUseCase`
 
 #### [MODIFY] Feature UI Modules (`features/*/ui/`)
+
 Document all public UI contracts and models:
+
 - Screen composables: `JobApplicationsListScreen`, `JobApplicationDetailScreen`, `AddJobApplicationScreen`, `SettingsScreen`, `TrackerEditsScreen`, `SignInScreen`.
 - ViewModels: MVI intent handling and state flows.
 - State interfaces: `JobApplicationsListUiState`, `JobApplicationsDetailsUiState`, `AddJobApplicationUiState`, `SettingsUiState`, `TrackerEditsUiState`.
@@ -336,6 +365,7 @@ Document all public UI contracts and models:
 ### Component 5: Comprehensive KDocs for `gradle/tools/project-plugins`
 
 #### [MODIFY] `gradle/tools/project-plugins/src/main/kotlin/.../`
+
 - Document `CatalogTypes` (`Versions`, `Libraries`, `Bundles`, `Plugins`) explaining type-safe lookup from `libs.versions.toml`.
 - Document all convention plugins (`KotlinMultiplatformConventionPlugin`, `AndroidKmpLibraryConventionPlugin`, `ComposeConventionPlugin`, `DokkaConventionPlugin`, dependency convention plugins) detailing their responsibilities and applied tasks.
 
@@ -344,7 +374,9 @@ Document all public UI contracts and models:
 ### Component 6: Mise Task Registration & Documentation
 
 #### [MODIFY] `mise.toml`
+
 Add dedicated documentation tasks:
+
 ```toml
 "ui:kmp:docs:generate" = { description = "Generate unified multi-module Dokka API documentation HTML for ui/kmp", run = "cd ui/kmp && ./gradlew :dokkaGenerate" }
 "records:docs:generate" = { description = "Generate Dokka API documentation HTML for records", run = "cd records && ./gradlew :dokkaGenerate" }
@@ -356,6 +388,7 @@ Add dedicated documentation tasks:
 ## Verification Plan
 
 ### Automated Verification
+
 1. **Dokka Documentation Generation**:
    - `cd ui/kmp && ./gradlew :dokkaGenerate` (triggers unified multi-module documentation aggregation across all KMP submodules and included builds, outputting 1 final Dokka set to `ui/kmp/dokka`).
    - `mise run ui:kmp:docs:generate` (verifies Mise task execution).
@@ -369,4 +402,5 @@ Add dedicated documentation tasks:
    - `mise run //:tracker check --offline` (ensures tracker integrity).
 
 ### Manual Verification
+
 - Inspect generated `ui/kmp/dokka/index.html` in browser to confirm the unified landing page with the "Modules" section listing all participating subprojects (`core-*`, `features-*`, `apps-core`, `records-parser`, `records-proto`, `project-plugins`), the collapsible left navigation tree, full-text search, and cross-module hyperlinking (structured identically to `kotlin-stdlib`).

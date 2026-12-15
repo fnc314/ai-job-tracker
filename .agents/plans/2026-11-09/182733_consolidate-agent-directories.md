@@ -3,6 +3,8 @@
 **Status:** Completed  
 **Date:** 2026-11-09  
 **Target:** repository-wide (agent dot-directories, `.agents/` canonical structure)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
 **Session:** session-261109-181449-c6ql  
 **Supersedes:** [`consolidate-agent-directories.md`](../../.junie/plans/consolidate-agent-directories.md) (session-specific draft in `.junie/plans/`)  
 
@@ -13,6 +15,7 @@
 Consolidate all agent-specific dot-directories (`.qwen`, `.junie`, `.gemini`, `.opencode`, `.claude`) to fully align with the canonical `.agents/` directory. This migration moves substantive content out of `.claude/` (skills, commands, agents) into `.agents/`, removes orphaned plans from `.junie/plans/`, and updates all cross-references across the repository so every agent points to the canonical locations.
 
 **Key outcomes:**
+
 - All skills reside in `.agents/skills/` (canonical)
 - All workflow commands reside in `.agents/commands/` (new canonical location)
 - Shared agent definitions reside in `.agents/agents/` (new canonical location)
@@ -21,6 +24,7 @@ Consolidate all agent-specific dot-directories (`.qwen`, `.junie`, `.gemini`, `.
 - All agent pointer files and root-level docs reference canonical paths
 
 **Out of Scope:**
+
 - `.claude/settings.json` — Claude Code runtime config, stays in `.claude/`
 - `.agents/plans/` — already canonical, no migration needed
 - `.agents/skills/` portal-search CLIs — already canonical, no migration needed
@@ -66,33 +70,40 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 ### Stage 1: Migrate Skills
 
 **Moves:**
+
 - `.claude/skills/job-application-assistant/` → `.agents/skills/job-application-assistant/`
 - `.claude/skills/job-scraper/` → `.agents/skills/job-scraper/`
 - `.claude/skills/job-search/` → merge into existing `.agents/skills/job-search/` (canonical version wins)
 - `.claude/skills/upskill/` → `.agents/skills/upskill/`
 
 **Routing stubs in `.claude/skills/`:**
+
 - `job-application-assistant/SKILL.md` → pointer to `.agents/skills/job-application-assistant/SKILL.md`
 - `job-scraper/SKILL.md` → pointer to `.agents/skills/job-scraper/SKILL.md`
 - `job-search/SKILL.md` → pointer to `.agents/skills/job-search/SKILL.md`
 - `upskill/SKILL.md` → pointer to `.agents/skills/upskill/SKILL.md`
 
 **Internal path updates (within migrated files):**
+
 - `.agents/skills/job-scraper/SKILL.md`: `search-queries.md` reference → `.agents/skills/job-scraper/search-queries.md`
 - `.agents/skills/upskill/SKILL.md`: `01-candidate-profile.md` references → `.agents/skills/job-application-assistant/`
 
 **Duplicate removal:**
+
 - Replace `.opencode/skills/job-search/SKILL.md` with routing pointer to `.agents/skills/job-search/SKILL.md`
 
 ### Stage 2: Migrate Commands
 
 **Moves (13 files):**
+
 - `.claude/commands/{add-portal,add-template,apply,expand,gmail-sync,html-report,interview,notion-sync,outcome,rank,reset,scrape,setup}.md` → `.agents/commands/`
 
 **Routing stubs in `.claude/commands/`:**
+
 - Each file replaced with `<!-- Relocated to .agents/commands/<file>.md -->`
 
 **Internal path updates (within migrated command files):**
+
 - `.agents/commands/setup.md`: `.claude/skills/job-application-assistant/` → `.agents/skills/job-application-assistant/` (12 references)
 - `.agents/commands/setup.md`: `.claude/skills/job-scraper/search-queries.md` → `.agents/skills/job-scraper/search-queries.md`
 - `.agents/commands/apply.md`: `.claude/skills/job-application-assistant/` → `.agents/skills/job-application-assistant/`
@@ -104,16 +115,19 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 - `.agents/commands/add-portal.md`: verify `.agents/skills/` references (already correct)
 
 **Router updates:**
+
 - `.agents/skills/job-search/SKILL.md`: `.claude/commands/` → `.agents/commands/`
 
 ### Stage 3: Migrate Agents and Remove `.junie/plans/`
 
 **Agent migration:**
+
 - Create `.agents/agents/` directory
 - Move `.claude/agents/gemini-research-expert.md` → `.agents/agents/gemini-research-expert.md`
 - Create `.claude/agents/README.md` routing stub pointing to `.agents/agents/`
 
 **.junie/plans/ cleanup (remove all files):**
+
 - Delete all 7 files in `.junie/plans/` (including the superseded `consolidate-agent-directories.md`)
 - Not replaced with pointers — removed entirely
 - Update `.junie/JUNIE.md` with explicit instructions:
@@ -125,6 +139,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 ### Stage 4: Update All Agent Pointer Files and Cross-References
 
 **Agent pointer file updates (all 5 files):**
+
 - `.qwen/QWEN.md`: `.claude/commands/` → `.agents/commands/`, add plan management instructions
 - `.junie/JUNIE.md`: `.claude/commands/` → `.agents/commands/`, enhance plan management instructions
 - `.gemini/GEMINI.md`: `.claude/commands/` → `.agents/commands/`, add plan management instructions
@@ -132,6 +147,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 - `.claude/CLAUDE.md`: `.claude/commands/` → `.agents/commands/`, `.claude/skills/` → `.agents/skills/`
 
 **Root-level file updates:**
+
 - `AGENTS.md`: `.claude/skills/job-application-assistant/` → `.agents/skills/job-application-assistant/` (lines 20, 53, 82); `.claude/commands/` → `.agents/commands/` (lines 21, 80, 83)
 - `CLAUDE.md`: `.claude/commands/` → `.agents/commands/`, `.claude/skills/` → `.agents/skills/`
 - `.agents/README.md`: `.claude/commands/` → `.agents/commands/` (lines 9-11, 17), add `.agents/agents/` reference
@@ -143,6 +159,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 - `.claude/settings.json`: check for path references
 
 **Final verification:**
+
 - Grep for remaining `.claude/skills/` and `.claude/commands/` references to ensure all are either updated or are legitimate routing stubs
 
 ### Target File Structure
@@ -189,6 +206,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 ## 4. Verification Plan & Testing Checklist
 
 ### Automated Verification
+
 1. **File migration verification:**
    - Verify all skill directories exist in `.agents/skills/` with correct file counts
    - Verify all 13 command files exist in `.agents/commands/`
@@ -208,11 +226,13 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
    - Verify all links in agent pointer files resolve to existing files
 
 ### Manual Verification
+
 - Confirm `.junie/JUNIE.md` contains explicit "NEVER commit plans" instructions
 - Confirm all agent pointer files reference `.agents/commands/` and `.agents/skills/`
 - Confirm `.agents/plans/README.md` is updated with this plan's entry
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/2026-11-09/182733_consolidate-agent-directories.md`
 - [ ] Registry `.agents/plans/README.md` row added with status "Draft / Proposed"
 - [ ] Craft a single commit of all changed files

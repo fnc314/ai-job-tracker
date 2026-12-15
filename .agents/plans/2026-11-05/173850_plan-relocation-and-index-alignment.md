@@ -3,10 +3,14 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** repository-wide (root .agents/plans, ui/kmp/.agents/plans)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 1. Relocate [`dokka-and-comprehensive-kdocs-plan.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/.agents/plans/dokka-and-comprehensive-kdocs-plan.md) from the subsystem directory `ui/kmp/.agents/plans/` to the repository-wide directory `.agents/plans/` because its scope affects both `records` (`records-proto`, `records-parser`) and `ui/kmp` (including `gradle/tools/project-plugins`).
 2. Store this plan document [`plan-relocation-and-index-alignment.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/plan-relocation-and-index-alignment.md) directly in `.agents/plans/` as a permanent repository-wide architectural record.
 3. For each `.agents/plans/` directory (both root `.agents/plans/` and `ui/kmp/.agents/plans/`), reorganize all plan `.md` files (excluding `README.md`) using their `git` or filesystem creation timestamp into `YYYY-MM-DD/` subdirectories with 24-hour clock timestamp-prefixed filenames (`HHMMSS_plan-name.md` with HH in `00`-`23`).
@@ -19,9 +23,11 @@
 > [!IMPORTANT]
 > **Directory Restructuring & File Path Conventions**:
 > Every existing plan `.md` (except the root `README.md` index) in both `.agents/plans/` locations will be migrated to:
+>
 > ```
 > .agents/plans/YYYY-MM-DD/HHMMSS_plan-name.md
 > ```
+>
 > - Timestamps are determined via `git log --diff-filter=A --follow --format="%ad" --date=format:"%Y-%m-%d %H:%M:%S"` with fallback to filesystem creation/birth time (`stat`).
 > - Timestamps use 24-hour clock formatting (`00`-`23` for `HH`).
 > - The `README.md` index in each directory remains at the root of `.agents/plans/` and updates its markdown table links to the relative `YYYY-MM-DD/HHMMSS_plan-name.md` paths.
@@ -33,14 +39,17 @@
 ### Component 1: File Relocations to Root `.agents/plans/`
 
 #### [NEW] `.agents/plans/.../HHMMSS_dokka-and-comprehensive-kdocs-plan.md`
+
 - Move the Dokka implementation plan from `ui/kmp/.agents/plans/` to the repository-wide `.agents/plans/` directory under its creation timestamp date folder:
   - Timestamp: `2026-11-05 16:27:01`
   - Target Path: `.agents/plans/2026-11-05/162701_dokka-and-comprehensive-kdocs-plan.md`
 
 #### [DELETE] `ui/kmp/.agents/plans/dokka-and-comprehensive-kdocs-plan.md`
+
 - Remove the local subsystem copy from `ui/kmp/.agents/plans/`.
 
 #### [NEW] `.agents/plans/.../HHMMSS_plan-relocation-and-index-alignment.md`
+
 - Store this technical plan document directly in `.agents/plans/` under today's timestamp:
   - Timestamp: `2026-11-05 17:38:50`
   - Target Path: `.agents/plans/2026-11-05/173850_plan-relocation-and-index-alignment.md`
@@ -99,7 +108,9 @@ Reorganize all existing plans in `ui/kmp/.agents/plans/` into `YYYY-MM-DD/HHMMSS
 ### Component 4: Registry Updates in `README.md` Files
 
 #### [MODIFY] `.agents/plans/README.md`
+
 Update table with the reorganized relative paths:
+
 ```markdown
 # Repository Architectural Plans
 
@@ -128,7 +139,9 @@ This directory holds architecture, system design, and migration plans for the re
 ```
 
 #### [MODIFY] `ui/kmp/.agents/plans/README.md`
+
 Update table with reorganized relative paths:
+
 ```markdown
 # Kotlin Multiplatform Workspace Architecture & Design Plans
 
@@ -168,6 +181,7 @@ This directory contains design and implementation plans for the `ui/kmp` project
 ## Verification Plan
 
 ### Automated Verification
+
 1. **File System Verification**:
    - Verify all `.md` files exist in their respective `YYYY-MM-DD/HHMMSS_*.md` paths.
    - Verify no orphaned flat `.md` files remain in `.agents/plans/` (except `README.md`).
@@ -177,4 +191,5 @@ This directory contains design and implementation plans for the `ui/kmp` project
    - Verify all links in `ui/kmp/.agents/plans/README.md` resolve to existing files on disk.
 
 ### Manual Verification
+
 - Confirm that both `README.md` indices present clear, organized tables and that all links navigate directly to their corresponding date-stamped plan files.

@@ -1,10 +1,11 @@
 # Implementation Plan: Extract Deterministic AI-Flow Processes into Standalone Libraries
 
-**Status:** Proposed  
+**Status:** Completed  
 **Date:** 2026-11-12  
 **Target:** `records`, `backend` (cross-subsystem)  
 **Harness:** Junie  
 **Model:** Qwen/Qwen3.6-27B-FP8  
+**Session:** <UNRECORDED>  
 **Depends On:** [`185800_deterministic-fit-score-unification.md`](./2026-11-12/185800_deterministic-fit-score-unification.md)  
 
 ---
@@ -16,6 +17,7 @@ The `185800_deterministic-fit-score-unification` plan successfully extracted `Ra
 The goal is to catalog every pure-function process currently living in `records/parser/` that AI commands (`/apply`, `/gmail-sync`, `/outcome`, `/scrape`, `/rank`) rely on — and determine which ones should be extracted into their own Gradle modules under `backend/`, following the `job-post-ranking` pattern. This extends the amount of work UIs can perform locally without being coupled to AI flows or the backend service.
 
 ### Key Objectives
+
 1. **Catalog** all deterministic processes in `records/parser/` used by AI flows
 2. **Assess** each for extraction readiness (pure functions, no framework deps, test coverage)
 3. **Propose** which processes to extract into standalone `backend/` modules
@@ -25,6 +27,7 @@ The goal is to catalog every pure-function process currently living in `records/
 ### Scope
 
 **In Scope:**
+
 - Inventory of deterministic processes in `records/parser/`
 - Assessment of extraction readiness per process
 - Proposal of new `backend/` modules with clear boundaries
@@ -35,6 +38,7 @@ The goal is to catalog every pure-function process currently living in `records/
 - Naming corrections (ProposalClassifier → EmailClassifier)
 
 **Out of Scope:**
+
 - Actual implementation (this is a planning/cataloging exercise)
 - Modifying AI command workflows
 - Frontend UI changes
@@ -110,6 +114,7 @@ The following pure Kotlin processes live in `records/parser/` and are used by AI
 **Tests:** `UuidGeneratorTest.kt`  
 **Used by:** `/outcome`, `/apply`, backend (document ID generation for new records)  
 **What it does:** Generates and validates UUIDv7 (RFC 9562) identifiers. UUIDv7 carries a 48-bit millisecond timestamp in its high bits, so the textual form sorts in creation order — critical for Firestore document IDs that need chronological ordering. Provides three operations:
+
 - `newUuid()` — generates a local UUIDv7 (manual construction for JVM compatibility, not relying on Java 20+ built-in support)
 - `isUuid(value)` — validates canonical lowercase UUIDv7 format (version nibble = 7, variant = RFC 4122)
 - `uuidTimestamp(value)` — extracts the millisecond timestamp from a UUIDv7
@@ -122,7 +127,7 @@ The following pure Kotlin processes live in `records/parser/` and are used by AI
 The following are **not** good candidates because they depend on framework-specific types or are tightly coupled to the tracker data model:
 
 | Process | Reason |
-|---------|--------|
+| --------- | -------- |
 | `ApplicationTimelineProjector` | Depends on proto `TrackerApplication` and Firestore projection logic |
 | `ArtifactMetadata` | Tied to GCS artifact storage |
 | `CompanyMetricsParser` | Depends on Hunter.io API response parsing — **will be replaced by `company-metadata-enrichment` package** |
@@ -147,29 +152,34 @@ The following are **not** good candidates because they depend on framework-speci
 **Options:**
 
 **Option A: Add `includeBuild("../records")` to `backend/settings.gradle.kts`** (Recommended)
+
 - Simplest change. Proto types become available to any `backend/` sub-module via `implementation(projects.recordsProto)`.
 - This is already how `frontend/` consumes proto types.
 - Drawback: `backend/` becomes coupled to the `records/` build. If `records/` fails to build, `backend/` cannot build.
 
 **Option B: Publish `records-proto` to a local Maven repo**
+
 - `records/proto` already has `maven-publish` configured in `records/build.gradle.kts`.
 - Run `cd records && ./gradlew :records-proto:publishToMavenLocal` to publish.
 - `backend/` modules depend on `dev.fnc314.tools.jobsearch.records:records-proto:1.0.0`.
 - Drawback: Requires explicit publish step. Version drift between published proto and source proto.
 
 **Option C: Duplicate the needed proto types as plain Kotlin data classes**
+
 - For modules that need only a few proto types (e.g., `CompanySector` enum), duplicate them as plain Kotlin `enum class` in the extracted module.
 - Drawback: Duplication, divergence risk. Only viable for small types.
 
 **Recommendation:** Use **Option A** for modules that need proto types (`event-chain`, `company-metadata-enrichment`). Use **Option C** for modules that need only a single enum (`CompanySectorNormalizer` if extracted). Pure modules (`tracker-conventions`, `email-classification`) need no proto access.
 
 **Action required:**
+
 - Add `includeBuild("../records")` to `backend/settings.gradle.kts`
 - Modules needing proto add `implementation(projects.recordsProto)` in their `build.gradle.kts`
 
 ### 3.2 Hunter.io as `company-metadata-enrichment` Package
 
 **Current state:** Hunter.io integration is embedded directly in `BackendService.kt` as three private methods:
+
 - `fetchHunterCompanyInfo(website: String)` — HTTP GET to `api.hunter.io/v2/companies/find`, parses JSON response into a `Map<String, Any?>`
 - `enrichCompany(...)` — 20+ optional parameters, writes to Firestore (non-destructive merge)
 - `batchEnrichCompanies()` — iterates all companies, credit-aware (45 calls max), skips recently enriched
@@ -189,6 +199,7 @@ company-metadata-enrichment/
 ```
 
 **`HunterClient` interface:**
+
 ```kotlin
 interface HunterClient {
     suspend fun lookup(domain: String): HunterCompanyInfo?
@@ -200,6 +211,7 @@ class HunterHttpClient(private val apiKey: String) : HunterClient {
 ```
 
 **`HunterCompanyInfo` data class:**
+
 ```kotlin
 @Serializable
 data class HunterCompanyInfo(
@@ -227,6 +239,7 @@ data class HunterCompanyInfo(
 ```
 
 **What this makes redundant:** `CompanySectorNormalizer` becomes a **fallback** for when Hunter.io returns no data. The normalizer's hardcoded `KNOWN_COMPANY_SECTORS` map (120+ entries) can be pruned to only cover companies that Hunter.io consistently misses. The `CompanySectorResolver` in the enrichment module will:
+
 1. Try Hunter.io first (via `HunterClient`)
 2. Fall back to `CompanySectorNormalizer` if Hunter.io returns empty
 3. Return `CompanySector.TECH` as the ultimate default
@@ -240,7 +253,7 @@ data class HunterCompanyInfo(
 **Current state:** All 17 proto files live in `tracker/v1/` under a single package `tracker.v1`. They are compiled by one Gradle task into one JAR. The files are:
 
 | Proto File | Purpose | Size |
-|------------|---------|------|
+| ------------ | --------- | ------ |
 | `enums.proto` | All enums (TrackerStatus, InterviewType, etc.) | 360 lines |
 | `application.proto` | JobApplication core record | 57 lines |
 | `company.proto` | Company record + metrics | 78 lines |
@@ -260,6 +273,7 @@ data class HunterCompanyInfo(
 | `README.md` | Proto documentation | — |
 
 **Analysis:** The proto files are already logically scoped by domain (application, company, event, etc.). However, they all share the same `java_package` and depend heavily on `enums.proto`. Breaking them into separate Gradle modules would:
+
 - **Add complexity:** Each proto module needs its own `build.gradle.kts`, proto compilation config, and publish config
 - **Provide minimal benefit:** The total proto code is ~900 lines. The compilation time is negligible
 - **Create circular dependency risks:** `application.proto` imports 8 other proto files. Splitting them means each sub-module must depend on the others
@@ -275,6 +289,7 @@ data class HunterCompanyInfo(
 **Answer: No.** `ProposalClassifier` is a misnomer. The class processes **email contents**, not proposals. The name comes from the Python `proposals.py` module it mirrors, where "proposal" referred to "proposed status changes from email classification" — not job proposals or proposals in any business sense.
 
 **What it actually does:**
+
 1. **Classifies emails** into event types (REJECT, OFFER, SCHEDULE_INTERVIEW, ASSESS, ACKNOWLEDGE, RECRUITER_OUTREACH) using regex patterns
 2. **Matches emails to applications** via company name matching
 3. **Extracts company names** from outreach emails
@@ -282,6 +297,7 @@ data class HunterCompanyInfo(
 **Recommended rename:** `EmailClassifier`
 
 **Changes required:**
+
 - Rename `ProposalClassifier.kt` → `EmailClassifier.kt`
 - Rename `object ProposalClassifier` → `object EmailClassifier`
 - Rename `ProposalClassifierTest.kt` → `EmailClassifierTest.kt`
@@ -292,6 +308,7 @@ data class HunterCompanyInfo(
 - Update `CLASSIFIERS` → `EMAIL_CLASSIFIERS` (or keep as `CLASSIFIERS` since it's scoped to the object)
 
 **Data class renames (optional but recommended):**
+
 - `ClassificationResult` → `EmailClassificationResult` (to distinguish from other classification domains)
 - `StagedChange` → `StagedEmailChange`
 - `SourceEmail` — keep as-is (already accurate)
@@ -315,6 +332,7 @@ Based on the analysis, the following new modules are proposed under `backend/`:
 #### `backend/tracker-conventions/` — Slug, Status, URL Utilities
 
 **Contents:**
+
 - `DocumentIdGenerator` — Company slug and document ID generation
 - `StatusNormalizer` — Status string normalization and ranking
 - `UrlSanitizer` — URL tracking parameter stripping
@@ -323,6 +341,7 @@ Based on the analysis, the following new modules are proposed under `backend/`:
 **Rationale:** These four utilities are tightly related — they all normalize free-form input into canonical forms or generate canonical identifiers. They share no dependencies beyond pure Kotlin. Together they form a "conventions" library that any consumer can use to derive IDs, clean URLs, normalize statuses, and generate sortable document IDs.
 
 **Isolation Boundary:** Pure input/output functions. If exposed behind a URL, each operation would be a separate endpoint:
+
 - `POST /slug` → `{"name": "Meta Platforms, Inc."}` returns `{"slug": "meta"}`
 - `POST /status/normalize` → `{"status": "interview"}` returns `{"canonical": "INTERVIEWING", "rank": 3}`
 - `POST /url/clean` → `{"url": "..."}` returns `{"cleanUrl": "..."}`
@@ -337,12 +356,14 @@ No state, no side effects. Each function is independently callable.
 #### `backend/email-classification/` — Email Event Classification
 
 **Contents:**
+
 - `EmailClassifier` (renamed from `ProposalClassifier`) — Email-to-event-type classification
 - `EmailClassificationResult`, `StagedEmailChange`, `SourceEmail`, `UnmatchedEmail`, `EmailClassifierRule`, `MatchResult` data classes
 
 **Rationale:** Email classification is a self-contained pipeline: fetch emails → classify → match to applications → stage changes. The classifier is pure regex matching and could be used by any email integration (Gmail, Outlook, etc.) without depending on the tracker data model.
 
 **Isolation Boundary:** Accepts raw email text and known application slugs; returns classified results. If exposed behind a URL:
+
 - `POST /classify` → `{"subject": "...", "body": "...", "knownSlugs": [...]}` returns `{"eventType": "REJECT", "matchedSlug": "pnc", "confidence": 0.95}`
 - `POST /batch-classify` → `{"emails": [...], "knownSlugs": [...]}` returns `{"results": [...], "unmatched": [...]}`
 
@@ -355,18 +376,21 @@ No state. The `tracker-conventions` dependency is only for slug matching, which 
 #### `backend/company-metadata-enrichment/` — Hunter.io API Integration
 
 **Contents:**
+
 - `HunterClient` — Interface for Hunter.io API access
 - `HunterHttpClient` — HTTP implementation of `HunterClient`
 - `HunterCompanyInfo` — Data class for Hunter.io response
 - `CompanySectorResolver` — Sector resolution: Hunter.io → CompanySectorNormalizer fallback → TECH default
 
 **Rationale:** Hunter.io integration is currently embedded in `BackendService.kt` as inline HTTP calls and JSON parsing. Extracting it into a standalone package allows:
+
 - Testing without Firestore
 - Reuse by CLI, frontend, or other services
 - Clear separation between API client logic and Firestore write logic
 - `CompanySectorNormalizer` becomes a documented fallback, not the primary source
 
 **Isolation Boundary:** Accepts a company domain or slug; returns enriched metadata. If exposed behind a URL:
+
 - `POST /lookup` → `{"domain": "pnc.com"}` returns `{"name": "PNC", "sector": "FINTECH", "industry": "...", "employees": 19000}`
 - `POST /sector/resolve` → `{"slug": "pnc"}` returns `{"sector": "FINTECH"}`
 
@@ -379,6 +403,7 @@ The `HunterClient` interface abstracts the HTTP layer, allowing the module to be
 #### `backend/event-chain/` — Cryptographic Event Hash Chains
 
 **Contents:**
+
 - `EventChainBuilder` — Hash chain construction
 - `EventChainVerifier` — Hash chain verification
 
@@ -426,29 +451,31 @@ include(":event-chain")
 ## 5. Key Decisions
 
 1. **Each module is an isolation boundary.** Design every extracted module as if it will be exposed behind a URL — a standalone service with a clear input/output contract. This means:
+
 - Each module's public API is self-contained: no hidden dependencies on sibling modules
 - Inputs are data classes or primitive types, not framework-specific types
 - Outputs are data classes or sealed classes, not framework-specific types
 - The module could be replaced by an HTTP call to a remote service without changing its callers
 - This principle guides which processes are extractable and how their boundaries are drawn
 
-2. **Extract only pure processes.** Processes that depend on proto types, Firestore, or framework-specific APIs stay in `records/parser/` unless the dependency can be abstracted. This keeps the extracted modules truly standalone.
+1. **Extract only pure processes.** Processes that depend on proto types, Firestore, or framework-specific APIs stay in `records/parser/` unless the dependency can be abstracted. This keeps the extracted modules truly standalone.
 
-3. **`tracker-conventions` as the foundation.** `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, and `UuidGenerator` are the most widely used utilities. Grouping them together reduces the number of modules and creates a natural dependency for other extracted modules.
+2. **`tracker-conventions` as the foundation.** `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, and `UuidGenerator` are the most widely used utilities. Grouping them together reduces the number of modules and creates a natural dependency for other extracted modules.
 
-4. **Proto dependency via `includeBuild`.** `backend/settings.gradle.kts` will add `includeBuild("../records")` to make proto types available to modules that need them (`company-metadata-enrichment`, `event-chain`). Pure modules (`tracker-conventions`, `email-classification`) need no proto access.
+3. **Proto dependency via `includeBuild`.** `backend/settings.gradle.kts` will add `includeBuild("../records")` to make proto types available to modules that need them (`company-metadata-enrichment`, `event-chain`). Pure modules (`tracker-conventions`, `email-classification`) need no proto access.
 
-5. **`CompanySectorNormalizer` becomes a fallback.** With `company-metadata-enrichment` providing Hunter.io as the primary source, `CompanySectorNormalizer` is demoted to secondary fallback. The hardcoded map can be pruned to ~20 entries for companies Hunter.io consistently misses.
+4. **`CompanySectorNormalizer` becomes a fallback.** With `company-metadata-enrichment` providing Hunter.io as the primary source, `CompanySectorNormalizer` is demoted to secondary fallback. The hardcoded map can be pruned to ~20 entries for companies Hunter.io consistently misses.
 
-6. **`ProposalClassifier` renamed to `EmailClassifier`.** The old name is a misnomer inherited from Python `proposals.py`. The rename happens during extraction to `backend/email-classification/`.
+5. **`ProposalClassifier` renamed to `EmailClassifier`.** The old name is a misnomer inherited from Python `proposals.py`. The rename happens during extraction to `backend/email-classification/`.
 
-7. **Do NOT split `records/proto` into separate Gradle modules.** The 17 proto files (~900 lines total) are already logically scoped by file. Splitting them adds complexity with minimal benefit. Modules that need specific proto types depend on the full `:records-proto` module.
+6. **Do NOT split `records/proto` into separate Gradle modules.** The 17 proto files (~900 lines total) are already logically scoped by file. Splitting them adds complexity with minimal benefit. Modules that need specific proto types depend on the full `:records-proto` module.
 
-8. **Follow the `job-post-ranking` pattern.** Each new module uses the same `build.gradle.kts` template: Kotlin JVM, `kotlinx.serialization`, `explicitApi()`, JVM 21 toolchain, `maven-publish` for local JAR export.
+7. **Follow the `job-post-ranking` pattern.** Each new module uses the same `build.gradle.kts` template: Kotlin JVM, `kotlinx.serialization`, `explicitApi()`, JVM 21 toolchain, `maven-publish` for local JAR export.
 
 ## 6. Delivery Steps
 
 ### Step 1: Create `backend/tracker-conventions/` Module
+
 Extract `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, and `UuidGenerator` into a new pure Kotlin library module.
 
 - Create `backend/tracker-conventions/build.gradle.kts` following the `job-post-ranking` template
@@ -461,6 +488,7 @@ Extract `DocumentIdGenerator`, `StatusNormalizer`, `UrlSanitizer`, and `UuidGene
 - Update `records/parser/` to depend on `tracker-conventions` via `includeBuild` or keep copies with `@Deprecated` pointers
 
 ### Step 2: Create `backend/email-classification/` Module
+
 Extract `ProposalClassifier` (renamed to `EmailClassifier`) and its data classes into a standalone email classification library.
 
 - Create `backend/email-classification/build.gradle.kts`
@@ -472,6 +500,7 @@ Extract `ProposalClassifier` (renamed to `EmailClassifier`) and its data classes
 - Update `backend/settings.gradle.kts` to include `:email-classification`
 
 ### Step 3: Create `backend/company-metadata-enrichment/` Module
+
 Extract Hunter.io API integration from `BackendService.kt` into a standalone enrichment package.
 
 - Create `backend/company-metadata-enrichment/build.gradle.kts`
@@ -486,6 +515,7 @@ Extract Hunter.io API integration from `BackendService.kt` into a standalone enr
 - Update `BackendService.kt` to use `HunterClient` instead of inline HTTP calls
 
 ### Step 4: Extract `event-chain/` and Verify Proto Access
+
 Extract `EventChainBuilder/Verifier` now that `includeBuild("../records")` is available in `backend/`.
 
 - Create `backend/event-chain/build.gradle.kts`
@@ -496,6 +526,7 @@ Extract `EventChainBuilder/Verifier` now that `includeBuild("../records")` is av
 - Verify that proto types are accessible via the `includeBuild` composite build
 
 ### Step 5: Update AI Commands, CLI, and Bookkeeping
+
 Update AI commands, CLI, and registry to reference the new modules.
 
 - Update `/gmail-sync` command to note that `EmailClassifier` is available via `email-classification` module
@@ -510,6 +541,7 @@ Update AI commands, CLI, and registry to reference the new modules.
 ### Key Scenarios
 
 **tracker-conventions:**
+
 1. `DocumentIdGenerator.normalizeDirName("Meta Platforms, Inc.")` → `"meta"`
 2. `StatusNormalizer.normalizeStatus("interview")` → `"INTERVIEWING"`
 3. `UrlSanitizer.cleanUrl("https://example.com?utm_source=google&gh_jid=123")` → `"https://example.com?gh_jid=123"`
@@ -518,12 +550,14 @@ Update AI commands, CLI, and registry to reference the new modules.
 6. All existing tests pass after migration
 
 **email-classification:**
+
 1. `EmailClassifier.classify("We regret to inform you", "")` → `REJECT`
 2. `EmailClassifier.classify("Job Offer", "")` → `OFFER`
 3. `EmailClassifier.match()` with company name matching works
 4. All existing tests pass after migration
 
 **company-metadata-enrichment:**
+
 1. `HunterHttpClient.lookup("pnc.com")` returns `HunterCompanyInfo` with sector, industry, etc.
 2. `HunterHttpClient.lookup("nonexistent-domain-xyz.com")` returns `null`
 3. `CompanySectorResolver.resolve("pnc")` → `FINTECH` (from Hunter.io)
@@ -531,11 +565,13 @@ Update AI commands, CLI, and registry to reference the new modules.
 5. Missing `HUNTER_IO_API_KEY` → skips Hunter.io, uses fallback
 
 **event-chain:**
+
 1. `EventChainBuilder.chainEvents()` produces valid hash chain
 2. `EventChainVerifier.verifyChain()` returns true for valid chain
 3. All existing tests pass after migration
 
 ### Regression Checks
+
 - `records:test` still passes (extracted files are replaced by module dependencies)
 - `backend/service` builds and tests pass with new module dependencies
 - CLI still works with extracted utilities
@@ -543,11 +579,9 @@ Update AI commands, CLI, and registry to reference the new modules.
 - `backend/settings.gradle.kts` `includeBuild("../records")` resolves correctly
 
 ## 8. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/2026-11-12/HHMMSS_extract-deterministic-ai-flow-processes.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files
 - [ ] Stage changed files and craft a commit message based on the name of this file
 - [ ] Push `git push origin main`
-
-
-

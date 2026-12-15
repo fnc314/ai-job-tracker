@@ -1,9 +1,12 @@
 # Implementation Plan: Compose Multiplatform (KMC) PDF Rendering Solution
 
-**Status:** Completed
-**Date:** 2026-11-16
-**Target:** `frontend/features/artifact-previewer`, `frontend/core/design-system`, `frontend/core/data`
-**Depends On:** `.agents/plans/2026-11-16/054800_mobile-migration-and-on-device-intelligence-plan.md`
+**Status:** Completed  
+**Date:** 2026-11-16  
+**Target:** `frontend/features/artifact-previewer`, `frontend/core/design-system`, `frontend/core/data`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Depends On:** `.agents/plans/2026-11-16/054800_mobile-migration-and-on-device-intelligence-plan.md`  
 
 ---
 
@@ -13,6 +16,7 @@ In Step 3 of the Mobile Migration Plan, the user reviews generated application a
 
 **Objective:**
 Establish an in-app, cross-platform Compose Multiplatform (CMP / KMC) PDF rendering solution that:
+
 1. Prioritizes seamless in-app preview on **Android** (hardware-accelerated on the Galaxy S22 Ultra, Z Fold6, and Tab S10 FE).
 2. Delivers robust, native in-app rendering across all supported platforms:
    - **iOS:** Apple PDFKit / CoreGraphics rendering
@@ -42,6 +46,7 @@ We evaluate the four primary approaches to rendering PDFs in Compose Multiplatfo
 We select **Option B (Compose-Native Viewport with Platform `expect/actual` Page Provider)**:
 
 ### 3.1 Architectural Separation
+
 1. **`commonMain` (100% Shared Compose UI):**
    - `PdfViewer(documentUri: String, modifier: Modifier)`
    - Uses Compose `LazyColumn` or horizontal `HorizontalPager` with pinch-to-zoom (`Modifier.transformable`).
@@ -49,6 +54,7 @@ We select **Option B (Compose-Native Viewport with Platform `expect/actual` Page
    - Supports page indicators (e.g., "Page 1 of 2"), zoom controls, and an action bar to export/download.
 2. **`expect/actual` Page Rasterizer Engine (`PdfPageRenderer`):**
    - A single functional interface / expect class that takes a document byte array or file path and returns page count and `ImageBitmap` for page index $N$:
+
    ```kotlin
    public expect class PdfDocumentRenderer(documentBytes: ByteArray) {
        public val pageCount: Int
@@ -91,12 +97,16 @@ flowchart TD
 ## 4. Proposed Changes
 
 ### Component 1: `frontend/core/data` (or `frontend/core/widgets`)
+
 #### [NEW] `PdfDocumentRenderer.kt` (`commonMain`, `androidMain`, `iosMain`, `jvmMain`, `wasmJsMain`)
+
 - Declares `expect class PdfDocumentRenderer`.
 - Implements platform rasterizers returning `androidx.compose.ui.graphics.ImageBitmap`.
 
 ### Component 2: `frontend/core/widgets` (Design System UI)
+
 #### [NEW] `PdfViewer.kt`
+
 - Implements `PdfViewer` composable:
   - Vertical lazy scrolling for multi-page documents (e.g. 2-page CV).
   - Pinch-to-zoom and double-tap zoom via Compose `transformable`.
@@ -104,7 +114,9 @@ flowchart TD
   - Asynchronous background rendering to avoid blocking the Compose UI thread.
 
 ### Component 3: `frontend/features/artifact-previewer`
+
 #### [MODIFY] `ArtifactPreviewScreen.kt`
+
 - Detects whether the artifact is Markdown (`.md`) or PDF (`.pdf`).
 - If Markdown $\rightarrow$ renders existing MikePenz `Markdown` composable.
 - If PDF $\rightarrow$ renders the new in-app `PdfViewer` composable, with download/save actions contributed to the top bar.
@@ -115,11 +127,13 @@ flowchart TD
 
 > [!IMPORTANT]
 > **Why Option B (Rasterizer into Compose Image) is Superior to Option A (Native View Embed):**
+>
 > 1. Native view embeddings (`AndroidView`, `UIKitView`, `SwingPanel`) behave differently regarding gesture capture, touch events, and window insets, frequently causing conflicts when embedded inside foldables (Galaxy Z Fold6) or split-screen layouts.
 > 2. With Option B, the entire viewer (pinch-to-zoom, fling, thumbnails, page badges) is **100% Compose Multiplatform code**, ensuring identical UI and theme integration across Android, iOS, Desktop, and Web.
 
 > [!NOTE]
 > **Dependency Footprint & Tracking in `libs.versions.toml`:**
+>
 > - Android: **0 KB** additional dependencies (built-in Android SDK `android.graphics.pdf.PdfRenderer`).
 > - iOS: **0 KB** additional dependencies (built-in Apple CoreGraphics `CGPDFDocument`).
 > - Desktop JVM: Adds `org.apache.pdfbox:pdfbox:3.0.4` (~3MB) to desktop distribution, tracked in `libs.versions.toml` as `pdfbox = "3.0.4"`.
@@ -130,12 +144,14 @@ flowchart TD
 ## 6. Verification Plan
 
 ### Automated Tests
+
 ```bash
 ./gradlew :frontend:core:widgets:test
 ./gradlew :frontend:features:artifact-previewer:ui:test
 ```
 
 ### Manual Verification on Devices
+
 1. **Samsung Galaxy S22 Ultra (Baseline):**
    - Open a generated 2-page CV PDF.
    - Verify smooth scrolling, pinch-to-zoom, and memory disposal on exit.

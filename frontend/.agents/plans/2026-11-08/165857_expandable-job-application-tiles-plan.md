@@ -1,14 +1,18 @@
 # Implementation Plan: Expandable Job Application Tiles on Compact Widths & Adaptive Wider Layouts
 
 **Status:** Completed  
-**Date:** 2026-11-08
-**Target:** `ui/kmp` (`features/job-applications-list/ui`)
+**Date:** 2026-11-08  
+**Target:** `ui/kmp` (`features/job-applications-list/ui`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Executive Summary & Goals
 
 Implement responsive job application tiles supporting both compact and wider screen widths according to `prompt.md`:
+
 - **Compact Screen Widths**:
   - 90x90 company logo square at START position.
   - Job Title at top-end of logo (`titleMedium`/`titleLarge`), Company name at bottom-end of logo (`bodyMedium`/`bodyLarge`).
@@ -35,12 +39,15 @@ Implement responsive job application tiles supporting both compact and wider scr
 ## 3. Proposed Changes & Implementation Steps
 
 ### [MODIFY] [JobApplicationItemUiModel.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/features/job-applications-list/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/ui/JobApplicationItemUiModel.kt)
+
 - Add fields for created date (YYYY-MM-DD), applied date (YYYY-MM-DD), updated date, and expansion state.
 
 ### [MODIFY] [JobApplicationRow.kt](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/features/job-applications-list/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/ui/component/JobApplicationRow.kt)
+
 - Implement adaptive row/tile layout for compact and wider screens.
 
 ## 4. Verification Plan & Testing Checklist
 
 ### Automated Tests
+
 - Run Gradle KMP metadata compilation and Android assemble.

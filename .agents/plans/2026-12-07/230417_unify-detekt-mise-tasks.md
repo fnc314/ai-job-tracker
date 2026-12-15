@@ -4,7 +4,7 @@
 **Date:** 2026-12-07  
 **Target:** repository-wide  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (Low)  
+**Model:** gemini-4-neon  
 **Session:** dd24c906-e6ef-4870-96d0-40d67645c1eb  
 
 ---

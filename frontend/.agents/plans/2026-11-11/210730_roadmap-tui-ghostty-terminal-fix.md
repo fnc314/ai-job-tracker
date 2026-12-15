@@ -1,14 +1,18 @@
 # Bug Fix Plan: Roadmap TUI Ghostty Terminal Compatibility
 
-**Status:** Completed
-**Date:** 2026-11-11
-**Target:** `frontend/apps/terminal/src/main/kotlin/.../Main.kt` (RoadmapApp)
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** `frontend/apps/terminal/src/main/kotlin/.../Main.kt` (RoadmapApp)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Problem
 
 Running `mise roadmap:edit` in Ghostty terminal (v1.4.0) fails with:
+
 ```
 Exception in thread "main" com.sun.jna.LastErrorException: [19] Operation not supported by device
         at com.github.ajalt.mordant.terminal.terminalinterface.jna.TerminalInterfaceJnaMacos.getStdinTermios(...)
@@ -24,6 +28,7 @@ Ghostty uses a custom terminal emulator backend that doesn't support `tcgetattr`
 ## Solution
 
 Wrap `t.enterRawMode()` in a try-catch. On failure, fall back to:
+
 1. **`stty` command** to set raw mode: `stty -f /dev/tty -echo -icanon -isig min 0 time 0`
 2. **Manual escape sequence parsing** via `readKeyFallback()` instead of Mordant's `KeyboardEvent`
 3. **Terminal restore** on exit: `stty -f /dev/tty echo icanon isig`

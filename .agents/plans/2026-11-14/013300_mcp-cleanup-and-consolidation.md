@@ -1,10 +1,11 @@
 # Implementation Plan: MCP Cleanup and Consolidation
 
-**Status:** Done
-**Date:** 2026-11-13  
+**Status:** Completed  
+**Date:** 2026-11-14  
 **Target:** repository-wide  
 **Harness:** Junie  
-**Session:** session-261113-234017-1wsp
+**Model:** Qwen/Qwen3.6-27B-FP8  
+**Session:** session-261113-234017-1wsp  
 
 ---
 
@@ -13,6 +14,7 @@
 The project-level `.agents/mcp/mcp.json` defines a `mise` MCP server that duplicates what's already available in global agent configs (`~/.junie/mcp/mcp.json` and `~/.agents/mcp/mcp.json`). This creates conflicts on the owner's machine and couples a personal tool to a specific repository. Additionally, `~/.junie/mcp/mcp.json` contains duplicate IDE servers and broken entries that should be cleaned up.
 
 **Goals:**
+
 1. Disable the project-level `.agents/mcp/mcp.json` by renaming it to `.agents/mcp/mcp.json.disabled` so it no longer loads automatically, but remains as a reference template.
 2. Create `.agents/mcp/README.md` documenting all MCP servers available for agents working in this repo, with setup instructions so new users can self-configure.
 3. Add optional MCP onboarding instructions to `SETUP.md` and `AGENTS.md`.
@@ -23,7 +25,7 @@ The project-level `.agents/mcp/mcp.json` defines a `mise` MCP server that duplic
 ### MCP Config Inventory
 
 | Config File | Scope | Servers | Action |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `~/.junie/mcp/mcp.json` | Junie global | 6 (idea, Composio, mise, studio, KOIN, JetBrains IDE) | Clean up: remove duplicates & broken |
 | `~/.agents/mcp/mcp.json` | Shared agents | 2 (mise, hunter-remote-mcp) | Keep as-is |
 | `.agents/mcp/mcp.json` | Project-local | 1 (mise) | **Disable** (rename to `.disabled`) |
@@ -61,6 +63,7 @@ A documentation file describing each MCP server that may be useful for agents wo
 - **KOIN** — Kotlin dependency injection MCP (optional). Transport: HTTP SSE. URL: `https://mcp.kotzilla.io/mcp`.
 
 Each entry will include:
+
 - What the server does
 - Transport type (stdio vs HTTP SSE)
 - Configuration example (JSON snippet)
@@ -70,6 +73,7 @@ Each entry will include:
 ### ✓ Step 3: Add MCP onboarding section to `SETUP.md`
 
 Add a new section (after the existing prerequisites) titled "### Optional: MCP Server Setup" explaining:
+
 - What MCP is and why it's useful for agents in this repo
 - Where to find MCP server documentation (`.agents/mcp/README.md`)
 - How to configure MCP for your agent (point to the agent's global MCP config, e.g. `~/.junie/mcp/mcp.json`)
@@ -83,6 +87,7 @@ Add a brief note in the `## Repo Structure` section of `AGENTS.md` pointing to `
 ### ✓ Step 5: Clean up `~/.junie/mcp/mcp.json`
 
 Remove duplicate and broken entries from the global Junie MCP config:
+
 - Remove `idea`, `studio` (duplicates of JetBrains IDE)
 - Remove `Composio` (401 auth failure)
 - Remove `KOIN` (405, unverified) — **later restored** for `frontend/apps/android` Koin DI work
@@ -91,6 +96,7 @@ Remove duplicate and broken entries from the global Junie MCP config:
 ### ✓ Step 6: Restore KOIN for Android frontend work
 
 The user confirmed KOIN MCP (Kotzilla) is set up for `frontend/apps/android` Koin dependency injection observability. Re-add KOIN to `~/.junie/mcp/mcp.json`:
+
 - Server: `KOIN` at `https://mcp.kotzilla.io/mcp` (HTTP SSE transport)
 - Provides Koin DI performance monitoring, issue diagnosis, and fix guidance for Android/KMP apps
 
@@ -105,6 +111,7 @@ The user confirmed KOIN MCP (Kotzilla) is set up for `frontend/apps/android` Koi
 - [ ] No agent complaints about missing MCP servers after cleanup
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/YYYY-MM-DD/HHMMSS_mcp-cleanup-and-consolidation.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

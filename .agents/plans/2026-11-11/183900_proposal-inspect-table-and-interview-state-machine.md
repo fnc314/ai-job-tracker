@@ -3,8 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-11  
 **Target:** `records` and `frontend` (cross-subsystem)  
-**Harness:** Gemini  
+**Harness:** Gemini CLI  
 **Model:** gemini-2.5-pro  
+**Session:** <UNRECORDED>  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 
 ---
@@ -22,6 +23,7 @@ Three interconnected architectural and operational issues need addressing across
 ## 2. Architecture & Design Principles
 
 ### Design Principles
+
 1. **Production-First Schema ("Build the Future Template")**:
    Avoid polluting the Proto3 enum with alias tags (`DRAFTING = 13`, `APPLIED = 14`). Instead, define the canonical 12 lifecycle states cleanly with tags 1–12. Backward compatibility for legacy Firestore documents is handled strictly at the read/ingest boundary inside `StatusNormalizer` and `contract.py`.
 2. **Consistent Tense & Terminology**:
@@ -40,12 +42,14 @@ Three interconnected architectural and operational issues need addressing across
 ## 3. Proposed Changes & Implementation Steps
 
 ### Step 1: Proposal Inspect Inline Table (`Main.kt`)
+
 - In `frontend/apps/terminal/src/main/kotlin/dev/fnc314/tools/jobtracker/frontend/terminal/Main.kt`:
   - In `loadPendingProposals()`: pass `changes` and `unmatched` JSON arrays directly from the proposal payload into the `ProposalRecord` constructor (both for primary and cache fallback).
   - In `inspectProposal()`: replace the `ProcessBuilder` subprocess call with an inline Mordant table rendering columns `#`, `Application ID`, `Status Transition`, `Confidence`, and `Email Subject`, plus a second table for unmatched emails.
 - Verify via `./gradlew :frontend:apps-terminal:test` and install the distribution.
 
 ### Step 2: Proto3 Schema Clean Rebuild (`records/proto`)
+
 - In `records/proto/src/main/proto/tracker/v1/enums.proto`:
   - Rewrite `TrackerStatus` with canonical tags 0–12 (`NO_RESPONSE` = 1 through `HIRED` = 12).
   - Define `InterviewType` enum (`RECRUITER_SCREEN`, `TECHNICAL_KNOWLEDGE`, `TECHNICAL_DEMONSTRATION`, `SYSTEMS_DESIGN`, `BEHAVIORAL`, `ON_SITE`, `FINAL_ROUND`).
@@ -58,6 +62,7 @@ Three interconnected architectural and operational issues need addressing across
 - Run `./gradlew :records:proto:compileKotlin` to generate Kotlin bindings.
 
 ### Step 3: JSON Schema & Python Layer Parity
+
 - In `tracker.schema.json`:
   - Update `statusValue` to the 12 canonical values, update `x-status-rank` (0–11), and add `interviewRound` definition. Bump `schemaVersion` from 10 to 11.
 - In `scripts/contract.py`:
@@ -68,6 +73,7 @@ Three interconnected architectural and operational issues need addressing across
   - Add CLI flags `--interview-round <N>`, `--interview-total <N>`, and `--interview-type <TYPE>` to the `edit` command.
 
 ### Step 4: Kotlin Parser & Domain Model Layer (`records/parser`)
+
 - In `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/StatusNormalizer.kt`:
   - Update status rank map (0–11), terminal statuses set, and legacy alias normalizer.
 - In `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/JobApplicationStatus.kt`:
@@ -79,6 +85,7 @@ Three interconnected architectural and operational issues need addressing across
 - Run `./gradlew :records:parser:test` and `mise run dev:konsist`.
 
 ### Step 5: TUI Integration & Verification
+
 - In `Main.kt`:
   - Update `ApplicationRecord` to carry `interviewProgress: InterviewProgress?`.
   - In detail view: display `Interview: Round 1/3 (Technical Knowledge)` when status is `INTERVIEWING`.
@@ -100,6 +107,7 @@ Three interconnected architectural and operational issues need addressing across
 ---
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-11/183900_proposal_inspect_table_and_interview_state_machine.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

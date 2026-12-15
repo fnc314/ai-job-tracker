@@ -1,6 +1,6 @@
 # Implementation Plan: RM-001 Kotlin-Only Migration — Archiving Superseded Domain Scripts & Porting Bulk/Lead Commands
 
-**Status:** Proposed  
+**Status:** Completed  
 **Date:** 2026-11-16  
 **Target:** repository-wide (`frontend/apps/cli/`, `records/parser/`, `.config/mise/tasks/`, `scripts/`, `ROADMAP.md`)  
 **Harness:** Antigravity  
@@ -8,9 +8,12 @@
 **Session:** 7093357f-5e5a-45e0-9093-a854e5ab458a  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Depends On:** [`195419_rm-001-next-slices-plan.md`](./195419_rm-001-next-slices-plan.md)  
-**Related Items:** `RM-001` (Kotlin-Only Migration)
 
 ---
+
+> **Additional metadata:**
+>
+> - **Related Items:** `RM-001` (Kotlin-Only Migration)
 
 ## 1. Executive Summary & Goals
 
@@ -37,15 +40,19 @@ Continuing the incremental drive to 100% Kotlin on `RM-001`:
 ## 2. Proposed Implementation Steps
 
 ### Step 1: Archive Superseded Domain Scripts
+
 Move `scripts/alignment.py`, `scripts/salary_lookup.py`, and `scripts/proposals.py` to `archive/scripts/`.
 
 ### Step 2: Implement `LeadCommand` in `frontend/apps/cli`
+
 Implement `LeadCommand.kt` in `frontend/apps/cli/commands/`:
+
 - Creates a new application with status `LEAD`, channels (`OUTREACH_EMAIL`, etc.), and appends the initial `LEAD` event.
 - Register under `TrackerCommand`.
 - Convert `.config/mise/tasks/tracker/lead.py` to `lead.sh`.
 
 ### Step 3: Quality Gates & Verification
+
 - Verify `mise run tracker:lead --help`.
 - Run `mise run dev:guards`, `mise run dev:konsist`, and `mise run records:test`.
 - Run `mise run docs:tasks` and `mise run completions:generate`.
@@ -54,6 +61,7 @@ Implement `LeadCommand.kt` in `frontend/apps/cli/commands/`:
 ---
 
 ## 3. Bookkeeping Checklist
+
 - [ ] Plan persisted at `.agents/plans/2026-11-16/200053_rm-001-domain-scripts-and-lead-plan.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

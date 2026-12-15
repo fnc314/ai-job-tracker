@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** `records` and `ui/kmp` (cross-subsystem)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Evaluates:** `172809_DRAFT-code-refactor.md` (superseded & removed)  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 
@@ -11,7 +14,9 @@
 ## 1. Executive Summary & Evaluation of Draft Refactor
 
 ### Evaluation of `172809_DRAFT-code-refactor.md`
+
 The draft proposal correctly identifies a foundational architectural smell:
+
 1. **Disconnected Domain Knowledge:** String wire keys (e.g., `"status:applied"`, `"channel:workday"`) and integer wire tags (`enum.number: Int`) are detached from the types, scattered in external maps (`EnumMapping.kt` in `records/parser`) or linearly scanned via repetitive `entries.firstOrNull { ... }` loops in `ui/kmp:core:data`.
 2. **Runtime Performance Degenerations:** In `ui/kmp:core:data`, functions like `TrackerStatus.fromFirestore(raw)` and `ApplicationChannel.fromFirestore(raw)` perform unindexed O(N) linear scans with case-insensitive comparisons and string manipulation (`removePrefix(...)`) on every lookup. In high-frequency UI rendering (e.g. `LazyColumn` of 80+ applications), this causes unnecessary object allocations and CPU cycles.
 3. **Room Database Conversion Hazards:** Room's `@ColumnTypeConverter` in `DatabaseConverters.kt` uses `Enum.valueOf(it)` which succeeds only on exact enum `.name` strings (`"APPLIED"`), but throws `IllegalArgumentException` on namespaced Firestore strings (`"status:applied"`), defaulting to fallback values (`DRAFTING`) without surfacing deserialization failures.
@@ -25,9 +30,11 @@ The draft proposal correctly identifies a foundational architectural smell:
 ## 2. Sealed Interface Open Enums & Associated Values (Swift-Style)
 
 ### Swift-Style Associated Values in Kotlin
+
 In Swift, enums support associated values (e.g. `case known(Status)`, `case custom(String)`). In Kotlin, traditional `enum class` entries are fixed singletons compiled into bytecode and cannot carry dynamic payloads for unrecognized or custom wire values.
 
 To achieve **zero data loss** and **open extensibility** when deserializing from Firestore or Room, each domain enum hierarchy is modeled as a **Sealed Interface**:
+
 1. **`Known` (`enum class`)**: Implements the sealed interface for all canonical/known schema values, embedding the `wireKey: String`, `displayName: String`, and integer `wireTag: Int` directly within each entry.
 2. **`Unrecognized` (`data class`)**: Implements the sealed interface for unexpected, future, or custom strings encountered in the wild, preserving the exact raw `wireKey` payload without failing or forcing an incorrect fallback.
 3. **Explicit Fallback / Default**: Every hierarchy defines an explicit default (`Known.UNSPECIFIED` or `Known.DRAFTING`), ensuring that null/blank values resolve cleanly while non-null unknown strings produce `Unrecognized(raw)`.
@@ -87,7 +94,7 @@ The repository currently maintains 15 canonical enums plus 2 inline sub-enums ac
 | **1** | `TrackerStatus` | `"status:*"` (10 variants: `lead`, `drafting`, `applied`, `interview`, `offer`, `hired`, `rejected`, `no-response`, `offer-declined`, `withdrawn`) | `tracker.v1.TrackerStatus` (1..9) | SQLite `TEXT` (wireKey) | `TrackerStatus` (Sealed) | `Known.UNSPECIFIED` / `Known.DRAFTING` |
 | **2** | `TrackerEventType` | `"event:*"` (21 variants: `applied`, `acknowledged`, `recruiter-screen`, `interview-scheduled`, etc.) | `tracker.v1.TrackerEventType` (1..20) | SQLite `TEXT` (wireKey) | `TrackerEventType` (Sealed) | `Known.UNSPECIFIED` |
 | **3** | `ApplicationChannel` | `"channel:*"` (12 variants: `greenhouse`, `workday`, `lever`, `ashby`, `smartrecruiters`, `linkedin`, `referral`, `direct`, `other`, `outreach:linkedin`, `outreach:email`, `outreach:referral`) | `tracker.v1.ApplicationChannel` (1..9) | SQLite `TEXT` (wireKey) | `ApplicationChannel` (Sealed) | `Known.UNSPECIFIED` |
-| **4** | `TrackerArtifactKind`| `"artifact:*"` (5 variants: `cv`, `cover-letter`, `outcome`, `posting`, `assessment`) | `tracker.v1.TrackerArtifactKind` (1..5) | SQLite `TEXT` (wireKey) | `TrackerArtifactKind` (Sealed) | `Known.UNSPECIFIED` |
+| **4** | `TrackerArtifactKind` | `"artifact:*"` (5 variants: `cv`, `cover-letter`, `outcome`, `posting`, `assessment`) | `tracker.v1.TrackerArtifactKind` (1..5) | SQLite `TEXT` (wireKey) | `TrackerArtifactKind` (Sealed) | `Known.UNSPECIFIED` |
 | **5** | `WorkMode` | `"work-mode:*"` (3 variants: `onsite`, `hybrid`, `remote`) | `tracker.v1.WorkMode` (1..3) | SQLite `TEXT` (wireKey) | `WorkMode` (Sealed) | `Known.UNSPECIFIED` |
 | **6** | `EventActor` | `"actor:*"` (5 variants: `user`, `agent`, `gmail-sync`, `import`, `scheduler`) | `tracker.v1.EventActor` (1..5) | SQLite `TEXT` (wireKey) | `EventActor` (Sealed) | `Known.UNSPECIFIED` |
 | **7** | `TrackerEditState` | `"proposal:*"` (4 variants: `pending`, `approved`, `rejected`, `expired`) | `tracker.v1.TrackerEditState` (1..4) | SQLite `TEXT` (wireKey) | `TrackerEditState` (Sealed) | `Known.UNSPECIFIED` |
@@ -109,6 +116,7 @@ The repository currently maintains 15 canonical enums plus 2 inline sub-enums ac
 To limit superfluous global namespace pollution and leverage idiomatic Kotlin standard library constructs, the lookup builder is defined as an `internal` extension function on `Iterable<E>` using `buildMap`:
 
 ### Method 1: Canonical Wire & Name Lookup (Zero-Argument Overload)
+
 Used by standard enums where every entry indexes its canonical `wireKey.lowercase()` and `name.lowercase()`:
 
 ```kotlin
@@ -128,6 +136,7 @@ internal inline fun <E> Iterable<E>.toWireLookupMap(): Map<String, E>
 ```
 
 ### Method 2: Multi-Key Alias Lookup (Parameterized Overload)
+
 Used when an enum requires backward-compatible aliases or alternative forms (e.g. `ApplicationChannel` accepting un-namespaced `"greenhouse"` or `"workday"`):
 
 ```kotlin
@@ -148,7 +157,8 @@ internal inline fun <E> Iterable<E>.toWireLookupMap(
 }
 ```
 
-### Usage in Enum Companion Objects:
+### Usage in Enum Companion Objects
+
 ```kotlin
 // In standard enums:
 private val lookup: Map<String, Known> = Known.entries.toWireLookupMap()
@@ -189,6 +199,7 @@ Because `toWireLookupMap()` indexes both `.wireKey` (`"status:applied"`) and `.n
 ## 6. Elimination of `EnumParsing.kt`
 
 Per user directive, `EnumParsing.kt` is **NOT** deprecated — it will be **COMPLETELY ELIMINATED**.
+
 - Call sites in data sources, repositories, and UI will call `TrackerStatus.fromWireKey(raw)` directly on the canonical companion object.
 - Removes 108 lines of redundant dispatch redirection and indirection.
 
@@ -199,6 +210,7 @@ Per user directive, `EnumParsing.kt` is **NOT** deprecated — it will be **COMP
 `EnumMapping.kt` in `records/parser` is a 347-line monolithic static dictionary housing 15 disconnected `Map<String, Enum>` and `Map<Int, String>` tables. It serves no unique purpose that embedding values into the enums cannot handle better, and is the primary source of domain drift between `records` and `tracker.schema.json`.
 
 Per user directive, **`EnumMapping.kt` will be COMPLETELY ELIMINATED**:
+
 1. **Self-Contained Proto Extensions:**
    Each Protobuf enum in `records` will have its wire representation defined directly via per-enum extension properties and lookup functions (e.g. `TrackerStatus.wireKey` and `TrackerStatus.fromWireKey(raw)`), or mapped directly through the canonical domain sealed types via integer `wireTag`.
 2. **Exhaustive Type-Safety:**
@@ -211,21 +223,25 @@ Per user directive, **`EnumMapping.kt` will be COMPLETELY ELIMINATED**:
 ## 8. Phased Implementation Roadmap
 
 ### Phase 1: Sealed Interface & Open Enum Refactor (`ui/kmp:core:data`)
+
 - [x] Create `WireContract.kt` and `toWireLookupMap` extension functions in `core:data`.
 - [x] Refactor all 11 existing domain enums to sealed interfaces with `Known` enum and `Unrecognized` data class.
 - [x] Implement missing domain sealed types: `SyncKind`, `SyncState`, `Region`, `Tag`, `CompPeriod`, `CompVsTarget`.
 - [x] **ELIMINATE** `EnumParsing.kt` completely and update all call sites.
 
 ### Phase 2: Room SQLite Converter Modernization
+
 - [x] Update `DatabaseConverters.kt` in `core:data` to serialize enums to `wireKey` and deserialize via `fromWireKey`.
 - [x] Run Room database unit tests verifying persistence and round-trip fidelity for both known and unrecognized variants.
 
 ### Phase 3: Elimination of `EnumMapping.kt` & Records Alignment (`records:parser`)
+
 - [x] Reconcile schema naming (`gmail-sync` vs `email-sync`, `LEAD` status).
 - [x] **ELIMINATE** `EnumMapping.kt` entirely; replace with direct self-contained proto extension properties or domain mapping.
 - [x] Update any tests or consumers to invoke `wireKey` and `fromWireKey` directly.
 
 ### Phase 4: Architectural Enforcement (Konsist & Detekt)
+
 - [x] Add Konsist architecture test:
   - Asserts all types implementing `WireContract` declare a companion object with `fromWireKey`.
   - Asserts zero top-level `val *ByString: Map<String, *>` exist anywhere in the repository.

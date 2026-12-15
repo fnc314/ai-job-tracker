@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-02  
 **Target:** records and ui/kmp (cross-subsystem)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 

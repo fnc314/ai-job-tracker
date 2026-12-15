@@ -3,11 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:features, ui/kmp:core:data  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Modernize the UI and presentation layer across all KMP modules in `ui/kmp` by:
+
 1. **Decoupling Data Layer from UI**: Completely separating DataSource/Record models (driven by `.proto` and backend storage contracts in `core:data`) from Domain entities (`features/*/domain`) and dedicated UI display models (`features/*/ui`). The UI will **never** consume DataSource/Remote models directly.
 2. **Thinning Composables**: Transforming all `@Composable` functions into passive rendering trees that merely bind pre-formatted, `@Immutable` UI data classes containing embedded typed `*UiIntent`s.
 3. **Strict MVI Protocol**: Refactoring all 7 `*ViewModel`s to expose exactly one `StateFlow<*UiState>` and consume actions through a single `onIntent(intent: *UiIntent)` method, with zero superfluous public methods or properties.
@@ -57,8 +62,10 @@ flowchart TD
 ## MVI Core Protocol Invariants
 
 For every feature `X`:
+
 1. **`XUiState` (Sealed Hierarchy)**:
    - Exclusively models the visual state of the screen and any active terminal states (including navigation):
+
      ```kotlin
      public sealed interface XUiState {
          public data object Loading : XUiState
@@ -67,6 +74,7 @@ For every feature `X`:
          public data class NavigateTo(public val target: NavKeyRoute) : XUiState
      }
      ```
+
 2. **`XUiIntent` (Sealed Hierarchy)**:
    - Encapsulates every user interaction, lifecycle trigger, and input parameter:
      - Fixed actions (e.g. clicking an item) are modeled as `data object` or parameter-bound `data class` stored directly on the `*UiModel`.
@@ -86,6 +94,7 @@ For every feature `X`:
 ### 1. `features/job-applications-list`
 
 #### [NEW] `JobApplicationsListUiState.kt`
+
 - Define `sealed interface JobApplicationsListUiState`:
   - `data object Loading : JobApplicationsListUiState`
   - `data class Content(...) : JobApplicationsListUiState` containing:
@@ -103,6 +112,7 @@ For every feature `X`:
   - `data object NavigateToSettings : JobApplicationsListUiState`
 
 #### [NEW] `JobApplicationsListUiIntent.kt`
+
 - Define `sealed interface JobApplicationsListUiIntent`:
   - `data class SelectApplication(val id: String) : JobApplicationsListUiIntent`
   - `data class ChangeFilter(val status: TrackerStatus, val age: FilterJobApplicationsUseCase.ApplicationAge) : JobApplicationsListUiIntent`
@@ -114,7 +124,9 @@ For every feature `X`:
   - `data object ClickSettings : JobApplicationsListUiIntent`
 
 #### [NEW] `JobApplicationItemUiModel.kt`
+
 - Pure `@Immutable` presentation model:
+
   ```kotlin
   @Immutable
   public data class JobApplicationItemUiModel(
@@ -131,12 +143,14 @@ For every feature `X`:
   ```
 
 #### [MODIFY] `JobApplicationsListViewModel.kt`
+
 - Remove all multiple `StateFlow`s (`statusFilter`, `ageFilter`, `sortColumn`, `sortAscending`, `filteredApplications`, `isLoading`, `error`).
 - Expose only `val uiState: StateFlow<JobApplicationsListUiState>`.
 - Implement `fun onIntent(intent: JobApplicationsListUiIntent)`.
 - Convert `JobApplication` domain entities into `JobApplicationItemUiModel` via a private mapper before updating UI state.
 
 #### [MODIFY] `JobApplicationsListScreen.kt` & `JobApplicationRow.kt`
+
 - Update `JobApplicationsListScreen` to collect `uiState` via `val state by viewModel.uiState.collectAsState()`.
 - Use a `when (val s = state)` expression:
   - When `Loading`: render loading indicator.
@@ -151,6 +165,7 @@ For every feature `X`:
 ### 2. `features/job-application-details`
 
 #### [NEW] `JobApplicationDetailUiState.kt`
+
 - `sealed interface JobApplicationDetailUiState`:
   - `data object Loading : JobApplicationDetailUiState`
   - `data class Content(val model: JobApplicationDetailUiModel) : JobApplicationDetailUiState`
@@ -158,6 +173,7 @@ For every feature `X`:
   - `data object NavigateBack : JobApplicationDetailUiState`
 
 #### [NEW] `JobApplicationDetailUiIntent.kt`
+
 - `sealed interface JobApplicationDetailUiIntent`:
   - `data class Load(val id: String) : JobApplicationDetailUiIntent`
   - `data class UpdateStatus(val newStatus: TrackerStatus) : JobApplicationDetailUiIntent`
@@ -167,14 +183,17 @@ For every feature `X`:
   - `data object ClickBack : JobApplicationDetailUiIntent`
 
 #### [NEW] `JobApplicationDetailUiModel.kt`
+
 - Pre-formats company information, timeline badges, artifacts list, and pre-constructed action intents.
 
 #### [MODIFY] `JobApplicationDetailViewModel.kt`
+
 - Expose solely `val uiState: StateFlow<JobApplicationDetailUiState>`.
 - Replace all public mutators with `fun onIntent(intent: JobApplicationDetailUiIntent)`.
 - Use `viewModelScope` consistently for async operations.
 
 #### [MODIFY] `JobApplicationDetailScreen.kt` & sub-sections
+
 - Clean up `JobApplicationDetailScreen` and sections (`ApplicationSummarySection`, `ApplicationTimelineSection`, `ApplicationNotesSection`) to take explicit UI models rather than raw data classes.
 
 ---
@@ -182,6 +201,7 @@ For every feature `X`:
 ### 3. `features/add-job-application`
 
 #### [NEW] `AddJobApplicationUiState.kt` & `AddLeadUiState.kt`
+
 - `sealed interface AddJobApplicationUiState`:
   - `data class Editing(val form: AddJobApplicationFormUiModel) : AddJobApplicationUiState`
   - `data object Submitting : AddJobApplicationUiState`
@@ -191,6 +211,7 @@ For every feature `X`:
 - Similar hierarchy for `AddLeadUiState`.
 
 #### [NEW] `AddJobApplicationUiIntent.kt` & `AddLeadUiIntent.kt`
+
 - Interactive intents with parameter inputs:
   - `data class UpdateCompany(val value: String) : AddJobApplicationUiIntent`
   - `data class UpdateRole(val value: String) : AddJobApplicationUiIntent`
@@ -202,10 +223,12 @@ For every feature `X`:
   - `data object ClickBack : AddJobApplicationUiIntent`
 
 #### [MODIFY] `AddJobApplicationViewModel.kt` & `AddLeadViewModel.kt`
+
 - Consolidate all individual `update*` methods into `onIntent(intent)`.
 - Single `uiState: StateFlow<*UiState>` property.
 
 #### [MODIFY] `AddJobApplicationScreen.kt` & `AddLeadScreen.kt`
+
 - Binds inputs directly to `onIntent(...)`.
 
 ---
@@ -213,6 +236,7 @@ For every feature `X`:
 ### 4. `features/tracker-edits`
 
 #### [NEW] `TrackerEditsUiState.kt` & `TrackerEditsUiIntent.kt`
+
 - `sealed interface TrackerEditsUiState`:
   - `data object Loading : TrackerEditsUiState`
   - `data class Content(val edits: ImmutableList<TrackerEditItemUiModel>, val isActionInProgress: Boolean) : TrackerEditsUiState`
@@ -225,9 +249,11 @@ For every feature `X`:
   - `data object ClickBack : TrackerEditsUiIntent`
 
 #### [NEW] `TrackerEditItemUiModel.kt`
+
 - Contains formatted proposed change description, timestamp, and pre-bound `approveIntent` / `rejectIntent`.
 
 #### [MODIFY] `TrackerEditsViewModel.kt` & `TrackerEditsScreen.kt`
+
 - Align to single `uiState` and `onIntent`.
 
 ---
@@ -235,15 +261,18 @@ For every feature `X`:
 ### 5. `features/sign-in`
 
 #### [NEW] `SignInUiIntent.kt`
+
 - `sealed interface SignInUiIntent`:
   - `data object ClickSignIn : SignInUiIntent`
   - `data object ClickSignOut : SignInUiIntent`
   - `data object ClearError : SignInUiIntent`
 
 #### [NEW] `UserAccountUiModel.kt`
+
 - Dedicated presentation model for authenticated user (e.g. `displayName`, `email`, `initialsText`).
 
 #### [MODIFY] `SignInViewModel.kt` & `SignInScreen.kt`
+
 - Update `SignInUiState` to use `UserAccountUiModel` rather than `core.data.model.UserAccount`.
 - Expose `fun onIntent(intent: SignInUiIntent)` and remove `onSignInClicked()`, `onSignOutClicked()`, `onSignInWithGoogleClicked()`.
 
@@ -252,6 +281,7 @@ For every feature `X`:
 ### 6. `features/settings`
 
 #### [NEW] `SettingsUiState.kt` & `SettingsUiIntent.kt`
+
 - `sealed interface SettingsUiState`:
   - `data class Content(val model: SettingsUiModel) : SettingsUiState`
 - `sealed interface SettingsUiIntent`:
@@ -260,6 +290,7 @@ For every feature `X`:
   - `data object ClickBack : SettingsUiIntent`
 
 #### [MODIFY] `SettingsViewModel.kt` & `SettingsScreen.kt`
+
 - Wrap `AppSettings` into `SettingsUiModel`.
 - Single `onIntent(intent: SettingsUiIntent)`.
 
@@ -276,20 +307,27 @@ For every feature `X`:
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Metadata & Explicit API Verification**:
+
    ```bash
    mise exec -- ./gradlew compileCommonMainKotlinMetadata
    ```
+
 2. **Domain & Data Unit Tests**:
+
    ```bash
    mise exec -- ./gradlew :core-data:jvmTest :features-sign-in-domain:jvmTest :features-tracker-edits-data:jvmTest :features-job-applications-details-data:jvmTest :features-job-applications-list-domain:jvmTest
    ```
+
 3. **Android Target Build (Primary Focus)**:
+
    ```bash
    mise exec -- ./gradlew :apps-android:assembleDebug
    ```
 
 ### Manual Verification
+
 - Deploy/run Android debug build (`mise run ui:kmp:android:assemble`):
   1. The Job Applications List displays all cards correctly with status badges and fit ratings.
   2. Sorting and filtering chips react instantly through MVI intents.

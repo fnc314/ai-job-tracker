@@ -1,8 +1,13 @@
----
-sessionId: session-261110-164342-8ugz
----
+# Implementation Plan: Fix Proposals List Import
 
-# Diagnosis & Fix
+**Status:** Completed  
+**Date:** 2026-11-10  
+**Target:** frontend  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** session-261110-164342-8ugz  
+
+---
 
 ### Root Cause
 
@@ -33,7 +38,9 @@ Alternatively, the fix can be in `tracker.py` to use an explicit import path, bu
 # Delivery Steps
 
 ### ✓ Step 1: Fix wrapper to avoid module shadowing
+
 Modified `.config/mise/tasks/tracker/proposals.py` to remove its own directory from `sys.path` before calling `runpy.run_path()`, and ensure `scripts/` is first in the path.
 
 ### ✓ Step 2: Verify fix and check for other shadowed wrappers
+
 Confirmed `mise run tracker:proposals list` works correctly (returns 22 proposals). Checked all 21 sibling wrappers — only `proposals` had a name collision with a module imported by `tracker.py`.

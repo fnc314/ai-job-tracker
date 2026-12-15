@@ -5,7 +5,7 @@
 **Target:** `frontend`  
 **Harness:** Antigravity  
 **Model:** gemini-3.1-pro  
-**Session:** `dba86dc5-4888-42ae-91ea-968e01e4f329`  
+**Session:** dba86dc5-4888-42ae-91ea-968e01e4f329  
 **Depends On:** [`232723_cross-platform-background-sync.md`](../2026-12-08/232723_cross-platform-background-sync.md)  
 
 ---

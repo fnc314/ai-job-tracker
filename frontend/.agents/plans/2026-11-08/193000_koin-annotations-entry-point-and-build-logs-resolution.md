@@ -3,13 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-08  
 **Target:** `ui/kmp`  
-**Model:** Gemini 3.8 Flash  
-**Session:** `7119f97b-15f3-4a20-8cf2-b66898a0dd22`  
+**Harness:** <UNRECORDED>  
+**Model:** gemini-3.8-flash  
+**Session:** 7119f97b-15f3-4a20-8cf2-b66898a0dd22  
 
 ---
 
 ## 1. Executive Summary & Goals
+
 Executing `:ui:kmp:android:assemble` produces build logs consisting of:
+
 1. Compose Material 3 icon deprecation warning in `JobApplicationRow.kt:150:106` (`Icons.Default.KeyboardArrowRight` -> `Icons.AutoMirrored.Filled.KeyboardArrowRight`).
 2. Kotzilla marketing CTA link in `App.kt:54:7` (`[Koin] → Fix with AI: set up Kotzilla MCP...`).
 3. Koin compiler diagnostic warning `KOIN-W013` in `App.kt:54:7` indicating that compile-time graph validation for `koinConfiguration` could not be executed because the entry module declares no DSL definitions of its own.
@@ -17,10 +20,12 @@ Executing `:ui:kmp:android:assemble` produces build logs consisting of:
 This plan migrates the existing application DI bootstrap to **Koin Annotations (`@KoinApplication`, `@Module`)** while resolving all build logs cleanly without suppressions.
 
 ## 2. Architecture & Design Principles
+
 - **Type-Safe Compiler DSL Bootstrap:** `AppDI.kt` declares `@Module class AppModule` and `@KoinApplication(modules = [AppModule::class]) class MainApplication`. `App.kt` invokes `org.koin.plugin.module.dsl.koinConfiguration<MainApplication>`, enabling the Koin Compiler Plugin to resolve the entry point module structure while retaining `compileSafety = true`.
 - **Zero Suppressions Invariant:** All warnings are resolved at the root API level without `@Suppress(...)`.
 
 ## 3. Proposed Changes & Implementation Steps
+
 1. **`AppDI.kt`**: Add `@Module public class AppModule` and `@KoinApplication(modules = [AppModule::class]) public class MainApplication`.
 2. **`App.kt`**: Migrate from `org.koin.dsl.koinConfiguration` to `org.koin.plugin.module.dsl.koinConfiguration<MainApplication>`.
 3. **`KoinDependenciesConventionPlugin.kt`**: Retain `aiAssist.set(true)`, `compileSafety.set(true)`, and `strictSafety.set(true)`.
@@ -32,6 +37,7 @@ This plan migrates the existing application DI bootstrap to **Koin Annotations (
    - Restore `-Djava.version=21.0.2` and `systemProp.java.version=21.0.2` in `ui/kmp/gradle.properties` and `records/gradle.properties` for Detekt's embedded Kotlin `JavaVersion.parse`, and resolve all Detekt findings across `ui/kmp`.
 
 ## 4. Verification Plan & Testing Checklist
+
 - [x] `mise run :ui:kmp:android:assemble` completes with 0 compiler warnings and 0 compiler problems.
 - [x] `mise run :ui:kmp:test` completes with all unit tests and Konsist architecture tests passing.
 - [x] `mise run :ui:kmp:detekt` completes with 0 static analysis violations across all 24 modules.
@@ -39,6 +45,7 @@ This plan migrates the existing application DI bootstrap to **Koin Annotations (
 - [x] `SortJobApplicationsUseCase.kt` non-nullable `Instant` comparator verified with 0 warnings.
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `ui/kmp/.agents/plans/2026-11-08/193000_koin-annotations-entry-point-and-build-logs-resolution.md`
 - [x] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

@@ -4,15 +4,17 @@
 **Date:** 2026-11-14  
 **Target:** `records` and `frontend` (cross-subsystem)  
 **Harness:** Antigravity  
-**Model:** Gemini 3.8 Flash  
+**Model:** gemini-3.8-flash  
 **Session:** 24c50225-6e5f-4aa9-8cd6-deb6f8e7b2c7  
 
 ---
 
 ## 1. Executive Summary & Goals
+
 Upgrade the repository's structural linter and architectural testing engine, **Konsist**, from `0.18.1` to `1.0.0-beta.1` (the pre-1.0.0 API freeze milestone) across all subprojects (`records`, `frontend`, and root tasks). Review breaking changes, verify runtime and build compatibility with Kotlin 2.4 and JDK 17, and validate all architectural suites.
 
 ## 2. Release Review: Konsist v1.0.0-beta.1
+
 LemonAppDev released **`v1.0.0-beta.1`** as the final candidate and API freeze milestone before the stable 1.0.0 release. Key highlights and considerations:
 
 1. **Pre-1.0.0 API Freeze & Breaking Changes:**
@@ -33,6 +35,7 @@ LemonAppDev released **`v1.0.0-beta.1`** as the final candidate and API freeze m
    - Fixed edge cases in fully qualified names, missing library parent resolution, and text-based type checking.
 
 ## 3. Architecture & Compatibility Analysis
+
 - **`gradle/libs.versions.toml`**: `konsist = "0.18.1"` updated to `"1.0.0-beta.1"`.
 - **`records/parser`**: `RecordsArchitectureTest.kt` verifies:
   - Zero Android framework leakage in records.
@@ -50,6 +53,7 @@ LemonAppDev released **`v1.0.0-beta.1`** as the final candidate and API freeze m
 Both suites compile with zero warnings and pass 100% of architectural assertions under `1.0.0-beta.1`.
 
 ## 4. Proposed Changes & Implementation Steps
+
 1. Update `gradle/libs.versions.toml`:
    - Change `konsist = "0.18.1"` to `konsist = "1.0.0-beta.1"`.
 2. Run test verification:
@@ -59,12 +63,14 @@ Both suites compile with zero warnings and pass 100% of architectural assertions
 3. Document migration and register plan in `.agents/plans/README.md`.
 
 ## 5. Verification & Testing Checklist
+
 - [x] Pinned `konsist = "1.0.0-beta.1"` in `gradle/libs.versions.toml`
 - [x] Verified `RecordsArchitectureTest` passes with clean execution
 - [x] Verified `KonsistArchitectureTest` passes all 10 architectural test suites on JVM
 - [x] Re-ran complete Konsist suite with `--rerun` (all tests passing)
 
 ## 6. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-14/061700_konsist-1-0-0-beta-1-migration-plan.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

@@ -1,8 +1,11 @@
 # Architecture & Implementation Plan: Mobile Migration & Backend-Assisted Intelligence
 
-**Status:** Completed
-**Date:** 2026-11-16
-**Target:** `backend/`, `frontend/`, `records/`, and cross-platform native ecosystem
+**Status:** Completed  
+**Date:** 2026-11-16  
+**Target:** `backend/`, `frontend/`, `records/`, and cross-platform native ecosystem  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -11,6 +14,7 @@
 This plan re-architects the AI Job Tracker repository into a **multi-modal, AI-assisted job tracking tool** that exposes identical core capabilities to desktop CLI users and native app users across **Android, iOS, macOS, Web, and Windows**.
 
 ### 1.1 Core Principles & Hardware Baseline
+
 1. **Move Heavy Lifting to `@backend`:**
    Deterministic business logic, concurrent job portal scraping, high-volume JSON parsing, multi-network coordination, and LaTeX PDF compilation live in `@backend` (Kotlin JVM / Ktor Server / Cloud Services). The mobile client remains thin, battery-efficient, and fast.
 2. **Minimal On-Device AI Footprint:**
@@ -39,6 +43,7 @@ This plan re-architects the AI Job Tracker repository into a **multi-modal, AI-a
 The repository currently releases under SemVer git tags (`version/1.0.0`, `version/2.0.0`, `version/2.5.1`). Hardcoded sub-versioning like `v1` in proto packages or REST paths creates needless schema drift, mental overhead, and confusion.
 
 ### 2.1 Schema & Contract Alignment (`records/proto` & `records/parser`)
+
 - **Current Proto State:**
   - Directory: `records/proto/src/main/proto/tracker/v1/*.proto`
   - Package: `package tracker.v1;`
@@ -50,6 +55,7 @@ The repository currently releases under SemVer git tags (`version/1.0.0`, `versi
   - Kotlin Records: `dev.fnc314.aijobtracker.records.*` (unversioned, continuous contract).
 
 ### 2.2 Backend HTTP Routing Alignment (`backend/service`)
+
 - Unversioned, resource-oriented REST endpoints:
   - `POST /jobs/scrape` (replaces `/api/v1/jobs/scrape`)
   - `POST /jobs/rank` (replaces `/api/v1/jobs/rank`)
@@ -61,26 +67,32 @@ The repository currently releases under SemVer git tags (`version/1.0.0`, `versi
 ## 3. Intelligence Runtime Strategy: On-Device vs. Cloud Economics
 
 ### 3.1 The Critical Evaluation: Cloud Gemini API vs. On-Device Models
+
 You asked:
+
 1. *Is Google MediaPipe GenAI the "recommended" way?*
 2. *Can you talk me out of Cloud Gemini API as the preferred solution? Is it cost prohibitive?*
 
 Here is the candid, empirical analysis:
 
 #### Why Cloud Gemini API is NOT Cost Prohibitive (The Numbers)
+
 A single job application workflow (`/apply` + `/rank`) involves:
+
 - Prompt + Candidate Profile (~1,500 tokens)
 - Job posting text (~1,000 tokens)
 - Output tailored CV bullets & cover letter text (~1,200 tokens)
 - Total per application: **~2,500 input tokens + ~1,200 output tokens**.
 
 Using current standard pricing for **Gemini 1.5 Flash**:
+
 - Input: \$0.075 per 1,000,000 tokens $\rightarrow$ **\$0.0001875** per application
 - Output: \$0.30 per 1,000,000 tokens $\rightarrow$ **\$0.00036** per application
 - **Total cost per complete application evaluation & drafting: ~\$0.00055 (approx. 1/20th of a single cent!)**
 - Even if you evaluate and tailor **500 jobs a month**, your total monthly cloud API cost is **~\$0.28 USD**. It is virtually free.
 
 #### Why Cloud API via `@backend` is Actually Superior for Drafting & Analysis
+
 1. **Instruction Following & Strict Formatting:**
    LaTeX tailoring demands strict obedience: zero syntax corruption, exact Inconsolata/Sans header syntax, 1-page constraints, and strict factual grounding. A 1B–2B local model (like Gemma 2B or Llama 3.2 1B) frequently hallucinates LaTeX syntax or drops formatting under tight token constraints. Gemini 1.5 Flash or Pro follows complex constraints flawlessly.
 2. **Device Battery & Thermal Throttling:**
@@ -89,6 +101,7 @@ Using current standard pricing for **Gemini 1.5 Flash**:
    MediaPipe requires users to download a **~1.2 GB to 1.8 GB** model weight file on first launch. On Wi-Fi only devices (Galaxy Tab S10 FE) or cellular (S22 Ultra), users hate large model downloads.
 
 #### Where On-Device Intelligence Genuinely Belongs
+
 1. **Google ML Kit (Zero Model Download, 100% On-Device):**
    Text Recognition / OCR from camera scans of physical resumes, document scanning, and offline keyword regex. This is fast, zero-cost, and uses built-in Google Play Services.
 2. **Interactive UI Streaming (Phase 2):**
@@ -267,6 +280,7 @@ public fun interface CareerIntelligenceEngine {
 ```
 
 ### 6.2 Clean Engine Implementations
+
 - **Document Extraction (Android & Desktop):**
   - Android uses `Google ML Kit Text Recognition` (hardware accelerated, 0MB download).
   - Desktop uses PDFBox / Apache Tika text extractor.
@@ -316,6 +330,7 @@ sequenceDiagram
 ### Concrete Execution Steps
 
 #### Step 1: Cleanups, Version Eradication & Module Creation
+
 1. Correct `mainClass.set("dev.fnc314.aijobtracker.backend.MainKt")` in `backend/service/build.gradle.kts`.
 2. Remove the empty legacy directory `backend/service/src/main/kotlin/dev/fnc314/tools/`.
 3. In `records/proto`: flatten `src/main/proto/tracker/v1/` to `src/main/proto/tracker/`, setting `package tracker;` and `option java_package = "dev.fnc314.aijobtracker.records";`.
@@ -324,13 +339,16 @@ sequenceDiagram
 6. Include both modules in `backend/settings.gradle.kts` and link them in `backend/service/build.gradle.kts`.
 
 #### Step 2: Route Handlers in `backend/service` (The Routing Backbone)
+
 Expose unversioned, clean endpoints in `backend/service/src/main/kotlin/dev/fnc314/aijobtracker/backend/routes/`:
+
 - `POST /jobs/scrape`: Calls `:job-post-scraping`
 - `POST /jobs/rank`: Calls `:job-post-ranking`
 - `POST /applications/apply`: Orchestrates Gemini tailoring + calls `:artifact-compilation`
 - `POST /compiler/compile`: Standalone compilation endpoint for raw `.tex` input
 
 #### Step 3: Frontend KMP Integration
+
 1. Extend `frontend/core/network` with Ktor client API methods connecting to backend endpoints.
 2. In `frontend/features/artifact-previewer`, integrate Android native `PdfRenderer` for hardware-accelerated preview on Galaxy S22 Ultra and Z Fold6.
 3. Connect `frontend/features/job-applications-list` to backend scraping and ranking feeds.
@@ -341,32 +359,42 @@ Expose unversioned, clean endpoints in `backend/service/src/main/kotlin/dev/fnc3
 ## 8. Verification Plan
 
 ### Automated Tests
+
 - **Backend Service & Module Tests:**
+
   ```bash
   ./gradlew :backend:service:test
   ./gradlew :backend:job-post-ranking:test
   ./gradlew :backend:job-post-scraping:test
   ./gradlew :backend:artifact-compilation:test
   ```
+
   Validate routes, ranking integration, and mock TeX compilation.
 - **Records Proto & Parser Tests:**
+
   ```bash
   ./gradlew :records:proto:build
   ./gradlew :records:parser:test
   ```
+
 - **Frontend KMP Client Tests:**
+
   ```bash
   ./gradlew :frontend:core:network:test
   ./gradlew :frontend:features:artifact-previewer:test
   ```
+
 - **Interface & Architecture Compliance:**
+
   ```bash
   mise run dev:guards
   mise run dev:konsist
   ```
+
   Ensures 100% compliance with package prefixes, directory matching, and SAM `fun interface` rules.
 
 ### Manual Verification on Hardware
+
 - **Samsung Galaxy S22 Ultra (Baseline):**
   - Install debug APK via `mise run frontend:android:install` or Android Studio.
   - Verify network calls to backend service over cellular connection.

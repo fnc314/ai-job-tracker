@@ -3,12 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:apps:core, ui/kmp:core:navigation  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Goal Description & Architectural Principles
 
 The application is transitioning to a strictly decoupled, layered architecture:
+
 1. **Direction of Dependencies**: `core/*` **never** depends on `features/*`. `core` defines invariant, lifecycle-agnostic, and usecase-agnostic entities and infrastructure.
 2. **Role of `apps-core`**: `apps-core` is the thin client assembler. It connects the feature modules (`features/*`) and core modules (`core/*`) into a cohesive application, and defines platform app-level responsibilities (such as root safe-area boundaries, status bar styling, and root scaffolding).
 3. **Role of `core/navigation`**: Defines invariant navigation contracts (`NavKeyRoute : NavKey`, `FeatureNavigationHook`, `TopLevelDestination`) and multiplatform back-navigation abstractions. Features depend on `core/navigation` to declare their own routes (`*Route : NavKeyRoute`) and provide navigation hooks. `apps-core` consumes these hooks to assemble the final `Nav3` / `Navigation Compose` graph.
@@ -21,10 +25,12 @@ The application is transitioning to a strictly decoupled, layered architecture:
 ## 2. Review Notes & Solutions
 
 ### A. Navigation3 Bundles & Gradle Tools SourceSet Extensions (Addressing L142, L177, L178, L109)
+
 - **`libs.versions.toml`**: Add `navigation3 = ["navigation3-runtime", "navigation3-ui"]`.
 - **`KotlinSourceSetExtensions.kt`**:
   - Add internal extension functions/properties on `KotlinMultiplatformExtension` (`commonMain`, `commonTest`, `androidMain`, `jvmMain`, `iosMain`) to eliminate repeated calls across all convention plugins.
   - Add internal helper on `Project`:
+
     ```kotlin
     internal val Project.kotlinMultiplatform: KotlinMultiplatformExtension
         get() = extensions.getByType(KotlinMultiplatformExtension::class.java)
@@ -33,21 +39,27 @@ The application is transitioning to a strictly decoupled, layered architecture:
         extensions.configure(KotlinMultiplatformExtension::class.java) { configure() }
     }
     ```
+
 - **`NavigationDependenciesConventionPlugin.kt`**: Expose `local.dependencies.navigation` in `gradle/tools/project-plugins`. Consuming modules (e.g., `core/navigation`) simply apply this plugin; build scripts do **not** repeat dependencies manually.
 
 ### B. `NavKey` & `NavKeyRoute` in Navigation 3 & KMP (Addressing L33, L192, L220, L255)
+
 - **Navigation 3 Multiplatform Compatibility**: As documented in Google AndroidX and Compose Multiplatform guides, Navigation 3 is built from the ground up for Compose and Compose Multiplatform. The foundational artifact is `navigation3-runtime` providing `androidx.navigation3.runtime.NavKey` alongside `navigation3-ui` (`NavDisplay`).
 - **Unified Navigation Contract**: In `core/navigation`, we define:
+
   ```kotlin
   public interface NavKeyRoute : NavKey
   ```
+
   Where `NavKey` is the core identity contract from Navigation 3.
 - **Convention Plugin Integration**: `local.dependencies.navigation` adds the `navigation3` bundle directly into `commonMain` so that all targets (Android, JVM/Desktop, iOS, Web/Wasm) share the exact same Navigation 3 interfaces and type-safe routes.
 - Each feature UI module (`features/<name>/ui`) defines its own route contracts implementing `NavKeyRoute` (e.g., `ListRoute : NavKeyRoute`, `DetailRoute(...) : NavKeyRoute`).
 - `core/navigation` remains completely agnostic of any specific feature route.
 
 ### C. Functional `FeatureNavigationHook` (Addressing L236)
+
 - Define `FeatureNavigationHook` as a functional interface (`fun interface`) with `public operator fun invoke`:
+
   ```kotlin
   public fun interface FeatureNavigationHook {
       public operator fun invoke(
@@ -56,32 +68,39 @@ The application is transitioning to a strictly decoupled, layered architecture:
       )
   }
   ```
+
 - Allows SAM lambda instantiation and direct invocable syntax `hook(navGraphBuilder, navController)` when assembling graphs in `apps-core`.
 
 ### D. ABI-Stable & Type-Safe `TopLevelDestination` (Addressing L221, L260)
+
 - Expose `TopLevelDestination` as a public `interface` with `val route: NavKeyRoute` (strictly typed, replacing `Any`), with a `companion object.from(...)` factory backed by `internal data class TopLevelDestinationImpl`.
 - Prevents leaking `.copy()` and positional destructuring `.componentN()` methods to public consumers, preserving ABI stability.
 
 ### E. TopAppBar Design Specification (Reflecting Uploaded Mock)
+
 - In [`AppScaffold.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/ui/AppScaffold.kt):
   - **Navigation Icon:** When a previous back stack entry exists (or when on a detail/child screen), render a back arrow (`IconButton` with `Icons.AutoMirrored.Filled.ArrowBack`) triggering `navController.popBackStack()`.
   - **Title ("Headline"):** Dynamically displays the current screen title (e.g., "Job Applications", "Application Details", "Pending Edits", "Settings").
   - **Actions:** Trailing action buttons for **Search** (`Icons.Filled.Search`) and **Calendar** (`Icons.Filled.DateRange`).
 
 ### F. Eliminating Raw `Any?` and `Unit` in `RemoteDataSource` (Addressing L317, L397)
+
 - Swap provider-specific "Firebase" naming for source-agnostic `Remote*` conventions.
 - Introduce `RemoteRecord` to encapsulate document fields and typed accessors, replacing raw `Map<String, Any?>`.
 - Introduce `DataResult` (`Success`, `Failure(Throwable)`), replacing raw `Result<Unit>`.
 - Define `RemoteDataSource` as the universal remote data contract in `core/data`.
 
 ### G. Encapsulating Network in `core/network` (Addressing L382)
+
 - `core/network` defines and exports `coreNetworkModule: Module` providing `HttpClient`.
 - `apps-core` includes `coreNetworkModule` in its `appModule` assembly, completely removing Ktor dependencies from `apps-core`.
 
 ### H. Multiplatform Navigation & ViewModel Dependency Strategy (Addressing L77)
 
 #### 1. Navigation: `org.jetbrains.androidx.navigation:navigation-compose` vs `androidx.navigation3`
+
 Based on [Kotlin Multiplatform Compose Navigation documentation](https://kotlinlang.org/docs/multiplatform/compose-navigation.html):
+
 - **Selected Dependency**: `org.jetbrains.androidx.navigation:navigation-compose:2.10.0`
 - **Why this dependency**:
   1. **Cross-Platform Parity**: `navigation-compose` is the official, stable, multiplatform port maintained by JetBrains with full first-class runtime support across Android, JVM Desktop, iOS, and Web (Wasm/JS).
@@ -90,7 +109,9 @@ Based on [Kotlin Multiplatform Compose Navigation documentation](https://kotlinl
   4. **Navigation 3 Forward-Compatibility**: By defining `public interface NavKeyRoute` in `core/navigation` and marking all feature routes with it, the route contracts remain completely agnostic. If/when the ecosystem transitions to Navigation 3 (`NavDisplay`), feature route classes require zero contract alterations.
 
 #### 2. ViewModel & Lifecycle: `lifecycle-viewmodel-compose` + `koin-compose-viewmodel`
+
 Based on [Kotlin Multiplatform Compose ViewModel documentation](https://kotlinlang.org/docs/multiplatform/compose-viewmodel.html):
+
 - **Selected Dependencies**:
   - `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0` (in `libs.bundles.androidx.lifecycle.compose`)
   - `org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.11.0` (for `collectAsStateWithLifecycle`)
@@ -161,7 +182,9 @@ graph TD
 ### Component 1: `gradle/tools/project-plugins` & Version Catalog
 
 #### [MODIFY] `gradle/libs.versions.toml`
+
 Add `navigation3` bundle:
+
 ```toml
 [bundles]
 navigation3 = [
@@ -171,7 +194,9 @@ navigation3 = [
 ```
 
 #### [MODIFY] `gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt`
+
 Add `NAVIGATION_COMPOSE` to `CatalogTypes.Libraries` and `NAVIGATION3` to `CatalogTypes.Bundles`:
+
 ```kotlin
 // In CatalogTypes.Libraries:
 NAVIGATION_COMPOSE("navigation-compose"),
@@ -181,7 +206,9 @@ NAVIGATION3("navigation3"),
 ```
 
 #### [NEW] `gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/plugins/KotlinSourceSetExtensions.kt`
+
 Define stream-lined sourceSet extensions:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.kmp.gradle.plugins
 
@@ -230,7 +257,9 @@ internal inline fun Project.kotlinMultiplatform(crossinline configure: KotlinMul
 ```
 
 #### [NEW] `gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/plugins/config/NavigationDependenciesConventionPlugin.kt`
+
 Convention plugin `dev.fnc314.tools.jobtracker.dependencies.navigation` using the streamlined extension helpers:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.kmp.gradle.plugins.config
 
@@ -265,7 +294,9 @@ public class NavigationDependenciesConventionPlugin : Plugin<Project>, BaseConve
 ### Component 2: `core/navigation` (New Module)
 
 #### [NEW] `core/navigation/build.gradle.kts`
+
 Lean build script utilizing convention plugins without duplicate dependency declarations:
+
 ```kotlin
 plugins {
     alias(libs.plugins.local.kotlin.multiplatform)
@@ -278,7 +309,9 @@ plugins {
 ```
 
 #### [NEW] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/NavKey.kt`
+
 NavKeyRoute extending the official Navigation 3 `NavKey` in `commonMain`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.navigation
 
@@ -291,7 +324,9 @@ public interface NavKeyRoute : NavKey
 ```
 
 #### [NEW] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/FeatureNavigationHook.kt`
+
 Feature contribution contract as a functional interface (`fun interface`) with invocable operator:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.navigation
 
@@ -307,7 +342,9 @@ public fun interface FeatureNavigationHook {
 ```
 
 #### [NEW] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/TopLevelDestination.kt`
+
 ABI-stable interface typed to `NavKeyRoute` with companion factory:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.navigation
 
@@ -347,7 +384,9 @@ internal data class TopLevelDestinationImpl(
 ```
 
 #### [NEW] `core/navigation/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/navigation/BackHandler.kt`
+
 Multiplatform back handler declaration:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.navigation
 
@@ -358,6 +397,7 @@ public expect fun BackHandler(enabled: Boolean = true, onBack: () -> Unit)
 ```
 
 #### [NEW] Platform BackHandler Actuals
+
 - `androidMain`: hooks into `androidx.activity.compose.BackHandler`
 - `jvmMain`, `iosMain`, `jsMain`, `wasmJsMain`: platform implementations.
 
@@ -392,7 +432,9 @@ Each feature defines its own `@Serializable` `NavKeyRoute` and `FeatureNavigatio
 ### Component 4: `core/data` (Infrastructure & Storage)
 
 #### [MODIFY] `core/data/build.gradle.kts`
+
 Add `local.dependencies.koin` for dependency injection:
+
 ```kotlin
 plugins {
     alias(libs.plugins.local.kotlin.multiplatform)
@@ -405,7 +447,9 @@ plugins {
 ```
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/json/JsonProvider.kt`
+
 Global `Json` configuration for `kotlinx.serialization`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.json
 
@@ -421,7 +465,9 @@ public val globalJson: Json = Json {
 ```
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/source/RemoteRecord.kt`
+
 Abstracts raw document data away from `Map<String, Any?>`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.source
 
@@ -435,7 +481,9 @@ public interface RemoteRecord {
 ```
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/source/DataResult.kt`
+
 Explicit operation outcome, replacing raw `Result<Unit>`:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.source
 
@@ -446,7 +494,9 @@ public sealed interface DataResult {
 ```
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/source/RemoteDataSource.kt`
+
 Multiplatform abstraction for remote database/document operations:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.source
 
@@ -461,10 +511,13 @@ public interface RemoteDataSource {
 ```
 
 #### [NEW] `core/data/src/jvmMain/kotlin/dev/fnc314/tools/jobtracker/core/data/platform/RemoteJVM.kt`
+
 Relocate `FirebaseJVM` from `apps/core` into `core/data` as `RemoteJVM` (`internal`).
 
 #### [NEW] `core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/di/CoreDataModule.kt`
+
 Export core data infrastructure via Koin (no feature-specific repositories):
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.data.di
 
@@ -488,7 +541,9 @@ public val coreDataModule: Module = module {
 ### Component 5: `core/network` (Network Infrastructure)
 
 #### [NEW] `core/network/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/network/di/CoreNetworkModule.kt`
+
 Export `HttpClient` through Koin:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.core.network.di
 
@@ -507,7 +562,9 @@ public val coreNetworkModule: Module = module {
 ### Component 6: `apps-core` (Thin Presentation Assembler)
 
 #### [MODIFY] `apps/core/build.gradle.kts`
+
 Remove all backend/storage/protocol dependencies:
+
 - Drop `libs.bundles.firebase.android`, `libs.bundles.firebase.jvm`
 - Drop `libs.records.proto`, `libs.records.parser`
 - Drop `libs.bundles.ktor.client.*`
@@ -516,7 +573,9 @@ Remove all backend/storage/protocol dependencies:
 - Keep: `projects.coreData`, `projects.coreDesignSystem`, and feature `:ui` modules.
 
 #### [MODIFY] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/di`
+
 Assemble all feature modules and core infrastructure cleanly with explicit imports and zero FQNames:
+
 ```kotlin
 package dev.fnc314.tools.jobtracker.di
 
@@ -546,13 +605,17 @@ public val appModule: Module = module {
 ```
 
 #### [MODIFY] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/App.kt`
+
 Thin client orchestrator:
+
 - Consumes `FeatureNavigationHook`s from each feature `:ui` module to build the `NavHost`.
 - Observes auth state and handles top-level routing between unauthenticated and authenticated states.
 - Applies `JobTrackerTheme` and `ProvideWindowSizeClass`.
 
 #### [MODIFY] `../../../apps/core/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/app/core/ui`
+
 Root presentation layout matching the TopAppBar and Navigation specifications:
+
 - **`CenterAlignedTopAppBar`**:
   - `navigationIcon`: Back arrow button (`IconButton` with `Icons.AutoMirrored.Filled.ArrowBack`) rendered whenever `navController.previousBackStackEntry != null` (can go back), invoking `navController.popBackStack()`.
   - `title`: Dynamic headline text reflecting the current destination route (`"Job Applications"`, `"Application Details"`, `"Pending Edits"`, `"Settings"`).
@@ -561,6 +624,7 @@ Root presentation layout matching the TopAppBar and Navigation specifications:
 - Consumes `WindowInsets.safeDrawing`.
 
 #### [DELETE] Purge Dead & Residual Files from `apps-core`
+
 1. `apps/core/.../domain/repository/TrackerEditsRepository.kt`
 2. `apps/core/.../domain/UseCase.kt`
 3. `apps/core/.../Greeting.kt` & `GreetingUtil.kt`
@@ -580,7 +644,9 @@ Root presentation layout matching the TopAppBar and Navigation specifications:
 ## 5. Verification Plan
 
 ### Automated Tests
+
 Run compilation, code quality checks, and tests:
+
 ```bash
 ./gradlew \
     :core-navigation:compileKotlinJvm \
@@ -598,6 +664,7 @@ Run compilation, code quality checks, and tests:
 ```
 
 ### Manual Inspection
+
 1. Confirm `find apps/core/src -type f` returns only:
    - `App.kt`
    - `ui/AppScaffold.kt`

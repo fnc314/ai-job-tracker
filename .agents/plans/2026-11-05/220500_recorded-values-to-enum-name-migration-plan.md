@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** `records` and `ui/kmp` (cross-subsystem)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 
 ---
@@ -13,6 +16,7 @@ Following user feedback on the initial plan, we refine the naming and migration 
 
 1. **`WorkMode` Renaming & Value Clarification (L32):**
    - Replace the ambiguous `WorkMode` concept with **`RoleLocation`**:
+
      ```kotlin
      enum class RoleLocation {
          ONSITE,
@@ -20,6 +24,7 @@ Following user feedback on the initial plan, we refine the naming and migration 
          REMOTE,
      }
      ```
+
    - (Or if scoped with prefix: `WORK_ONSITE`, `WORK_HYBRID`, `WORK_REMOTE`).
    - In Kotlin, `RoleLocation { ONSITE, HYBRID, REMOTE }` is concise, unambiguous, and semantically represents the location modality of the role.
 2. **Confidence Nomenclature (L39):**
@@ -61,7 +66,9 @@ Following user feedback on the initial plan, we refine the naming and migration 
 ## 3. Decision Matrix: `RoleLocation` Formats
 
 We have two options for `RoleLocation` enum names:
+
 - **Option A (Pure Semantic):**
+
   ```kotlin
   enum class RoleLocation {
       ONSITE,
@@ -69,8 +76,10 @@ We have two options for `RoleLocation` enum names:
       REMOTE,
   }
   ```
+
   In Firestore: `"roleLocation": "REMOTE"`.
 - **Option B (Prefix-Scoped):**
+
   ```kotlin
   enum class RoleLocation {
       WORK_ONSITE,
@@ -78,6 +87,7 @@ We have two options for `RoleLocation` enum names:
       WORK_REMOTE,
   }
   ```
+
   In Firestore: `"roleLocation": "WORK_REMOTE"`.
 
 *Recommendation:* Option A (`ONSITE`, `HYBRID`, `REMOTE`) is cleaner when nested under `Location` (`location.roleLocation = REMOTE`), but Option B prevents any potential ambiguity if ever flattened. We will adopt Option A unless the user explicitly prefers `WORK_ONSITE`.
@@ -87,6 +97,7 @@ We have two options for `RoleLocation` enum names:
 ## 4. Single-User Migration Execution Strategy
 
 Since there are no concurrent users:
+
 1. **Local Backup:**
    - Run a backup script: `python3 scripts/backup_firestore.py` → saves all Firestore collections (`applications`, `events`, `artifacts`, `proposals`, etc.) to `generated/backup_v7_<timestamp>.json`.
 2. **Schema & Code Updates (v8):**
@@ -105,6 +116,7 @@ Since there are no concurrent users:
 ## 5. Proposed File Modifications
 
 ### Schema & Proto
+
 - **`tracker.schema.json`**:
   - Bump `"schemaVersion": 8`.
   - Add revision note in `"x-revision-log"`.
@@ -118,12 +130,14 @@ Since there are no concurrent users:
   - Update field `RoleLocation roleLocation = 4;` (replacing `WorkMode workMode`).
 
 ### Records & Parser
+
 - **`records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/ProtoWireContracts.kt`**:
   - Set all `.wireKey` to exact `this.name`.
 - **`records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/StatusNormalizer.kt` & `LegacyRowProjector.kt`**:
   - Update legacy projection mappings.
 
 ### Kotlin Multiplatform (`ui/kmp`)
+
 - **`ui/kmp/core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/`**:
   - Replace `WorkMode.kt` with `RoleLocation.kt`.
   - Update `Confidence.kt` and `Region.kt`.
@@ -131,6 +145,7 @@ Since there are no concurrent users:
   - Bump `schemaVersion = 8` in `JobApplication.kt`, `Factory.kt`, and `JobApplicationEntity.kt`.
 
 ### Python Scripts & CLI
+
 - **`scripts/contract.py`**, **`scripts/events.py`**, **`scripts/tracker.py`**:
   - Align status ranks and event mapping to exact `Enum.name` strings.
 - **`scripts/migrate_v8.py`**:
@@ -141,15 +156,20 @@ Since there are no concurrent users:
 ## 6. Verification Plan
 
 1. **Protobuf & Parser Build**:
+
    ```bash
    mise run records:proto:generate
    cd records && ./gradlew :records-parser:test
    ```
+
 2. **KMP JVM & Multiplatform Tests**:
+
    ```bash
    cd ui/kmp && ./gradlew :core:data:jvmTest :apps:core:jvmTest
    ```
+
 3. **Python Contract & CLI Tests**:
+
    ```bash
    python3 -m unittest discover -s scripts/tests -p "test_*.py"
    mise run tracker check --offline

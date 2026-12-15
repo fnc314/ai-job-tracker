@@ -6,9 +6,12 @@
 **Harness:** Antigravity  
 **Model:** gemini-2.5-pro  
 **Session:** c3a5beb9-c626-4f40-bfe0-df9bfd9fead1  
-**Guide Authority:** [`plugin-agent-guides.md`](https://github.com/skydoves/compose-nav-graph/blob/main/plugin-agent-guides.md)  
 
 ---
+
+> **Additional metadata:**
+>
+> - **Guide Authority:** [`plugin-agent-guides.md`](https://github.com/skydoves/compose-nav-graph/blob/main/plugin-agent-guides.md)
 
 ## 1. Executive Summary & Goals
 

@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-09  
 **Target:** `ui/kmp` (`features/job-applications-list`, `core/data`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Depends On:** `features/job-applications-list`, `core/data`  
 
 ---
@@ -10,6 +13,7 @@
 ## 1. Overview & Scope
 
 ### Goals
+
 1. Implement an intuitive Material 3 **pull-to-refresh experience** in `ui/kmp/features/job-applications-list/ui` using `androidx.compose.material3.pulltorefresh.PullToRefreshBox` based on Android documentation (`android docs fetch kb://android/develop/ui/compose/components/pull-to-refresh`).
 2. Fix the **stale data defect** where newly completed and pushed job applications in Firebase do not appear when refreshing:
    - **Android**: `RemoteJobApplicationsListDataSourceImpl` was calling `observeCollection("applications").first()`, which immediately returned the stale on-disk cache from Firestore's local persistence and canceled before receiving network updates from the Firebase server.
@@ -17,6 +21,7 @@
 3. Fix the **infinite refreshing spinner** state defect in `JobApplicationsListViewModel.kt` where `isRefreshing = true` was never reset to `false` when loading finished, causing `JobApplicationsListViewModelTest.testRefreshIntent_TriggersForceRefresh` to fail.
 
 ### Scope
+
 - **In Scope**:
   - Add `getCollection(collectionPath: String): List<RemoteRecord>` to `RemoteDataSource` across all platforms (Android, JVM, iOS, JS, WasmJS).
   - Update `AndroidRemoteDataSource` to fetch from `Source.SERVER` with fallback to `Source.DEFAULT`.
@@ -33,6 +38,7 @@
 ## 2. Technical Design & Architecture
 
 ### Sequence Diagram
+
 ```mermaid
 sequenceDiagram
     autonumber
@@ -69,11 +75,15 @@ sequenceDiagram
 ## 3. Delivery Steps
 
 ### Step 1: Extend `RemoteDataSource` Contract & Multiplatform Implementations
+
 - In `core/data/source/RemoteDataSource.kt`, declare:
+
   ```kotlin
   public suspend fun getCollection(collectionPath: String): List<RemoteRecord>
   ```
+
 - In `RemoteDataSource.android.kt`:
+
   ```kotlin
   override suspend fun getCollection(collectionPath: String): List<RemoteRecord> {
       val snapshot = try {
@@ -86,6 +96,7 @@ sequenceDiagram
       }
   }
   ```
+
 - In `RemotePlatform.jvm.kt`:
   - Enhance credential loading to check `TRACKER_SA_KEY`, `~/.config/job-tracker/sa.json`, `GOOGLE_APPLICATION_CREDENTIALS`, and fallback to `GoogleCredentials.getApplicationDefault()`.
 - In `RemoteDataSource.jvm.kt`:
@@ -95,7 +106,9 @@ sequenceDiagram
   - Stub `getCollection` returning `emptyList()`.
 
 ### Step 2: Update Remote Data Source in `job-applications-list`
+
 - In `RemoteJobApplicationsListDataSourceImpl.kt`:
+
   ```kotlin
   override suspend operator fun invoke(): List<JobApplication> {
       return withContext(Dispatchers.Default) {
@@ -107,6 +120,7 @@ sequenceDiagram
   ```
 
 ### Step 3: Fix ViewModel `isRefreshing` State Machine & Add `PullToRefreshBox`
+
 - In `JobApplicationsListViewModel.kt`:
   - Update `loadApplications`: when successful, call `applyFilterAndSort(isRefreshing = false)`.
   - When caught in exception, reset `isRefreshing = false` (or transition to `Error`).
@@ -114,5 +128,6 @@ sequenceDiagram
   - Wrap the list and grid in `PullToRefreshBox` with `isRefreshing = content.isRefreshing` and `onRefresh = { onIntent(JobApplicationsListUiIntent.Refresh) }`.
 
 ### Step 4: Verification & Test Execution
+
 - Run `JobApplicationsListViewModelTest` to verify that `testRefreshIntent_TriggersForceRefresh` now passes.
 - Run `mise run ui:kmp:test` and `mise run dev:konsist`.

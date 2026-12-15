@@ -1,18 +1,24 @@
 # Implementation Plan: RM-010 Separate out RoadmapApp.kt to internal/apps/terminal/roadmap
 
-**Status:** Completed
-**Date:** 2026-11-15
-**Target:** `internal/apps/terminal/roadmap`, `frontend/apps/terminal`, `ROADMAP.md`
+**Status:** Completed  
+**Date:** 2026-11-15  
+**Target:** `internal/apps/terminal/roadmap`, `frontend/apps/terminal`, `ROADMAP.md`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Context & Objectives
+
 In `ROADMAP.md`:
+
 - `[RM-010] Separate out RoadmapApp.kt from frontend/apps/terminal`
 - Goal: Extract roadmap management logic (`RoadmapApp`, `RoadmapParser`, `RoadmapWriter`, `RoadmapItem`, `RoadmapChangelogEntry`) out of the user-facing job tracker terminal app into a dedicated internal standalone application module located at `internal/apps/terminal/roadmap`.
 - Ensure clean Gradle multi-module / composite build integration, strict Kotlin `explicitApi()` compliance, complete KDocs on public declarations, and preserve all `mise roadmap:edit` and CLI ergonomics.
 
 ## 2. Proposed Architecture & Steps
+
 1. **Module Creation in `internal/apps/terminal/roadmap`**:
    - Establish `internal/` subsystem as an included build in root `settings.gradle.kts`.
    - Setup `internal/settings.gradle.kts` declaring `:apps-terminal-roadmap` (at directory `apps/terminal/roadmap`).

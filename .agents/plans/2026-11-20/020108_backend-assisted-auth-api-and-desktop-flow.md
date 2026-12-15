@@ -1,8 +1,11 @@
 # Architecture Plan: Backend-Assisted Authentication API & Desktop Loopback Integration
 
-**Status:** Completed
-**Date:** 2026-11-20
-**Target:** `backend/oauth`, `backend/service/src/main/kotlin/dev/fnc314/aijobtracker/backend/routes/AuthRoutes.kt`, `frontend/features/sign-in/data/src/jvmMain/kotlin/dev/fnc314/aijobtracker/frontend/features/signin/data/PlatformSignInHandler.jvm.kt`
+**Status:** Completed  
+**Date:** 2026-11-20  
+**Target:** `backend/oauth`, `backend/service/src/main/kotlin/dev/fnc314/aijobtracker/backend/routes/AuthRoutes.kt`, `frontend/features/sign-in/data/src/jvmMain/kotlin/dev/fnc314/aijobtracker/frontend/features/signin/data/PlatformSignInHandler.jvm.kt`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -58,6 +61,7 @@ sequenceDiagram
 ## 2. API Contract: `POST /api/auth/sign-in` (and `/api/auth/sign-up`)
 
 ### Request Payload
+
 ```json
 {
   "provider": "google",
@@ -68,6 +72,7 @@ sequenceDiagram
 ```
 
 ### Success Response (`200 OK`)
+
 ```json
 {
   "status": "SUCCESS",
@@ -85,6 +90,7 @@ sequenceDiagram
 ```
 
 ### Error Response (`401 Unauthorized` / `400 Bad Request`)
+
 ```json
 {
   "status": "ERROR",
@@ -97,6 +103,7 @@ sequenceDiagram
 ## 3. Implementation Plan
 
 ### Phase 1: Backend Route & Service Integration (`backend/service`)
+
 1. Create `dev.fnc314.aijobtracker.backend.routes.AuthRoutes`:
    - Register routes `post("/api/auth/sign-in")` and `post("/api/auth/sign-up")`.
    - Validate input: `provider` (required, "google"), `code`, `codeVerifier`, `redirectUri`.
@@ -107,6 +114,7 @@ sequenceDiagram
    - Return composite user account + token model.
 
 ### Phase 2: Desktop Client Integration (`frontend/features/sign-in/data`)
+
 1. Create `DesktopOAuthServer` in `jvmMain`:
    - Ephemeral `HttpServer` bound to `127.0.0.1:0`.
    - Generates PKCE verifier + challenge.
@@ -125,6 +133,7 @@ sequenceDiagram
      - Clear Apple Keychain (`security delete-generic-password`).
 
 ### Phase 3: Verification & Architectural Tests
+
 1. Run `./gradlew :tests:test` to verify interface-first naming and Konsist rules.
 2. Unit tests for backend auth route and desktop loopback server.
 3. Test desktop sign-in via `mise frontend:desktop:run`.

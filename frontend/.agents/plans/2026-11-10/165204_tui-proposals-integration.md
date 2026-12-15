@@ -1,19 +1,27 @@
----
-sessionId: session-261110-165204-1d8y
----
+# Implementation Plan: TUI Proposals Integration
 
-# Problem & Solution
+**Status:** Completed  
+**Date:** 2026-11-10  
+**Target:** frontend  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** session-261110-165204-1d8y  
+
+---
 
 ### Problem
+
 The `mise proposals approve -i` command spawns a separate TUI process (`--proposals` flag) for reviewing staged edits. This is disconnected from the main interactive TUI dashboard (`mise run tui`), which has no way to enter proposals review mode. Users must exit the dashboard, run a separate CLI command, and then restart the TUI — a clunky workflow.
 
 ### Current State
+
 - **Proposals review mode** exists in `Main.kt` (`runProposalsMode`, lines 1701–1914) with full interactive features: toggle selection, inspect details, batch approve/reject.
 - **Accessible only via CLI flag**: `--proposals` launches the TUI in proposals-only mode, bypassing the main dashboard entirely.
 - **Main TUI `interactiveLoop`** (lines 2258–2370) has commands for filtering, inspecting apps, and even an `e` command that launches `EmailsApp.run()` inline — but **no `p` command for proposals**.
 - **No proposal badge** in the dashboard header. The cache already tracks `pendingProposals` count (via `reader.py`), and `loadPendingProposals()` already works in the TUI.
 
 ### Solution
+
 1. **Add `p` / `proposals` command** to the main TUI `interactiveLoop` that launches `runProposalsMode()` inline, mirroring how `e` launches `EmailsApp.run()`.
 2. **Add pending proposal badge** to the dashboard header so users see at a glance when proposals need review.
 3. **Refresh filters after returning** from proposals mode, so the dashboard reflects any status changes from approved proposals.
@@ -21,12 +29,14 @@ The `mise proposals approve -i` command spawns a separate TUI process (`--propos
 ### Scope
 
 **In Scope:**
+
 - Add `p`/`proposals` command to `interactiveLoop` in `Main.kt`
 - Add pending proposal count badge to the dashboard header/filter line
 - Update help text to document the new command
 - Update the existing test (`test_terminal_bin.py`) if needed
 
 **Out of Scope:**
+
 - Changes to the standalone `--proposals` CLI mode (it remains available for `mise run proposals approve -i`)
 - Changes to `tracker.py` proposal logic
 - UI redesign of the proposals review mode itself
@@ -58,11 +68,13 @@ This mirrors the existing `e`/`emails` pattern: launch the sub-mode, then refres
 **2. Add pending proposal badge to the filter/stats line** in `listApplications()` (~line 2084):
 
 After computing `leadCount`, add:
+
 ```kotlin
 val pendingProposals = try { loadPendingProposals().size } catch (e: Exception) { 0 }
 ```
 
 Then append to the stats line (after `leadCount`):
+
 ```kotlin
 + white(" | Pending Proposals: ") + 
     (if (pendingProposals > 0) yellow(bold(pendingProposals.toString())) else dim("0"))
@@ -72,9 +84,10 @@ Then append to the stats line (after `leadCount`):
 Add `p, proposals       - Review staged inbox proposals (approve/reject)` to the available commands list.
 
 **4. Update prompt** (~line 2283):
-Add `p` to the prompt: `tracker [o:open, l:leads, s <status>, / <query>, i <id>, b <id>, r <id>, p:proposals, q:quit] > `
+Add `p` to the prompt: `tracker [o:open, l:leads, s <status>, / <query>, i <id>, b <id>, r <id>, p:proposals, q:quit] >`
 
 ### Key Decisions
+
 - **Reuse `runProposalsMode()` directly** rather than duplicating logic. The function already handles the full interactive cycle and returns control naturally.
 - **Badge uses `loadPendingProposals()`** which already has Firestore → CLI → cache fallback chain. No new data path needed.
 - **No change to `tracker.py`** — the Python side already wires `--proposals` correctly. This is purely a TUI-side integration.
@@ -82,6 +95,7 @@ Add `p` to the prompt: `tracker [o:open, l:leads, s <status>, / <query>, i <id>,
 # Delivery Steps
 
 ### ✓ Step 1: Add proposals command and badge to main TUI
+
 Add `p`/`proposals` command to `interactiveLoop` and a pending proposal count badge to the dashboard header in `Main.kt`.
 
 - Add `"p", "proposals"` case to the `interactiveLoop` when-block (~line 2345), calling `TerminalApp.runProposalsMode()` then refreshing the app list.
@@ -91,6 +105,7 @@ Add `p`/`proposals` command to `interactiveLoop` and a pending proposal count ba
 - Build the terminal app (`mise frontend:build` or `./gradlew :frontend:apps-terminal:installDist`) to verify compilation.
 
 ### ✓ Step 2: Update tests and verify end-to-end
+
 Ensure existing tests pass and add coverage for the new TUI proposals integration.
 
 - Run existing terminal binary tests (`python3 -m pytest scripts/tests/test_terminal_bin.py`) to confirm no regressions.

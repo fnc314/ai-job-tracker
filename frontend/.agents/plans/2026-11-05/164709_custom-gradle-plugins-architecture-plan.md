@@ -3,18 +3,23 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:gradle/tools/project-plugins  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Executive Summary & Goals
 
 Over the project's evolution, build scripts across `ui/kmp` (17 subprojects across `apps/`, `core/`, `features/`, and `shared/`) have accumulated significant duplication in:
+
 - Multiplatform target configuration (`jvm`, `js`, `wasmJs`, `iosArm64`, `iosSimulatorArm64`, `androidLibrary`)
 - Android SDK versions (`compileSdk = 37`, `minSdk = 24`, `targetSdk = 37`, Java 17 compatibility)
 - Kotlin compiler settings (`jvmTarget = JvmTarget.JVM_17`, `-Xexpect-actual-classes`)
 - Repetitive dependency bundles (`compose.ui`, `koin`, `ktor.client`, `serialization`)
 
 This plan establishes a suite of custom convention plugins defined within the `gradle/tools/project-plugins` included build. It fulfills four core requirements:
+
 1. **Catalog-Driven Plugin IDs**: All plugin IDs declared and maintained centrally in `gradle/libs.versions.toml`.
 2. **Separation of Concerns**: Strict bifurcation into **Functional Cause** plugins (toolchains, SDKs, targets) vs. **Configuration Concern** plugins (targeted dependency sets).
 3. **Type-Safe `VersionCatalog` Accessor**: A typed catalog model eliminating brittle `.findLibrary("...")` / `.findVersion("...")` string lookups.
@@ -70,10 +75,11 @@ graph TD
 ```
 
 ### 2.1 Functional Cause Plugins (Infrastructure & Toolchains)
+
 These plugins configure build environments, compilation targets, and platform extensions without bundling application-specific libraries.
 
 | Plugin ID Alias | Plugin ID | Implementation Class | Responsibilities |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `libs.plugins.local.kotlin.multiplatform` | `dev.fnc314.tools.jobtracker.kotlin-multiplatform` | `KotlinMultiplatformConventionPlugin` | Configures `org.jetbrains.kotlin.multiplatform`, sets JVM toolchain to 17, configures standard targets (`jvm`, `js`, `wasmJs`, `ios`), sets unified compiler options (`-Xexpect-actual-classes`, `jvmTarget = JVM_17`). |
 | `libs.plugins.local.kotlin.jvm` | `dev.fnc314.tools.jobtracker.kotlin-jvm` | `KotlinJvmConventionPlugin` | Configures `org.jetbrains.kotlin.jvm`, sets JVM toolchain to 17, configures JVM compilation options. |
 | `libs.plugins.local.android.kmp.library` | `dev.fnc314.tools.jobtracker.android-kmp-library` | `AndroidKmpLibraryConventionPlugin` | Implements `ProjectPlugins.MultiplatformLibrary`, configures `compileSdk`, `minSdk`, automatically infers `namespace` from project path (e.g. `dev.fnc314.tools.jobtracker.core.data`), enables host test resources. |
@@ -81,21 +87,24 @@ These plugins configure build environments, compilation targets, and platform ex
 | `libs.plugins.local.compose` | `dev.fnc314.tools.jobtracker.compose` | `ComposeConventionPlugin` | Applies `org.jetbrains.compose` and `org.jetbrains.kotlin.plugin.compose`. Configures Compose compiler flags without injecting UI libraries. |
 
 ### 2.2 Configuration Concern Plugins (Dependencies)
+
 These plugins encapsulate specific, cohesive dependency sets across modules without touching build toolchains.
 
 | Plugin ID Alias | Plugin ID | Implementation Class | Target SourceSets & Dependencies |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `libs.plugins.local.dependencies.compose` | `dev.fnc314.tools.jobtracker.dependencies.compose` | `ComposeDependenciesConventionPlugin` | `commonMain`: `libs.bundles.compose.ui`<br>`androidMain`: `libs.bundles.compose.tooling` |
 | `libs.plugins.local.dependencies.koin` | `dev.fnc314.tools.jobtracker.dependencies.koin` | `KoinDependenciesConventionPlugin` | `commonMain`: `libs.bundles.koin` (`koin-core`, `koin-compose`, `koin-viewmodel`) |
 | `libs.plugins.local.dependencies.ktor` | `dev.fnc314.tools.jobtracker.dependencies.ktor` | `KtorDependenciesConventionPlugin` | `commonMain`: `libs.bundles.ktor.client`<br>`androidMain`: `ktor-client-okhttp`<br>`jvmMain`: `ktor-client-cio`<br>`iosMain`: `ktor-client-darwin`<br>`jsMain`: `ktor-client-js` |
-| `libs.plugins.local.dependencies.serialization`| `dev.fnc314.tools.jobtracker.dependencies.serialization` | `SerializationDependenciesConventionPlugin` | Applies `org.jetbrains.kotlin.plugin.serialization`<br>`commonMain`: `kotlinx-serialization-json` |
+| `libs.plugins.local.dependencies.serialization` | `dev.fnc314.tools.jobtracker.dependencies.serialization` | `SerializationDependenciesConventionPlugin` | Applies `org.jetbrains.kotlin.plugin.serialization`<br>`commonMain`: `kotlinx-serialization-json` |
 
 ---
 
 ## 3. Typed `VersionCatalog` Accessor Design
 
 ### 3.1 The Problem
+
 Inside standard convention plugins located in an included build, Gradle only provides the generic API:
+
 ```kotlin
 // Brittle, error-prone string lookups
 val catalog = project.extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
@@ -410,6 +419,7 @@ The version catalog acts as the single source of truth for plugin IDs:
 ```
 
 In `gradle/tools/project-plugins/build.gradle.kts`:
+
 ```kotlin
 gradlePlugin {
   plugins {
@@ -430,7 +440,8 @@ gradlePlugin {
 
 ## 7. Migration Example: Before & After
 
-### Before (`core/data/build.gradle.kts` - 43 lines):
+### Before (`core/data/build.gradle.kts` - 43 lines)
+
 ```kotlin
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -465,7 +476,8 @@ kotlin {
 }
 ```
 
-### After (`core/data/build.gradle.kts` - 12 lines):
+### After (`core/data/build.gradle.kts` - 12 lines)
+
 ```kotlin
 plugins {
     alias(libs.plugins.local.kotlin.multiplatform)

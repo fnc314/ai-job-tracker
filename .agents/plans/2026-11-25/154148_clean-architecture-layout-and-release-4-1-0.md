@@ -1,12 +1,19 @@
 # Plan: Clean Architecture Layout Alignment & 4.1.0 Release
 
-- **Status:** Completed
-- **Created:** 2026-11-25
-- **Completed:** 2026-11-25
-- **Branch:** `main`
-- **Release Version:** `4.1.0` (Tagged `version/4.1.0`)
+**Status:** Completed  
+**Date:** 2026-11-25  
+**Target:** repository-wide  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
+
+> **Additional metadata:**
+>
+> - **Completed:** 2026-11-25
+> - **Branch:** `main`
+> - **Release Version:** `4.1.0` (Tagged `version/4.1.0`)
 
 ## 1. Executive Summary & Goals
 

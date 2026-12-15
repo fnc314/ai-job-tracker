@@ -3,10 +3,11 @@
 **Status:** Completed  
 **Date:** 2026-11-08  
 **Target:** `records` and `ui/kmp` (cross-subsystem), tracker, ui/terminal  
-**Model:** Junie  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
 **Session:** session-261108-171648-1mrg  
-**Depends On:** [`add-coil-version-catalog.md`](../../../ui/kmp/.agents/plans/2026-11-08/173039_add-coil-version-catalog.md)  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
+**Depends On:** [`add-coil-version-catalog.md`](../../../ui/kmp/.agents/plans/2026-11-08/173039_add-coil-version-catalog.md)  
 
 ---
 
@@ -17,6 +18,7 @@
 Integrate Hunter.io's free, public Company Logo API as a third-party source for company logos. Store logo metadata (URL, format, resolution, fetch timestamp) in the existing `companies` Firestore collection — **not** the image blob. Wire the logo rendering into `ui/kmp` (mobile/web dashboard via Coil 3 Multiplatform) and `ui/terminal` (curses TUI with inline image rendering using the Kitty Graphics Protocol in Ghostty, falling back to OSC 8 clickable terminal hyperlinks).
 
 **User Stories:**
+
 - As a user viewing the KMP app, I want to see the company logo next to the company name in application detail and list views so I can quickly recognize the employer.
 - As a user viewing the curses TUI in Ghostty, I want to see the company logo rendered inline via the Kitty graphics protocol, with an OSC 8 clickable link fallback.
 - As an admin, I want to run `mise run tracker logo-fetch` to discover, validate, and populate logo metadata for all companies in one safe, idempotent command.
@@ -24,6 +26,7 @@ Integrate Hunter.io's free, public Company Logo API as a third-party source for 
 **Scope:**
 
 **In Scope:**
+
 - Extend the `Company` proto, `tracker.schema.json`, and KMP model with logo metadata fields.
 - Add a `tracker logo-fetch` CLI subcommand that extracts registered domains for existing companies, validates availability via `https://logos.hunter.io/{domain}`, and upserts metadata into Firestore.
 - Register `logo-fetch` in `scripts/specs/tracker.usage.kdl` to satisfy pre-commit completion and doc generation tasks.
@@ -32,6 +35,7 @@ Integrate Hunter.io's free, public Company Logo API as a third-party source for 
 - Unit tests mocking HTTP responses so test suites run cleanly inside sandboxed and offline environments.
 
 **Out of Scope:**
+
 - Storing or caching binary image blobs in Firestore or GCS.
 - Manual logo uploading/editing UI.
 - Other paid enrichment services (Clearbit, Apollo, Brandfetch).
@@ -41,6 +45,7 @@ Integrate Hunter.io's free, public Company Logo API as a third-party source for 
 ## 2. Architecture & Design Principles
 
 ### Hunter.io Logo API Specifications
+
 - **Endpoint:** `https://logos.hunter.io/{domain}`
 - **Authentication:** None required (free, public endpoint; modern drop-in replacement for deprecated legacy Clearbit endpoints).
 - **Return Format:** Raw binary image file (`content-type: image/avif`, `image/webp`, or `image/png`).
@@ -48,12 +53,15 @@ Integrate Hunter.io's free, public Company Logo API as a third-party source for 
 - **No Query Sizing:** Hunter serves high-resolution vector/raster square logos directly; scaling is handled client-side.
 
 ### Domain Extraction & Normalization
+
 Application records store company website URLs in varying formats (e.g., `https://www.affirm.com/careers`, `http://stripe.com`, or plain `pnc`). The `logo-fetch` tool normalizes targets before making HTTP requests:
+
 1. Parse hostname with `urllib.parse.urlparse`.
 2. Strip leading `www.` and path segments.
 3. If no URL is recorded, fallback to `{companyId}.com` or lookup via known aliases.
 
 ### Image Consumption by Subsystem
+
 1. **Kotlin Multiplatform UI (`ui/kmp`):**
    - Configured with Coil 3 Multiplatform (`io.coil-kt.coil3:coil-compose` and `coil-network-ktor3`).
    - Uses `AsyncImage` with circular/rounded-corner clipping, placeholder avatars (company initial), and failure fallbacks.
@@ -69,6 +77,7 @@ Application records store company website URLs in varying formats (e.g., `https:
 
 **`records/proto/src/main/proto/tracker/v1/company.proto`:**
 Add fields 9 through 12:
+
 ```protobuf
 message Company {
   string id = 1;
@@ -88,6 +97,7 @@ message Company {
 
 **`tracker.schema.json`:**
 Add properties under `$defs.company` (`additionalProperties: false` compliant):
+
 ```json
 "logoUrl": {
   "$ref": "#/$defs/nullableString"
@@ -110,6 +120,7 @@ Add properties under `$defs.company` (`additionalProperties: false` compliant):
 
 **`ui/kmp/gradle/libs.versions.toml`:**
 Add Coil version catalog entries (aligned with [`add-coil-version-catalog.md`](../../../ui/kmp/.agents/plans/2026-11-08/173039_add-coil-version-catalog.md)):
+
 ```toml
 [versions]
 coil = "3.6.3"
@@ -125,6 +136,7 @@ coil = ["coil-compose", "coil-core", "coil-network-ktor3"]
 
 **`ui/kmp/core/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/data/model/Company.kt`:**
 Add properties:
+
 ```kotlin
 public val logoUrl: String? = null,
 public val logoFormat: String? = null,
@@ -137,6 +149,7 @@ Update `createCompany()` signature and default arguments to accept logo fields.
 
 **`ui/kmp/features/job-applications-list/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/ui/component/JobApplicationDetailsScreen.kt`:**
 Render the logo in `CompanyProfileSection`:
+
 ```kotlin
 AsyncImage(
     model = company.logoUrl,
@@ -149,6 +162,7 @@ AsyncImage(
 
 **`scripts/specs/tracker.usage.kdl`:**
 Register the subcommand to guarantee pre-commit and doc sync compliance:
+
 ```kdl
 cmd "logo-fetch" help="Fetch and update company logos from Hunter.io" {
     flag "--dry-run" help="Preview logo resolution without writing to Firestore"
@@ -160,6 +174,7 @@ cmd "logo-fetch" help="Fetch and update company logos from Hunter.io" {
 
 **`scripts/tracker.py`:**
 Implement `commandLogoFetch(args)`:
+
 1. Ensure write permission when not dry-run (`TRACKER_ALLOW_WRITES=1`).
 2. Query unique companies from `applications` and existing `companies` docs.
 3. Extract and normalize domain for each company.
@@ -170,6 +185,7 @@ Implement `commandLogoFetch(args)`:
 ### 3.4. Terminal UI (`ui/terminal`)
 
 **`scripts/tracker_tui.py`:**
+
 - Support Kitty Graphics Protocol in Ghostty: emit terminal graphics escape sequences when Ghostty is detected.
 - Universal fallback: Render `[LINK] Logo: {url}` formatted with OSC 8 clickable link sequences.
 
@@ -178,26 +194,33 @@ Implement `commandLogoFetch(args)`:
 ## 4. Verification Plan & Testing Checklist
 
 ### Automated Unit Tests
+
 - Add unit tests in `scripts/tests/test_tracker_cli.py`:
   - `test_logo_fetch_dry_run`: Mocks `urllib.request` returning HTTP 200 and verifies no Firestore mutations occur.
   - `test_logo_fetch_404_skip`: Verifies that 404 responses do not overwrite or create invalid company records.
   - `test_domain_normalization`: Verifies extraction from complex URLs (`https://careers.google.com/jobs/` -> `google.com`).
 - Run test suites inside sandbox:
+
   ```bash
   pytest scripts/tests/test_tracker_cli.py
   ```
 
 ### Protobuf & Schema Verification
+
 - Compile Protobuf contracts:
+
   ```bash
   ./gradlew :records:proto:build
   ```
+
 - Validate JSON schema:
+
   ```bash
   python3 -c "import json, jsonschema; schema = json.load(open('tracker.schema.json')); print('Schema valid')"
   ```
 
 ### Manual Verification
+
 1. Run `mise run tracker logo-fetch --dry-run` to inspect domain derivation across existing applications.
 2. Launch `mise run tui` in Ghostty to verify logo rendering in the application detail screen.
 3. Run `mise run mise:docs:tasks` and `mise run completions:generate` to verify clean pre-commit passes.
@@ -205,6 +228,7 @@ Implement `commandLogoFetch(args)`:
 ---
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-08/171648_hunter-logo-integration.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Implemented schema v9, proto, KMP model, and Compose UI AsyncImage integration

@@ -1,15 +1,22 @@
----
-sessionId: session-261111-025030-ph1k
----
+# Implementation Plan: Coil Configuration and Image Wrapper
 
-# Requirements
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** frontend  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** session-261111-025030-ph1k  
+
+---
 
 ### Overview & Goals
+
 Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem with observability hooks. All image loading within the app should flow through a single wrapper composable (`JobApplicationTrackerImage`) in `core/widgets`, making it easy to monitor, extend, and control image loading behavior.
 
 ### Scope
 
 **In Scope:**
+
 - Create a Koin DI module in `core/widgets` that registers a configured `ImageLoader` singleton
 - Define 4 framework-agnostic `fun interface` callbacks (`OnImageLoadStart`, `OnImageLoadSuccess`, `OnImageLoadError`, `OnImageLoadCancel`) for fine-grained observability
 - Define a unified `ImageLoadEventListener` interface that aggregates the 4 callbacks
@@ -20,6 +27,7 @@ Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem w
 - Wire `coreWidgetsModule` into `AppDI.kt`
 
 **Out of Scope:**
+
 - Disk cache customization beyond Coil defaults
 - Platform-specific image decoders or custom fetchers
 - Analytics integration (the listener interfaces are provided but no concrete analytics impl)
@@ -27,6 +35,7 @@ Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem w
 # Technical Design
 
 ### Current Implementation
+
 - Coil 3.6.3 is used via `libs.bundles.coil` (coil-compose, coil-core, coil-network-ktor3)
 - `core/widgets` is the only module with a direct Coil dependency; `features/job-application-details/ui` gets it transitively
 - Two places use `AsyncImage` directly: `CompanyLogoImage.kt` and `JobApplicationDetailsScreen.kt`
@@ -36,6 +45,7 @@ Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem w
 - App-level wrappers (`JobTrackerTheme`, `ProvideWindowSizeClass`) are composable functions that wrap content
 
 ### Key Decisions
+
 1. **`ImageLoader` as Koin singleton** — registered in a new `coreWidgetsModule` so it's testable, configurable, and inspectable via Koin
 2. **`ProvideCoilImageLoader` wrapper composable** — follows the `JobTrackerTheme`/`ProvideWindowSizeClass` pattern; calls `setSingletonImageLoaderFactory` at the app root so all `AsyncImage` calls (including those in libraries) use the configured loader
 3. **4 `fun interface` callbacks** — `OnImageLoadStart(url: String)`, `OnImageLoadSuccess(url: String, durationMs: Long)`, `OnImageLoadError(url: String, throwable: Throwable)`, `OnImageLoadCancel(url: String)`. Each is a `fun interface` so callers can pass lambda expressions directly. No "Coil" in any name to minimize framework coupling.
@@ -49,6 +59,7 @@ Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem w
 **1. `core/widgets/build.gradle.kts`** — Add `local.dependencies.di` plugin
 
 **2. New: `core/widgets/.../di/CoreWidgetsModule.kt`**
+
 - 4 `fun interface` declarations:
   - `fun interface OnImageLoadStart { operator fun invoke(url: String) }`
   - `fun interface OnImageLoadSuccess { operator fun invoke(url: String, durationMs: Long) }`
@@ -65,9 +76,11 @@ Configure Coil 3 as a centrally managed, Koin-injected image loading subsystem w
   - `single<ImageLoader> { createImageLoader(context, get()) }` where `createImageLoader` builds the loader with `DebugLogger` and the event listener
 
 **3. New: `core/widgets/.../CoilImageLoaderProvider.kt`**
+
 - `@Composable fun ProvideCoilImageLoader(content: @Composable () -> Unit)` — calls `setSingletonImageLoaderFactory { context -> koinInject<ImageLoader>() }` and wraps `content`
 
 **4. New: `core/widgets/.../JobApplicationTrackerImage.kt`**
+
 - `@Composable fun JobApplicationTrackerImage(model: Any?, contentDescription: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit, onState: (AsyncImagePainter.State) -> Unit = {})`
 - Injects `ImageLoader` via `koinInject`; passes it to `AsyncImage(imageLoader = ...)`
 - Delegates all parameters through to `AsyncImage`
@@ -103,7 +116,7 @@ graph LR
 ### File Structure
 
 | Status | File |
-|--------|------|
+| -------- | ------ |
 | Modified | `frontend/core/widgets/build.gradle.kts` |
 | Added | `frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/widgets/di/CoreWidgetsModule.kt` |
 | Added | `frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/widgets/CoilImageLoaderProvider.kt` |
@@ -117,7 +130,9 @@ graph LR
 # Delivery Steps
 
 ### ✓ Step 1: Add DI module, event listener, and ImageLoader singleton to core/widgets
+
 Create the Koin DI infrastructure in `core/widgets` for Coil configuration.
+
 - Add `local.dependencies.di` plugin to `frontend/core/widgets/build.gradle.kts`
 - Create `CoreWidgetsModule.kt` in `core/widgets/.../di/` with:
   - 4 `fun interface` callbacks: `OnImageLoadStart`, `OnImageLoadSuccess`, `OnImageLoadError`, `OnImageLoadCancel`
@@ -130,7 +145,9 @@ Create the Koin DI infrastructure in `core/widgets` for Coil configuration.
 - Wrap `App.kt` content with `ProvideCoilImageLoader` inside `JobTrackerTheme`
 
 ### ✓ Step 2: Migrate existing AsyncImage usages to JobApplicationTrackerImage
+
 Replace all direct `AsyncImage` calls with `JobApplicationTrackerImage` to centralize image loading.
+
 - Update `CompanyLogoImage.kt` to use `JobApplicationTrackerImage` instead of `AsyncImage`; remove direct `coil3.compose` imports
 - Update `JobApplicationDetailsScreen.kt` to use `JobApplicationTrackerImage` instead of `AsyncImage`; remove direct `coil3.compose` imports
 - Update `core/widgets/README.md` to document the new components and DI module

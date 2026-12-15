@@ -3,11 +3,15 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
-During `:apps-android:assembleDebug` builds, multiple non-standard warnings and deprecation logs are emitted across Gradle configuration, native library packaging, Compose Material 3 UI widgets, and Kotlin Explicit API compiler checks. 
+
+During `:apps-android:assembleDebug` builds, multiple non-standard warnings and deprecation logs are emitted across Gradle configuration, native library packaging, Compose Material 3 UI widgets, and Kotlin Explicit API compiler checks.
 
 This plan categorizes each warning, diagnoses the root cause, and specifies the exact code and configuration changes required to **solve the root problem cleanly** (zero suppressions) while maintaining forward compatibility with Gradle 10/11 and latest Jetpack Compose M3 standards.
 
@@ -16,6 +20,7 @@ This plan categorizes each warning, diagnoses the root cause, and specifies the 
 ## Warning Inventory & Root Cause Analysis
 
 ### Category 1: Gradle Build & Dependency Deprecations (External / Ignorable)
+
 1. **`The Configuration.setVisible(boolean) method has been deprecated. (Gradle 11 removal)`**
    - **Origin**: `:records:records-proto` via `com.google.protobuf` Gradle plugin 0.9.4.
    - **Root Cause**: Internal to Google's `protobuf-gradle-plugin` 0.9.4 when configuring tasks.
@@ -29,6 +34,7 @@ This plan categorizes each warning, diagnoses the root cause, and specifies the 
 ---
 
 ### Category 2: Android Native Packaging (`stripDebugDebugSymbols`)
+
 1. **`Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so, libsqliteJni.so.`**
    - **Origin**: `:apps-android:stripDebugDebugSymbols`.
    - **Root Cause**: AGP attempts to strip symbols from pre-compiled AAR shared libraries (`androidx.graphics.path`, `datastore`, `androidx.sqlite`). Because these vendored native binaries are already stripped or lack NDK debug symbols, AGP emits a warning.
@@ -37,6 +43,7 @@ This plan categorizes each warning, diagnoses the root cause, and specifies the 
 ---
 
 ### Category 3: Kotlin Explicit API Mode Violations
+
 1. **`NO_EXPLICIT_VISIBILITY_IN_API_MODE_WARNING` (15 occurrences)**
    - **Origin**: Domain use case interfaces and classes in `features/job-application-details/domain` and `features/settings/domain`:
      - `GetArtifactSignedUrlUseCase.kt` (lines 5, 6)
@@ -58,8 +65,9 @@ This plan categorizes each warning, diagnoses the root cause, and specifies the 
 ---
 
 ### Category 4: Compose Material 3 API Deprecations
+
 1. **`Modifier.menuAnchor()` without parameters is deprecated (5 occurrences)**
-   - **Origin**: 
+   - **Origin**:
      - `features/add-job-application/ui/.../AddJobApplicationScreen.kt:328, 372, 416`
      - `features/job-application-details/ui/.../DetailDialogs.kt:112, 193`
    - **Root Cause**: Material 3 deprecated bare `Modifier.menuAnchor()` in favor of `Modifier.menuAnchor(type: ExposedDropdownMenuAnchorType, enabled: Boolean)`.
@@ -95,7 +103,9 @@ This plan categorizes each warning, diagnoses the root cause, and specifies the 
 ### Component 1: `apps:android` Packaging Configuration
 
 #### [MODIFY] `apps/android/build.gradle.kts`
+
 Configure `packaging.jniLibs.keepDebugSymbols` so AGP skips stripping pre-packaged vendor binaries:
+
 ```kotlin
 android {
     ...
@@ -119,7 +129,9 @@ android {
 ### Component 2: `core:widgets` Compose M3 Deprecation Fixes
 
 #### [MODIFY] `core/widgets/.../TooltipIconButton.kt`
+
 Replace deprecated `rememberPlainTooltipPositionProvider()`:
+
 ```kotlin
 @Composable
 public fun TooltipIconButton(
@@ -144,7 +156,9 @@ public fun TooltipIconButton(
 ```
 
 #### [MODIFY] `core/widgets/.../NotesWidget.kt`
+
 Replace deprecated `rememberSwipeToDismissBoxState(confirmValueChange = ...)`:
+
 ```kotlin
 val dismissState = rememberSwipeToDismissBoxState()
 
@@ -160,32 +174,43 @@ LaunchedEffect(dismissState.targetValue) {
 ### Component 3: Domain Use Cases Explicit API Fixes
 
 #### [MODIFY] `features/job-application-details/domain/.../*.kt`
+
 Add explicit `public` visibility to use case interfaces and `Params` data classes:
+
 - `GetArtifactSignedUrlUseCase.kt`:
+
   ```kotlin
   public interface GetArtifactSignedUrlUseCase : UseCase<GetArtifactSignedUrlUseCase.Params, String> {
       public data class Params(public val path: String)
   }
   ```
+
 - `LoadCompaniesUseCase.kt`:
+
   ```kotlin
   public interface LoadCompaniesUseCase : UseCase<LoadCompaniesUseCase.Params, List<String>> {
       public class Params
   }
   ```
+
 - `LoadJobApplicationUseCase.kt`:
+
   ```kotlin
   public interface LoadJobApplicationUseCase : UseCase<LoadJobApplicationUseCase.Params, JobApplication?> {
       public data class Params(public val id: String)
   }
   ```
+
 - `RecordEventUseCase.kt`:
+
   ```kotlin
   public interface RecordEventUseCase : UseCase<RecordEventUseCase.Params, Unit> {
       public data class Params(public val applicationId: String, public val event: TrackerEvent)
   }
   ```
+
 - `UpdateApplicationStatusUseCase.kt`:
+
   ```kotlin
   public interface UpdateApplicationStatusUseCase : UseCase<UpdateApplicationStatusUseCase.Params, Unit> {
       public data class Params(
@@ -196,7 +221,9 @@ Add explicit `public` visibility to use case interfaces and `Params` data classe
       )
   }
   ```
+
 - `UpdateFitScoreUseCase.kt`:
+
   ```kotlin
   public interface UpdateFitScoreUseCase : UseCase<UpdateFitScoreUseCase.Params, Unit> {
       public data class Params(public val applicationId: String, public val score: Int)
@@ -204,7 +231,9 @@ Add explicit `public` visibility to use case interfaces and `Params` data classe
   ```
 
 #### [MODIFY] `features/settings/domain/.../*.kt`
+
 - `ObserveSettingsUseCase.kt`:
+
   ```kotlin
   public class ObserveSettingsUseCase(
       private val repository: SettingsRepository,
@@ -212,7 +241,9 @@ Add explicit `public` visibility to use case interfaces and `Params` data classe
       public operator fun invoke(): StateFlow<AppSettings> = repository.settings
   }
   ```
+
 - `UpdateSettingsUseCase.kt`:
+
   ```kotlin
   public class UpdateSettingsUseCase(
       private val repository: SettingsRepository,
@@ -224,7 +255,9 @@ Add explicit `public` visibility to use case interfaces and `Params` data classe
   ```
 
 #### [MODIFY] `features/job-applications-list/domain/.../SortJobApplicationsUseCase.kt`
+
 - Explicit return type on companion property:
+
   ```kotlin
   public companion object {
       public val DATE: SortColumn = DATE_CREATED
@@ -236,7 +269,9 @@ Add explicit `public` visibility to use case interfaces and `Params` data classe
 ### Component 4: Feature UI Compose M3 Deprecation Fixes
 
 #### [MODIFY] `features/add-job-application/ui/.../AddJobApplicationScreen.kt`
+
 Update 3 occurrences of `menuAnchor()`:
+
 ```kotlin
 Modifier
     .fillMaxWidth()
@@ -244,7 +279,9 @@ Modifier
 ```
 
 #### [MODIFY] `features/job-application-details/ui/.../DetailDialogs.kt`
+
 Update 2 occurrences of `menuAnchor()`:
+
 ```kotlin
 Modifier
     .fillMaxWidth()
@@ -252,7 +289,9 @@ Modifier
 ```
 
 #### [MODIFY] `features/job-applications-list/ui/.../FilterMenu.kt` & `SortMenu.kt`
+
 Update `rememberTooltipPositionProvider()`:
+
 ```kotlin
 positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
     positioning = TooltipAnchorPosition.Above
@@ -264,12 +303,15 @@ positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
 ### Component 5: Documentation & Invariant Updates
 
 #### [MODIFY] `ui/kmp/AGENTS.md`
+
 Add Invariant Rule 7 documenting strict adherence to zero-warning compilation, explicit API requirements in domain modules, and proper M3 position provider parameters.
 
 #### [NEW] `ui/kmp/.agents/plans/build-logs-and-compiler-warnings-triage-plan.md`
+
 Commit this plan into `ui/kmp/.agents/plans/`.
 
 #### [MODIFY] `ui/kmp/.agents/plans/README.md`
+
 Register this plan in the index.
 
 ---
@@ -277,10 +319,13 @@ Register this plan in the index.
 ## Verification Plan
 
 ### Automated Build Verification
+
 1. Run full Android debug assembly with all warnings enabled:
+
    ```bash
    ./gradlew :apps-android:assembleDebug --warning-mode all
    ```
+
 2. Verify output produces **ZERO** warnings:
    - Zero `Kotlin compiler warning`
    - Zero `DEPRECATION`
@@ -288,6 +333,7 @@ Register this plan in the index.
    - Zero `NO_EXPLICIT_RETURN_TYPE_IN_API_MODE_WARNING`
    - Zero `Unable to strip the following libraries`
 3. Run unit tests across all affected modules:
+
    ```bash
    ./gradlew :core-widgets:jvmTest :features-job-applications-list-domain:jvmTest :features-job-applications-details-domain:jvmTest :features-settings-domain:jvmTest :features-add-job-application-ui:jvmTest
    ```

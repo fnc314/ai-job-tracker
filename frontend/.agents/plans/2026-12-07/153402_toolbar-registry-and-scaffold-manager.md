@@ -4,7 +4,7 @@
 **Date:** 2026-12-07  
 **Target:** `frontend` (`frontend:apps:core`, `frontend:core:navigation`, `frontend:features:*:module`)  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Hydrogen (Low)  
+**Model:** gemini-4-hydrogen-low  
 **Session:** 4190e959-5299-4026-8cce-f0bbf1b136bc  
 
 ---

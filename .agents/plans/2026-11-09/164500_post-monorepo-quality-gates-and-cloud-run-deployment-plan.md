@@ -1,10 +1,13 @@
 # Roadmap & Implementation Plan: Root Build Centralization, Quality Gates Hardening & Local Data Enrichment
 
-**Status:** Completed
-**Date:** 2026-11-09
-**Target:** repository-wide
-**Supersedes:** [`.agents/plans/2026-11-09/170500_align_declared_versions_to_kebab_case_plan.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/2026-11-09/170500_align_declared_versions_to_kebab_case_plan.md)
-**Schema Authority:** [`tracker.schema.json`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/tracker.schema.json)
+**Status:** Completed  
+**Date:** 2026-11-09  
+**Target:** repository-wide  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Schema Authority:** [`tracker.schema.json`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/tracker.schema.json)  
+**Supersedes:** [`.agents/plans/2026-11-09/170500_align_declared_versions_to_kebab_case_plan.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/2026-11-09/170500_align_declared_versions_to_kebab_case_plan.md)  
 
 ---
 
@@ -22,6 +25,7 @@ In response to direct user reviews and architecture decisions:
 2. **True Root Path via `settings.layout.settingsDirectory` (L102, L26)**:
    - In `gradle/tools/settings-plugins/subsystem.settings.gradle.kts`, avoid ambiguous `rootDir` checks.
    - Use `settings.layout.settingsDirectory` property on `Settings` to locate the true workspace root lazily and idiomatic for configuration caching:
+
      ```kotlin
      val rootRepoDir = if (settings.layout.settingsDirectory.file("gradle/libs.versions.toml").asFile.exists()) {
          settings.layout.settingsDirectory.asFile.get()
@@ -29,6 +33,7 @@ In response to direct user reviews and architecture decisions:
          settings.layout.settingsDirectory.dir("..").asFile.get()
      }
      ```
+
    - Guarantees deterministic path resolution whether executed from root or child included builds.
 
 3. **Delete All Subsystem `gradle/` Directories (L23)**:
@@ -93,6 +98,7 @@ flowchart TD
 1. **Relocate `project-plugins` to `${rootProjectDir}/gradle/tools/project-plugins`**:
    - Move contents of `frontend/gradle/tools/project-plugins` to `gradle/tools/project-plugins`.
    - Provide `gradle/tools/project-plugins/settings.gradle.kts`:
+
      ```kotlin
      rootProject.name = "project-plugins"
      dependencyResolutionManagement {
@@ -103,8 +109,10 @@ flowchart TD
          }
      }
      ```
+
 2. **Create `gradle/tools/settings-plugins/`**:
    - Move `gradle/conventions/subsystem.settings.gradle.kts` to `gradle/tools/settings-plugins/subsystem.settings.gradle.kts`:
+
      ```kotlin
      val rootRepoDir = if (settingsDir.resolve("gradle/libs.versions.toml").exists()) {
          settingsDir
@@ -126,12 +134,14 @@ flowchart TD
          }
      }
      ```
+
    - Delete `gradle/conventions/`.
 3. **Delete All Subsystem `gradle/` Directories**:
    - Delete `frontend/gradle/` completely.
    - Delete `records/gradle/` completely.
    - Update `frontend/settings.gradle.kts` to remove `includeBuild("./gradle/tools")` and reference `apply(from = "../gradle/tools/settings-plugins/subsystem.settings.gradle.kts")`.
 4. **Update Root `settings.gradle.kts`**:
+
    ```kotlin
    rootProject.name = "ai-job-search"
 
@@ -164,6 +174,7 @@ flowchart TD
    - Format with `tombi format`.
 2. **Update `CatalogTypes.kt`**:
    Update `catalogKey` values in [`CatalogTypes.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/frontend/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt):
+
    ```kotlin
    public enum class Versions(
        override val catalogKey: String,
@@ -179,6 +190,7 @@ flowchart TD
        DETEKT("detekt"),
        ;
    ```
+
 3. **Update Build Scripts with New Accessors**:
    - `frontend/apps/android/build.gradle.kts`:
      - `compileSdk = libs.versions.android.compile.sdk.get().toInt()`
@@ -226,6 +238,7 @@ flowchart TD
 ## 4. Verification Plan
 
 ### Automated Verification
+
 ```bash
 # 1. Verify TOML formatting with tombi
 tombi format --check gradle/libs.versions.toml
@@ -246,6 +259,7 @@ mise run dev:test
 ```
 
 ### Manual Verification
+
 ```bash
 # 1. Run local email backfill dry-run
 mise run tracker:backfill:emails
@@ -260,6 +274,7 @@ mise run tui
 ---
 
 ## 5. Bookkeeping & Completion
+
 - Master plan registered at `.agents/plans/2026-11-09/164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md`
 - Registry `README.md` updated
 - Commit message: `164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md`

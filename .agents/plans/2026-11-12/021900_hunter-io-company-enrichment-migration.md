@@ -5,7 +5,8 @@
 **Target:** `backend`, `frontend`, `records` and `tracker` (cross-subsystem)  
 **Harness:** Junie  
 **Model:** Qwen/Qwen3.6-27B-FP8  
-**Supersedes:** [`170538_company_sector_enum_and_heuristic_enrichment.md`](./2026-11-10/170538_company_sector_enum_and_heuristic_enrichment.md) (partially — heuristic normalizer remains as fallback)
+**Session:** <UNRECORDED>  
+**Supersedes:** [`170538_company_sector_enum_and_heuristic_enrichment.md`](./2026-11-10/170538_company_sector_enum_and_heuristic_enrichment.md) (partially — heuristic normalizer remains as fallback)  
 
 ---
 
@@ -14,6 +15,7 @@
 Migrate company metadata enrichment to use Hunter.io's Company Enrichment API (`/v2/companies/find`) as the primary source, replacing the broken endpoint (`/v2/companies` returned empty results) and reducing reliance on hardcoded fallbacks. Each company is enriched once on the first pass, then re-enriched semi-annually (6 months), staying within the free tier budget (50 credits/month, capped at 45 calls per batch).
 
 **Goals:**
+
 1. Fix the Hunter.io API endpoint bug (`/v2/companies` → `/v2/companies/find`).
 2. Extract and store all useful company metadata fields (20+ fields including UUID, sector, industry, employees, location, social handles).
 3. Implement credit-aware batching with 6-month skip logic.
@@ -77,6 +79,7 @@ Migrate company metadata enrichment to use Hunter.io's Company Enrichment API (`
 - [ ] Verify 6-month skip logic works (re-run enrichment and confirm already-enriched companies are skipped).
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-12/021900_hunter-io-company-enrichment-migration.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

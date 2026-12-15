@@ -8,9 +8,12 @@
 **Session:** 7093357f-5e5a-45e0-9093-a854e5ab458a  
 **Schema Authority:** [`tracker.schema.json`](../../tracker.schema.json)  
 **Depends On:** [`193505_rm-001-chipping-away-plan.md`](./193505_rm-001-chipping-away-plan.md)  
-**Related Items:** `RM-001` (Kotlin-Only Migration)
 
 ---
+
+> **Additional metadata:**
+>
+> - **Related Items:** `RM-001` (Kotlin-Only Migration)
 
 ## 1. Executive Summary & Goals
 
@@ -40,16 +43,20 @@ Building on our successful completion of Slices A, B, and C (archiving 8 one-off
 ## 2. Proposed Implementation Steps
 
 ### Step 1: Archive Fully Superseded Scripts — **COMPLETED**
+
 Moved `scripts/render.py`, `scripts/urls.py`, `scripts/fit_evaluator.py`, `scripts/rank.py`, and `scripts/events.py` to `archive/scripts/`.
 
 ### Step 2: Implement `ExportCommand` in `frontend/apps/cli` — **COMPLETED**
+
 Implemented `ExportCommand.kt` in `frontend/apps/cli/commands/`:
+
 - Dumps applications collection to JSON or CSV (matching `scripts/tracker.py export`).
 - Registered under `TrackerCommand` subcommands.
 - Converted `.config/mise/tasks/tracker/export.py` $\rightarrow$ `export.sh`.
 - Verified `mise run tracker:export --csv`.
 
 ### Step 3: Quality Gates & Verification — **COMPLETED**
+
 - Ran `mise run dev:guards`, `mise run dev:konsist`, and `mise run records:test` (100% pass).
 - Ran `mise run docs:tasks` and `mise run completions:generate`.
 - Updated `ROADMAP.md` RM-001 to 85% (`d2fbe122`).
@@ -57,6 +64,7 @@ Implemented `ExportCommand.kt` in `frontend/apps/cli/commands/`:
 ---
 
 ## 3. Bookkeeping Checklist
+
 - [x] Plan persisted at `.agents/plans/2026-11-16/195419_rm-001-next-slices-plan.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

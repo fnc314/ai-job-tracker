@@ -1,12 +1,16 @@
 # Architecture & Migration Plan: Email Mise Tasks to Kotlin CLI Subsystem
 
-**Status:** COMPLETED
-**Date:** 2026-11-17
-**Target:** Restore functionality of `email:sync-labels`, `email:read-inbox`, `email:collect`, and `email:discover` by delegating Mise tasks to Kotlin CLI (`:frontend:apps-cli`) and Composio mail integrations.
+**Status:** Completed  
+**Date:** 2026-11-17  
+**Target:** Restore functionality of `email:sync-labels`, `email:read-inbox`, `email:collect`, and `email:discover` by delegating Mise tasks to Kotlin CLI (`:frontend:apps-cli`) and Composio mail integrations.  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Problem Statement
+
 In commit `d5161303`, Python task runners in `.config/mise/tasks/email/` were replaced with stub shell scripts printing `Completed.` without performing work.
 The user requested that Mise email tasks invoke Kotlin JARs/CLI and perform the exact behaviors previously handled by the pipeline.
 

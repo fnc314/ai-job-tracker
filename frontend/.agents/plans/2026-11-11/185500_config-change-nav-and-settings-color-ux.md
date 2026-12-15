@@ -1,6 +1,6 @@
 # Implementation Plan: Config-Change Navigation and Settings Color Picker Dialog
 
-**Status:** Completed
+**Status:** Completed  
 **Date:** 2026-11-11  
 **Target:** `frontend`  
 **Harness:** Junie  
@@ -22,6 +22,7 @@ Three issues affect the frontend's user experience on foldable devices and in th
 7. **Color picker dropdown inputs**: Replace text field channel inputs with dropdown-based inputs for a more accessible and precise experience. Decimal mode uses filterable 0-255 dropdowns in a horizontal row; hex mode uses paired 0-F digit dropdowns stacked vertically.
 
 **Goals:**
+
 - Ensure device rotation and shape-change preserve all temporary application state (navigation, scroll, etc.).
 - Replace the hex text field with a full color picker dialog for precise, accessible color control.
 - Extend color utilities to support RGBA parsing and formatting with alpha channel.
@@ -33,6 +34,7 @@ Three issues affect the frontend's user experience on foldable devices and in th
 ## 2. Architecture & Design Principles
 
 ### Navigation State Preservation
+
 - Opening/closing a foldable, rotating the device, or any configuration change must preserve:
   - Current navigation destination (e.g., JobApplication details, Company details)
   - Full back stack history
@@ -40,6 +42,7 @@ Three issues affect the frontend's user experience on foldable devices and in th
 - The app must not reset to the Job Applications List after a config change
 
 ### Color Picker Dialog
+
 - Triggered by tapping the current custom seed color row (showing a color swatch and hex value)
 - 3 input fields: Red, Green, Blue — each accepting 0-255 (decimal) or 00-FF (hex)
 - A toggle switch to switch between decimal and hex input mode (affects all 3 fields)
@@ -53,19 +56,23 @@ Three issues affect the frontend's user experience on foldable devices and in th
 - The preview color does not change when switching between decimal and hex modes
 
 ### Custom Color Visual Treatment
+
 - The custom color row should be visually distinct from the preset color row (e.g., outlined container, divider, or background treatment)
 - The color swatch uses `toColorOrNull()` to display the RGB seed color
 - The hex text displays the `#RRGGBB` value
 - A label or indicator (e.g., "Custom") should clarify that this is a custom color, not a preset
 
 ### Scope
+
 **In Scope:**
+
 - `App.kt` — auth initialization and navigation state lifecycle
 - `AppNavigatorImpl.kt` — `login()` idempotency
 - `SettingsScreen.kt` — replaced hex field with dialog trigger, added `ColorPickerDialog` composable
 - `Color.kt` — extended RGBA utilities for parsing and formatting
 
 **Out of Scope:**
+
 - `SettingsViewModel.kt` — no changes needed; the dialog dispatches the existing `ChangeSeedColor` intent
 - `SettingsUiState.kt` — no changes needed
 - Multi-pane / list-detail adaptive layouts (separate concern)
@@ -81,17 +88,20 @@ Three issues affect the frontend's user experience on foldable devices and in th
 **Root Cause:** `LaunchedEffect(isAuthenticated)` fires `appNavigator.login()` → `switchRoot(JobApplicationListRoute)` after every config change, clearing the back stack that `rememberNavBackStack` just restored. The `authInitialized` state is also not saved, causing unnecessary early returns.
 
 **Changes:**
+
 - **`App.kt`**: Replace `mutableStateOf(false)` for `authInitialized` with `rememberSaveable { mutableStateOf(false) }` so auth initialization is not re-run on config changes. Guard the `LaunchedEffect(isAuthenticated)` so `login()` is only called when `authInitialized` transitions from `false` to `true`, not on every recomposition after a config change. Add a `rememberSaveable` flag tracking whether `login()` has already been called for the current auth session, preventing `switchRoot` from firing on restored compositions.
 - **`AppNavigatorImpl.kt`**: Update `login()` to check if the current back stack root is already `JobApplicationListRoute` before calling `switchRoot`, avoiding unnecessary back stack resets even if `login()` is called redundantly.
 
 ### Issue 2: Settings Color Picker Dialog
 
 **Current Problems:**
+
 - Hex-only input is not accessible or precise for color selection
 - No alpha channel support
 - No visual preview of the color while adjusting
 
 **Changes Implemented:**
+
 - **`Color.kt`**: Added RGBA utilities — `toRgbChannels()`, `toRgbaChannels()`, `IntArray.toColor()` factory, `toColorWithAlphaOrNull()` for parsing `#RRGGBB`/`#AARRGGBB`, and updated `toHexString(includeAlpha)` with a default parameter for backward compatibility.
 - **`SettingsScreen.kt`**: Replaced the hex `OutlinedTextField` with a clickable `Row` showing a color swatch and hex value. Added `ColorPickerDialog` composable with:
   - `AlertDialog` wrapper with `@OptIn(ExperimentalMaterial3Api::class)`
@@ -109,20 +119,24 @@ Three issues affect the frontend's user experience on foldable devices and in th
 ### Issue 3: Color Picker Keyboard Types
 
 **Changes Implemented:**
+
 - **`SettingsScreen.kt`**: Added `isHexMode: Boolean` parameter to `ChannelInputField` composable. Applied `KeyboardOptions(keyboardType = KeyboardType.Number)` for decimal mode and `KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.Characters)` for hex mode. Passed `isHexMode` from all 3 call sites (R, G, B).
 
 ### Issue 4: Custom Color Visual Treatment
 
 **Current Problems:**
+
 - The custom color row blends visually with the preset color row — no clear distinction
 - No label or indicator to clarify that this is a custom (non-preset) color
 
 **Changes Implemented:**
+
 - **`SettingsScreen.kt`**: Wrapped the custom color row in an `OutlinedCard` with a "Custom Seed Hex" label to visually separate it from preset colors. Simple swatch using `toColorOrNull()` for the color preview. Display shows `#RRGGBB` hex value. Added spacing between preset colors and the custom color card.
 
 ### Issue 5: Remove Alpha Channel from Color Picker
 
 **Current Problems:**
+
 - The `ColorPickerDialog` supported alpha (4-channel RGBA input), but `SettingsViewModel.handleChangeSeedColor()` only accepts 6-char hex (`normalized.length == 6`) and stores `#$normalized` — alpha was always stripped.
 - `App.kt` uses `toColorOrNull()` (RGB-only) to parse the seed color for the theme — alpha is ignored even if stored.
 - The dialog's `buildHexString()` produced `#AARRGGBB` when alpha < 255, but the ViewModel rejected 8-char hex silently.
@@ -131,6 +145,7 @@ Three issues affect the frontend's user experience on foldable devices and in th
 **Root cause:** The dialog supported alpha, but the ViewModel and theme application only support RGB. Alpha was silently discarded, creating a misleading UX where users could adjust alpha but it never took effect.
 
 **Key Decisions:**
+
 1. **Remove Alpha entirely** — rather than adding alpha support to the ViewModel and theme, remove it from the dialog. Material3 seed colors don't support alpha (they're used for color scheme derivation which requires opaque colors).
 2. **Simplify custom color row** — remove checkerboard background and alpha-aware display logic since alpha is never stored.
 3. **Keep RGBA utilities in `Color.kt`** — they're not harmful and may be useful for other features.
@@ -138,6 +153,7 @@ Three issues affect the frontend's user experience on foldable devices and in th
 **Changes Implemented:**
 
 **`SettingsScreen.kt`:**
+
 - Removed `a`, `aText`, `aValid` state variables from `ColorPickerDialog`
 - Removed Alpha `ChannelInputField` from the second row; Blue row becomes a single full-width field
 - Removed alpha from `previewColor`: uses `intArrayOf(previewR, previewG, previewB).toColor()` (size 3)
@@ -149,17 +165,20 @@ Three issues affect the frontend's user experience on foldable devices and in th
 - Removed checkerboard gradient background — simple swatch
 
 **`SettingsUiIntent.kt`:**
+
 - Updated `SettingsUiModel` KDoc: changed `"#RRGGBB" or "#AARRGGBB"` to `"#RRGGBB"`
 
 ### Issue 6: Color Picker Dropdown Inputs
 
 **Current Problems (resolved):**
+
 - Text field inputs required manual validation and could produce invalid input (e.g., 256, non-numeric text).
 - The user had to type values, which was error-prone and required keyboard handling.
 - Decimal mode channels were laid out in a 2+1 grid rather than a horizontal row.
 - Hex mode channels used the same layout as decimal mode.
 
 **Key Decisions:**
+
 1. **Dropdowns instead of text fields**: Eliminates validation errors and provides a guided input experience. Dropdowns only emit valid values, so the validation logic can be removed.
 2. **Decimal mode: filterable dropdown (0-255)**: Uses `ExposedDropdownMenuAnchorType.PrimaryEditable` so the user can type to filter. This is the standard Material3 pattern for large dropdown lists. 3 dropdowns arranged in a horizontal row.
 3. **Hex mode: paired digit dropdowns**: Each channel has two small dropdowns (high/low nibble), giving 16 items each (0-F). 3 channels stacked vertically (one per row).
@@ -173,21 +192,25 @@ Three issues affect the frontend's user experience on foldable devices and in th
 **New composables:**
 
 **`DecimalChannelDropdown`** — Filterable dropdown for 0-255:
+
 - `ExposedDropdownMenuBox` with an `OutlinedTextField` anchor (editable, shows selected value)
 - User can type to filter the dropdown list (0-255)
 - Labeled R, G, or B
 - 3 dropdowns arranged in a horizontal `Row`
 
 **`HexDigitDropdown`** — Compact dropdown for a single hex digit (0-F):
+
 - Small `ExposedDropdownMenuBox` with 16 items (0-9, A-F)
 - Shows selected digit in a compact `OutlinedTextField` (read-only)
 
 **`HexChannelRow`** — Two hex digit dropdowns per channel:
+
 - Two `HexDigitDropdown` side-by-side forming a single channel (e.g., R = [0][F])
 - Shows the channel label (R, G, B)
 - 3 `HexChannelRow` stacked vertically
 
 **Updated `ColorPickerDialog` state:**
+
 - Replaced `rText`, `gText`, `bText` with hex digit state: `rHigh`, `rLow`, `gHigh`, `gLow`, `bHigh`, `bLow` (each 0-15).
 - Kept `r`, `g`, `b` (Int, 0-255) as the canonical values.
 - Removed `isValidChannel`, `parseChannel`, `rValid`, `gValid`, `bValid` — dropdowns only emit valid values.
@@ -198,10 +221,12 @@ Three issues affect the frontend's user experience on foldable devices and in th
 - In hex mode: `HexChannelRow` digit changes recompute the channel: `r = (rHigh * 16) + rLow`.
 
 **Removed:**
+
 - `ChannelInputField` composable entirely
 - `KeyboardOptions`, `KeyboardType`, `KeyboardCapitalization` imports (no longer needed)
 
 ### Architecture Diagram (Issues 1-5)
+
 ```mermaid
 graph LR
   A[SettingsScreen color row] -->|tap| B[showColorPickerDialog = true]
@@ -221,6 +246,7 @@ graph LR
 ```
 
 ### Architecture Diagram (Issue 6: Dropdown Inputs)
+
 ```mermaid
 graph LR
   A[ColorPickerDialog] -->|decimal mode| B[3x DecimalChannelDropdown horizontal]

@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-04  
 **Target:** ui/kmp  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -11,16 +14,19 @@
 ### Overview & Goals
 
 Two tasks:
+
 1. **Integrate the `records` project** — ensure both `records-proto` and `records-parser` are available as dependencies in the KMP project.
 2. **Fix IconButton rendering** — two screens have bare `Icons.*` expressions inside `IconButton`/`FloatingActionButton` content lambdas instead of proper `Icon(imageVector, contentDescription)` composables, causing icons to not render on device.
 
 ### Scope
 
 **In Scope:**
+
 - Add `records-parser` to the version catalog and wire it into `shared/build.gradle.kts` (`jvmMain`), alongside the existing `records-proto`.
 - Fix 8 broken icon instances across 2 files.
 
 **Out of Scope:**
+
 - Adding records dependencies to `commonMain` (records is JVM-only).
 - Changing icon themes or styles.
 
@@ -35,16 +41,19 @@ Two tasks:
 ### Proposed Changes
 
 **1. Add `records-parser` dependency:**
+
 - Add to `libs.versions.toml`: `records-parser = { group = "dev.fnc314.tools.jobsearch.records", name = "records-parser", version.ref = "records" }`
 - Add `implementation(libs.records.parser)` to `jvmMain` in `shared/build.gradle.kts`.
 
 **2. Fix `JobApplicationDetailScreen.kt`** — 4 instances:
+
 - Line 88: `Icons.AutoMirrored.Sharp.ArrowBack` into `Icon(Icons.AutoMirrored.Sharp.ArrowBack, contentDescription = "Back")`
 - Line 102: `Icons.Sharp.Notifications` into `Icon(Icons.Sharp.Notifications, contentDescription = "Update status")`
 - Line 114: `Icons.Sharp.Edit` into `Icon(Icons.Sharp.Edit, contentDescription = "Record event")`
 - Line 126: `Icons.Default.Build` into `Icon(Icons.Default.Build, contentDescription = "Update fit score")`
 
 **3. Fix `JobApplicationsListScreen.kt`** — 4 instances:
+
 - Line 77: `Icons.Sharp.Edit` into `Icon(Icons.Sharp.Edit, contentDescription = "View pending edits")`
 - Line 88: `Icons.Sharp.Settings` into `Icon(Icons.Sharp.Settings, contentDescription = "Open settings")`
 - Line 99: `Icons.Sharp.Refresh` into `Icon(Icons.Sharp.Refresh, contentDescription = "Refresh")`
@@ -60,12 +69,14 @@ Two tasks:
 # Delivery Steps
 
 ### ✓ Step 1: Add records-parser dependency
+
 Wire `records-parser` into the KMP project's version catalog and `shared` module.
 
 - Add `records-parser` library entry to `gradle/libs.versions.toml` under `[libraries]`, referencing the existing `records` version (`1.0.0`).
 - Add `implementation(libs.records.parser)` to the `jvmMain` source set in `shared/build.gradle.kts`, alongside the existing `records-proto` dependency.
 
 ### ✓ Step 2: Fix IconButton icon rendering in both affected screens
+
 Replace bare `Icons.*` expressions with proper `Icon(imageVector, contentDescription)` composables in 2 files (8 instances total).
 
 - **JobApplicationDetailScreen.kt**: Fix 4 `IconButton` content lambdas (Back, Notifications, Edit, Build icons) — wrap each bare `Icons.*` in `Icon(imageVector = Icons.*, contentDescription = "...")`.

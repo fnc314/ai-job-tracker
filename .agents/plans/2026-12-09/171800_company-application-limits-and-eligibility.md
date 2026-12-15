@@ -4,7 +4,7 @@
 **Date:** 2026-12-09  
 **Target:** `records`, `backend`, `frontend/core`, and `tracker` (cross-subsystem)  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (Low)  
+**Model:** gemini-4-neon  
 **Session:** d679f75e-b2ca-43f2-864b-3bc2c5aac037  
 **Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
 

@@ -15,6 +15,7 @@
 Flatten the `job-applications/` directory structure from `COMPANY/ROLE/YYYY-MM-DD/*` to `COMPANY/ROLE/YYYY-MM-DD_*` by removing the date subdirectory and prefixing each filename with its date. This eliminates a redundant nesting level (96% of roles have only one date folder), consolidates outcome updates in a single directory, and simplifies browsing and scripting.
 
 **Goals:**
+
 1. Reduce directory depth from 4 levels to 3 levels for all artifacts
 2. Preserve chronological ordering via date-first filename prefix
 3. Maintain GCS path consistency with local filesystem
@@ -26,12 +27,14 @@ Flatten the `job-applications/` directory structure from `COMPANY/ROLE/YYYY-MM-D
 ### Current Structure
 
 **Local filesystem** (`job-applications/`):
+
 - 128 company directories, ~974 files (excluding build artifacts, `.DS_Store`, fonts)
 - 96% of files at depth 4: `company/role/date/file`
 - 32 files at depth 5 (nested role folders, `OpenFonts/` subdirs)
 - 1 file at depth 6
 
 **GCS** (`gs://bucket/applications/`):
+
 - Same 4-level structure: `applications/{company}/{role}/{date}/{filename}`
 - Built by `ArtifactUtils.blobPath()` in `records/parser/src/main/kotlin/.../ArtifactMetadata.kt`
 
@@ -72,7 +75,7 @@ thomson-reuters/lead-software-engineer-mobile-app/
 ### Surfaces That Reference the Current Pattern
 
 | Surface | Type | Change Needed |
-|---------|------|---------------|
+| --------- | ------ | --------------- |
 | `ArtifactMetadata.kt` | Kotlin — `blobPath()` | GCS path builder signature and output |
 | `ApplyPipelineCoordinator.kt` | Kotlin — artifact upload | Uses `artifacts/$applicationId/` pattern, not `applications/` — no change needed |
 | `ArtifactsCommand.kt` | Kotlin — CLI sync | Directory walk logic in `sync` subcommand |
@@ -95,6 +98,7 @@ thomson-reuters/lead-software-engineer-mobile-app/
 Change `blobPath()` to remove the date subdirectory and return a flattened path:
 
 **Before:**
+
 ```kotlin
 public fun blobPath(
     company: String,
@@ -109,6 +113,7 @@ public fun blobPath(
 ```
 
 **After:**
+
 ```kotlin
 public fun blobPath(
     company: String,
@@ -132,6 +137,7 @@ The `date` parameter remains for backward compatibility with callers, but is now
 The `ArtifactsSyncCommand` walks the local directory tree to discover artifacts. The walk logic currently expects `company/role/date/file` depth. Update to expect `company/role/file` where filenames start with `YYYY-MM-DD_`.
 
 Key changes:
+
 - Update path segment parsing: `pathSegments` will have 1 segment (the filename) instead of 2 (date + filename)
 - Extract date from filename prefix instead of directory name
 - Update role folder detection to not confuse date-prefixed filenames with role folders
@@ -152,6 +158,7 @@ The script should be a zsh script in `.config/mise/tasks/` following existing ta
 ### 3.4 GCS Resync
 
 After local migration, resync GCS to match:
+
 1. Upload all renamed local files to new GCS paths
 2. Delete old GCS blobs at the old paths
 3. Verify checksums match
@@ -163,6 +170,7 @@ This can be done by running the existing `ArtifactsSyncCommand` after the local 
 Update all references to the folder path pattern in:
 
 **`.agents/commands/apply.md`** (~20 occurrences):
+
 - `job-applications/<company>/<role>/<YYYY-MM-DD>/` → `job-applications/<company>/<role>/`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md` → `job-applications/<Company>/<Role>/<YYYY-MM-DD>_outcome.md`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/main_<company>_<role><CV_EXT>` → `job-applications/<Company>/<Role>/<YYYY-MM-DD>_main_<company>_<role><CV_EXT>`
@@ -170,19 +178,23 @@ Update all references to the folder path pattern in:
 - Step 1: Remove "Create `job-applications/<company>/<role>/<YYYY-MM-DD>/` if it doesn't exist" — replace with "Create `job-applications/<company>/<role>/` if it doesn't exist"
 
 **`.agents/commands/outcome.md`**:
+
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/` → `job-applications/<Company>/<Role>/`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/outcome.md` → `job-applications/<Company>/<Role>/<YYYY-MM-DD>_outcome.md`
 
 **`.agents/commands/interview.md`**:
+
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/` → `job-applications/<Company>/<Role>/`
 - `job-applications/<Company>/<Role>/<YYYY-MM-DD>/interview_prep_<stage>.md` → `job-applications/<Company>/<Role>/<YYYY-MM-DD>_interview_prep_<stage>.md`
 
 **`JOB-APPLICATION-STATES.md`**:
+
 - Gate 2 re-sync invariant: `job-applications/<company>/<role>/<YYYY-MM-DD>/` → `job-applications/<company>/<role>/`
 
 ## 4. Verification Plan & Testing Checklist
 
 ### 4.1 Local Migration Verification
+
 - [ ] Run migration script in dry-run mode and review all planned moves
 - [ ] Execute migration and verify no files are lost (count before/after)
 - [ ] Verify all date directories are removed (except `OpenFonts/` subdirs)
@@ -190,11 +202,13 @@ Update all references to the folder path pattern in:
 - [ ] Verify chronological sorting works: `ls` output shows files in date order
 
 ### 4.2 GCS Resync Verification
+
 - [ ] Verify GCS blob count matches local file count
 - [ ] Verify a sample of GCS paths match the new format: `applications/{company}/{role}/{date}_{filename}`
 - [ ] Verify old GCS paths are deleted
 
 ### 4.3 Code Verification
+
 - [ ] `ArtifactUtils.blobPath()` returns correct flattened paths (unit test)
 - [ ] `ArtifactsSyncCommand` correctly discovers artifacts in the new structure
 - [ ] `mise run dev:test` passes (records test suite)
@@ -202,16 +216,19 @@ Update all references to the folder path pattern in:
 - [ ] `mise run dev:konsist` passes
 
 ### 4.4 Documentation Verification
+
 - [ ] All references to the old path pattern are updated in command files
 - [ ] No remaining references to `job-applications/<Company>/<Role>/<YYYY-MM-DD>/` in `.agents/commands/`
 
 ### 4.5 Edge Cases
+
 - [ ] Re-applications (same company, same role, different dates): files coexist with different date prefixes
 - [ ] Multiple outcome updates: `2026-10-21_outcome.md` and `2026-10-31_outcome.md` coexist
 - [ ] Files without a clear date (e.g. `cover.cls`): handled by migration script (skipped or assigned current date)
 - [ ] `OpenFonts/` subdirectories: preserved, not migrated
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/2026-11-20/152149_artifact-directory-flatten-migration.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

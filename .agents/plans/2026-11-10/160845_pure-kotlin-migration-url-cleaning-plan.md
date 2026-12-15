@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-10  
 **Target:** `records/parser`, `scripts/urls.py`, `scripts/tests/test_urls.py`, `records-parser-jvm`, `BackendService`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Evaluates:** Roadmap item RM-001 (Kotlin-Only Migration, 35% -> 45%) and RM-003 (Backend Functionality Abstraction)  
 **Schema Authority:** `records-proto` (`dev.fnc314.tools.jobsearch.tracker.v1`)  
 
@@ -20,6 +23,7 @@ URL sanitization is a fundamental building block invoked across URL ingest, post
 ## 2. Problem Statement & Motivation
 
 Currently, URL cleaning is implemented in Python in [`scripts/urls.py`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/scripts/urls.py):
+
 - Strips 40+ tracking parameters (`utm_*`, `fbclid`, `gclid`, `trk`, `refId`, `trackingId`, `gh_src`, etc.).
 - Normalizes URL schemes, netloc, path, query strings, and fragments.
 - Resolves redirects via HTTP HEAD/GET (`clean_and_resolve_url`).
@@ -27,6 +31,7 @@ Currently, URL cleaning is implemented in Python in [`scripts/urls.py`](file:///
 Because `records` and `backend` (Cloud Run) are written in Kotlin, maintaining this logic in Python creates runtime fragmentation. Ingesting job postings or links directly into Kotlin backend services or frontend apps requires either a duplicate implementation or an unnecessary RPC/CLI hop back to Python.
 
 Migrating this to `records/parser` provides:
+
 1. Pure Multiplatform / JVM Kotlin implementation (`dev.fnc314.tools.jobsearch.parser.UrlSanitizer`).
 2. Exact test-suite parity with `scripts/tests/test_urls.py` ported to Kotlin test (`UrlSanitizerTest.kt`).
 3. JPype bridge and CLI export so Python callers can seamlessly delegate to the Kotlin implementation during the transitional period.
@@ -39,6 +44,7 @@ Migrating this to `records/parser` provides:
 ### 3.1. Target Architecture: `records/parser`
 
 Create `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/UrlSanitizer.kt`:
+
 ```kotlin
 package dev.fnc314.tools.jobsearch.parser
 
@@ -69,19 +75,24 @@ object UrlSanitizer {
 ```
 
 ### 3.2. Redirect Resolution (`cleanAndResolveUrl`)
+
 For resolving redirects:
+
 - Implement in Kotlin using `java.net.http.HttpClient` (JVM) following redirect chains up to `maxRedirects = 5` and inspecting `Location` headers.
 - Return the sanitized destination URL.
 
 ### 3.3. Test Suite Parity
+
 Port all test cases from `scripts/tests/test_urls.py` to:
 `records/parser/src/test/kotlin/dev/fnc314/tools/jobsearch/parser/UrlSanitizerTest.kt`
+
 - Test basic tracking parameter stripping (`utm_*`, `trk`, `fbclid`, etc.).
 - Test preservation of non-tracking parameters (`id`, `page`, `view`, etc.).
 - Test handling of URLs with fragments, invalid URLs, empty strings, and complex query parameters.
 - Verify 100% equivalence with Python outputs.
 
 ### 3.4. Python Bridge & CLI
+
 Expose `UrlSanitizer.cleanUrl` via `JPypeBridge.kt` (or fallback CLI) and update `scripts/urls.py` to route through the Kotlin implementation when available, issuing a deprecation notice.
 
 ---
@@ -89,12 +100,16 @@ Expose `UrlSanitizer.cleanUrl` via `JPypeBridge.kt` (or fallback CLI) and update
 ## 4. Verification Plan
 
 1. **Gradle Compilation & Tests:**
+
    ```bash
    ./gradlew :records:parser:test
    ```
+
 2. **Python Bridge Verification:**
+
    ```bash
    python3 -m unittest scripts/tests/test_urls.py
    ```
+
 3. **Roadmap Update:**
    Update [`ROADMAP.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ROADMAP.md) to record the migration in RM-001 progress log and update completion metric.

@@ -3,23 +3,29 @@
 **Status:** Completed  
 **Date:** 2026-10-31  
 **Target:** tracker (backend, storage, Firestore)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 # Requirements
 
 ## Overview & Goals
+
 Replace Google Drive artifact storage with Google Cloud Storage (GCS), and normalize company data into a dedicated `companies` collection so constant company attributes aren't duplicated across application documents.
 
 ## Scope
 
 ### In Scope
+
 1. **GCS artifact upload**: During `/apply` and `tracker.py artifact`, upload CVs, cover letters, and outcome.md to the existing GCS bucket (`job-search-fnc314-dev-artifacts`). Files are stored at `applications/{company}/{role}/{YYYY-MM-DD}/{filename}`. The artifact document records `storage` (GCS bucket+path) and a signed URL for access.
 2. **Remove Google Drive dependency**: Delete `scripts/drive.py`, `scripts/migrate_drive.py`, and `scripts/merge_drive_duplicates.py`. Remove all Drive-related code from `tracker.py`, `tracker_tui.py`, and the schema.
 3. **GCS migration script**: A one-shot script that uploads all existing local artifacts from `documents/applications/` to GCS and backfills the `storage` field on existing artifact documents in Firestore.
 4. **Companies collection normalization**: Pull constant company attributes into a top-level `companies` collection. Applications reference companies via `companyId` (already present).
 
 ### Out of Scope
+
 - Modifying the Google Sheet view or HTML report
 - Two-tier data loading or session caching (those remain future considerations)
 - The Google Drive folder — existing files there can be manually cleaned up; no code will interact with Drive anymore
@@ -27,7 +33,9 @@ Replace Google Drive artifact storage with Google Cloud Storage (GCS), and norma
 ## Key Decisions
 
 ### GCS, not Google Drive
+
 Google Drive proved unsuitable for programmatic artifact storage: the sync client creates duplicate folders (`(1)` suffixes), the API and local filesystem are out of sync, and service accounts have 0 storage quota requiring OAuth. GCS is proper object storage with:
+
 - **Deterministic paths** — no folder duplication issues
 - **Reliable existence checks** — `blob.exists()` is authoritative
 - **Service account access** — no OAuth dance needed
@@ -35,12 +43,15 @@ Google Drive proved unsuitable for programmatic artifact storage: the sync clien
 - **Existing infrastructure** — `scripts/artifacts.py` and `client.getBucket()` already handle GCS uploads
 
 ### GCS path structure matches Drive structure
+
 Files are stored at `applications/{company}/{role}/{YYYY-MM-DD}/{filename}` in the bucket, matching the previous Drive structure. This keeps the path human-readable and consistent with the local `documents/applications/` directory.
 
 ### Company creation is automatic
+
 When `tracker.py add` or `upsert` writes an application, it checks the `companies` collection for the `companyId`. If missing, it creates a company document with whatever company fields are available in the payload. No separate command is needed for company creation.
 
 ### Detail panel reads from Firestore, not filesystem
+
 The TUI detail panel replaces `get_archive_dir()` and `load_detail_lines()` filesystem lookups with Firestore reads: artifact `storage` (GCS path) values from the application document, and company profile from the `companies` collection.
 
 # Technical Design
@@ -48,6 +59,7 @@ The TUI detail panel replaces `get_archive_dir()` and `load_detail_lines()` file
 ## Current State
 
 ### Artifact Storage Today
+
 - **`scripts/artifacts.py`**: Uploads to GCS (`gs://job-search-fnc314-dev-artifacts`) via `google-cloud-storage`. Artifact documents record `storage` (GCS bucket+path), `localPath`, `driveUrl`, or `externalUrl`. The module already has `upload()`, `ensureUpload()`, `exists()`, and `remoteHash()` functions.
 - **`scripts/client.py`**: `getBucket()` returns the GCS bucket handle. `ARTIFACT_BUCKET = "job-search-fnc314-dev-artifacts"`.
 - **`scripts/drive.py`**: Google Drive API wrapper (user OAuth, not service account). Creates duplicate folders on re-runs due to sync/API mismatch. **Will be deleted.**
@@ -58,11 +70,11 @@ The TUI detail panel replaces `get_archive_dir()` and `load_detail_lines()` file
 - **Problem**: Drive-based artifact storage creates endless duplicates. The sync client and API are out of sync, making reliable existence checks impossible.
 
 ### Company Data Today
+
 - **`tracker.schema.json`**: Already defines a `company` type with `companyId`, `name`, `aliases`, `sector`, `careersUrl`, `notes`, `metadata`.
 - **`scripts/client.py`**: Already defines `COMPANIES = "companies"` as a collection name.
 - **`scripts/tracker.py`**: Applications have `companyId` (derived kebab slug from company name) but the `companies` collection is never written to or read from.
 - **Problem**: Company attributes (name, sector, etc.) are duplicated on every application document. There's no single source of truth for company data.
-
 
 ## Proposed Changes
 
@@ -100,6 +112,7 @@ A one-shot script that uploads all local artifacts to GCS and backfills Firestor
 **`commandArtifact()`**: Already uploads to GCS via `artifacts.upload()`. Remove the Drive upload path. Record `storage` (GCS) only.
 
 **`commandAdd()` / `commandUpsert()`**: After writing the application, ensure the company document exists in the `companies` collection. Extract company fields from the payload:
+
 - `companyId`: derived slug
 - `name`: company name
 - `sector`: from payload
@@ -112,6 +125,7 @@ A one-shot script that uploads all local artifacts to GCS and backfills Firestor
 ### 4. Update `tracker.schema.json`
 
 **`company` type**: Add fields:
+
 - `website`: nullableString
 - `hqAddress`: nullableString
 - `careersEmail`: nullableString
@@ -129,6 +143,7 @@ A one-shot script that uploads all local artifacts to GCS and backfills Firestor
 ### 6. Update `ui/terminal/tracker_tui.py` Detail Panel
 
 **`load_detail_lines()`**: Replace filesystem lookups:
+
 - **Files section**: Instead of `get_archive_dir()` scanning `documents/applications/` on the local filesystem, read artifact `storage` (GCS path) values from the row. Show GCS signed URLs as `[GCS]` links. Also show local `localPath` if the file exists locally (for offline access).
 - **Company section**: Read `_company` data merged by `reader.py` and display company profile (name, website, sector, HQ, careers email, job board, LinkedIn).
 - **Outreach protocols**: Keep the local JSON file lookup (this is a static config file, not user data).
@@ -158,7 +173,7 @@ graph LR
 ## File Structure
 
 | File | Change |
-|---|---|
+| --- | --- |
 | `scripts/drive.py` | **Deleted** — Drive API wrapper, no longer needed |
 | `scripts/migrate_drive.py` | **Deleted** — replaced by `scripts/migrate_gcs.py` |
 | `scripts/merge_drive_duplicates.py` | **Deleted** — GCS has no duplicate issue |
@@ -174,6 +189,7 @@ graph LR
 # Delivery Steps
 
 ### ✓ Step 1: Remove Google Drive dependency and add GCS helpers
+
 All Drive-related code is removed; GCS becomes the sole artifact storage backend.
 
 - Delete `scripts/drive.py`, `scripts/migrate_drive.py`, and `scripts/merge_drive_duplicates.py`
@@ -185,6 +201,7 @@ All Drive-related code is removed; GCS becomes the sole artifact storage backend
 - Update `ui/terminal/tracker_tui.py`: replace `[DRIVE]` display with `[GCS]` using signed URLs; replace `drive.download_file()` with `artifacts.download_text()` for `.md` inline rendering
 
 ### ✓ Step 2: GCS migration script for existing local artifacts
+
 All ~310 local artifacts in `documents/applications/` are uploaded to GCS and Firestore is backfilled.
 
 - Create `scripts/migrate_gcs.py`:
@@ -198,6 +215,7 @@ All ~310 local artifacts in `documents/applications/` are uploaded to GCS and Fi
 - Verify: all artifacts have `storage` field in Firestore, no errors
 
 ### ✓ Step 3: Update tracker.py write path and populate companies collection
+
 New artifact uploads go to GCS only; company documents are created on application write.
 
 - Update `scripts/tracker.py` `buildArtifacts()`: upload to GCS via `artifacts.ensureUpload()` instead of Drive. Set `storage` on the artifact document.
@@ -207,6 +225,7 @@ New artifact uploads go to GCS only; company documents are created on applicatio
 - Update `tracker.schema.json` `company` type: add `website`, `hqAddress`, `careersEmail`, `jobBoardUrl`, `linkedinUrl`
 
 ### ✓ Step 5: Align GCS path structure and naming conventions
+
 All GCS uploads use the canonical path `applications/{company}/{role}/{YYYY-MM-DD}/{filename}` with normalized names.
 
 - **Problem**: `artifacts.py`'s `blobPath()` uses a flat 2-level structure `applications/{id}/{kind}/{filename}` without role or date. `tracker.py`'s `buildArtifacts()` passes `company.lower().replace(" ", "-")` instead of using `contract.normalize_dir_name()`. This means new uploads via `/apply` or `tracker.py artifact` will create paths inconsistent with the migration script's 4-level normalized paths.
@@ -216,6 +235,7 @@ All GCS uploads use the canonical path `applications/{company}/{role}/{YYYY-MM-D
 - Verify: `migrate_gcs.py --dry-run` shows consistent paths with what `tracker.py` would produce.
 
 ### ✓ Step 4: Enrich reads with company data and update TUI detail panel
+
 The detail panel shows company profile from Firestore and GCS artifact links instead of local file paths.
 
 - Update `scripts/reader.py` `rowsFromStore()`: batch-fetch company documents for all distinct `companyId` values; merge into each row as `_company`

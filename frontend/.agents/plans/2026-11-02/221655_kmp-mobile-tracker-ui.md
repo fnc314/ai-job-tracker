@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-02  
 **Target:** ui/kmp  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -11,7 +14,7 @@
 **Last updated**: 2026-11-02
 
 | Step | Status | Description |
-|------|--------|-------------|
+| ------ | -------- | ------------- |
 | Step 1 | ✓ Done | Firebase, Auth, Koin, Domain Interfaces, Data Layer & UseCase Implementations |
 | Step 2 | ✓ Done | Job Applications List Screen with Theme and Accessibility |
 | Step 3 | ✓ Done | Job Application Detail Screen with File Consumption |
@@ -19,6 +22,7 @@
 | Step 5 | ✓ Done | Tracker Edits Review and Final Polish |
 
 ### Completed Features & Flows
+
 - **Domain Layer**: All 15 UseCase interfaces and 3 repository interfaces are defined
 - **Data Models**: 12 data classes matching `records/proto` definitions, plus enums
 - **UseCase Implementations**: All 15 internal implementations with filtering/sorting logic
@@ -33,6 +37,7 @@
 - **Build**: JVM compilation succeeds
 
 ### Pending Items
+
 - **Firebase Integration**: Repository methods need actual Firestore queries (requires Firebase config)
 - **Google Sign-In**: PlatformAuth implementations are stubs
 - **GCS Signed URLs**: KtorStorageRepository methods throw `NotImplementedError`
@@ -48,9 +53,11 @@
 # Requirements
 
 ### Overview
+
 Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, targeting Android, iOS, Desktop, and Web from a single shared codebase. The app will provide feature parity with the terminal TUI (`tracker_tui.py`) and all `mise tracker` CLI tasks, with full accessibility support and adaptive layouts that work on screens as small as foldable phone outer displays.
 
 ### User Stories
+
 - As a user, I want to see all my job applications in a scrollable list so I can track my pipeline at a glance.
 - As a user, I want to filter applications by status (open, leads, rejected) so I can focus on what matters.
 - As a user, I want to sort applications by date, company, status, or fit rating so I can find what I need.
@@ -66,6 +73,7 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 ### Functional Requirements
 
 #### Job Applications List Screen
+
 - Display `JobApplication` records in a scrollable list with columns: date, company, status, fit rating, role
 - Quick filter buttons: All, Leads, Open, Rejected
 - Sort by any visible column (toggle ascending/descending)
@@ -74,6 +82,7 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 - **Accessibility**: Status indicators use icons + text labels, not color alone. All interactive elements have content descriptions.
 
 #### Job Application Detail Screen
+
 - Application summary: company, role, date, status, fit rating, notes, source URL
 - Company profile (from Firestore companies collection)
 - Artifacts section: GCS files, local files, external URLs
@@ -83,6 +92,7 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 - **File consumption**: Tapping a PDF opens the device's PDF viewer; tapping a URL opens the system browser. No hosted WebViews.
 
 #### Add Job Application Screen (Lower Priority)
+
 - Interactive form for creating new `JobApplication` records (equivalent to `tracker add -i`)
 - Fields: company, role, sector, roleType, channel, status, source URL, notes
 - Status selection from `TrackerStatus` enum
@@ -90,16 +100,19 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 - Validation against tracker schema
 
 #### Add Lead Screen (Lower Priority)
+
 - Record recruiter outreach leads (equivalent to `tracker lead`)
 - Fields: company (required), contact name, channel, notes, tags
 
 #### Status/Event/Score Actions
+
 - Update application status with optional date and note
 - Record timeline events (interview, offer, rejection, etc.)
 - Record fit score recalculations
 - Dry-run preview before writing
 
 #### Proposals Review (Lower Priority)
+
 - List pending `TrackerEdit` records from Gmail sync
 - Show proposal details with proposed changes
 - Approve (with optional note) or reject (with reason)
@@ -108,27 +121,32 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 ### Non-Functional Requirements
 
 #### Accessibility
+
 - **No color-only indicators**: All status, fit, and state information is conveyed through text labels, icons, or patterns in addition to color.
 - **Content descriptions**: All interactive elements have `contentDescription` for screen readers.
 - **Alternative text**: Any imagery has alt text (though imagery is minimal).
 - **Input method agnostic**: All functionality works with touch, keyboard, and mouse.
 
 #### Responsive Design
+
 - **Adaptive layouts**: UI adapts from narrow screens (foldable outer displays, ~380dp width) to tablets and desktop.
 - **Window-aware**: Uses `WindowSizeClass` and `WindowPostureClass` to adapt layout.
 - **Orientation support**: Works in both portrait and landscape.
 
 #### Theming
+
 - **Dark and light modes**: System-following by default, with manual override.
 - **Dynamic colors on Android**: Material You dynamic color support via `androidx.compose.material3.dynamicDarkColorScheme` / `dynamicLightColorScheme`.
 - **Custom seed color**: Users can input a custom hex color; the app generates a full Material3 theme using `MaterialTheme.colorScheme` from that seed via `colorSchemeFromSeed()`.
 
 #### Platform Code Minimization
+
 - **All UI in shared/commonMain**: No platform-specific UI code unless absolutely required.
 - Platform-specific code is limited to: Firebase initialization, Google Auth setup, and file/URL launching.
 - Use `expect/actual` only where necessary.
 
 #### Authentication
+
 - **Auto-login via Google**: Attempt to authenticate users using their local Google account via Firebase Auth with Google Sign-In.
 - On Android: Use Google Sign-In SDK.
 - On iOS: Use Sign In with Apple / Google Sign-In.
@@ -136,11 +154,13 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 - Fall back to anonymous auth if Google sign-in is not available.
 
 #### Data & Storage
+
 - **Firebase Kotlin SDK**: Direct Firestore access (no intermediary API).
 - **Koin for DI**: All dependencies (repositories, ViewModels) are provided via Koin.
 - **Offline-friendly**: Cache last known data for offline viewing.
 
 ### Out of Scope (Future)
+
 - Scraping integration (no scraper endpoint available yet)
 - Cloud Functions backend (documented as migration path, not implemented)
 - Push notifications
@@ -150,6 +170,7 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 ### Current Implementation
 
 #### Completed (Step 1)
+
 - **KMP Project**: Compose Multiplatform 1.12.2, Kotlin 2.4.21, targets Android, iOS, JVM, JS, Wasm
 - **Dependencies**: Firebase BoM 33.10.0, Firestore, Auth, Koin 4.0.3, Ktor 3.1.2, Navigation Compose 2.8.0-alpha10, Kotlinx Serialization 1.8.0, Mockk 1.13.17
 - **Domain layer** (`domain/`): 15 public UseCase interfaces + 3 public repository interfaces (`JobApplicationRepository`, `StorageRepository`, `TrackerEditsRepository`) + `UseCase<in Params, out Result>` base interface
@@ -164,6 +185,7 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 - **Build**: JVM compilation succeeds (`:shared:compileKotlinJvm`). Wasm build has pre-existing infrastructure issue (missing binaryen dependency).
 
 #### Pending
+
 - **TUI Reference**: `tracker_tui.py` (1703 lines) - curses-based with Textual loading screen
 - **Data Model**: `tracker.schema.json` - Firestore collections: applications, events, artifacts, companies, contacts, pending-proposals, sync-requests, meta
 - **Python Scripts**: `scripts/tracker.py` (writes), `scripts/reader.py` (reads), `scripts/client.py` (Firestore client), `scripts/artifacts.py` (GCS)
@@ -196,9 +218,11 @@ Build a mobile UI for the AI Job Search tracker using Compose Multiplatform, tar
 ### Proposed Changes
 
 #### Modular Monolith Structure
+
 Even though all code lives in a single `shared` Gradle module, organize packages as if they were separate modules. This enables clean extraction into actual Gradle modules later.
 
 **Package structure:**
+
 ```
 shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 ├── ui/                          # UI layer — screens, components, ViewModels
@@ -290,6 +314,7 @@ shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 ```
 
 **Boundary rules:**
+
 - `domain/` exposes **only public interfaces** (no implementations, no data classes)
 - `domain.impl/` contains **internal** UseCase implementations with all business logic
 - `data/` contains **internal** repository implementations and **internal data class** models
@@ -299,6 +324,7 @@ shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 - **Dependency flow**: `ui/` → `domain/` (interfaces) ← `domain.impl/` ← `data/` (internal impls)
 
 #### Phase 1: Firebase, Auth, Data Layer, Koin & UseCase Foundation
+
 - Add Firebase BoM, Firestore, and Auth dependencies to shared module
 - Add Koin dependencies (`koin-core`, `koin-compose`, `koin-viewmodel`)
 - Add Ktor client dependency for HTTP/GCS
@@ -330,6 +356,7 @@ shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 - Verify Firestore connectivity by fetching and logging application count
 
 #### Phase 2: Job Applications List Screen (`ui/list/`)
+
 - Replace `App.kt` with navigation host wrapped in Material3 theme
 - Create `Theme.kt` with `colorSchemeFromSeed()` support, dynamic color on Android, and dark/light toggle
 - Use `ListDetailsPaneScaffold` from Material3 Canonical Layouts for the list-detail pattern:
@@ -358,6 +385,7 @@ shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 - **Accessibility**: All filter chips and sort headers have content descriptions. Status badges use icon + text.
 
 #### Phase 3: Job Application Detail Screen (`ui/detail/`)
+
 - **Create Detail UseCase interfaces** in `domain/usecase/`:
   - `UpdateApplicationStatusUseCase` interface — updates status with optional date/note, appends event
   - `RecordEventUseCase` interface — appends timeline event to events subcollection
@@ -390,6 +418,7 @@ shared/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/
 - Create `ui/viewer/MarkdownViewerScreen` for inline markdown rendering
 
 #### Phase 4: Add Job Application & Lead Forms (Lower Priority, Future Modules)
+
 These will be implemented as separate Gradle modules (`:feature-add`, `:feature-lead`) rather than within `shared`. The domain interfaces they depend on will already be extractable into their own module.
 
 - **Create Form UseCase interfaces** in `domain/usecase/`:
@@ -416,6 +445,7 @@ These will be implemented as separate Gradle modules (`:feature-add`, `:feature-
 - Add dry-run preview showing resolved payload before writing
 
 #### Phase 5: Actions & Proposals (`ui/edits/`, Lower Priority)
+
 - **Create Proposals UseCase interfaces** in `domain/usecase/`:
   - `LoadPendingEditsUseCase` interface — loads pending `TrackerEdit` records
   - `ApproveEditUseCase` interface — applies changes to target application, marks edit as approved
@@ -707,6 +737,7 @@ object Factory {
 ### File Structure
 
 New files in `shared/src/`, organized as a modular monolith:
+
 ```
 commonMain/kotlin/dev/fnc314/tools/jobtracker/
 ├── App.kt                              (modified: nav host + theme)
@@ -838,6 +869,7 @@ jsMain/kotlin/dev/fnc314/tools/jobtracker/platform/
 ```
 
 ### Future Module Extraction Plan
+
 When the codebase is stable, extract into separate Gradle modules in this order:
 
 1. **`:domain`** — Extract `domain/` package into its own module. Contains only public interfaces. No dependencies on Firebase, Ktor, or platform code.
@@ -963,6 +995,7 @@ graph LR
 **Koin bindings** (dotted lines): Bind domain interfaces to internal implementations at runtime.
 
 ### Risks
+
 - **Firebase Kotlin SDK platform support**: The SDK supports Android natively, iOS via Cinterop, and Desktop via JVM. Web (JS/Wasm) may require the Firebase Web SDK wrapped differently. **Mitigation**: Use expect/actual for platform-specific Firebase initialization.
 - **GCS signed URLs**: Firebase Kotlin SDK doesn't include Storage on all platforms. **Mitigation**: Use Ktor HTTP client to call Firebase Storage REST API for signed URLs.
 - **Firestore security rules**: Direct client access requires permissive rules or proper auth. **Mitigation**: Ensure Firestore rules allow read/write for the authenticated user.
@@ -972,7 +1005,9 @@ graph LR
 - **Narrow screen usability**: Foldable outer screens (~380dp) may not fit all columns. **Mitigation**: Use `WindowSizeClass` to hide less important columns and provide a settings screen to configure visibility.
 
 ### Future: Cloud Functions Migration Path
+
 When the `records` logic moves to Cloud Functions:
+
 1. Replace `JobApplicationsRepository` Firestore calls with HTTP calls to the Cloud Function endpoint
 2. The Cloud Function becomes the single source of truth for all reads/writes
 3. Both TUI (Python) and mobile app (Kotlin) consume the same API
@@ -984,23 +1019,28 @@ When the `records` logic moves to Cloud Functions:
 # Testing
 
 ### Validation Approach
+
 Build and run the app on available platforms after each phase. Verify Firestore connectivity, auth flow, and data round-trips. **UseCases are the primary unit testing target** — test all business logic in isolation with mocked Repositories.
 
 ### UseCase Unit Tests (Primary Testing Target)
+
 All UseCases are tested in isolation with mocked Repositories. These tests validate business logic without Firestore or UI dependencies.
 
 #### Load UseCases
+
 - `LoadAllJobApplicationsUseCase`: Returns all applications from repository
 - `LoadJobApplicationUseCase`: Returns application with events and artifacts merged
 - `LoadCompaniesUseCase`: Returns all company profiles
 
 #### Filter UseCases
+
 - `FilterJobApplicationsUseCase` with `FilterType.ALL`: Returns all applications
 - `FilterJobApplicationsUseCase` with `FilterType.OPEN`: Excludes {REJECTED, NO_RESPONSE, OFFER_DECLINED, APPLICATION_WITHDRAWN, HIRED}
 - `FilterJobApplicationsUseCase` with `FilterType.REJECTED`: Returns only terminal statuses
 - `FilterJobApplicationsUseCase` with empty input: Returns empty list
 
 #### Sort UseCases
+
 - `SortJobApplicationsUseCase` by date (asc/desc)
 - `SortJobApplicationsUseCase` by company (asc/desc)
 - `SortJobApplicationsUseCase` by status (asc/desc)
@@ -1009,6 +1049,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 - Empty input returns empty list
 
 #### Write UseCases
+
 - `UpdateApplicationStatusUseCase`: Updates status and appends event
 - `RecordEventUseCase`: Appends event to events subcollection
 - `UpdateFitScoreUseCase`: Updates fit evaluation
@@ -1020,6 +1061,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 ### Key Scenarios (Integration/E2E)
 
 #### Phase 1 (Data Layer & Auth)
+
 - Firebase initializes successfully on target platform
 - Google Sign-In works (or falls back to anonymous auth)
 - `JobApplicationsRepository.getAllJobApplications()` returns applications from Firestore
@@ -1028,6 +1070,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 - Koin provides all dependencies correctly
 
 #### Phase 2 (List Screen)
+
 - Job applications display in list with correct columns
 - Filter chips correctly filter: All shows everything, Open excludes terminal statuses, Rejected shows terminal statuses
 - Sorting by each column works (ascending and descending)
@@ -1039,6 +1082,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 - **Responsive**: Layout adapts to narrow screens (hidden columns on small width)
 
 #### Phase 3 (Detail Screen)
+
 - Detail screen shows all `JobApplication` fields
 - Company profile section displays when company data exists
 - Artifacts list shows GCS files, local files, and external URLs
@@ -1052,6 +1096,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 - **Accessibility**: All dialogs have content descriptions and focus management
 
 #### Phase 4 (Add Forms)
+
 - Add job application form validates required fields (company, date, status)
 - Submit creates new `JobApplication` document in Firestore
 - `TrackerStatus` enum dropdown shows all valid statuses
@@ -1060,12 +1105,14 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 - Dry-run preview shows resolved payload before writing
 
 #### Phase 5 (Actions & Proposals)
+
 - `TrackerEdit` list shows pending edits
 - Approve edit applies changes to target application
 - Reject edit marks as rejected with reason
 - Expire stale edits works correctly
 
 ### Edge Cases
+
 - Empty state: no applications, no edits, no artifacts
 - Offline: show cached data with indicator
 - Network error: show error state with retry
@@ -1078,6 +1125,7 @@ All UseCases are tested in isolation with mocked Repositories. These tests valid
 # Delivery Steps
 
 ### ✓ Step 1: Firebase, Auth, Koin, Domain Interfaces, Data Layer & UseCase Implementations
+
 Set up Firebase SDK, Google Auth, Koin DI, domain interfaces, internal data models, repository implementations, and UseCase implementations.
 
 - Add Firebase BoM, Firestore, Auth, Koin, and Ktor dependencies to `shared/build.gradle.kts` and `gradle/libs.versions.toml`
@@ -1109,9 +1157,11 @@ Set up Firebase SDK, Google Auth, Koin DI, domain interfaces, internal data mode
 - Verify Firestore connectivity by fetching and logging application count
 
 ### * Step 2: Job Applications List Screen with Theme and Accessibility
+
 Replace blank `App.kt` with navigation host, Material3 theme, `ListDetailsPaneScaffold`, and the job applications list with filtering, sorting, and settings.
 
 #### Completed
+
 - ✓ `App.kt` modified: Koin-initialized, displays `JobApplicationsListScreen` wrapped in `JobTrackerTheme`
 - ✓ `ui/component/Theme.kt` created: Material3 theme with seed color support
 - ✓ `ui/list/JobApplicationsListViewModel` created: StateFlow for applications, filters, sort state; injects UseCase interfaces
@@ -1125,6 +1175,7 @@ Replace blank `App.kt` with navigation host, Material3 theme, `ListDetailsPaneSc
 - ✓ Settings button in TopAppBar
 
 #### Pending
+
 - Navigation host with routes: list, detail, add, lead, edits, markdownViewer (App.kt has TODO for detail screen)
 - `ListDetailsPaneScaffold` from Material3 Canonical Layouts for the list-detail pattern
 - Pull-to-refresh support and background refresh (60s poll)
@@ -1132,7 +1183,8 @@ Replace blank `App.kt` with navigation host, Material3 theme, `ListDetailsPaneSc
 - `WindowSizeClass` to adapt column visibility on narrow screens
 - Android dynamic color support in Theme.kt (requires platform-specific code)
 
-###   Step 3: Job Application Detail Screen with File Consumption
+### Step 3: Job Application Detail Screen with File Consumption
+
 Build the detail screen showing full application info, company profile, artifacts, events timeline, and actions.
 
 - **Create Detail UseCase interfaces** in `domain/usecase/`:
@@ -1156,6 +1208,7 @@ Build the detail screen showing full application info, company profile, artifact
 - Create dialogs for status update, event recording, and fit score changes with proper accessibility (content descriptions, focus management)
 
 ### ✓ Step 4: Add Job Application and Lead Forms (Lower Priority)
+
 Build interactive forms for creating new job applications and recording recruiter leads. These will remain in `shared` initially but are structured for extraction into `:feature-add` and `:feature-lead` modules.
 
 - **Create Form UseCase interfaces** in `domain/usecase/`:
@@ -1176,6 +1229,7 @@ Build interactive forms for creating new job applications and recording recruite
 - Handle form validation errors and Firestore write errors gracefully
 
 ### ✓ Step 5: Tracker Edits Review and Final Polish (Lower Priority)
+
 Build the tracker edits review screen and ensure all mise task equivalences are covered.
 
 - **Create Proposals UseCase interfaces** in `domain/usecase/`:

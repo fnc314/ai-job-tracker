@@ -3,7 +3,8 @@
 **Status:** Completed  
 **Date:** 2026-11-08  
 **Target:** repository-wide  
-**Model:** Gemini 3.8 Flash  
+**Harness:** <UNRECORDED>  
+**Model:** gemini-3.8-flash  
 **Session:** a429b3a2-3455-4c8e-9b1b-eccae6ec2e1f  
 **Depends On:** [`.agents/plans/2026-11-05/230500_mise-task-changes.md`](./2026-11-05/230500_mise-task-changes.md)  
 
@@ -12,11 +13,13 @@
 ## 1. Executive Summary & Goals
 
 ### Problem Statement
+
 Currently, workflows, documentation, and skill definitions across this repository reference or directly invoke Python binaries (`.venv/bin/python`, `python3`, or `python`). In `mise.toml`, Python tasks are declared inline with long shell command strings, including a 160-line Jinja-templated string for the `tracker` task. Furthermore, CLI specifications are fragmented across `scripts/specs/*.usage.kdl`, `mise.toml` `usage = """..."""`, and Python `argparse` blocks.
 
 This workspace is a multi-language monorepo containing `records` (Protobuf contracts & JVM parser), `ui/kmp` (Kotlin Multiplatform Compose Desktop, Android, and Web), `ui/terminal` (Curses TUI), `ui/web` (Web server & preview), `tracker` data stores, Bun/TS portal search skills, and future specialized CLI tools.
 
 ### Core Objectives
+
 1. **Obscure Python Execution**: Treat Python as an internal execution engine rather than a CLI invocation surface. The CLI boundary for users, AI agents, skills, and CI is strictly `mise <task>` / `mise run <task>`.
 2. **Self-Contained & Self-Documenting Tasks**: Migrate all task configurations and CLI `usage` templates directly into the task files (`.config/mise/tasks/**/*.py`). Each file contains all `#MISE` metadata, `#USAGE` flags/args, and execution code needed to run, document, and generate completions.
 3. **Retire External Spec Files**: Completely retire separate `scripts/specs/*.usage.kdl` and inline Jinja templates in `mise.toml`.
@@ -32,7 +35,9 @@ This workspace is a multi-language monorepo containing `records` (Protobuf contr
 ## 2. Monorepo Architecture & Self-Documenting Tasks
 
 ### 2.1 The Self-Contained Task File Paradigm
+
 Every task file under `.config/mise/tasks/` encapsulates:
+
 - **Metadata**: `#MISE description="..."`, `#MISE alias="..."`, `#MISE depends=[...]`.
 - **CLI Specification**: `#USAGE flag ...` and `#USAGE arg ...` annotations embedded directly in comments at the top of the file.
 - **Execution & Parameter Binding**: Mise parses `#USAGE` at runtime, exports typed environment variables (`usage_<flag>`, `usage_<arg>`), handles `--help` natively, and forwards raw arguments to the task.
@@ -40,11 +45,12 @@ Every task file under `.config/mise/tasks/` encapsulates:
 - **Completion Generation**: Completions are generated directly from the tasks' embedded Usage specs, completely eliminating `scripts/specs/`.
 
 ### 2.2 Subsystem Map & Namespacing
+
 | Subsystem | Scope / Purpose | Primary Task Namespace | Aliases / Shortcuts |
 | :--- | :--- | :--- | :--- |
 | **`records`** | Protobuf contracts & JVM parsing engine | `records:build`, `records:test`, `records:docs` | `records:docs:generate` |
 | **`ui/kmp`** | Kotlin Multiplatform client suite | `ui:kmp:build`, `ui:kmp:desktop:run`, `ui:kmp:android:assemble`, `ui:kmp:web:wasm:dev` | |
-| **`ui/terminal`**| Interactive Curses TUI | `ui:terminal:run` | `tui` |
+| **`ui/terminal`** | Interactive Curses TUI | `ui:terminal:run` | `tui` |
 | **`ui/web`** | Web dashboard server & HTML preview | `ui:web:server`, `ui:web:report` | `dashboard`, `report` |
 | **`tracker`** | Firestore store & application lifecycle | `tracker:check`, `tracker:list`, `tracker:add`, `tracker:align`, `tracker:default` | `tracker <cmd>`, `align` |
 | **`email`** | Email label sync, inbox fetch, proposal staging | `email:sync-labels`, `email:read-inbox`, `email:collect` | `gmail:*` (transition) |
@@ -54,7 +60,9 @@ Every task file under `.config/mise/tasks/` encapsulates:
 | **`docs`** | Monorepo documentation orchestrators | `docs:tasks`, `docs:all` | `mise:docs:tasks`, `docs:all` |
 
 ### 2.3 Shared Environment & Virtualenv State
+
 Mise serves as the unified environment orchestrator:
+
 ```toml
 [monorepo]
   lockfile = true
@@ -170,6 +178,7 @@ Mise serves as the unified environment orchestrator:
 ## 4. Implementation Steps
 
 ### Phase 1: Environment & Virtualenv Setup
+
 1. Update `mise.toml`:
    - Add `"records"` to `[monorepo] config_roots`.
    - Add `_.python.venv = { path = ".venv", create = false }` to `[env]`.
@@ -177,6 +186,7 @@ Mise serves as the unified environment orchestrator:
    - Strip all inline Python task blocks from `mise.toml`.
 
 ### Phase 2: Create Self-Contained, Self-Documenting File Tasks
+
 1. Create directory structure `.config/mise/tasks/`.
 2. Port subsystem tasks for `records/`, `ui/kmp/`, `ui/terminal/`, `ui/web/`, `search/`, `salary/`, `email/`, `artifacts/`, `docs/`, `dev/`, and `admin/`.
 3. Port each `tracker` command into its own task file with embedded `#USAGE` annotations:
@@ -185,11 +195,13 @@ Mise serves as the unified environment orchestrator:
 4. Retire `scripts/specs/*.usage.kdl` to `archive/specs/`.
 
 ### Phase 3: Archive Legacy Scripts & Hard Block Enforcement
+
 1. **Relocate Legacy Scripts**:
    - Move one-off migration and fix scripts (`migrate_v8.py`, `fix_*.py`, `parse_html*.py`, `cross_reference.py`, `organize_docs.py`) to `archive/scripts/`.
    - Move shared data logic modules (`contract.py`, `client.py`, `events.py`, etc.) to `lib/tracker/`.
 2. **Hard Block Direct Execution**:
    Add hard block enforcement in `lib/_guard.py`:
+
    ```python
    import os, sys
 
@@ -203,11 +215,13 @@ Mise serves as the unified environment orchestrator:
            )
            sys.exit(1)
    ```
+
 3. **Security Guards & Settings**:
    - Update `scripts/security_guards.py` and `.claude/settings.json` to allowlist `Bash(mise run:*)` and `Bash(mise:*)` instead of direct Python commands.
    - Update `.git/hooks/pre-commit` to prevent committing raw `python scripts/...` invocations.
 
 ### Phase 4: Align All Documentation, Commands, and SKILL.md Files
+
 1. Update `README.md`, `AGENTS.md`, `GEMINI.md`, `CODEX.md`, `OPENCODE.md`, `CONTRIBUTING.md`, and `SETUP.md`.
 2. Update `.claude/commands/*.md`.
 3. Update **ALL `SKILL.md` files** (`.agents/skills/**/SKILL.md`, `.claude/skills/**/SKILL.md`) to ensure any tool or agent skill invokes commands via `mise run <task>`.
@@ -231,6 +245,7 @@ Mise serves as the unified environment orchestrator:
 ---
 
 ## 6. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-08/180500_python-to-mise-tasks-migration-plan.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] User review and approval received

@@ -3,8 +3,8 @@
 **Status:** Completed  
 **Date:** 2026-12-10  
 **Target:** `frontend`  
-**Harness:** Antigravity (orchestrator) + Junie CLI (primary implementer)  
-**Model:** Gemini 4 Neon (Low)  
+**Harness:** Antigravity + Junie CLI  
+**Model:** gemini-4-neon  
 **Session:** d679f75e-b2ca-43f2-864b-3bc2c5aac037  
 
 ---

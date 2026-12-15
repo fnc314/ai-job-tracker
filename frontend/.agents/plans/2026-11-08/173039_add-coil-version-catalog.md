@@ -1,8 +1,11 @@
 # Implementation Plan: Add Coil Version Catalog Entries for CMP-Compatible Images
 
 **Status:** Completed  
-**Date:** 2026-11-08
-**Target:** `ui/kmp` (`gradle/libs.versions.toml`)
+**Date:** 2026-11-08  
+**Target:** `ui/kmp` (`gradle/libs.versions.toml`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -18,6 +21,7 @@ Add Coil 3.6.3 (`io.coil-kt.coil3`) version catalog entries to `gradle/libs.vers
 ## 3. Proposed Changes & Implementation Steps
 
 ### [MODIFY] [libs.versions.toml](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/gradle/libs.versions.toml)
+
 - Add `coil = "3.6.3"`.
 - Add `coil-compose`, `coil-core`, `coil-network-ktor3`.
 - Add `coil` bundle under `[bundles]`.
@@ -25,4 +29,5 @@ Add Coil 3.6.3 (`io.coil-kt.coil3`) version catalog entries to `gradle/libs.vers
 ## 4. Verification Plan & Testing Checklist
 
 ### Automated Tests
+
 - Run Gradle metadata build.

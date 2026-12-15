@@ -1,9 +1,10 @@
 # Implementation Plan: Scrape Frontend Top-Level Destination, Full-Page History & Mobile Role Triage
 
-**Status:** Draft / Proposed  
+**Status:** In Progress  
 **Date:** 2026-12-02  
 **Target:** `frontend`  
 **Harness:** Antigravity  
+**Model:** gemini-4-neon-high  
 **Session:** 25e5b33c-33f3-405f-9c8b-94f3be407770  
 **Depends On:** [`142800_scrape-top-level-destination-and-mobile-ui.md`](../../../../.agents/plans/2026-12-02/142800_scrape-top-level-destination-and-mobile-ui.md)  
 

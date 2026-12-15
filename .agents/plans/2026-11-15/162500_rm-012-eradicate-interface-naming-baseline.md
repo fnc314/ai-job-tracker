@@ -1,9 +1,12 @@
 # Implementation Plan: Eradicate Interface Naming Baseline Violations (RM-012)
 
-**Status:** Completed
-**Date:** 2026-11-15
-**Target:** repository-wide
-**Depends On:** [`022100_interface-first-naming-policy.md`](./2026-11-14/022100_interface-first-naming-policy.md)
+**Status:** Completed  
+**Date:** 2026-11-15  
+**Target:** repository-wide  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+**Depends On:** [`022100_interface-first-naming-policy.md`](./2026-11-14/022100_interface-first-naming-policy.md)  
 
 ---
 
@@ -16,26 +19,31 @@ All violations recorded in `../../../docs/interface-naming-baseline.md` have bee
 ## 2. Changes Implemented
 
 ### 1. Kotlin Model Enums (`frontend/core/data` & `frontend/core/artifacts`)
+
 - Renamed `toFirestore()` → `toRemote()` and `fromFirestore()` → `fromRemote()` on:
   - `TrackerArtifactKind` in `frontend/core/artifacts/model/`
   - 10 core data models in `frontend/core/data/model/`: `ApplicationChannel`, `Confidence`, `DerivedFrom`, `EventActor`, `RoleLocation`, `TrackerEditKind`, `TrackerEditState`, `TrackerEventType`, `TrackerStatus`, `Trigger`.
 - Updated all call sites in `ArtifactsRepositoryImpl`, `CompanyDetailsRepositoryImpl`, `RemoteJobApplicationDetailsDataSourceImpl`, `RemoteJobApplicationsListDataSourceImpl`, and `EnumLogicTest`.
 
 ### 2. Local Database & Remote Providers
+
 - Renamed `createRoomDatabase()` → `createLocalDatabase()` in `frontend/core/data/database/DatabaseBuilder.kt` and updated DI wiring in `CoreDataModule.kt`.
 - Renamed `FirestoreProvider.kt` → `RemoteDataSourceProvider.kt` in `frontend/apps/cli/db/` and updated property `firestore` → `remote` across all 13 CLI commands.
 - Renamed `firestoreInstance` → `remoteInstance` in `frontend/apps/terminal/.../TrackerApp.kt`.
 
 ### 3. Backend & Convention Plugins
+
 - Renamed `BackendService.firestore` → `remoteDatabase` in `backend/service/.../BackendService.kt`.
 - Renamed `ComposioWebhookRoute.kt` → `EmailWebhookRoute.kt` and `Route.composioWebhookRoute()` → `Route.emailWebhookRoute()`.
 - Renamed `FirebaseDependenciesConventionPlugin.kt` → `RemoteDependenciesConventionPlugin.kt` in `gradle/tools/project-plugins/`.
 
 ### 4. Records Parser Bridge
+
 - Renamed `TimestampConverter`: `toFirestore()` → `toRemote()` and `fromFirestore()` → `fromRemote()`.
 - Renamed `JPypeBridge.kt` → `PythonBridge.kt` and refactored methods to `toRemote()` and `fromRemote()`.
 
 ### 5. Python Scripts
+
 - `scripts/contract.py` (and `lib/contract.py`, `lib/tracker/contract.py`): renamed `toFirestore()` → `to_remote()` and `fromFirestore()` → `from_remote()`. Updated all call sites across `scripts/` and `lib/`.
 - Renamed scripts to role-first filenames:
   - `scripts/backup_firestore.py` → `scripts/remote_backup.py`
@@ -51,10 +59,12 @@ All violations recorded in `../../../docs/interface-naming-baseline.md` have bee
 - Updated referencing mise tasks in `.config/mise/tasks/admin/`, `.config/mise/tasks/artifacts/`, and `.config/mise/tasks/email/`.
 
 ### 6. Baseline & Roadmap
+
 - Regenerated `../../../docs/interface-naming-baseline.md` with zero entries.
 - Marked `RM-012` as `DONE (100%)` in `ROADMAP.md`.
 
 ## 3. Verification
+
 - `mise run dev:guards` verified clean with 0 baseline entries.
 - `python3 -m unittest scripts.tests.test_contract.TestFirestoreRoundTrip` verified all round-trip conversions pass.
 - `mise run roadmap:status` confirmed 8/12 items done (78% completion).

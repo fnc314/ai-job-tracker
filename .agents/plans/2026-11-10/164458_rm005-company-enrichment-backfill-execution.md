@@ -1,8 +1,11 @@
 # Implementation Plan: RM-005 Company Enrichment Backfill Execution
 
-**Status:** Proposed  
+**Status:** Superseded  
 **Date:** 2026-11-10  
 **Target:** `backend/`, `mise run tracker:companies:enrich`, Firestore `companies` collection (`job-search-fnc314-dev`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Evaluates:** Execution of RM-005 Company Enrichment backfill  
 **Schema Authority:** `tracker.schema.json` v10 (`$defs/company`)  
 
@@ -11,17 +14,20 @@
 ## 1. Goal Description & Investigation Findings
 
 An investigation into Firestore (`job-search-fnc314-dev`) was performed to determine if the RM-005 company enrichment backfill was previously executed:
+
 - **Total companies in Firestore:** 94
 - **Companies with `sector`:** 0
 - **Companies with `linkedinUrl`:** 0
 - **Companies missing both fields:** 94 (100% of existing companies)
 
 When the dry run was executed (`mise run tracker:companies:enrich --dry-run`), it reported:
+
 ```text
 Batch enrichment complete: {status=SUCCESS, enriched=0, skipped=94, errors=0}
 ```
 
-### Why it was skipped:
+### Why it was skipped
+
 In `BackendService.kt` (`fetchHunterCompanyInfo`), the batch enrichment routine queries `api.hunter.io/v2/companies?domain=...&api_key=$HUNTER_API_KEY`.
 Because `HUNTER_API_KEY` is not configured in `.env.local` or the environment, `fetchHunterCompanyInfo` returned `emptyMap()`, and without industry or LinkedIn URL data returned, the enrichment step updated 0 records.
 
@@ -49,6 +55,7 @@ To execute the enrichment backfill effectively for the 94 companies:
 
 > [!IMPORTANT]
 > **API Key vs Heuristic/Dictionary Enrichment:**
+>
 > - Hunter.io requires a paid/free `HUNTER_API_KEY` for `/v2/companies` metadata (industry & LinkedIn).
 > - Would you like to provide a `HUNTER_API_KEY` in `.env.local`, OR should we equip the backfill script with a dictionary/heuristic mapper for the 94 existing companies?
 

@@ -4,14 +4,15 @@
 **Date:** 2026-11-10  
 **Target:** `frontend/apps/terminal`, `scripts/tracker.py`, `.config/mise/tasks/tracker/`, `.config/mise/tasks/proposals/`, `.config/mise/tasks/ui/terminal/`  
 **Harness:** Antigravity  
-**Model:** Gemini 3.8 Flash (Low)  
-**Session:** `67494617-dcfc-49c3-92fd-28e963ce3a2c`  
+**Model:** gemini-3.8-flash  
+**Session:** 67494617-dcfc-49c3-92fd-28e963ce3a2c  
 
 ---
 
 ## 1. Executive Summary & Problem Diagnosis
 
 ### Context
+
 A user noted: *"Review the mise tracker actions and the interactive approval flow for proposals. It seems to now be automatic approval."*
 
 Following an in-depth audit across the pipeline codebase (`frontend/apps/terminal`, `scripts/tracker.py`, `scripts/proposals.py`, `.config/mise/tasks/`), we investigated both the Firestore records and the approval execution pathways.
@@ -20,6 +21,7 @@ Following an in-depth audit across the pipeline codebase (`frontend/apps/termina
 
 1. **Dangerous Default: All Proposals Pre-Selected (`enabled = true`)**
    In `frontend/apps/terminal/src/main/kotlin/dev/fnc314/tools/jobtracker/terminal/Main.kt`:
+
    ```kotlin
    public data class ProposalRecord(
        val proposalId: String,
@@ -31,10 +33,12 @@ Following an in-depth audit across the pipeline codebase (`frontend/apps/termina
        ...
    )
    ```
+
    When the interactive proposal review mode starts (`apps-terminal --proposals`), **every pending proposal in the database is automatically checked (`[x]`)**.
 
 2. **Zero-Confirmation Batch Execution on `a` (Approve)**
    In `Main.kt` lines 526-536:
+
    ```kotlin
    "a", "approve" -> {
        val toApprove = if (parts.size > 1) {
@@ -44,16 +48,18 @@ Following an in-depth audit across the pipeline codebase (`frontend/apps/termina
        }
        ...
    ```
+
    If a user types `a` (or `approve`) without an ID prefix, it executes `proposals.filter { it.enabled }`. Because all proposals default to `enabled = true`, **typing `a` immediately approves and applies every staged proposal in Firestore in a single batch with NO confirmation prompt**.
 
 3. **Mismatched UI Instructions vs Console Input Handling**
    The UI banner states:
    > *"Review staged inbox proposals • Press Space to toggle selection, [a] approve, [r] reject, [q] quit"*
-   
+
    However, the console input is handled by `java.util.Scanner(System.in).nextLine()`, which is line-buffered. Pressing `Space` does not toggle selection; pressing Enter or typing `a` triggers batch approval, creating the impression that proposals are being approved automatically upon entering the mode or hitting a key.
 
 4. **CLI Argument Fallthrough Bug in `scripts/tracker.py`**
    In `scripts/tracker.py` lines 2534-2545:
+
    ```python
    if args.proposalsCommand == "approve":
        if getattr(args, "interactive", False) and not args.id:
@@ -62,6 +68,7 @@ Following an in-depth audit across the pipeline codebase (`frontend/apps/termina
        ...
        emit({"ok": True, **proposalsModule.approve(db, args.id, ...)})
    ```
+
    When a user runs `mise run proposals:approve` or `mise tracker proposals approve` without passing `<id>` and without passing `-i`, `args.id` is `None`. Instead of defaulting to interactive mode or prompting for input, it calls `proposalsModule.approve(db, None)` and crashes with `contract error: no such proposal: None`.
 
 5. **Terminal Script Fragmentation & Residual Python Terminal Logic**
@@ -72,6 +79,7 @@ Following an in-depth audit across the pipeline codebase (`frontend/apps/termina
 ## 2. Strategic Objectives & User Alignments
 
 Per explicit user direction:
+
 - **Dynamic Harness, Model & Session Metadata in `TEMPLATE.md`**:
   Updated `.agents/plans/TEMPLATE.md` with explicit instructions for *any* running AI agent across harnesses (Antigravity, Junie, Claude Code, OpenCode, Codex, etc.) to dynamically populate the frontmatter with data reported by the active harness environment:
   - `**Harness:** <current-running-harness-name>` (e.g., `Antigravity`, `Junie`, `Claude Code`, `OpenCode`)
@@ -89,7 +97,9 @@ Per explicit user direction:
 ### Core Architecture Specifications
 
 #### A. Interactive Proposal Review Hardening (`frontend/apps/terminal`)
+
 1. **Opt-In Selection Default**:
+
    ```kotlin
    public data class ProposalRecord(
        val proposalId: String,
@@ -102,15 +112,16 @@ Per explicit user direction:
        val unmatched: List<Map<String, Any?>> = emptyList()
    )
    ```
+
 2. **Explicit Interactive Confirmation**:
    - `a` (batch approve):
      - If count == 0: prints warning `"No proposals selected. Use 't <id>' or 'all' to select proposals to approve."` and resumes loop without executing.
-     - If count > 0: prompts `Approve $count proposal(s) with total $totalChanges changes? [y/N] > `. Only proceeds if user answers `y` or `yes`.
+     - If count > 0: prompts `Approve $count proposal(s) with total $totalChanges changes? [y/N] >`. Only proceeds if user answers `y` or `yes`.
    - `r` (batch reject):
      - If count == 0: prints warning and resumes.
-     - If count > 0: prompts `Reject $count proposal(s)? [y/N] > `.
+     - If count > 0: prompts `Reject $count proposal(s)? [y/N] >`.
    - Single target commands (`a <id>`, `r <id>`):
-     - Prompts `Approve proposal $id? [y/N] > ` before executing.
+     - Prompts `Approve proposal $id? [y/N] >` before executing.
 3. **Command Vocabulary**:
    - `t <id>`: Toggle selection.
    - `all`: Select all pending proposals.
@@ -123,6 +134,7 @@ Per explicit user direction:
    - Support `--yes` / `-y` flag passed to `apps-terminal` or `proposals approve` for automated verification scripts and headless pipelines, bypassing interactive confirmation prompts when explicitly instructed.
 
 #### B. Complete Migration Away from Python Terminal Scripts
+
 1. **Single Terminal Binary Ownership**:
    - `frontend/apps/terminal` is the authoritative and exclusive implementation for all interactive terminal applications (pipeline tracker dashboard and proposal approval review).
    - Python `tracker.py` remains strictly a headless backend business logic and Firestore write-engine tool; it will contain no curses code, no terminal formatting UI, and delegates all interactive loops to `apps-terminal`.
@@ -136,6 +148,7 @@ Per explicit user direction:
 ## 4. Implementation Steps
 
 ### Phase 1: Kotlin Terminal App Update (`frontend/apps/terminal`)
+
 - [x] In `frontend/apps/terminal/src/main/kotlin/dev/fnc314/tools/jobtracker/terminal/Main.kt`:
   - Change `ProposalRecord.enabled` default value from `true` to `false`.
   - Add `all` and `none` commands in `runProposalsMode()`.
@@ -143,14 +156,17 @@ Per explicit user direction:
   - Implement confirmation checks for batch `approve`, batch `reject`, and single target approvals.
   - Update banner text: replace misleading `Press Space to toggle selection` with `Commands: [t <id>] toggle, [all] select all, [none] clear, [i <id>] inspect, [a] approve, [r] reject, [q] quit`.
 - [x] Rebuild and reinstall terminal distribution:
+
   ```bash
   ./gradlew :frontend:apps-terminal:installDist
   ```
+
 - [x] Add unit tests in `frontend/apps/terminal/src/test/kotlin/dev/fnc314/tools/jobtracker/terminal/TerminalAppTest.kt`:
   - Test `ProposalRecord` defaults to `enabled == false`.
   - Test command parsing for `all`, `none`, and confirmation flows.
 
 ### Phase 2: CLI Routing & TTY Auto-Launch (`scripts/tracker.py` & Mise Tasks)
+
 - [x] In `scripts/tracker.py`:
   - In `commandProposals(args)`:
     - Add support for `-y` / `--yes` flag to bypass confirmation in CLI mode.
@@ -164,6 +180,7 @@ Per explicit user direction:
   - Ensure `tracker:proposals` or aliases map directly so both `mise run tracker:proposals:*` and `mise run proposals:*` function consistently.
 
 ### Phase 3: Documentation, Tests & Cleanup
+
 - [x] Migrate terminal binary test suite from legacy Python `scripts/tests/test_terminal_bin.py` directly into Kotlin `frontend/apps/terminal/src/test/kotlin/dev/fnc314/tools/jobtracker/terminal/TerminalAppTest.kt` and delete the Python test file.
 - [x] Update `docs/mise/` via `mise run docs:tasks`.
 - [x] Run `mise run dev:konsist` to verify codebase architecture and consistency rules.
@@ -180,7 +197,7 @@ Per explicit user direction:
    - Verify all proposals start unselected (`[ ]`).
    - Type `a` -> verify system warns that 0 proposals are selected and takes no action.
    - Type `t <id>` -> verify that proposal toggles to `[x]`.
-   - Type `a` -> verify system prompts `Approve 1 proposal(s) with total X changes? [y/N] > `.
+   - Type `a` -> verify system prompts `Approve 1 proposal(s) with total X changes? [y/N] >`.
    - Type `n` -> verify operation is aborted with zero mutations.
    - Type `all` -> verify all proposals toggle to `[x]`.
    - Type `none` -> verify all proposals revert to `[ ]`.

@@ -1,19 +1,23 @@
 # Implementation Plan: Markdown Rendering in Artifacts Preview
 
-**Status:** Completed
+**Status:** Completed  
 **Date:** 2026-11-10  
 **Target:** `frontend`  
 **Harness:** Junie  
 **Model:** Qwen/Qwen3.6-27B-FP8  
+**Session:** <UNRECORDED>  
 **Depends On:** [`.agents/plans/2026-11-10/172200_interactive_artifacts_presentation_and_in_app_viewer_plan.md`](./172200_interactive_artifacts_presentation_and_in_app_viewer_plan.md) (artifact content fetching and inline content storage)  
-**Defects Fixed:**
-- `MarkdownPreviewDialog` fetches and displays artifact content correctly, but renders it as raw plain text instead of formatted markdown. Headers, bold, lists, code blocks, and links appear as literal markdown syntax characters.
-
-**Implementation Notes:**
-- Used `Markdown(content = ...)` directly rather than `rememberMarkdownState` — the M3 module provides a `Markdown` composable with a `content` parameter that handles parsing internally.
-- Only `multiplatform-markdown-renderer-m3` (0.46.0) was needed as a dependency; the core library was not required.
 
 ---
+
+> **Additional metadata:**
+>
+> - **Defects Fixed:**
+> - **Implementation Notes:**
+
+- `MarkdownPreviewDialog` fetches and displays artifact content correctly, but renders it as raw plain text instead of formatted markdown. Headers, bold, lists, code blocks, and links appear as literal markdown syntax characters.
+- Used `Markdown(content = ...)` directly rather than `rememberMarkdownState` — the M3 module provides a `Markdown` composable with a `content` parameter that handles parsing internally.
+- Only `multiplatform-markdown-renderer-m3` (0.46.0) was needed as a dependency; the core library was not required.
 
 ## 1. Executive Summary & Goals
 
@@ -22,6 +26,7 @@ The `MarkdownPreviewDialog` in `DetailDialogs.kt` successfully loads artifact co
 **Goal:** Replace the plain `Text` composable with a proper markdown renderer that displays formatted headers, bold/italic text, lists, code blocks, links, tables, and other GFM (GitHub Flavored Markdown) elements.
 
 **Library Choice:** `mikepenz/multiplatform-markdown-renderer` (v0.46.0) — the most mature KMP markdown library with:
+
 - Full platform support: Android, iOS, Desktop (JVM), Web (Wasm/JS), macOS
 - Material 3 theming via `multiplatform-markdown-renderer-m3`
 - GFM support: tables, task lists, strikethrough, autolinks, GitHub alerts
@@ -53,6 +58,7 @@ Markdown(state = state)
 ```
 
 This handles:
+
 - Headers (H1-H6) with proper sizing
 - Bold, italic, strikethrough
 - Ordered and unordered lists
@@ -73,14 +79,18 @@ This change is confined to `MarkdownPreviewDialog` in `DetailDialogs.kt`. No cha
 ## 3. Proposed Changes & Implementation Steps
 
 ### [MODIFY] `gradle/libs.versions.toml`
+
 - Add version: `markdown-renderer = "0.46.0"`
 - Add library: `markdown-renderer-m3 = { module = "com.mikepenz:multiplatform-markdown-renderer-m3", version.ref = "markdown-renderer" }`
 
 ### [MODIFY] `frontend/features/job-application-details/ui/build.gradle.kts`
+
 - Add to `commonMain.dependencies`: `implementation(libs.markdown-renderer-m3)`
 
 ### [MODIFY] `frontend/features/job-application-details/ui/.../DetailDialogs.kt`
+
 - Replace the `Text` composable (lines 432-436) that displays raw content with:
+
   ```kotlin
   val state = rememberMarkdownState(content!!)
   Markdown(
@@ -90,10 +100,12 @@ This change is confined to `MarkdownPreviewDialog` in `DetailDialogs.kt`. No cha
           .padding(MaterialTheme.spacing.subMedium)
   )
   ```
+
 - Handle the loading state during async parsing (the library provides a loading indicator)
 - Keep the error state handling for `loadError`
 
 ### Verification
+
 - Compile `:frontend:features-job-application-details-ui:compileKotlinJvm`
 - Verify on desktop that markdown artifacts (e.g., `outcome.md`) render with proper formatting
 - Verify on Android that inline content renders as formatted markdown
@@ -108,6 +120,7 @@ This change is confined to `MarkdownPreviewDialog` in `DetailDialogs.kt`. No cha
 - [ ] Edge case: Content with links — links should be clickable
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `.agents/plans/2026-11-10/190100_markdown_rendering_in_artifacts_preview.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

@@ -3,19 +3,25 @@
 **Status:** Completed  
 **Date:** 2026-11-20  
 **Target:** `frontend` (`core:design-system`, `core:widgets`, `features:*`, `apps:core`)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Evaluates:** Implementing an `AppText` composable and prebuilt `Modifier` extensions to make text copiable and embedded hyperlinks (`https://`, `mailto:`) automatically clickable without boilerplate.  
 
 ---
 
 ## 1. Goal Description
+
 The user suggested:
 > *"I was thinking an override for `Text` like `AppText(/* params */)` that preconfigures the `Modifier` for what I want. Or just a prebuilt `Modifier` chain..."*
 
 In Compose Multiplatform, making text both **copiable** and **clickable** requires two key mechanics:
+
 1. **Copyable / Selectable:** In Compose, text copyability is governed by `SelectionContainer`. Individual text nodes do not have an isolated `Modifier.copyable()` because selection spans across text layouts, gestures, and clipboard interaction. By providing `AppText` with an optional `selectable: Boolean = true` (or wrapping in an internal selection block), or providing an `AppSelectionContainer`, we achieve seamless copy/paste functionality.
 2. **Clickable Hyperlinks:** URLs (`https://...`, `mailto:...`) should be detected, rendered with distinct link styling (brand tint, underline, hand cursor), and automatically dispatched to `LocalUriHandler` / `PlatformFileOpener` when clicked or tapped.
 
 We will provide:
+
 1. **`AppText(...)` in `:core:widgets`**:
    - Acts as the primary drop-in replacement / enhancement for `androidx.compose.material3.Text`.
    - Accepts identical parameters to Material 3 `Text` (`text: String` or `AnnotatedString`, `modifier`, `style`, `color`, `overflow`, `maxLines`, etc.).
@@ -52,7 +58,8 @@ flowchart TD
     end
 ```
 
-### Signature of `AppText`:
+### Signature of `AppText`
+
 ```kotlin
 @Composable
 public fun AppText(
@@ -85,6 +92,7 @@ public fun AppText(
 ### Component 1: `:core:widgets` — `AppText` & Modifiers
 
 #### [NEW] `frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/core/widgets/AppText.kt`
+
 - Implements `AppText` with both `String` and `AnnotatedString` overloads.
 - Auto-detects URLs matching `https?://[^\s]+` and `mailto:[^\s]+`.
 - When links are present, styles them using `MaterialTheme.colorScheme.primary` and `TextDecoration.Underline`.
@@ -92,6 +100,7 @@ public fun AppText(
 - When `selectable = true`, wraps the text node in `SelectionContainer`.
 
 #### [NEW] `frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/core/widgets/LinkModifiers.kt`
+
 - `Modifier.clickableUrl(url: String)`: Adds cursor hand pointer and opens the URL on click.
 - `Modifier.copyableOnClick(text: String)`: Copies text to clipboard on click using `LocalClipboardManager`.
 
@@ -100,21 +109,26 @@ public fun AppText(
 ### Component 2: Feature UI Screen Adoption
 
 #### [MODIFY] `frontend/features/job-application-details/ui/.../JobApplicationDetailsScreen.kt`
+
 - Replace plain `Text` with `AppText` for:
   - `jobUrl` and `jobApplicationUrl` (automatically clickable and selectable).
   - `company.website`.
   - Role, company, notes, and timeline entries.
 
 #### [MODIFY] `frontend/features/company-details/ui/.../CompanyDetailsScreen.kt`
+
 - Replace website & LinkedIn text with `AppText` so URLs can be clicked directly in-line or copied.
 
 #### [MODIFY] `frontend/features/companies-list/ui/.../component/CompanyCard.kt`
+
 - Apply `Modifier.clickableUrl(model.website)` on the company website text.
 
 #### [MODIFY] `frontend/features/job-application-details/ui/.../component/EventsTimeline.kt`
+
 - Use `AppText` for event descriptions and notes so embedded links in emails or sync notes are clickable.
 
 #### [MODIFY] `frontend/core/widgets/.../NotesWidget.kt`
+
 - Use `AppText` for saved note rows.
 
 ---
@@ -122,6 +136,7 @@ public fun AppText(
 ## 4. Verification Plan
 
 ### Automated Tests
+
 1. **Unit Tests for `AppText` and URL Detection:**
    - Add `AppTextTest.kt` in `core:widgets`:
      - Test plain string without URLs passes through without extra overhead.
@@ -134,6 +149,7 @@ public fun AppText(
    - Run `mise run dev:check`
 
 ### Manual Verification
+
 1. Launch Desktop app (`mise run frontend:desktop:run`).
 2. Go to **Job Application Details**:
    - Verify `Job URL` and `Application URL` are blue, underlined, show a hand cursor on hover, and open the browser on click.

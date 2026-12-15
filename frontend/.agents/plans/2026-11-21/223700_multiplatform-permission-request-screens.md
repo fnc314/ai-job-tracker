@@ -1,18 +1,28 @@
 # Plan: Multiplatform Permission Request & Notification Control Architecture
 
-- **Date:** 2026-11-21
-- **Status:** Completed
-- **Author:** Franco N. Colaizzi
+**Status:** Completed  
+**Date:** 2026-11-21  
+**Target:** frontend  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+
+---
+
+> **Additional metadata:**
+>
+> - **Author:** Franco N. Colaizzi
 
 ## Goal & Motivation
+
 Currently, permission handling is embedded ad-hoc directly within `SettingsScreen.kt` using an Android permission launcher callback. On Android, runtime permissions (like `POST_NOTIFICATIONS`) follow a distinct multi-stage lifecycle:
+
 1. **Initial Request**: First prompt opportunity (`shouldShowRequestPermissionRationale == false`).
 2. **First Denial / Rationale Stage**: Second opportunity. The platform allows re-prompting, but guidelines dictate displaying educational rationale explaining why the permission is beneficial before prompting again.
 3. **Permanent Denial ("Don't ask again" / 2nd Denial)**: Subsequent prompt invocations are suppressed by the OS. The only avenue for user activation is directing them to OS App Details Settings.
-
 On iOS, there is only 1 system dialog opportunity. Other platforms (JVM, Web/WasmJs) do not have the same runtime permission dialog model.
-
 We built an extensible multiplatform `PermissionRequestScreen` and `PermissionNotificationControl` pattern using `expect`/`actual` so:
+
 - Common UI code renders a clean, singular `PermissionNotificationControl` component.
 - The control seamlessly adapts its UI, messaging, accessibility announcements, and button callbacks (Request Permission vs. Open Device Settings) according to platform requirements and current denial/rationale states.
 - On Android, the Rationale flow displays clear explanatory rationale above the action buttons with proper TalkBack accessibility announcements (`Modifier.semantics { liveRegion = LiveRegionMode.Polite }`).
@@ -23,12 +33,12 @@ We built an extensible multiplatform `PermissionRequestScreen` and `PermissionNo
 - Implements a confirmation roadblock `AlertDialog` before executing device deregistration, utilizing standard Material 3 `ElevatedButton` (Confirm/Deregister with error container) and `OutlinedButton` (Dismiss/Cancel).
 - Replaces legacy/deprecated Firebase Messaging `onNewToken` with modern V1 `onRegistered(installationId)` and `onUnregistered(installationId)`.
 
----
-
 ## Architectural Breakdown
 
 ### 1. Multiplatform Permission State Model (`features/settings/ui`)
+
 Defined clean permission lifecycle stages in Common:
+
 ```kotlin
 public enum class PermissionUiStage {
     INITIAL,
@@ -39,7 +49,9 @@ public enum class PermissionUiStage {
 ```
 
 ### 2. Expect / Actual `PermissionNotificationControl`
+
 Common composable specification:
+
 ```kotlin
 @Composable
 public expect fun PermissionNotificationControl(
@@ -66,14 +78,17 @@ public expect fun PermissionNotificationControl(
   - Provides conditional `ElevatedButton` registration/deregistration and standard `AlertDialog` roadblock.
 
 ### 3. Reusable `PermissionRequestScreen` Scaffold
+
 Created `PermissionRequestScreen.kt` for dedicated full-page permission onboarding or focused permission prompt screens, hosting rationale text with polite live region semantics and `ElevatedButton` primary action.
 
 ### 4. Top-Level Cards & Universal Widgets
+
 Updated `TopLevelCardActionsGrid` (used across Applications and Companies tiles) to style primary actions with `ElevatedButton`, adhering to the Material 3 standard design hierarchy.
 
 ---
 
 ## Verification & Testing
+
 1. **Compilation & Unit Tests**:
    - Ran `mise exec -- ./gradlew :frontend:features-settings-ui:jvmTest :frontend:core-widgets:jvmTest` (Passed 100%).
 2. **Android Build & Installation**:
@@ -82,4 +97,3 @@ Updated `TopLevelCardActionsGrid` (used across Applications and Companies tiles)
    - Enabled notifications -> `PermissionNotificationControl` transitions to `GRANTED` state.
    - Register button only displayed when not registered; hidden once registered.
    - Roadblock dialog gates deregistration.
-

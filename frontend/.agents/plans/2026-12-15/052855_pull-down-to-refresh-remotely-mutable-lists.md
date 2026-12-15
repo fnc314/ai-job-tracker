@@ -4,7 +4,7 @@
 **Date:** 2026-12-15  
 **Target:** frontend  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (Low)  
+**Model:** gemini-4-neon  
 **Session:** e455ff9d-4d51-4517-be8f-a2b352e2168b  
 
 ---

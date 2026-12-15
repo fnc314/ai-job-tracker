@@ -4,7 +4,7 @@
 **Date:** 2026-12-15  
 **Target:** frontend  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (Low)  
+**Model:** gemini-4-neon  
 **Session:** e455ff9d-4d51-4517-be8f-a2b352e2168b  
 
 ---
@@ -27,10 +27,12 @@ Add a dedicated **"scrape in progress"** experience to the Scrape flow and intro
 ## 3. Proposed Changes & Implementation Steps
 
 ### 3.1 Core Widgets (`frontend/core/widgets`)
+
 - **[NEW]** `frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/core/widgets/ExpressiveWaveformIndicator.kt`
   - Public `@Composable fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: String? = null)` rendering a Material 3 Expressive animated wavy progress bar with optional status `message` and accessibility `contentDescription`.
 
 ### 3.2 Scrape In-Progress Experience (`frontend/features/scrape/ui`)
+
 - **[MODIFY]** `frontend/features/scrape/ui/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/features/scrape/ui/ScrapeUiState.kt`
   - Add `val isScraping: Boolean = false` to `ScrapeUiState.Content`.
 - **[MODIFY]** `frontend/features/scrape/ui/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/features/scrape/ui/ScrapeViewModel.kt`
@@ -41,12 +43,14 @@ Add a dedicated **"scrape in progress"** experience to the Scrape flow and intro
   - Replace bare `Text("Loading scrape history…")` with `LoadingWidget`.
 
 ### 3.3 App-Wide Long-Running API Calls
+
 - **[MODIFY]** `frontend/features/ai-apply/ui/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/features/aiapply/ui/AiApplyScreen.kt`
   - Replace both `LinearProgressIndicator` usages (evaluation/submission and artifact drafting) with `ExpressiveWaveformIndicator`.
 - **[MODIFY]** `frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/features/jobapplicationdetails/ui/JobApplicationDetailsScreen.kt`
   - Replace `LinearProgressIndicator` (when `state.isUpdating`) with `ExpressiveWaveformIndicator`.
 
 ### 3.4 Async Scrape Jobs & Push Notifications (`backend/service` & `frontend/features/scrape`)
+
 - **Root Cause**: `POST /jobs/scrape` executes all requested portals synchronously inside the HTTP handler, while Ktor/OkHttp on Android defaults to a 10s socket timeout — causing `SocketTimeoutException` when many or all portals are selected.
 - **[NEW]** `backend/service/src/main/kotlin/dev/fnc314/aijobtracker/backend/routes/ScrapeJobRunner.kt` (modeled on `ArtifactJobRunner.kt`):
   - Accepts `POST /jobs/scrape?async=true` and returns `202 Accepted` immediately with `ScrapeJobSnapshot(jobId, status = "RUNNING", totalPortals, completedPortals = 0, ...)`.
@@ -60,6 +64,7 @@ Add a dedicated **"scrape in progress"** experience to the Scrape flow and intro
   - Show live portal progress message (e.g. `"Scraping portals (4/12)…"`) beneath `ExpressiveWaveformIndicator` while `isScraping` is `true`.
 
 ### 3.5 Junie CLI Delegation Commands
+
 1. **Core Widgets**: `TERM=xterm-256color script -q /dev/null junie --trust-project --task "Create ExpressiveWaveformIndicator.kt in frontend/core/widgets/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/core/widgets/ implementing a Material 3 Expressive animated waveform indicator using Canvas and rememberInfiniteTransition with smooth organic/pseudo-random wave movement, optional message: String? = null, accessibility semantics, MaterialTheme color/spacing/componentSizes tokens (no literal dp), and full KDoc. Follow AGENTS.md. Do not run gradlew."`
 2. **Scrape In-Progress**: `TERM=xterm-256color script -q /dev/null junie --trust-project --task "In frontend/features/scrape/ui: (1) Add val isScraping: Boolean = false to ScrapeUiState.Content; (2) Set isScraping = true during ScrapeUiIntent.Launch in ScrapeViewModel and clear it on completion/error; (3) In ScrapeScreen, render ExpressiveWaveformIndicator(message = \"Scraping job portals…\") when current.isScraping, disable + New Scrape while isScraping, and replace bare loading Text with LoadingWidget; (4) Replace bare loading Text in ScrapeHistoryScreen with LoadingWidget. Follow AGENTS.md. Do not run gradlew."`
 3. **AI Apply**: `TERM=xterm-256color script -q /dev/null junie --trust-project --task "In frontend/features/ai-apply/ui/.../AiApplyScreen.kt, replace both LinearProgressIndicator usages (evaluation/submission and artifact drafting) with ExpressiveWaveformIndicator from core:widgets. Follow AGENTS.md. Do not run gradlew."`
@@ -77,6 +82,7 @@ Add a dedicated **"scrape in progress"** experience to the Scrape flow and intro
 ---
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `frontend/.agents/plans/2026-12-15/060517_expressive-waveform-long-running-api-calls.md`
 - [x] Registry `frontend/.agents/plans/README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

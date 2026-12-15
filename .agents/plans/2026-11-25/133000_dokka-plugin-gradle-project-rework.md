@@ -4,7 +4,7 @@
 **Date:** 2026-11-25  
 **Target:** repository-wide  
 **Harness:** Antigravity  
-**Model:** Gemini 3.8 Flash  
+**Model:** gemini-3.8-flash  
 **Session:** dd2ce48b-7a56-4517-bc53-6b123c839060  
 
 ---

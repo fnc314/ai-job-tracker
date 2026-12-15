@@ -1,5 +1,14 @@
 # Migration Plan: Resume Artifact Migration
 
+**Status:** Completed  
+**Date:** 2026-11-11  
+**Target:** repository-wide  
+**Harness:** Junie  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
+
+---
+
 **Status:** Complete
 **Date:** 2026-11-11  
 **Target:** tracker  
@@ -14,6 +23,7 @@
 Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into the `job-applications/{company}/{role}/{date}/` directory structure, then mirror them to GCS as tracked artifacts. The migration is stage-first: a script produces a JSON manifest for review before any files are copied. After approval, files are copied locally and uploaded to GCS, establishing a reusable mass data migration pipeline.
 
 **Goals:**
+
 - Organize all untracked resume artifacts into the canonical `job-applications/` directory structure
 - Cross-reference against Firestore `applications` collection for role resolution
 - Produce a reviewable manifest before any file operations
@@ -44,8 +54,9 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 ### File Inventory (67 files, scanned from `/Users/fnc314/Documents/Resumes`)
 
 #### Tracked companies (in Firestore), role in filename (8 files)
+
 | Source | Company | Role | Firestore companyId |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `FrancoNColaizzi_Resume_Netflix_SoftwareEngineer4Android.docx` | Netflix | Software Engineer 4 Android | `netflix` (2 roles — ambiguous) |
 | `FrancoNColaizzi_Resume_Slack_StaffPrototypingEngineer.docx` | Slack | Staff Prototyping Engineer | `slack` (not in Firestore — untracked company) |
 | `FrancoNColaizzi_Resume_CapitalOne_SeniorLeadAndroidEngineer.docx` | Capital One | Senior Lead Android Engineer | `capital-one` (3 roles — ambiguous) |
@@ -56,8 +67,9 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 | `Anthropic - Staff Software Engineer, Android - Other answers.gdoc` | Anthropic | Staff Software Engineer, Android | `anthropic` (1 role — match) |
 
 #### Tracked companies (in Firestore), no role in filename (14 files)
+
 | Source | Company | Firestore companyId | Roles in Firestore |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `FrancoNColaizzi_Resume_Anthropic.docx` | Anthropic | `anthropic` | 1 role — auto-match |
 | `FrancoNColaizzi_Resume_Bitwarden.docx` | Bitwarden | `bitwarden` | 1 role — auto-match |
 | `FrancoNColaizzi_Resume_CapitalOne.docx` | Capital One | `capital-one` | 3 roles — ambiguous |
@@ -80,8 +92,9 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 | `FrancoNColaizzi_Resume_onX.docx` | onX | `onx` | 1 role — auto-match |
 
 #### Untracked companies (not in Firestore) (16 files)
+
 | Source | Company | Slug |
-|---|---|---|
+| --- | --- | --- |
 | `FrancoNColaizzi_Resume_1Password.docx` | 1Password | `1password` |
 | `FrancoNColaizzi_Resume_ClassList.docx` | ClassList | `classlist` |
 | `FrancoNColaizzi_Resume_Colossus.docx` | Colossus | `colossus` |
@@ -100,8 +113,9 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 | `COLAIZZI_FRANCO_Res_SpotOnStaffSoftwareEngineer.docx` | SpotOn | `spoton` (in Firestore, 1 role) |
 
 #### Subdir-based files (role from subfolder or resume-edits header) (17 files)
+
 | Source | Company | Role Source |
-|---|---|---|
+| --- | --- | --- |
 | `anthropic/Anthropic_FrancoNColaizzi_Resume.pdf` | anthropic | Firestore (1 role) |
 | `capital-one/CapitalOne_FrancoNColaizzi_Resume.pdf` | capital-one | Firestore (3 roles — ambiguous) |
 | `edward-jones/EdwardJones_FrancoNColaizzi_Resume.pdf` | edward-jones | Firestore (1 role) |
@@ -122,15 +136,17 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 | `waymo/Waymo_FrancoNColaizzi_Resume.pdf` | waymo | Firestore (1 role) |
 
 #### Ambiguous directories (4 files)
+
 | Source | Issue |
-|---|---|
+| --- | --- |
 | `salesforce-slack/StaffEngineerMobilePrototyping/resume-edits.txt` | Combined company — likely `salesforce` |
 | `salesforce-slack/StaffEngineerPrototypingMobile/resume-edits.txt` | Combined company — likely `salesforce` |
 | `consumer-tech/SeniorAndroidDeveloperNewFeatureDevelopment/resume-edits.txt` | Generic placeholder — unknown company |
 
 #### Generic files (no company) (4 files)
+
 | Source | Type |
-|---|---|
+| --- | --- |
 | `COLAIZZI_FRANCO_LIB_V3.docx` | Generic resume library |
 | `COLAIZZI_FRANCO_Res_V3.docx` | Generic resume v3 |
 | `Colaizzi_Franco_Resume_2026-05-25.pdf` | Dated generic resume |
@@ -141,7 +157,7 @@ Migrate 67 untracked artifact files from `/Users/fnc314/Documents/Resumes` into 
 The following camelCase company names produce slugs that don't match Firestore `companyId`. These need entries in `_COMPANY_SLUG_ALIASES` in both `scripts/contract.py` and `records/parser/src/main/kotlin/dev/fnc314/tools/jobsearch/parser/DocumentIdGenerator.kt`:
 
 | Raw Name | Current Slug | Canonical Slug | Firestore companyId |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `CapitalOne` | `capitalone` | `capital-one` | `capital-one` |
 | `EdwardJones` | `edwardjones` | `edward-jones` | `edward-jones` |
 | `EightSleep` | `eightsleep` | `eight-sleep` | `eight-sleep` |
@@ -172,6 +188,7 @@ A single Python script that operates in three modes:
 ### CamelCase Splitting
 
 The script must split camelCase company names before passing to `contract.slug()`. Example: `CapitalOne` → `Capital One` → `capital-one`. Implementation:
+
 ```python
 def split_camel_case(text: str) -> str:
     """Split camelCase/PascalCase into space-separated words.
@@ -209,6 +226,7 @@ Use file creation timestamp (`st_birthtime` on macOS, fallback to `st_ctime`), f
 ### GCS Upload Strategy
 
 After `--apply` copies files locally, `--upload` mirrors them to GCS:
+
 - Use `artifacts.ensureUpload()` which is idempotent — skips if blob already exists with matching sha256.
 - Artifact kind: `resume` (matches `contract.enums("artifactKind")`).
 - For files without a Firestore application record, upload to GCS but don't create artifact documents (defer until Firestore records exist).
@@ -242,6 +260,7 @@ Confidence levels: `high` (auto-detected, single match), `medium` (role from Fir
 ### Alias Updates
 
 Add the following to `_COMPANY_SLUG_ALIASES` in both `scripts/contract.py` and `DocumentIdGenerator.kt`:
+
 ```python
 "capitalone": "capital-one",
 "edwardjones": "edward-jones",
@@ -296,6 +315,7 @@ Add the following to `_COMPANY_SLUG_ALIASES` in both `scripts/contract.py` and `
 - Post-upload: `gsutil ls` or GCS console to verify blobs at kebab-case paths
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.junie/plans/resume-artifact-migration.md`
 - [x] Registry `README.md` row added / status synchronized
 - [x] Craft a single commit of all changed files

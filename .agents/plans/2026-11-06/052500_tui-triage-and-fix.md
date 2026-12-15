@@ -1,8 +1,11 @@
 # Implementation Plan: TUI Triage & Fix
 
-**Status:** Completed
-**Date:** 2026-11-06
-**Target:** ui/terminal and repository-wide (Firestore remediation)
+**Status:** Completed  
+**Date:** 2026-11-06  
+**Target:** ui/terminal and repository-wide (Firestore remediation)  
+**Harness:** Junie  
+**Model:** gemini-4-argon  
+**Session:** session-261106-031638-spsm  
 
 ---
 
@@ -19,11 +22,13 @@ This plan documents the root-cause analysis, triage, and resolution of three rep
 ## 2. Architecture & Design Principles
 
 ### Curses Rendering Best Practice
+
 - `stdscr.erase()` clears only the internal character matrix in memory, allowing `doupdate()` to perform differential rendering (only transmitting changed characters).
 - `stdscr.clear()` calls `wclear()`, which physically blanks the entire terminal screen and forces a full redraw from row 0, causing visible flash.
 - `stdscr.keypad(True)` is required to decode ANSI escape sequences (`^[[A`, `^[[B`) into curses constants (`KEY_UP`, `KEY_DOWN`).
 
 ### Firestore Data Integrity
+
 - Pre-mutation backups are mandatory before any database fix (`generated/backup_v7_20261106_100805.json`).
 - Scraped postings that fail triage criteria should remain in portal cache or triage output, never inserted into `applications` as `WITHDRAWN`.
 - The `buildApplication()` function in `scripts/tracker.py` defaults to `DRAFTING` (`status:drafting`); bulk imports must not override this for location-vetoed postings.
@@ -31,11 +36,13 @@ This plan documents the root-cause analysis, triage, and resolution of three rep
 ## 3. Proposed Changes & Implementation Steps
 
 ### 3.1. TUI Fixes (`ui/terminal/tracker_tui.py`)
+
 1. Enabled `stdscr.keypad(True)` in both `main()` and `main_proposals()`.
 2. Replaced `stdscr.clear()` with `stdscr.erase()` in the rendering loops of `main()` and `main_proposals()`.
 3. Added support for `ord('6')` key handling so that all visible columns (including column 6 / `role`) can be sorted via keyboard shortcuts.
 
 ### 3.2. Firestore Remediation
+
 1. **Full Backup Created:** Pre-mutation snapshot saved to `generated/backup_v7_20261106_100805.json` (SHA-256: `6bab6ff5d564fa7848e8cf1689b09a06f3661eb5e7baec6b8fb7b247f070b80f`).
 2. **eBay Application Reconciled:** `ebay--staff-android-engineer-mts-2` updated to `DRAFTING` (`statusRank: 1`, `isOpen: true`) with 3 registered artifacts (CV, Cover Letter, Outcome) and a `TAILOR_DOCUMENT` audit event.
 3. **9 Erroneous Records Removed:** Permanently deleted from Firestore:
@@ -52,22 +59,29 @@ This plan documents the root-cause analysis, triage, and resolution of three rep
 ## 4. Verification Plan & Testing Checklist
 
 1. **Withdrawn count is zero:**
+
    ```bash
    mise run tracker list --status APPLICATION_WITHDRAWN
    # Output: No applications found. (count = 0)
    ```
+
 2. **eBay record is `DRAFTING` with artifacts:**
+
    ```bash
    mise run tracker get ebay--staff-android-engineer-mts-2
    # Output: status: DRAFTING, isOpen: true, 3 artifacts registered (CV, Cover Letter, Outcome)
    ```
+
 3. **TUI navigation and rendering:**
+
    ```bash
    mise run tui
    ```
+
    Arrow keys and `j`/`k` navigate smoothly; sorting with `1`-`6` re-renders without screen flashing.
 
 ## 5. Bookkeeping
+
 - [x] Plan persisted at `.agents/plans/2026-11-06/052500_tui-triage-and-fix.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

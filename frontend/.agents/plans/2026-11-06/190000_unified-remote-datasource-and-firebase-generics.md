@@ -3,12 +3,15 @@
 **Status:** Completed  
 **Date:** 2026-11-06  
 **Target:** `ui/kmp`  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## 1. Executive Summary & Goals
 
-As the `ui/kmp` workspace expands across multiple features (`job-applications-list`, `job-application-details`, `add-job-application`, `tracker-edits`, `settings`, `sign-in`), remote data sources interacting with Firebase Firestore currently duplicate collection lookup logic, error mapping, and document snapshot deserialization. 
+As the `ui/kmp` workspace expands across multiple features (`job-applications-list`, `job-application-details`, `add-job-application`, `tracker-edits`, `settings`, `sign-in`), remote data sources interacting with Firebase Firestore currently duplicate collection lookup logic, error mapping, and document snapshot deserialization.
 
 This architecture plan outlines the design and refactoring strategy to introduce a reusable, generic base remote data source (`BaseFirebaseRemoteDataSource` or unified remote abstraction) that standardizes CRUD operations, flow collection, error handling, and type-safe document mapping across all feature-specific data modules.
 
@@ -26,6 +29,7 @@ This architecture plan outlines the design and refactoring strategy to introduce
 ## 3. Proposed Changes & Implementation Steps
 
 ### [NEW / MODIFY] Core / Feature Data Source Abstractions
+
 - Define shared Firestore extension helpers for common document collection queries.
 - Refactor feature data sources (`RemoteJobApplicationsListDataSourceImpl`, `RemoteJobApplicationDetailsDataSourceImpl`, etc.) to inherit or compose generic Firestore operations.
 

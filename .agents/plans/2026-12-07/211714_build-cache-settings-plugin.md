@@ -4,7 +4,7 @@
 **Date:** 2026-12-07  
 **Target:** repository-wide (`gradle/tools/plugins-settings`, `gradle/tools.versions.toml`, root and subsystem `settings.gradle.kts`)  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (Low)  
+**Model:** gemini-4-neon  
 **Session:** 31c3d215-201b-4ded-8814-59d914179d1f  
 **Depends On:** [`143140_settings-repositories-plugin.md`](./143140_settings-repositories-plugin.md)  
 
@@ -36,12 +36,12 @@ Extract the repeated local `buildCache` configuration into a reusable `Settings`
 
 ### Version Catalog
 
-5. **[MODIFY] `gradle/tools.versions.toml`**:
+1. **[MODIFY] `gradle/tools.versions.toml`**:
    - Add `settings-build-cache = { id = "dev.fnc314.aijobtracker.gradletools.settings.build-cache" }` under `[plugins]`.
 
 ### Root & Subsystem `settings.gradle.kts`
 
-6. **[MODIFY]** `settings.gradle.kts`, `backend/settings.gradle.kts`, `frontend/settings.gradle.kts`, `internal/settings.gradle.kts`, `records/settings.gradle.kts`, `tests/settings.gradle.kts`:
+1. **[MODIFY]** `settings.gradle.kts`, `backend/settings.gradle.kts`, `frontend/settings.gradle.kts`, `internal/settings.gradle.kts`, `records/settings.gradle.kts`, `tests/settings.gradle.kts`:
    - Apply `id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")` in `plugins { ... }`.
    - Remove the inline `buildCache { ... }` block.
 

@@ -3,22 +3,28 @@
 **Status:** Completed  
 **Date:** 2026-10-31  
 **Target:** tracker (CLI, schema, Firestore, Sheet/dashboard views)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 **Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
 **Supersedes:** `job_search_tracker.schema.json` v1 (CSV contract), `scripts/export_tracker_json.py`  
-**Companion:** [`docs/tracker-migration.md`](../../../docs/tracker-migration.md)  
-**Owner:** Franco N. Colaizzi  
-**Last updated:** 2026-10-31 (post-migration setup/mock-data follow-on)  
+
+---
+
+> **Additional metadata:**
+>
+> - **Companion:** [`docs/tracker-migration.md`](../../../docs/tracker-migration.md)
+> - **Owner:** Franco N. Colaizzi
+> - **Last updated:** 2026-10-31 (post-migration setup/mock-data follow-on)
 
 > **Completion detail:** Phases 0–8, 9a, 9b, and 10 landed. Firestore holds the record (84 imported applications), every writer goes through `tracker.py`, the Sheet and dashboard are generated views, the CSV lives in `archive/`, and a 12-hour `launchd` job fetches Gmail and stages proposals for review.
 >
 > **Update rule:** this file and `docs/tracker-migration.md` are revised at the end of **every phase**, including when an implementation decision changes the approved scope (§16 records those).
 
----
-
 ## Progress
 
 | phase | state | artifact |
-|---|---|---|
+| --- | --- | --- |
 | 0 | **complete** | project `job-search-fnc314-dev` (Blaze, $5 budget alert), APIs enabled, bucket `gs://job-search-fnc314-dev-artifacts` (US, uniform access, public-access-prevention), SA `tracker@…` with `datastore.user` + bucket-scoped `storage.objectAdmin`, key at `~/.config/job-tracker/sa.json` (600), Firestore `nam5` native + 7-day PITR, deny-all rules and 6 composite indexes deployed, `meta/schema` seeded |
 | env | **complete** | `GOOGLE_API_KEY` moved from `mise.toml` to `.env.local` (gitignored, loaded via `[env] _.file`); `TRACKER_ALLOW_WRITES=1` set there; `.env.example` documents the variables |
 | 1 | **complete** | `tracker.schema.json` v4, `tests/test_tracker_schema.py` (34 tests), `tests/test_contract.py` (43 tests), `requirements-tracker.txt` |
@@ -33,8 +39,7 @@
 | 6 | **complete** | `/gmail-sync` split into fetch → `collect` → human review; `collect` stages one proposal and writes `meta/sync` (processed ids + Gmail label inventory) only; `proposals approve --only` supports selective review; TUI header shows the pending-review count; `tracker.py labels` exposes the last-seen inventory for `--label` validation; `tests/test_tracker_modules.py` +4 emulator tests, `tests/test_tracker_cli.py` +3 label tests, `tests/test_reader.py` +1 |
 | 10 | **complete** | `.agents/README.md` + `.agents/skills/job-tracker/SKILL.md` are the canonical instructions; each `.<agent>` directory holds one pointer file (`.claude/CLAUDE.md`, `.junie/JUNIE.md`, `.gemini/GEMINI.md`, `.opencode/OPENCODE.md`, `.qwen/QWEN.md`) instead of mirrored command/skill trees; `job_search_tracker.csv`, the retired CSV schema, and `export_tracker_json.py` moved to `archive/` with an `archive/README.md`; `tests/test_export_tracker.py` deleted; `.gitignore` and `tools/security_guards.py` now guard `archive/*.csv`; README/SETUP/documents/AGENTS scrubbed of CSV-era instructions |
 | 9b | **complete** | `scripts/gmail_fetch.py` + `scripts/gmail-fetch.sh` + `deploy/launchd/dev.fnc314.tracker-gmail-fetch.plist` installed as `gui/$UID/dev.fnc314.tracker-gmail-fetch` (every 12 h, `RunAtLoad`): fetch → `collect --trigger trigger:cron` → `sync-due`; fetches in pages of 50 because Composio rejects larger payloads; `collect` now marks every examined message processed so a scheduled run is idempotent; `tests/test_gmail_fetch.py` (13 tests) + 1 emulator idempotency test. Cloud Run/Scheduler was considered and rejected: it would add a credential surface for no benefit on an always-on laptop |
-| setup/mock | **complete** | `scripts/setup.py` provides a minimal interactive readiness/seed/mock flow; `--check` is read-only and does not require `TRACKER_ALLOW_WRITES`. `tools/mock_data.py` produces namespaced applications and a plain inbox-read JSON fixture; `tracker.py import --csv … --mock` imports them without the 84-row profile gate. `tracker.py mock-clear [--apply]` deletes only the `Mock ` namespace — applications, events, artifacts, mock-only proposals in any state, and processed message IDs — preserving mixed proposals; no mock path calls Composio. |
-
+| setup/mock | **complete** | `scripts/setup.py` provides a minimal interactive readiness/seed/mock flow; `--check` is read-only and does not require `TRACKER_ALLOW_WRITES`. `tools/mock_data.py` produces namespaced applications and a plain inbox-read JSON fixture; `tracker.py import --csv … --mock` imports them without the 84-row profile gate. `tracker.py mock-clear [--apply]` deletes only the `Mock` namespace — applications, events, artifacts, mock-only proposals in any state, and processed message IDs — preserving mixed proposals; no mock path calls Composio. |
 
 ---
 
@@ -85,7 +90,7 @@ history, and enough typed structure to power the TUI and dashboard without parsi
 The governing rule set, in priority order.
 
 | Context | Convention | Example |
-|---|---|---|
+| --- | --- | --- |
 | Firestore / JSON document keys (**all nesting levels**) | **lowerPascalCase** | `date`, `fitRating`, `timeline.lastActivityAt` |
 | `metadata` subkeys | preserved verbatim as authored | `metadata.recruiterBand` |
 | Enum values | `namespace:kebab` + optional `:UPPERCASE` qualifier | `status:offer-declined`, `event:interview-scheduled`, `compensation:above-super-commuter:NYC` |
@@ -135,7 +140,7 @@ error rather than a silent new tag.
 ## 5. Infrastructure
 
 | Decision | Choice | Rationale |
-|---|---|---|
+| --- | --- | --- |
 | Project | `job-search-fnc314-dev` | Dedicated; isolated IAM and rules; trivially deletable |
 | Plan | Blaze, budget alert at $5/mo | GCS requires it; actual spend on ~85 documents rounds to $0.00 |
 | Firestore location | **`nam5`** (US multi-region) | Contains `us-east4` as a replica, so Pittsburgh latency is the same as a regional database (~15–20 ms) with a 99.999% vs 99.95% SLA. Cost delta is $0.108 vs $0.09 per 100k writes. |
@@ -219,7 +224,7 @@ verifiable field-by-field.
 **Tier 1 — 1:1 with the CSV contract**
 
 | field | type | notes |
-|---|---|---|
+| --- | --- | --- |
 | `id` | string | immutable; `^[a-z0-9]+(-[a-z0-9]+)*(--…)?$` |
 | `date` | Timestamp | submission date |
 | `company` | string | display name, verbatim |
@@ -240,7 +245,7 @@ verifiable field-by-field.
 **Tier 2 — typed expansion**
 
 | field | shape |
-|---|---|
+| --- | --- |
 | `tags` | `string[]` from `enums.tag` |
 | `metadata` | `map<string, any>` — unknown keys preserved on update, never dropped |
 | `fitEvaluation` | `{rubricVersion, evaluatedAt, gaps: string[]}` |
@@ -294,7 +299,7 @@ verifiable field-by-field.
 ### 6.3 `applications/{id}/events/{eventId}` — append-only history
 
 | field | type |
-|---|---|
+| --- | --- |
 | `eventId` | string — UUIDv7, lexicographically sortable by creation time |
 | `ts` | Timestamp (UTC) |
 | `date` | string, ISO 8601 |
@@ -317,7 +322,7 @@ keeps the record honest and revisable.
 ### 6.4 `applications/{id}/artifacts/{artifactId}`
 
 | field | type |
-|---|---|
+| --- | --- |
 | `artifactId` | string — UUIDv7, generated locally |
 | `kind` | `artifact:*` |
 | `filename`, `contentType`, `size`, `sha256` | |
@@ -338,7 +343,7 @@ decision made by `artifact --path`, never an assumption made by the importer.
 The queue that makes unattended collection possible.
 
 | field | type |
-|---|---|
+| --- | --- |
 | `createdAt`, `dueAt`, `collectedAt` | Timestamp |
 | `kind` | `proposal:gmail-sync` \| `proposal:sheet-sync` |
 | `state` | `proposal:*` |
@@ -354,7 +359,7 @@ Local stand-in for Cloud Tasks. Created by `tracker.py` writes, consumed by the
 `launchd` poller.
 
 | field | type |
-|---|---|
+| --- | --- |
 | `dueAt` | Timestamp — `now + 2h`, or `+6h` for terminal statuses |
 | `kind` | `sync:gmail-collect` |
 | `applicationIds` | `string[]` — used for dedupe |
@@ -401,7 +406,7 @@ Spreadsheet **"Job Search Tracker (Firestore view)"**, three tabs, **full replac
 sync**, never hand-edited.
 
 | tab | columns |
-|---|---|
+| --- | --- |
 | Applications | `id, date, company, role, sector, channel, status, fitRating, workMode, compMin, compMax, tags, lastActivityAt, daysSinceActivity, followUpsSent, source, cv, coverLetter` |
 | Events | `applicationId, date, type, statusFrom, statusTo, note, actor` |
 | Summary | totals, funnel %, by sector, by channel, median days to first response |
@@ -450,7 +455,7 @@ emitted, without writing.
 ## 9. CLI surface
 
 | command | purpose |
-|---|---|
+| --- | --- |
 | `add --json <file\|->` | create; fails on duplicate ID |
 | `upsert --json <file\|-> [--dry-run]` | create-or-merge; merges `metadata` and `tags` |
 | `status <id> <status> [--date] [--note]` | emits a status event, updates derived fields |
@@ -499,7 +504,7 @@ an explicit response arrives."* A scheduled job has no approver.
 So the command splits:
 
 | stage | deterministic? | runs where |
-|---|---|---|
+| --- | --- | --- |
 | **collect** — fetch, match, classify, stage | yes | `launchd` / cron |
 | **review** — present batch, wait, emit events | no (LLM + human) | `/gmail-sync`, as today |
 
@@ -512,7 +517,7 @@ open" to "review a queue at your convenience."
 Deferred sync after a write, using `sync-requests` locally:
 
 | write | enqueues |
-|---|---|
+| --- | --- |
 | `add` (from `/apply`) | `gmail-collect` @ +2h |
 | `status <id> <terminal>` (from `/outcome`) | `gmail-collect` @ +6h — rejection confirmations lag |
 | `status <id> <non-terminal>` | `gmail-collect` @ +2h |
@@ -563,7 +568,7 @@ Composio.
 `.agents/skills/tracker/` — one skill, progressive disclosure via `references/`:
 
 | file | contents |
-|---|---|
+| --- | --- |
 | `SKILL.md` | trigger description, the command table, the golden rules, pointer table |
 | `references/schema.md` | every collection and field, the enum registry, derived fields, the naming convention table from §3 |
 | `references/payloads.md` | canonical JSON for `add`, `upsert`, `event`, `artifact`, `bulk`, with real examples |
@@ -588,7 +593,7 @@ The golden rules stated in `SKILL.md`:
 ### Scrub list — 36 files reference the deprecated system
 
 | group | files |
-|---|---|
+| --- | --- |
 | Root docs | `README.md`, `SETUP.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`, `OPENCODE.md`, `CHANGELOG.md` |
 | Commands (`.claude`, `.junie`) | `apply`, `gmail-sync`, `html-report`, `interview`, `notion-sync`, `outcome`, `rank` |
 | Skills (3 trees) | `job-scraper`, `upskill`, `job-tracker` |
@@ -631,7 +636,7 @@ The suite skips itself when `FIRESTORE_EMULATOR_HOST` is unset, so the default
 ## 13. Phases
 
 | phase | work | exit criteria |
-|---|---|---|
+| --- | --- | --- |
 | **0** | Project, APIs, SA + key, bucket, rules, indexes, budget alert. **Firestore database created last.** | `tracker.py check` runs against an empty database |
 | **1** | `tracker.schema.json` v4 (v3 → v4 = UUIDv7 identifiers); convention, enum, and contract tests | `tests/test_tracker_schema.py` + `tests/test_contract.py` green — **met 2026-10-31** |
 | **2** | `scripts/{tracker,client,events,render}.py` + the read/write CLI (`check`, `seed`, `list`, `get`, `add`, `upsert`, `status`, `event`) | emulator-backed CLI tests green — **met 2026-10-31** (`tests/test_tracker_cli.py`, 39 tests) |
@@ -652,7 +657,7 @@ regenerates the original file. The CSV is never modified in place until Phase 10
 ## 14. Risks
 
 | risk | mitigation |
-|---|---|
+| --- | --- |
 | **Firestore location is irreversible** | `nam5` is chosen precisely because it contains `us-east4`; database creation is the last step of Phase 0, after schema review and a dry-run reconciliation |
 | Migrated notes are lossy | every derived event carries `derivedFrom: notes-regex` and `confidence`; the raw text is preserved verbatim in `notesLegacy` and in the `event:imported` note |
 | Migration writes corrupt history | the importer is dry-run-first, ID-deterministic, and idempotent; production write happens only after the reconciliation report is reviewed |
@@ -665,7 +670,7 @@ regenerates the original file. The CSV is never modified in place until Phase 10
 ## 15. Decision log
 
 | # | decision | alternatives rejected |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Firestore canonical + Sheets as a regenerated view | Sheets-only (no queries, no history); JSON-only (no durability) |
 | 2 | Single Python CLI as the only write path | Cloud Functions (deploy overhead for one user); direct agent SDK calls (no guardrails); hand-editing the Sheet (no validation) |
 | 3 | Append-only `events` subcollection; notes deprecated | notes-string-only (unqueryable, regex-dependent) |
@@ -689,7 +694,7 @@ changed, why it is not merely cosmetic, and which documents were revised with it
 entries are appended at the end of the phase that produced them.
 
 | date | phase | change | scope impact | documents updated |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 2026-10-31 | 0 | Firestore database created at `nam5` | closes the only irreversible step; the plan's "database last" ordering was honoured | plan §5, §15; migration §6 |
 | 2026-10-31 | 1 | Schema `v3` + contract tests | establishes the enum registry as the single source of truth | plan §6, §13 |
 | 2026-10-31 | 1→2 | **Artifact paths are polymorphic**: 2 of 47 `cv_file` values are Google Docs URLs | the import map could not be "path → `localPath`"; it became a four-case rule (`localPath`, `externalUrl`, `driveUrl`, missing-on-disk) with an explicit contract test. Without this the Phase 3 import would have produced two artifact records pointing at files that can never exist. | plan §6.4; migration §3; `tracker.schema.json` → `x-legacy-csv.artifactPathRule` |
@@ -725,7 +730,7 @@ entries are appended at the end of the phase that produced them.
 | 2026-10-31 | 9b | **The scheduled fetch is a second `launchd` agent, not Cloud Run** | 9a left the 2-hour backlog with no way to advance on its own, because `collect` never fetches. A 12-hour agent closing that loop needs a headless fetcher and nothing else — no new credentials beyond the two already on disk (tracker SA, Composio login). Cloud Run would add a runtime SA, a Secret Manager entry/accessor, and a Scheduler SA for a job that runs on the laptop anyway. | `deploy/launchd/dev.fnc314.tracker-gmail-fetch.plist`; `scripts/gmail_fetch.py`; `scripts/gmail-fetch.sh`; plan §10 |
 | 2026-10-31 | 9b | **`collect` marks every examined message processed, not only matched ones** | a 12-hour run makes "unmatched" repeat forever: the same newsletters and low-signal alerts would be re-examined and re-listed on every run because only changes were recorded. Recording the whole examined batch makes the run idempotent; the reason a message produced no change is still in the review table, so nothing is hidden. | `scripts/tracker.py`; `tests/test_tracker_modules.py` |
 | 2026-10-31 | 9b | **Fetches page at 50 messages** | Composio rejects a single response far above 50 full messages ("The tool response payload is too large"), which made the installed job fail on its first run. Paging at 50 and stopping at `--max` keeps every request under the cap while still covering a 30-day backfill. | `scripts/gmail_fetch.py`; `tests/test_gmail_fetch.py` |
-| 2026-10-31 | 4 | **`event:imported` no longer decorates its note with `date · type — `**; the 84 live documents were reprojected | the renderer treated the import marker as an activity, so every restored record's `notesRendered` became `2026-10-30 · event:imported — <prose>`. That is noise on 84 of 84 records and it made the dashboard differ from the pre-migration one for no informational gain. `notesRendered` is a derived field by contract, so regenerating it is a projection refresh, not a data edit: no application, event, or artifact document changed, and notes now equal `notesLegacy` exactly until a real post-import event appends a line. | `scripts/render.py`; migration §6 |
+| 2026-10-31 | 4 | **`event:imported` no longer decorates its note with `date · type —`**; the 84 live documents were reprojected | the renderer treated the import marker as an activity, so every restored record's `notesRendered` became `2026-10-30 · event:imported — <prose>`. That is noise on 84 of 84 records and it made the dashboard differ from the pre-migration one for no informational gain. `notesRendered` is a derived field by contract, so regenerating it is a projection refresh, not a data edit: no application, event, or artifact document changed, and notes now equal `notesLegacy` exactly until a real post-import event appends a line. | `scripts/render.py`; migration §6 |
 | 2026-10-31 | setup/mock | **`import --mock` skips profile reconciliation for mock fixtures** | the setup flow imported mock CSV through `tracker.py import --csv`, which enforced the 84-row historical profile gate. Mock data (e.g. 18 rows) wrote the applications but returned exit code 2, aborting setup before `collect` staged the mock Gmail proposal. The `--mock` flag skips the profile checks while retaining structural validation (duplicates, ID derivation, notes verbatim). | `scripts/tracker.py`; `scripts/setup.py` |
 | 2026-10-31 | setup/mock | **`tracker.py mock-clear` is the canonical cleanup path** | `tools/mock_data.py --clear` directly constructed a Firestore client, bypassing the single-write-path invariant. The new `tracker.py mock-clear [--apply]` subcommand delegates to `mock_data.clear()` through the CLI. Cleanup now handles proposals in any state (not just pending) and preserves mixed proposals that contain both mock and real application IDs. | `scripts/tracker.py`; `tools/mock_data.py`; `scripts/setup.py` |
 | 2026-10-31 | setup/mock | **`setup.py --check` does not require `TRACKER_ALLOW_WRITES`** | the read-only readiness check failed if the write gate was absent, even though it performs no mutations. `check(write=False)` now omits the write-gate requirement. | `scripts/setup.py` |

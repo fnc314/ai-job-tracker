@@ -3,10 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-12-08  
 **Target:** frontend  
-**Initial Draft:** Junie (`Junie Lite`, `junie://sessions/session-261208-184748-1bp9`)  
-**Final Revision:** Antigravity (`Gemini 4 Hydrogen (Low)`, `dba86dc5-4888-42ae-91ea-968e01e4f329`)  
+**Harness:** Antigravity  
+**Model:** gemini-4-hydrogen-low  
+**Session:** dba86dc5-4888-42ae-91ea-968e01e4f329  
 
 ---
+
+> **Additional metadata:**
+>
+> - **Initial Draft:** Junie (`Junie Lite`, `junie://sessions/session-261208-184748-1bp9`)
+> - **Final Revision:** Antigravity (`Gemini 4 Hydrogen (Low)`, `dba86dc5-4888-42ae-91ea-968e01e4f329`)
 
 ## 1. Executive Summary & Goals
 

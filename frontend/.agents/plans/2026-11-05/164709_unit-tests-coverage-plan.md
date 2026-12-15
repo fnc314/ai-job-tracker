@@ -3,6 +3,9 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
@@ -92,7 +95,9 @@ graph TD
 ### Component 1: `core/data` (Domain Models, Factories & Enums)
 
 #### [MODIFY] `core/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/core/data/JobApplicationTest.kt`
+
 Expand test suite from 2 tests to 5 dedicated tests focusing on `JobApplication.fitScore` and model boundaries:
+
 - **Test 1 (`testFitScorePrecedence_FitRatingWins`)**: When both `fitRating` (e.g. 70) and `fitEvaluation.score` (e.g. 95) are non-null, `fitRating` strictly takes precedence.
 - **Test 2 (`testFitScore_FallbackToFitEvaluationWhenRatingNull`)**: When `fitRating` is null, `fitScore` resolves to `fitEvaluation.score`.
 - **Test 3 (`testFitScore_BothNullReturnsNull`)**: When both are null, `fitScore` is null (not 0).
@@ -100,7 +105,9 @@ Expand test suite from 2 tests to 5 dedicated tests focusing on `JobApplication.
 - **Test 5 (`testJobApplication_CopyPreservesImmutableCollections`)**: Calling `.copy()` on `JobApplication` retains immutable collections without mutation leakage.
 
 #### [NEW] `core/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/core/data/FactoryTest.kt`
+
 5 dedicated tests testing `Factory` synthesis and safety:
+
 - **Test 1 (`testFactory_FitRatingAutoSynthesizesFitEvaluation`)**: Creating an app with `fitRating = 85` and `fitEvaluation = null` auto-synthesizes a non-null `TrackerFit` instance with `score = 85`.
 - **Test 2 (`testFactory_ConflictPreservesExplicitFitEvaluation`)**: When both are provided, `Factory` resolves `fitRating` to the scalar but retains the custom `TrackerFit` instance.
 - **Test 3 (`testFactory_ListDefensiveCopying`)**: Passing a mutable `ArrayList` for `tags` and `contactIds` converts them to `ImmutableList`; clearing the original source list does not alter the created `JobApplication`.
@@ -108,7 +115,9 @@ Expand test suite from 2 tests to 5 dedicated tests focusing on `JobApplication.
 - **Test 5 (`testFactory_TrackerArtifactSpecialCharsAndHashes`)**: Validates artifact creation with Unicode filenames, null optional sizes, and SHA-256 strings.
 
 #### [NEW] `core/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/core/data/EnumLogicTest.kt`
+
 10 dedicated tests covering `TrackerStatus`, `ApplicationChannel`, and `WorkMode`:
+
 - **`TrackerStatus`**:
   - **Test 1 (`testTrackerStatus_fromRawVariations`)**: Handles `"applied"`, `" APPLIED "`, `"offer_expected"`, `"INTERVIEW"`, `"interview"`.
   - **Test 2 (`testTrackerStatus_fromRawUnknownFallback`)**: Unknown raw strings fallback to `TrackerStatus.UNSPECIFIED`.
@@ -127,7 +136,9 @@ Expand test suite from 2 tests to 5 dedicated tests focusing on `JobApplication.
 ### Component 2: `features/job-applications-list/domain` (Filter & Sort Engine)
 
 #### [MODIFY] `features/job-applications-list/domain/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/domain/FilterJobApplicationsTest.kt`
+
 Expand test suite from 3 to 10 tests focusing on edge-case timestamps and multi-filter criteria:
+
 - **`ApplicationAge` Duration Edge Cases (5 tests)**:
   - **Test 1 (`testAgeFilter_ExactBoundaryCondition`)**: An app created exactly 7 days ago fails `LESS_THAN_1_WEEK` (`elapsed < 7.days`), whereas an app created at `6.days + 23.hours + 59.minutes` matches.
   - **Test 2 (`testAgeFilter_FutureTimestampNegativeDuration`)**: An app created in the future (`createdAt > now`) produces negative elapsed time, matching all `LESS_THAN_*` filters.
@@ -142,7 +153,9 @@ Expand test suite from 3 to 10 tests focusing on edge-case timestamps and multi-
   - **Test 10 (`testFilter_AllMatchingVsNoneMatching`)**: Verifies 100% match and 0% match boundaries.
 
 #### [MODIFY] `features/job-applications-list/domain/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationslist/domain/SortJobApplicationsTest.kt`
+
 Expand test suite from 1 to 6 tests covering all 6 sort columns, null values, and tie-breaking:
+
 - **Test 1 (`testSort_DateCreatedNullTimestampFallback`)**: Applications with `createdAt = null` fallback to `Instant.DISTANT_PAST`, pushed to the start in ascending order with secondary sort by `company`.
 - **Test 2 (`testSort_DateUpdatedFallbackToCreatedAt`)**: When `updatedAt = null`, sorting falls back to `createdAt`, and if both null, to `Instant.DISTANT_PAST`.
 - **Test 3 (`testSort_CompanyCaseInsensitiveAndTrimming`)**: Compares `"apple"`, `"Apple"`, `"zebra"`, ensuring case insensitivity.
@@ -155,7 +168,9 @@ Expand test suite from 1 to 6 tests covering all 6 sort columns, null values, an
 ### Component 3: `features/job-application-details/data` (Detail Mutations & Events)
 
 #### [MODIFY] `jobapplicationdetails`
+
 Expand test suite from 1 to 15 tests:
+
 - **`UpdateApplicationStatusUseCase` (5 tests)**:
   - **Test 1 (`testUpdateStatus_StandardTransition`)**: Transitions from `APPLIED` to `SCREENING`.
   - **Test 2 (`testUpdateStatus_WithDateAndAuditNote`)**: Custom ISO date and multi-line audit note are propagated.
@@ -180,7 +195,9 @@ Expand test suite from 1 to 15 tests:
 ### Component 4: `features/add-job-application/data` (Intake & Lead Creation)
 
 #### [MODIFY] `features/add-job-application/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/features/addjobapplication/data/AddJobApplicationUseCasesTest.kt`
+
 Expand test suite from 2 to 10 tests:
+
 - **`CreateJobApplicationUseCase` (5 tests)**:
   - **Test 1 (`testCreateApplication_StandardWithGeneratedId`)**: Validates standard creation.
   - **Test 2 (`testCreateApplication_MinimalFields`)**: Only ID and company provided; all optional properties null.
@@ -199,7 +216,9 @@ Expand test suite from 2 to 10 tests:
 ### Component 5: `features/tracker-edits/data` (Review Queue & Life Cycle)
 
 #### [MODIFY] `features/tracker-edits/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/features/trackeredits/data/TrackerEditsUseCasesTest.kt`
+
 Expand test suite from 4 to 10 tests:
+
 - **`LoadPendingEditsUseCase` & `ExpireStaleEditsUseCase` (5 tests)**:
   - **Test 1 (`testLoadPendingEdits_ReturnsOnlyPending`)**: Filters pending vs approved/rejected.
   - **Test 2 (`testLoadPendingEdits_EmptyRepositoryReturnsEmptyList`)**: Empty queue returns empty list.
@@ -218,7 +237,9 @@ Expand test suite from 4 to 10 tests:
 ### Component 6: `features/settings/data` (Settings Persistence & Fallback)
 
 #### [MODIFY] `features/settings/data/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/features/settings/data/SettingsRepositoryTest.kt`
+
 Expand test suite from 1 to 5 tests:
+
 - **Test 1 (`testSettings_InitialEmptyStorageReturnsDefaults`)**: Empty storage returns `UiMode.SYSTEM` and `#2F5597`.
 - **Test 2 (`testSettings_CorruptedJsonRecoversToDefaults`)**: Invalid JSON (e.g. `"{not a json"`) does not crash; falls back gracefully to default `AppSettings`.
 - **Test 3 (`testSettings_PartialJsonWithMissingKeys`)**: JSON with only `{"uiMode":"DARK"}` decodes with dark theme and default seed hex (`#2F5597`).
@@ -230,7 +251,9 @@ Expand test suite from 1 to 5 tests:
 ### Component 7: `apps/core` (Semantic Timestamp Formatting)
 
 #### [NEW] `apps/core/src/commonTest/kotlin/dev/fnc314/tools/jobtracker/util/SemanticTimestampFormatterTest.kt`
+
 5 dedicated boundary tests for `formatSemanticTimestamp` and `formatSemanticInstant`:
+
 - **Test 1 (`testTimestamp_PrecedenceUpdatedOverCreated`)**: When both `updatedAt` and `createdAt` are present, `updatedAt` is chosen with prefix `"Updated "`; when only `createdAt` is present, prefix is `"Created "`; when both null, returns `null`.
 - **Test 2 (`testTimestamp_BoundaryJustNow`)**: Elapsed time <= 1 minute returns `"just now"`.
 - **Test 3 (`testTimestamp_HourAndDayThresholds`)**: Tests 1 hour (`"1 hour ago"`), multiple hours (`"X hours ago"`), 1 day (`"1 day ago"`), multiple days (`"X days ago"`).
@@ -242,6 +265,7 @@ Expand test suite from 1 to 5 tests:
 ## 5. Verification Plan
 
 ### Automated Tests
+
 Run the following Gradle command to execute all newly created and expanded unit test suites across all common Kotlin Multiplatform test runners:
 
 ```bash
@@ -256,10 +280,13 @@ Run the following Gradle command to execute all newly created and expanded unit 
 ```
 
 Expected result:
+
 - **90+ total tests passing** (0 failures, 0 errors).
 - Execution time: < 30 seconds.
 
 ### Manual Verification
+
 Review test code diffs to confirm:
+
 - Every test probes an edge case (boundary timestamps, nullables, fallbacks, defensive copies, case insensitivity, corrupt data).
 - Zero mock libraries or native platform calls used.

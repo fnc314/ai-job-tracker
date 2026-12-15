@@ -3,10 +3,14 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:core, ui/kmp:features  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Establish clear, comprehensive, and consistent `README.md` documentation for all contributing modules under `core/` and `features/` within the `ui/kmp` project. These documents will explain the architectural purpose of each module, how it integrates into the overarching multiplatform application, its public API surface, deep-link capabilities, and significant technical implementation details.
 
 ---
@@ -60,6 +64,7 @@ To ensure consistency, readability, and immediate utility for both developers an
 ## Design System Invariants & Dependency Obscuration (Option A Confirmed)
 
 To uphold a clean design system architecture and eliminate fragmented styling:
+
 1. **Zero Rogue `Color()` Calls**:
    - Absolutely no `Color(...)` constructor invocations are permitted anywhere outside `core/design-system/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/core/designsystem/Color.kt`.
    - Centralize hex parsing (`String.toColorOrNull()`) and hex serialization (`Color.toHexString()`) into `Color.kt`.
@@ -81,7 +86,9 @@ To uphold a clean design system architecture and eliminate fragmented styling:
 To ensure future agents have instant access to critical information upon assessment and to mandate README maintenance:
 
 ### 1. `ui/kmp/AGENTS.md` (NEW)
+
 Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/AGENTS.md) as the canonical AI guidelines document for the Kotlin Multiplatform workspace, detailing:
+
 - **Workspace Architecture Map**: Overview of `core/`, `features/`, `apps/`, and `gradle/tools/project-plugins`.
 - **Mandatory Maintenance Rule**: Whenever changes are made to a module's public API surface, internal routing, dependencies, or domain logic, the agent MUST update the corresponding module `README.md`.
 - **Design System Invariant**: No direct `Color()` constructor calls outside `core/design-system`. All widgets live in `core/widgets`.
@@ -90,6 +97,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - **Convention Plugins Invariant**: All subprojects must apply plugins via `libs.plugins.local.*` and never define ad-hoc target configurations.
 
 ### 2. Mise Pre-Commit Hook Integration
+
 - Add task `"ui:kmp:docs:readmes"` to `mise.toml` running `bash scripts/check-kmp-readmes.sh`.
 - Update `.git/hooks/pre-commit` (configured via mise) to execute `mise run ui:kmp:docs:readmes` alongside `mise run mise:docs:tasks`, ensuring that whenever files in `core/` or `features/` are committed, documentation validity and presence is strictly validated before commit.
 
@@ -98,6 +106,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 ## Detailed Content Breakdown per Module
 
 ### 1. `core/data/README.md`
+
 - **Contents**: Domain entities (`JobApplication`, `TrackerEvent`, `TrackerArtifact`, `TrackerEdit`, `Company`), 11 encapsulated enums (`TrackerStatus`, `ApplicationChannel`, etc.), repository interfaces (`JobApplicationRepository`, `StorageRepository`), Firestore multiplatform repository implementations, settings persistence models, and timestamp formatters.
 - **Contribution**: The foundational data and domain layer contract for the entire application. Provides type-safe models, Firestore serializations, and repository contracts consumed by all feature domain modules and the core app runner.
 - **Significant Contributions**:
@@ -108,6 +117,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - **Deep-Link Support**: None (data-only foundation).
 
 ### 2. `core/design-system/README.md`
+
 - **Contents**: Material 3 theme infrastructure, dynamic color palette (`SeedColors`, `LightColorScheme`, `DarkColorScheme`), typography specifications, responsive window size classification (`WindowSizeClass`, `WindowWidthSizeClass`), and adaptive dimension/spacing tokens.
 - **Contribution**: Provides standard styling, theming, accessibility high-contrast support, and multiplatform window-size adaptations to all UI modules.
 - **Significant Contributions**:
@@ -117,6 +127,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - **Deep-Link Support**: None (theming and design foundation).
 
 ### 3. `core/network/README.md`
+
 - **Contents**: Multiplatform Ktor client configurations and platform engine bindings (OkHttp on Android, CIO on JVM, Darwin on iOS, Js/Wasm on Web).
 - **Contribution**: Encapsulates low-level HTTP networking, JSON serialization negotiation, logging, and engine dispatching.
 - **Significant Contributions**:
@@ -125,6 +136,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - **Deep-Link Support**: None (networking foundation).
 
 ### 4. `core/widgets/README.md`
+
 - **Contents**: Shared Compose presentation components that don't belong to a single feature.
 - **Contribution**: Reusable, theme-aware UI widgets ensuring visual and interaction consistency across feature screens.
 - **Significant Contributions**:
@@ -135,6 +147,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - **Deep-Link Support**: None (widget library).
 
 ### 5. `features/sign-in/README.md`
+
 - **Contents**: Sign-in presentation, state management, and authentication use-case definitions across `domain`, `data`, and `ui`.
 - **Contribution**: Handles user authentication gate, session initialization, and unauthenticated redirects.
 - **Significant Contributions**:
@@ -146,6 +159,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
   - Behavior: Fallback destination when unauthenticated; deep links to authenticated screens queue navigation after `SignInRoute` completes.
 
 ### 6. `features/job-applications-list/README.md`
+
 - **Contents**: Primary application list dashboard, search, layered filtering, and column sorting across `domain`, `data`, and `ui`.
 - **Contribution**: The default authenticated home screen allowing users to browse, search, and navigate into tracked job applications.
 - **Significant Contributions**:
@@ -160,6 +174,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
   - Supports query filters (e.g. `?status=APPLIED&age=RECENT`).
 
 ### 7. `features/job-application-details/README.md`
+
 - **Contents**: Detailed application inspector, event timeline, generated artifact browser, status mutation dialogs, and company intelligence profiles across `domain`, `data`, and `ui`.
 - **Contribution**: High-density detail screen for an individual job application, enabling interview prep, status progression, and artifact review.
 - **Significant Contributions**:
@@ -174,6 +189,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
   - Navigates directly to the target application with automatic back-stack fallback to `ListRoute`.
 
 ### 8. `features/settings/README.md`
+
 - **Contents**: Application configuration, theme preferences, contrast switches, artifact storage backend selection, and developer options across `domain`, `data`, and `ui`.
 - **Contribution**: Manages persistent user preferences reflected globally through `AppSettings`.
 - **Significant Contributions**:
@@ -187,6 +203,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
   - URI pattern: `jobtracker://settings` or `/settings`.
 
 ### 9. `features/add-job-application/README.md`
+
 - **Contents**: Application creation forms (full application creation and fast lead intake) across `domain`, `data`, and `ui`.
 - **Contribution**: Entry portal for recording new outbound applications or capturing inbound recruiter leads.
 - **Significant Contributions**:
@@ -199,6 +216,7 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
   - URI patterns: `jobtracker://applications/new`, `jobtracker://leads/new`.
 
 ### 10. `features/tracker-edits/README.md`
+
 - **Contents**: Governance and review screen for automated edits proposed by scraper bots or Gmail sync tasks across `domain`, `data`, and `ui`.
 - **Contribution**: Safeguards the database by requiring human approval or rejection of AI-extracted application edits before applying them.
 - **Significant Contributions**:
@@ -226,12 +244,14 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 ## Proposed Changes
 
 ### Documentation & Invariants
+
 - [NEW] `ui/kmp/AGENTS.md`: Canonical rules for AI agents working in `ui/kmp`, outlining workspace layout, explicit API rules, key build tasks, and the README synchronization requirement.
 - [NEW] `scripts/check-kmp-readmes.sh`: Script to verify that all modules under `core/` and `features/` have `README.md` files and validate documentation presence.
 - [MODIFY] `mise.toml`: Add `ui:kmp:docs:readmes` task to run `scripts/check-kmp-readmes.sh`.
 - [MODIFY] `.git/hooks/pre-commit`: Wire `mise run ui:kmp:docs:readmes` into pre-commit.
 
 ### Design System & Dependency Architecture Refinements
+
 - [MODIFY] `core/design-system/.../Color.kt`: Centralize `String.toColorOrNull()` and `Color.toHexString()`; expose canonical seed hex constants.
 - [MODIFY] `apps/core/.../App.kt`: Remove local `toColorOrNull()` implementation; import from `core/design-system`.
 - [MODIFY] `features/settings/ui/.../SettingsScreen.kt`: Remove local `toHexString()` implementation; import from `core/design-system`.
@@ -239,12 +259,14 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 - [MODIFY] `features/*/ui/build.gradle.kts`: Remove redundant direct `coreDesignSystem` dependencies in favor of `coreWidgets` (`api(projects.coreDesignSystem)`).
 
 ### Core Modules Documentation
+
 - [NEW] `core/data/README.md`
 - [NEW] `core/design-system/README.md`
 - [NEW] `core/network/README.md`
 - [NEW] `core/widgets/README.md`
 
 ### Feature Modules Documentation
+
 - [NEW] `features/sign-in/README.md`
 - [NEW] `features/job-applications-list/README.md`
 - [NEW] `features/job-application-details/README.md`
@@ -257,12 +279,17 @@ Create [`ui/kmp/AGENTS.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-jo
 ## Verification Plan
 
 ### Automated Checks
+
 1. Validate file creation and locations:
+
    ```zsh
    ls -la core/*/README.md features/*/README.md
    ```
+
 2. Verify Gradle build and metadata compilation remain completely unaffected:
+
    ```zsh
    ./gradlew compileCommonMainKotlinMetadata
    ```
+
 3. Verify Markdown links and references resolve properly against the codebase.

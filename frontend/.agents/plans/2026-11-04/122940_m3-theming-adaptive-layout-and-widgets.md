@@ -3,12 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-04  
 **Target:** ui/kmp:core:design-system, ui/kmp:core:widgets  
-**Author:** Antigravity  
+**Harness:** Antigravity  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Objective
+
 Implement comprehensive Material Design 3 enhancements across the KMP Job Tracker shared UI:
+
 1. Persistent configuration choices regarding UI Mode (Light/Dark/System) and/or Seed color.
 2. Full-fledged Material Theme key tokens around Typography, Spacing, and Shapes in `:core:design-system`.
 3. Explicit screen-size reactivity across screen size classes (Compact, Medium, Expanded) and unique treatments per breakpoint.

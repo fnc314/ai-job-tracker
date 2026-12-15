@@ -4,7 +4,7 @@
 **Date:** 2026-12-01  
 **Target:** repository-wide  
 **Harness:** Antigravity  
-**Model:** Gemini 4 Neon (High)  
+**Model:** gemini-4-neon-high  
 **Session:** 98532f1e-0602-49a5-94d5-fa615d90cc37  
 **Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
 **Supersedes:** `.junie/plans/dynamic-scoring-weights.md` (Junie `session-261201-085245-35o2`)  

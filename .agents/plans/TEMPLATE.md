@@ -1,6 +1,6 @@
 <!--
   Canonical plan template for every `.agents/plans/` directory in this repository
-  (root, `records/.agents/plans/`, `frontend/.agents/plans/`).
+  (root, `backend/.agents/plans/`, `frontend/.agents/plans/`, `records/.agents/plans/`).
 
   Usage:
     1. Copy to `<plans-dir>/YYYY-MM-DD/HHMMSS_<plan-name>.md` (24-hour clock; `<plan-name>` must be lowercase kebab-case, e.g. `fix-login-crash`).
@@ -39,6 +39,7 @@
 ## 4. Verification Plan & Testing Checklist
 
 ## 5. Bookkeeping
+
 - [ ] Plan persisted at `<plans-dir>/YYYY-MM-DD/HHMMSS_<plan-name>.md` (kebab-case title)
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files

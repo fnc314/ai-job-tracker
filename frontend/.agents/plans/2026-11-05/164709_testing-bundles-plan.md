@@ -3,11 +3,16 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** ui/kmp:gradle  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Goal Description
+
 Expand our testing dependency architecture by crafting comprehensive version catalog bundles under `[bundles]` in [`gradle/libs.versions.toml`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/gradle/libs.versions.toml):
+
 1. **`testing` (Multiplatform Common)**: Core assertions, coroutine test scopes, serialization, immutable collections, and datetime.
 2. **`testing-jvm` (JVM Target)**: Standard JUnit runner and Kotlin test JUnit bridge.
 3. **`testing-android` (Android Target)**: AndroidX Test runner, JUnit extension, and Espresso test infrastructure.
@@ -57,6 +62,7 @@ graph TD
 ### 1. Version Catalog (`gradle/libs.versions.toml`)
 
 #### [MODIFY] `gradle/libs.versions.toml`
+
 Add `testing`, `testing-jvm`, and `testing-android` under `[bundles]`:
 
 ```toml
@@ -83,6 +89,7 @@ Add `testing`, `testing-jvm`, and `testing-android` under `[bundles]`:
 ### 2. Project Plugins (`gradle/tools/project-plugins`)
 
 #### [MODIFY] [`CatalogTypes.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/catalog/CatalogTypes.kt)
+
 Register the new bundles in `CatalogTypes.Bundles`:
 
 ```kotlin
@@ -103,7 +110,9 @@ Register the new bundles in `CatalogTypes.Bundles`:
 ```
 
 #### [MODIFY] [`TestingConventionPlugin.kt`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/ui/kmp/gradle/tools/project-plugins/src/main/kotlin/dev/fnc314/tools/jobtracker/kmp/gradle/plugins/internal/TestingConventionPlugin.kt)
+
 Update `TestingConventionPlugin.configurePlugin()`:
+
 1. Apply `CatalogTypes.Bundles.TESTING(project)` to `commonTest`.
 2. Apply `CatalogTypes.Bundles.TESTING_JVM(project)` to `jvmTest` (lazily via `sourceSets.matching { it.name == "jvmTest" }.configureEach`).
 3. Apply `CatalogTypes.Bundles.TESTING_ANDROID(project)` to `androidHostTest` (lazily via `sourceSets.matching { it.name == "androidHostTest" }.configureEach`).
@@ -146,15 +155,21 @@ Update `TestingConventionPlugin.configurePlugin()`:
 ## Verification Plan
 
 ### Automated Tests
+
 1. **Compile Convention Plugins**:
+
    ```bash
    ./gradlew :tools:project-plugins:compileKotlin
    ```
+
 2. **Compile All Multiplatform Metadata**:
+
    ```bash
    ./gradlew compileCommonMainKotlinMetadata
    ```
+
 3. **Execute Full Unit Test Suite Across All Modules**:
+
    ```bash
    ./gradlew :core-data:jvmTest \
              :features-job-applications-list-domain:jvmTest \
@@ -164,14 +179,19 @@ Update `TestingConventionPlugin.configurePlugin()`:
              :features-settings-data:jvmTest \
              :features-sign-in-domain:jvmTest
    ```
+
 4. **Assemble Android Debug**:
+
    ```bash
    ./gradlew :apps-android:assembleDebug
    ```
+
 5. **Validate Module READMEs**:
+
    ```bash
    mise run //:ui:kmp:docs:readmes
    ```
 
 ### Manual Verification
+
 - Verify that `commonTest` source sets can freely use `kotlinx.serialization` JSON decoding and `kotlinx.collections.immutable` operations without manual per-module dependency declarations.

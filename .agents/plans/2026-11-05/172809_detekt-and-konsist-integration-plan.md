@@ -3,13 +3,18 @@
 **Status:** Completed  
 **Date:** 2026-11-05  
 **Target:** records and ui/kmp (cross-subsystem)  
+**Harness:** <UNRECORDED>  
+**Model:** <UNRECORDED>  
+**Session:** <UNRECORDED>  
 
 ---
 
 ## Overview & Goal
+
 Introduce enterprise-grade static analysis and architectural guardrails across both **`records`** and **`ui/kmp`** in the `waleedtarbosh-ai-job-search` workspace using **Detekt 1.23.8** (code quality, formatting, bug detection, coroutine safety, and Compose linting) and **Konsist 0.18.1** (declarative architecture and structural invariant testing).
 
 This plan devises:
+
 1. **Centralized Configuration Architecture**:
    - Master Detekt configuration file ([`config/detekt/detekt.yml`](../../config/detekt/detekt.yml)) containing **all eligible Detekt rules and configurations** across all official rule sets plus Compose rules.
    - Every rule includes an **ELI5 description**, its **Input Type**, and an **official documentation URL**.
@@ -55,6 +60,7 @@ graph TD
 ## Detailed Plan: Interactive Sessions
 
 ### Session 1: Detekt Rules Definition & Baseline Review
+
 This interactive session is executed before rule enforcement to align on thresholds, strictness, and team preferences across 6 key categories:
 
 | Category | Key Decision Points | Options / Recommended Defaults |
@@ -69,6 +75,7 @@ This interactive session is executed before rule enforcement to align on thresho
 ---
 
 ### Session 2: Konsist Architecture Rules Definition
+
 This interactive session establishes declarative architectural tests validating repo structure across `records` and `ui/kmp`:
 
 | Architectural Invariant | Target Subsystem | Scope / Invariant Definition |
@@ -86,7 +93,8 @@ This interactive session establishes declarative architectural tests validating 
 
 The configuration file will be placed at [`config/detekt/detekt.yml`](../../config/detekt/detekt.yml) and will contain **all 100+ standard Detekt rules plus Compose rules**.
 
-### Format Standard for Every Rule:
+### Format Standard for Every Rule
+
 ```yaml
 # ─────────────────────────────────────────────────────────────────────────────
 # Rule: ReturnCount
@@ -105,6 +113,7 @@ ReturnCount:
 ```
 
 Uncovered or inactive rules are listed with full comments:
+
 ```yaml
 # ─────────────────────────────────────────────────────────────────────────────
 # Rule: PreferToOverPairSyntax
@@ -121,6 +130,7 @@ Uncovered or inactive rules are listed with full comments:
 ## Implementation Steps & Proposed Code Changes
 
 ### Step 1: Version Catalog Updates
+
 1. In [`ui/kmp/gradle/libs.versions.toml`](../../ui/kmp/gradle/libs.versions.toml):
    - Add Detekt plugin: `detekt = "1.23.8"`
    - Add Detekt Formatting: `io.gitlab.arturbosch.detekt:detekt-formatting:1.23.8`
@@ -131,8 +141,10 @@ Uncovered or inactive rules are listed with full comments:
    - Add Konsist: `com.lemonappdev:konsist:0.18.1`
 
 ### Step 2: Detekt Convention Plugin & Multi-Project Wiring
+
 1. Create `DetektConventionPlugin` in `ui/kmp/gradle/tools/project-plugins/src/main/kotlin/.../config/DetektConventionPlugin.kt`:
    - Configures the `detekt` extension:
+
      ```kotlin
      detekt {
          toolVersion = libs.versions.detekt.get()
@@ -142,12 +154,14 @@ Uncovered or inactive rules are listed with full comments:
          parallel = true
      }
      ```
+
    - Adds `detekt-formatting` and `compose-rules` to the `detektPlugins` configuration.
 2. Apply `DetektConventionPlugin` across `apps/*`, `core/*`, `features/*`.
 3. In `records/build.gradle.kts`:
    - Apply Detekt plugin to subprojects pointing to the same root `config/detekt/detekt.yml`.
 
 ### Step 3: Global Konsist Test Suites Setup
+
 1. **`records` Konsist Setup**:
    - In `records/parser/build.gradle.kts`:
      - Add `testImplementation(libs.konsist)`
@@ -161,15 +175,19 @@ Uncovered or inactive rules are listed with full comments:
      - Validates Option A UI decoupling, layer isolation, ViewModel suffixing, and Zero Rogue Color rules.
 
 ### Step 4: Master `detekt.yml` Generation & Annotation
+
 - Generate the complete `config/detekt/detekt.yml` containing every official rule with ELI5 documentation, input types, and doc URLs.
 
 ### Step 5: Mise Integration
+
 Add tasks in root `mise.toml`:
+
 - `detekt`: runs detekt across `records` and `ui/kmp`
 - `konsist`: runs konsist tests across `records` and `ui/kmp`
 - `lint`: runs both `detekt` and `konsist`
 
 ### Step 6: Plan In-Repo Relocation, Bookkeeping & Registry Status Synchronization
+
 - Move/persist planning files into `.agents/plans/YYYY-MM-DD/HHMMSS_<plan-name>.md`.
 - Synchronize `.agents/plans/README.md` to update the plan status to `Completed`.
 - Ensure all execution plans explicitly enforce in-repo plan relocation and registry updates as standard completion criteria.
@@ -178,7 +196,8 @@ Add tasks in root `mise.toml`:
 
 ## Verification Plan
 
-### Automated Checks:
+### Automated Checks
+
 1. `mise run detekt` / `./gradlew detekt`:
    - Verifies all files in `records` and `ui/kmp` are analyzed and reports match configured thresholds.
 2. `mise run konsist`:
@@ -187,6 +206,7 @@ Add tasks in root `mise.toml`:
    - `./gradlew compileCommonMainKotlinMetadata` remains clean.
    - `bash scripts/check-kmp-readmes.sh` remains verified.
 
-### Interactive Review:
+### Interactive Review
+
 - Walk through Session 1 decisions with the user to activate agreed Detekt rules.
 - Walk through Session 2 decisions with the user to activate agreed Konsist rules.

@@ -13,7 +13,9 @@
 ## 1. Executive Summary & Goals
 
 ### The Problem
+
 A dual-vocabulary status discrepancy exists across subsystems:
+
 1. **The Protobuf & Backend Tier** defines `TrackerStatus.SUBMITTED = 6` (`records/proto/src/main/proto/tracker/v1/enums.proto`) and normalizes inbound status to `"SUBMITTED"`.
 2. **The JSON Schema Contract** (`tracker.schema.json`) declares `"SUBMITTED"` as the canonical status enum and maps `"applied"` $\rightarrow$ `"SUBMITTED"`.
 3. **The Frontend CMP Tier** (`frontend/core/data/.../TrackerStatus.kt`) defines `Known.APPLIED` (wire key `"APPLIED"`). It maps `"submitted"` into `APPLIED`, but when serializing via `.toRemote()` it writes `"APPLIED"`.
@@ -21,11 +23,13 @@ A dual-vocabulary status discrepancy exists across subsystems:
 5. **Timeline Events**: The event type is `APPLY` (wire key `APPLY` or legacy `event:applied`), but it produces `statusTo = "SUBMITTED"` in some code paths and `statusTo = "APPLIED"` in others.
 
 This ambiguity causes subtle discrepancies:
+
 - Firestore queries filtering by `status == "APPLIED"` miss `"SUBMITTED"` records and vice versa.
 - UI cards, filters, and count badges show varying labels ("Applied" vs "Submitted") across the Terminal TUI, Web Dashboard, and Android app.
 - Status rank in `tracker.schema.json` assigns rank 5 to `SUBMITTED` and rank 2 to `APPLIED`.
 
 ### The Goal
+
 Rectify and standardize this status across the entire codebase—from Protobuf definitions, Schema, Parsers, Frontend Domain/Data/UI, CLI, and Firestore records—establishing a single canonical status wire key and presentation label with explicit legacy compatibility.
 
 ---
@@ -33,7 +37,9 @@ Rectify and standardize this status across the entire codebase—from Protobuf d
 ## 2. Architecture & Design Decisions
 
 ### Primary Design Choice: `SUBMITTED` as Canonical Funnel State
+
 We propose adopting **`SUBMITTED`** as the single canonical wire key and enum identifier across all layers:
+
 - **Grammatical Consistency**: All other active and terminal milestone states are past-participles (`DRAFTED`, `SUBMITTED`, `RECRUITER_SCREENED`, `INTERVIEWING`, `OFFER_EXPECTED` / `OFFER`, `HIRED`, `REJECTED`, `NO_RESPONSE`, `OFFER_DECLINED`, `APPLICATION_WITHDRAWN`).
 - **Protobuf Authority**: `enums.proto` already defines `TrackerStatus.SUBMITTED = 6`.
 - **JSON Schema Authority**: `tracker.schema.json` defines `"SUBMITTED"` in its closed `statusValue` enum.
@@ -45,6 +51,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
 ## 3. Proposed Changes
 
 ### Component 1: Protobuf & Records Layer (`records/`)
+
 - **`records/proto/src/main/proto/tracker/v1/enums.proto`**:
   - Retain `TrackerStatus.SUBMITTED = 6`. Add deprecated alias comment for `APPLIED`.
 - **`records/parser/src/main/kotlin/dev/fnc314/aijobtracker/records/parser/JobApplicationStatus.kt`**:
@@ -55,6 +62,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
   - Normalize both `"applied"` and `"submitted"` $\rightarrow$ `"SUBMITTED"`.
 
 ### Component 2: Frontend Core Data & Models (`frontend/core/data/`)
+
 - **`frontend/core/data/src/commonMain/kotlin/dev/fnc314/aijobtracker/frontend/core/data/model/TrackerStatus.kt`**:
   - Rename `Known.APPLIED` to `Known.SUBMITTED` with `wireKey = "SUBMITTED"`.
   - Provide `@Deprecated` typealias/val `Known.APPLIED` pointing to `Known.SUBMITTED` for backward compatibility.
@@ -65,6 +73,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
   - Update unit tests to verify `TrackerStatus.fromRemote("APPLIED") == TrackerStatus.SUBMITTED` and `TrackerStatus.fromRemote("SUBMITTED") == TrackerStatus.SUBMITTED`.
 
 ### Component 3: Frontend Feature Modules & UI (`frontend/features/`, `frontend/apps/`)
+
 - **`frontend/features/job-applications-list/`**:
   - Update filter menus and summary counts from `TrackerStatus.APPLIED` to `TrackerStatus.SUBMITTED`.
 - **`frontend/features/job-application-details/`**:
@@ -75,6 +84,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
   - Ensure dashboard stats treat `SUBMITTED` as canonical.
 
 ### Component 4: CLI Commands & Backend Integration
+
 - **`frontend/apps/cli/src/main/kotlin/dev/fnc314/aijobtracker/frontend/cli/commands/`**:
   - `UpdateStatusCommand.kt`: normalize input status to `SUBMITTED`.
   - `AddApplicationCommand.kt` & `AddEventCommand.kt`: ensure applied state writes `SUBMITTED`.
@@ -82,6 +92,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
   - `ProposalCommand.kt`: applying changes updates parent status to `SUBMITTED`.
 
 ### Component 5: Database Migration & Schema (`meta/sync` and `applications`)
+
 - **`tracker.schema.json`**:
   - Ensure `statusMap` and `statusValue` define `"SUBMITTED"` as rank 5, with `"applied"` mapped to `"SUBMITTED"`.
 - **Firestore Data Migration Script**:
@@ -93,6 +104,7 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
 ## 4. Verification Plan
 
 ### Automated Tests
+
 1. `./gradlew -q :records:records-parser:test` — Verify timeline projections, status normalizers, and event builders.
 2. `./gradlew -q :backend:email-classification:test` — Verify email classifier output and status transitions.
 3. `./gradlew -q :frontend:core-data:test` — Verify `TrackerStatus` parsing and backward compatibility.
@@ -100,12 +112,14 @@ We propose adopting **`SUBMITTED`** as the single canonical wire key and enum id
 5. `mise run dev:test` — Full monorepo verification suite across all 42 modules.
 
 ### Manual Verification
+
 1. Run `./gradlew -q :frontend:apps-cli:run --args="tracker list --json"` and verify no unrecognized status errors occur.
 2. Run `mise run tracker get walmart--staff-software-engineer-android-ios` and verify status renders cleanly.
 3. Launch Android app (`@frontend/apps/android`) or Desktop CMP app to verify the status badges, filters, and detail screen display as expected.
 
 ## 5. Bookkeeping
-- [ ] Plan persisted at `.agents/plans/2026-11-18/111300_canonical_status_unification_applied_vs_submitted.md`
+
+- [ ] Plan persisted at `.agents/plans/2026-11-18/111300_canonical-status-unification-applied-vs-submitted.md`
 - [ ] Registry `README.md` row added / status synchronized
 - [ ] Craft a single commit of all changed files
 - [ ] Push to main
