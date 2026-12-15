@@ -61,7 +61,11 @@ internal class ScrapeViewModel(
         val postings = getPostings(sessionId)
         val current = _uiState.value
         if (current is ScrapeUiState.Content) {
-          _uiState.value = current.copy(activeSessionId = sessionId, postings = postings)
+          _uiState.value = current.copy(
+            activeSessionId = sessionId,
+            postings = postings,
+            errorMessage = null,
+          )
         } else {
           val (sessions, portals) = coroutineScope {
             val sessionsResult = async { getSessions() }
@@ -73,67 +77,97 @@ internal class ScrapeViewModel(
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to load scrape session")
+        showError(error.message ?: "Unable to load scrape session")
       }
     }
   }
 
   fun onIntent(intent: ScrapeUiIntent) {
     when (intent) {
-      ScrapeUiIntent.Refresh -> refresh()
+      ScrapeUiIntent.Refresh -> {
+        refresh()
+      }
 
-      is ScrapeUiIntent.Launch -> viewModelScope.launch {
-        try {
-          launchScrape(
-            ScrapeLaunchConfig(
-              roleKeywords = intent.keywords,
-              selectedPortals = intent.portals,
-              includeRemote = intent.includeRemote,
-            ),
-          )
-          refresh()
-        } catch (cancelled: CancellationException) {
-          throw cancelled
-        } catch (error: Exception) {
-          _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to launch scrape")
+      ScrapeUiIntent.DismissError -> {
+        val current = _uiState.value
+        if (current is ScrapeUiState.Content) {
+          _uiState.value = current.copy(errorMessage = null)
         }
       }
 
-      is ScrapeUiIntent.ApplyPostingAction -> viewModelScope.launch {
-        try {
-          when (intent.action) {
-            PostingAction.Apply -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.ToApply)
-            PostingAction.Investigate -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Investigating)
-            PostingAction.Rank -> rankPosting(intent.postingId)
-            PostingAction.Ignore -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Ignored)
+      is ScrapeUiIntent.Launch -> {
+        viewModelScope.launch {
+          try {
+            val sessionId = launchScrape(
+              ScrapeLaunchConfig(
+                roleKeywords = intent.keywords,
+                selectedPortals = intent.portals,
+                includeRemote = intent.includeRemote,
+              ),
+            )
+            refresh(preferredSessionId = sessionId)
+          } catch (cancelled: CancellationException) {
+            throw cancelled
+          } catch (error: Exception) {
+            showError(error.message ?: "Unable to launch scrape")
           }
-          refresh()
-        } catch (cancelled: CancellationException) {
-          throw cancelled
-        } catch (error: Exception) {
-          _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to update scraped posting")
+        }
+      }
+
+      is ScrapeUiIntent.ApplyPostingAction -> {
+        viewModelScope.launch {
+          try {
+            when (intent.action) {
+              PostingAction.Apply -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.ToApply)
+              PostingAction.Investigate -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Investigating)
+              PostingAction.Rank -> rankPosting(intent.postingId)
+              PostingAction.Ignore -> updatePostingStatus(intent.postingId, ScrapedPostingStatus.Ignored)
+            }
+            refresh()
+          } catch (cancelled: CancellationException) {
+            throw cancelled
+          } catch (error: Exception) {
+            showError(error.message ?: "Unable to update scraped posting")
+          }
         }
       }
     }
   }
 
-  private fun refresh() {
+  private fun refresh(preferredSessionId: String? = null) {
+    val stateBeforeRefresh = _uiState.value
+    val previouslyActiveSessionId = (stateBeforeRefresh as? ScrapeUiState.Content)?.activeSessionId
     viewModelScope.launch {
-      _uiState.value = ScrapeUiState.Loading
+      if (stateBeforeRefresh is ScrapeUiState.Content) {
+        _uiState.value = stateBeforeRefresh.copy(isRefreshing = true)
+      } else {
+        _uiState.value = ScrapeUiState.Loading
+      }
       try {
         val (sessions, portals) = coroutineScope {
           val sessionsResult = async { getSessions() }
           val portalsResult = async { getPortalOptions() }
           sessionsResult.await() to portalsResult.await()
         }
-        val activeSessionId = sessions.firstOrNull()?.sessionId
+        val activeSessionId = sessions.firstOrNull { it.sessionId == preferredSessionId }?.sessionId
+          ?: sessions.firstOrNull { it.sessionId == previouslyActiveSessionId }?.sessionId
+          ?: sessions.firstOrNull()?.sessionId
         val postings = activeSessionId?.let { getPostings(it) }.orEmpty()
         _uiState.value = ScrapeUiState.Content(sessions, activeSessionId, postings, portals)
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeUiState.Error(error.message ?: "Unable to load scrape sessions")
+        showError(error.message ?: "Unable to load scrape sessions")
       }
+    }
+  }
+
+  private fun showError(message: String) {
+    val current = _uiState.value
+    _uiState.value = if (current is ScrapeUiState.Content) {
+      current.copy(isRefreshing = false, errorMessage = message)
+    } else {
+      ScrapeUiState.Error(message)
     }
   }
 }

@@ -13,9 +13,13 @@ public sealed interface JobApplicationDetailUiState {
    *
    * @property model The decoupled UI presentation model [JobApplicationDetailUiModel].
    * @property isUpdating True while asynchronous status mutations or event recordings are executing.
+   * @property isRefreshing True while application details and associated data are being refreshed.
    */
-  public data class Content(public val model: JobApplicationDetailUiModel, public val isUpdating: Boolean) :
-    JobApplicationDetailUiState
+  public data class Content(
+    public val model: JobApplicationDetailUiModel,
+    public val isUpdating: Boolean,
+    public val isRefreshing: Boolean = false,
+  ) : JobApplicationDetailUiState
 
   /**
    * Error state rendered when fetching or updating application details fails.

@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui
 
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.ArtifactStorage
 import dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifact
+import dev.fnc314.aijobtracker.frontend.core.data.factory.Factory
 import dev.fnc314.aijobtracker.frontend.core.data.model.ApplicationChannel
 import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
@@ -78,14 +79,20 @@ internal class JobApplicationDetailViewModelTest {
     var application: JobApplication? = null,
     var shouldThrow: Boolean = false,
   ) : LoadJobApplicationUseCase {
+    var lastParams: LoadJobApplicationUseCase.Params? = null
     override suspend fun invoke(params: LoadJobApplicationUseCase.Params): JobApplication? {
+      lastParams = params
       if (shouldThrow) throw IllegalStateException("Network failure")
       return if (params.id == application?.id) application else null
     }
   }
 
   private class FakeLoadCompaniesUseCase(var companies: List<Company> = emptyList()) : LoadCompaniesUseCase {
-    override suspend fun invoke(params: LoadCompaniesUseCase.Params): List<Company> = companies
+    var lastParams: LoadCompaniesUseCase.Params? = null
+    override suspend fun invoke(params: LoadCompaniesUseCase.Params): List<Company> {
+      lastParams = params
+      return companies
+    }
   }
 
   private class FakeUpdateApplicationStatusUseCase(
@@ -119,11 +126,19 @@ internal class JobApplicationDetailViewModelTest {
   }
 
   private class FakeLoadArtifactsUseCase(var artifacts: List<TrackerArtifact> = emptyList()) : LoadArtifactsUseCase {
-    override suspend fun invoke(params: LoadArtifactsUseCase.Params): List<TrackerArtifact> = artifacts
+    var lastParams: LoadArtifactsUseCase.Params? = null
+    override suspend fun invoke(params: LoadArtifactsUseCase.Params): List<TrackerArtifact> {
+      lastParams = params
+      return artifacts
+    }
   }
 
   private class FakeGetEventsUseCase(var events: List<TrackerEvent> = emptyList()) : GetEventsUseCase {
-    override suspend fun invoke(params: GetEventsUseCase.Params): List<TrackerEvent> = events
+    var lastParams: GetEventsUseCase.Params? = null
+    override suspend fun invoke(params: GetEventsUseCase.Params): List<TrackerEvent> {
+      lastParams = params
+      return events
+    }
   }
 
   private lateinit var loadAppUseCase: FakeLoadJobApplicationUseCase
@@ -187,6 +202,65 @@ internal class JobApplicationDetailViewModelTest {
     assertTrue(state.model.timelineEvents.isNotEmpty())
     assertEquals(false, state.isUpdating)
   }
+
+  @Test
+  fun `given loaded content when refresh is requested then existing content stays visible`(): Unit =
+    runTest(testDispatcher) {
+      backgroundScope.launch { viewModel.uiState.collect() }
+
+      viewModel.onIntent(JobApplicationDetailUiIntent.Load("app_1"))
+      advanceUntilIdle()
+      val previousState = assertIs<JobApplicationDetailUiState.Content>(viewModel.uiState.value)
+
+      val refreshedApplication = sampleApplication.copy(
+        company = "Updated Acme",
+        role = "Principal Android Engineer",
+      )
+      val refreshedCompany = sampleCompany.copy(name = "Updated Acme")
+      val refreshedEvent = Factory.createTrackerEvent(
+        id = "event_refreshed",
+        applicationId = "app_1",
+        type = TrackerEventType.RECRUITER_SCREEN,
+        createdAt = Instant.fromEpochMilliseconds(3000L),
+      )
+      val refreshedArtifact = TrackerArtifact(
+        id = "artifact_refreshed",
+        applicationId = "app_1",
+        kind = dev.fnc314.aijobtracker.frontend.core.artifacts.model.TrackerArtifactKind.CV,
+        filename = "refreshed-cv.pdf",
+        contentType = "application/pdf",
+        size = null,
+        sha256 = null,
+        storage = ArtifactStorage(bucket = "assets-bucket", path = "artifacts/app/refreshed-cv.pdf"),
+        localPath = null,
+        content = null,
+        externalUrl = null,
+        createdAt = Instant.fromEpochMilliseconds(3000L),
+      )
+      loadAppUseCase.application = refreshedApplication
+      loadCompaniesUseCase.companies = listOf(refreshedCompany)
+      getEventsUseCase.events = listOf(refreshedEvent)
+      loadArtifactsUseCase.artifacts = listOf(refreshedArtifact)
+
+      viewModel.onIntent(JobApplicationDetailUiIntent.Refresh)
+
+      val refreshingState = assertIs<JobApplicationDetailUiState.Content>(viewModel.uiState.value)
+      assertEquals(previousState.model, refreshingState.model)
+      assertTrue(refreshingState.isRefreshing)
+
+      advanceUntilIdle()
+
+      val refreshedState = assertIs<JobApplicationDetailUiState.Content>(viewModel.uiState.value)
+      assertEquals("Principal Android Engineer", refreshedState.model.role)
+      assertEquals(refreshedCompany, refreshedState.model.company)
+      assertTrue(refreshedState.model.timelineEvents.any { it.id == refreshedEvent.id })
+      assertEquals(listOf(refreshedArtifact), refreshedState.model.artifacts)
+      assertEquals(false, refreshedState.isRefreshing)
+      assertEquals("app_1", loadAppUseCase.lastParams?.id)
+      assertEquals(true, loadCompaniesUseCase.lastParams?.forceRefresh)
+      assertEquals("app_1", getEventsUseCase.lastParams?.applicationId)
+      assertEquals("app_1", loadArtifactsUseCase.lastParams?.applicationId)
+    }
 
   @Test
   fun loadIntentEmitsErrorWhenNotFound(): Unit = runTest(testDispatcher) {

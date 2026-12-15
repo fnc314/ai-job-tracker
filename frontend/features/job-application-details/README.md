@@ -2,6 +2,7 @@
 
 > [!NOTE]
 > **Quick Facts**
+>
 > - **Gradle Project IDs**: `:frontend:features-job-application-details-domain`, `:frontend:features-job-application-details-data`, `:frontend:features-job-application-details-ui`
 > - **Module Tier**: Feature / User Experience (Clean Architecture: Domain, Data, UI)
 > - **Package Base**: `dev.fnc314.tools.jobtracker.features.jobapplicationdetails`
@@ -34,7 +35,9 @@ graph TD
 ```
 
 ### 1. `:features-job-application-details-domain`
+
 Houses pure Kotlin business logic contracts:
+
 - [`JobApplicationDetailsRepository`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/domain/repository/JobApplicationsDetailsRepository.kt): Central domain repository interface defining operations for loading details, updating status and fit score, appending timeline events, and fetching signed artifact URLs.
 - [`LoadJobApplicationUseCase`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/domain/usecase/LoadJobApplicationUseCase.kt): Retrieves a single `JobApplication` by unique ID (`LoadJobApplicationUseCaseImpl` in `usecase.impl`).
 - [`LoadCompaniesUseCase`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/domain/usecase/LoadCompaniesUseCase.kt): Fetches company profiles and metadata (`LoadCompaniesUseCaseImpl` in `usecase.impl`).
@@ -45,7 +48,9 @@ Houses pure Kotlin business logic contracts:
 - [`jobApplicationsDetailsDomainModule`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/domain/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/domain/di/JobApplicationsDetailsDomainModule.kt): Koin DI module registering use cases.
 
 ### 2. `:features-job-application-details-data`
+
 Provides concrete data sources and repository implementations:
+
 - [`JobApplicationDetailsRepositoryImpl`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/data/repository/impl/JobApplicationsDetailsRepositoryImpl.kt): `internal` repository implementation coordinating `RemoteJobApplicationDetailsDataSource`, `NetworkJobApplicationsDetailsDataSource`, and `LocalJobApplicationsDetailsDataSource` housed in `repository.impl`.
 - [`RemoteJobApplicationDetailsDataSource`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/data/source/RemoteJobApplicationsDetailsDataSource.kt): `internal` remote data source interface and `internal class RemoteJobApplicationsDetailsDataSourceImpl` housed in `source.impl`.
 - [`NetworkJobApplicationsDetailsDataSource`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/data/source/NetworkJobApplicationsDetailsDataSource.kt): `internal` network data source interface and `internal class NetworkJobApplicationsDetailsDataSourceImpl` housed in `source.impl`.
@@ -53,11 +58,13 @@ Provides concrete data sources and repository implementations:
 - [`jobApplicationDetailsDataModule`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/data/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/data/di/JobApplicationsDetailsDataModule.kt): Koin DI declarations registering internal data sources and repository.
 
 ### 3. `:features-job-application-details-ui`
+
 Renders detail presentation, interactive editing dialogs, and artifact launchers following an MVI pattern with decoupled UI models:
+
 - [`JobApplicationDetailsScreen`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationsDetailsScreen.kt): Comprehensive screen observing `JobApplicationDetailUiState` and dispatching `JobApplicationDetailUiIntent` to `JobApplicationDetailViewModel`.
 - [`JobApplicationDetailViewModel`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailViewModel.kt): Coordinates MVI flow, exposing `uiState: StateFlow<JobApplicationDetailUiState>` and `onIntent(intent: JobApplicationDetailUiIntent): Unit`.
-- [`JobApplicationDetailUiState`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailUiState.kt): Sealed interface representing UI states (`Loading`, `Content`, `Error`, `NavigateBack`).
-- [`JobApplicationDetailUiIntent`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailUiIntent.kt): Sealed interface defining user intents (`Load`, `UpdateStatus`, `UpdateFitScore`, `RecordEvent`, `OpenArtifact`, `ClickBack`).
+- [`JobApplicationDetailUiState`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailUiState.kt): Sealed interface representing UI states (`Loading`, `Content`, `Error`, `NavigateBack`); `Content` exposes update and refresh indicators.
+- [`JobApplicationDetailUiIntent`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailUiIntent.kt): Sealed interface defining user intents (`Load`, `Refresh`, `UpdateStatus`, `UpdateFitScore`, `RecordEvent`, `OpenArtifact`, `ClickBack`).
 - [`JobApplicationDetailUiModel`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationDetailUiModel.kt): Dedicated `@Immutable` UI model holding pre-formatted details.
 - [`DetailRoute`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationsDetailsNavigation.kt): Type-safe destination key (`applicationId: String`) implementing `NavKeyRoute`.
 - [`jobApplicationDetailsNavHook`](file:///Users/fnc314/Work/Search/ai-job-search/frontend/features/job-application-details/ui/src/commonMain/kotlin/dev/fnc314/tools/jobtracker/features/jobapplicationdetails/ui/JobApplicationsDetailsNavigation.kt): `FeatureNavigationHook` registering the `composable<DetailRoute>` entry in the root `NavGraphBuilder`.

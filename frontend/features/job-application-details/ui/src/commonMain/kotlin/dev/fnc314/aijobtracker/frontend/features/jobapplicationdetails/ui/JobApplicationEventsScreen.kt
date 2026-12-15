@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,10 +62,16 @@ public fun JobApplicationEventsScreen(
       }
 
       is JobApplicationDetailUiState.Content -> {
-        JetLimeEventsTimeline(
-          events = state.model.timelineEvents,
+        PullToRefreshBox(
+          isRefreshing = state.isRefreshing,
+          onRefresh = { viewModel.onIntent(JobApplicationDetailUiIntent.Refresh) },
           modifier = Modifier.fillMaxSize(),
-        )
+        ) {
+          JetLimeEventsTimeline(
+            events = state.model.timelineEvents,
+            modifier = Modifier.fillMaxSize(),
+          )
+        }
       }
 
       is JobApplicationDetailUiState.NavigateBack -> {

@@ -39,6 +39,7 @@ internal class NetworkScrapeDataSourceImpl(
     val response = client.get(endpoint("/skills")) { authenticate() }
     response.requireSuccess()
     return response.body<List<SkillDescriptorDto>>()
+      .filter { descriptor -> descriptor.id.endsWith("-search") }
       .map { descriptor -> ScrapePortalOption(descriptor.id, displayName(descriptor.id)) }
       .sortedBy(ScrapePortalOption::name)
   }

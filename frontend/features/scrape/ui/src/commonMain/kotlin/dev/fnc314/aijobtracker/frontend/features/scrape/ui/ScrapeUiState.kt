@@ -12,11 +12,14 @@ internal sealed interface ScrapeUiState {
     val activeSessionId: String?,
     val postings: List<ScrapedPostingCard>,
     val portalOptions: List<ScrapePortalOption> = emptyList(),
+    val isRefreshing: Boolean = false,
+    val errorMessage: String? = null,
   ) : ScrapeUiState
 }
 
 internal sealed interface ScrapeUiIntent {
   data object Refresh : ScrapeUiIntent
+  data object DismissError : ScrapeUiIntent
   data class Launch(
     val keywords: List<String>,
     val portals: List<String>,

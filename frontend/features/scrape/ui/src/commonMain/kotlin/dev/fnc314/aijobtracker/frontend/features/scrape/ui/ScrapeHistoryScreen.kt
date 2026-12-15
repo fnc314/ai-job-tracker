@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
@@ -25,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -41,6 +44,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
+import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadgeText
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeDateSortOrder
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
@@ -81,54 +85,68 @@ internal fun ScrapeHistoryScreen(
     }
   }
 
-  when (val current = state) {
-    ScrapeHistoryUiState.Loading -> {
-      Text(
-        "Loading scrape history…",
-        modifier = modifier.padding(MaterialTheme.spacing.medium),
-      )
-    }
-
-    is ScrapeHistoryUiState.Error -> {
-      Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
-    }
-
-    is ScrapeHistoryUiState.Content -> {
-      val sessions = current.sessions.sortedBy { it.createdAtIso.substringBefore('T') }.let { ordered ->
-        if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) ordered.reversed() else ordered
+  PullToRefreshBox(
+    isRefreshing = (state as? ScrapeHistoryUiState.Content)?.isRefreshing == true,
+    onRefresh = { viewModel.onIntent(ScrapeHistoryUiIntent.Refresh) },
+    modifier = modifier.fillMaxSize(),
+  ) {
+    when (val current = state) {
+      ScrapeHistoryUiState.Loading -> {
+        Text(
+          "Loading scrape history…",
+          modifier = Modifier.padding(MaterialTheme.spacing.medium),
+        )
       }
-      if (sessions.isEmpty()) {
-        Text("No saved scrape sessions yet.", modifier = modifier.padding(MaterialTheme.spacing.medium))
-      } else {
-        LazyColumn(
-          modifier = modifier.fillMaxSize(),
-          contentPadding = androidx.compose.foundation.layout.PaddingValues(MaterialTheme.spacing.medium),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-        ) {
-          items(sessions, key = { it.sessionId }) { session ->
-            CrtDismissibleHistoryCard(
-              session = session,
-              isRemoving = session.sessionId == removingSessionId,
-              onClick = { onSelectSession(session.sessionId) },
-              onDelete = { sessionPendingDelete = session },
-              onAnimationFinished = { viewModel.archive(session.sessionId) },
-              modifier = Modifier.animateItem(),
-            )
+
+      is ScrapeHistoryUiState.Error -> {
+        ErrorBannerWidget(
+          message = current.message,
+          onRetry = { viewModel.onIntent(ScrapeHistoryUiIntent.Refresh) },
+          modifier = Modifier.padding(MaterialTheme.spacing.medium),
+        )
+      }
+
+      is ScrapeHistoryUiState.Content -> {
+        val sessions = current.sessions.sortedBy { it.createdAtIso.substringBefore('T') }.let { ordered ->
+          if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) ordered.reversed() else ordered
+        }
+        if (sessions.isEmpty()) {
+          Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Text("No saved scrape sessions yet.", modifier = Modifier.padding(MaterialTheme.spacing.medium))
+          }
+        } else {
+          LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(MaterialTheme.spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+          ) {
+            items(sessions, key = { it.sessionId }) { session ->
+              CrtDismissibleHistoryCard(
+                session = session,
+                isRemoving = session.sessionId == removingSessionId,
+                onClick = { onSelectSession(session.sessionId) },
+                onDelete = { sessionPendingDelete = session },
+                onAnimationFinished = {
+                  viewModel.onIntent(ScrapeHistoryUiIntent.Archive(session.sessionId))
+                },
+                modifier = Modifier.animateItem(),
+              )
+            }
           }
         }
       }
     }
-  }
 
-  sessionPendingDelete?.let { session ->
-    DeleteScrapeConfirmDialog(
-      session = session,
-      onDismiss = { sessionPendingDelete = null },
-      onConfirm = {
-        sessionPendingDelete = null
-        removingSessionId = session.sessionId
-      },
-    )
+    sessionPendingDelete?.let { session ->
+      DeleteScrapeConfirmDialog(
+        session = session,
+        onDismiss = { sessionPendingDelete = null },
+        onConfirm = {
+          sessionPendingDelete = null
+          removingSessionId = session.sessionId
+        },
+      )
+    }
   }
 }
 

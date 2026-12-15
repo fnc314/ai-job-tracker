@@ -13,8 +13,14 @@ import kotlinx.coroutines.launch
 
 internal sealed interface ScrapeHistoryUiState {
   data object Loading : ScrapeHistoryUiState
-  data class Content(val sessions: List<ScrapeSessionSummary>) : ScrapeHistoryUiState
+  data class Content(val sessions: List<ScrapeSessionSummary>, val isRefreshing: Boolean = false) :
+    ScrapeHistoryUiState
   data class Error(val message: String) : ScrapeHistoryUiState
+}
+
+internal sealed interface ScrapeHistoryUiIntent {
+  data object Refresh : ScrapeHistoryUiIntent
+  data class Archive(val sessionId: String) : ScrapeHistoryUiIntent
 }
 
 internal class ScrapeHistoryViewModel(
@@ -29,7 +35,14 @@ internal class ScrapeHistoryViewModel(
     refresh()
   }
 
-  fun archive(sessionId: String) {
+  fun onIntent(intent: ScrapeHistoryUiIntent) {
+    when (intent) {
+      ScrapeHistoryUiIntent.Refresh -> refresh()
+      is ScrapeHistoryUiIntent.Archive -> archive(intent.sessionId)
+    }
+  }
+
+  private fun archive(sessionId: String) {
     viewModelScope.launch {
       try {
         archiveSession(sessionId)
@@ -43,8 +56,13 @@ internal class ScrapeHistoryViewModel(
   }
 
   private fun refresh() {
+    val stateBeforeRefresh = _uiState.value
     viewModelScope.launch {
-      _uiState.value = ScrapeHistoryUiState.Loading
+      if (stateBeforeRefresh is ScrapeHistoryUiState.Content) {
+        _uiState.value = stateBeforeRefresh.copy(isRefreshing = true)
+      } else {
+        _uiState.value = ScrapeHistoryUiState.Loading
+      }
       try {
         _uiState.value = ScrapeHistoryUiState.Content(getSessions())
       } catch (cancelled: CancellationException) {

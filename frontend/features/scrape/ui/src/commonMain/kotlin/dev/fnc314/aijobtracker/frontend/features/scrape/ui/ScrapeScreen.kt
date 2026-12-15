@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.Button
@@ -22,6 +24,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -31,12 +34,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarActionsSlot
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
+import dev.fnc314.aijobtracker.frontend.core.widgets.ErrorBannerWidget
 import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadge
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingCard
+import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.Res
+import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.scrape_dismiss_error
 import kotlinx.collections.immutable.toImmutableList
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -53,6 +62,12 @@ internal fun ScrapeScreen(
   var showLaunchSheet by remember { mutableStateOf(false) }
   var minimumFitScore by remember { mutableStateOf<Int?>(null) }
 
+  LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+    if (viewModel.uiState.value is ScrapeUiState.Error) {
+      viewModel.onIntent(ScrapeUiIntent.Refresh)
+    }
+  }
+
   SideEffect {
     actionSlot.render.value = {
       IconButton(onClick = onOpenHistory) {
@@ -65,95 +80,121 @@ internal fun ScrapeScreen(
     }
   }
 
-  when (val current = state) {
-    ScrapeUiState.Loading -> {
-      Text("Loading scraped roles…", modifier = modifier.padding(MaterialTheme.spacing.medium))
-    }
-
-    is ScrapeUiState.Error -> {
-      Text(current.message, modifier = modifier.padding(MaterialTheme.spacing.medium))
-    }
-
-    is ScrapeUiState.Content -> {
-      val postings = current.postings.filter { posting ->
-        posting.status != dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus.Ignored &&
-          when (minimumFitScore) {
-            null -> true
-            85 -> posting.fitScore >= 85
-            70 -> posting.fitScore in 70..84
-            55 -> posting.fitScore in 55..69
-            else -> posting.fitScore < 55
-          }
+  PullToRefreshBox(
+    isRefreshing = (state as? ScrapeUiState.Content)?.isRefreshing == true,
+    onRefresh = { viewModel.onIntent(ScrapeUiIntent.Refresh) },
+    modifier = modifier.fillMaxSize(),
+  ) {
+    when (val current = state) {
+      ScrapeUiState.Loading -> {
+        Text("Loading scraped roles…", modifier = Modifier.padding(MaterialTheme.spacing.medium))
       }
-      Column(modifier = modifier.fillMaxSize()) {
-        Row(
-          modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium),
-          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              "${current.sessions.firstOrNull()?.discoveredCount ?: 0} roles discovered",
-              style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-              "Cached results · ${current.sessions.firstOrNull()?.portalCount ?: 0} portals",
-              style = MaterialTheme.typography.bodySmall,
-            )
-          }
-          Button(onClick = { showLaunchSheet = true }) {
-            Text("+ New Scrape")
-          }
+
+      is ScrapeUiState.Error -> {
+        ErrorBannerWidget(
+          message = current.message,
+          onRetry = { viewModel.onIntent(ScrapeUiIntent.Refresh) },
+          modifier = Modifier.padding(MaterialTheme.spacing.medium),
+        )
+      }
+
+      is ScrapeUiState.Content -> {
+        val postings = current.postings.filter { posting ->
+          posting.status !=
+            dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus.Ignored &&
+            when (minimumFitScore) {
+              null -> true
+              85 -> posting.fitScore >= 85
+              70 -> posting.fitScore in 70..84
+              55 -> posting.fitScore in 55..69
+              else -> posting.fitScore < 55
+            }
         }
-        FlowRow(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
-          horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
-        ) {
-          listOf(null to "All", 85 to "High", 70 to "Good", 55 to "Fair", 0 to "Low").forEach { (score, label) ->
-            FilterChip(
-              selected = minimumFitScore == score,
-              onClick = { minimumFitScore = score },
-              label = { Text(label) },
-              modifier = Modifier.minimumInteractiveComponentSize(),
-            )
-          }
-        }
-        if (postings.isEmpty()) {
-          Text("No postings match this filter.", modifier = Modifier.padding(MaterialTheme.spacing.medium))
+        val contentModifier = if (postings.isEmpty()) {
+          Modifier.fillMaxSize().verticalScroll(rememberScrollState())
         } else {
-          LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(MaterialTheme.spacing.medium),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+          Modifier.fillMaxSize()
+        }
+        Column(modifier = contentModifier) {
+          Row(
+            modifier = Modifier.fillMaxWidth().padding(MaterialTheme.spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            verticalAlignment = Alignment.CenterVertically,
           ) {
-            items(postings, key = { it.postingId }) { posting ->
-              SwipeRevealPostingCard(
-                posting = posting,
-                onAction = { action ->
-                  viewModel.onIntent(
-                    ScrapeUiIntent.ApplyPostingAction(posting.postingId, action),
-                  )
-                },
-                onInvestigate = { onInvestigate(posting.postingId) },
-                onApply = {
-                  viewModel.onIntent(ScrapeUiIntent.ApplyPostingAction(posting.postingId, PostingAction.Apply))
-                  onApply(posting)
-                },
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                "${current.sessions.firstOrNull()?.discoveredCount ?: 0} roles discovered",
+                style = MaterialTheme.typography.titleMedium,
+              )
+              Text(
+                "Cached results · ${current.sessions.firstOrNull()?.portalCount ?: 0} portals",
+                style = MaterialTheme.typography.bodySmall,
+              )
+            }
+            Button(onClick = { showLaunchSheet = true }) {
+              Text("+ New Scrape")
+            }
+          }
+          FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.spacing.medium),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+          ) {
+            listOf(null to "All", 85 to "High", 70 to "Good", 55 to "Fair", 0 to "Low").forEach { (score, label) ->
+              FilterChip(
+                selected = minimumFitScore == score,
+                onClick = { minimumFitScore = score },
+                label = { Text(label) },
+                modifier = Modifier.minimumInteractiveComponentSize(),
               )
             }
           }
+          current.errorMessage?.let { message ->
+            ErrorBannerWidget(
+              message = message,
+              onRetry = { viewModel.onIntent(ScrapeUiIntent.Refresh) },
+              secondaryAction = stringResource(Res.string.scrape_dismiss_error) to {
+                viewModel.onIntent(ScrapeUiIntent.DismissError)
+              },
+              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
+            )
+          }
+          if (postings.isEmpty()) {
+            Text("No postings match this filter.", modifier = Modifier.padding(MaterialTheme.spacing.medium))
+          } else {
+            LazyColumn(
+              modifier = Modifier.fillMaxSize(),
+              contentPadding = androidx.compose.foundation.layout.PaddingValues(MaterialTheme.spacing.medium),
+              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+            ) {
+              items(postings, key = { it.postingId }) { posting ->
+                SwipeRevealPostingCard(
+                  posting = posting,
+                  onAction = { action ->
+                    viewModel.onIntent(
+                      ScrapeUiIntent.ApplyPostingAction(posting.postingId, action),
+                    )
+                  },
+                  onInvestigate = { onInvestigate(posting.postingId) },
+                  onApply = {
+                    viewModel.onIntent(ScrapeUiIntent.ApplyPostingAction(posting.postingId, PostingAction.Apply))
+                    onApply(posting)
+                  },
+                )
+              }
+            }
+          }
         }
-      }
-      if (showLaunchSheet) {
-        LaunchScrapeSheet(
-          portalOptions = current.portalOptions.toImmutableList(),
-          onDismiss = { showLaunchSheet = false },
-          onLaunch = { keywords, portals, includeRemote ->
-            viewModel.onIntent(ScrapeUiIntent.Launch(keywords, portals, includeRemote))
-            showLaunchSheet = false
-          },
-        )
+        if (showLaunchSheet) {
+          LaunchScrapeSheet(
+            portalOptions = current.portalOptions.toImmutableList(),
+            onDismiss = { showLaunchSheet = false },
+            onLaunch = { keywords, portals, includeRemote ->
+              viewModel.onIntent(ScrapeUiIntent.Launch(keywords, portals, includeRemote))
+              showLaunchSheet = false
+            },
+          )
+        }
       }
     }
   }

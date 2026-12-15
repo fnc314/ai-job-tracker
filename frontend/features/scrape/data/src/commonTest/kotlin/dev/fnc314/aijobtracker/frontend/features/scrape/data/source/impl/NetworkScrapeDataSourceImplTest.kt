@@ -22,26 +22,26 @@ import kotlin.test.assertTrue
 
 internal class NetworkScrapeDataSourceImplTest {
   @Test
-  fun `given registered skills when loading portal options then the API key is sent and choices are mapped`() =
-    runTest {
-      val requests = mutableListOf<HttpRequestData>()
-      val client = testClient { request ->
-        requests += request
-        respond(
-          """[{"id":"ashby-search","description":"Search Ashby boards"}]""",
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-      }
-      val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
-
-      val portals = source.getPortalOptions()
-
-      assertEquals("/skills", requests.single().url.encodedPath)
-      assertEquals("test-key", requests.single().headers["X-Api-Key"])
-      assertEquals("Ashby", portals.single().name)
-      assertEquals("ashby-search", portals.single().id)
-      client.close()
+  fun `given registered skills when loading portal options then only search skills are mapped`() = runTest {
+    val requests = mutableListOf<HttpRequestData>()
+    val client = testClient { request ->
+      requests += request
+      respond(
+        """[{"id":"ashby-search","description":"Search Ashby boards"},{"id":"job-scraper","description":"Scrape jobs"}]""",
+        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+      )
     }
+    val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
+
+    val portals = source.getPortalOptions()
+
+    assertEquals("/skills", requests.single().url.encodedPath)
+    assertEquals("test-key", requests.single().headers["X-Api-Key"])
+    assertEquals(listOf("ashby-search"), portals.map { it.id })
+    assertEquals("Ashby", portals.single().name)
+    assertEquals("ashby-search", portals.single().id)
+    client.close()
+  }
 
   @Test
   fun `given cached sessions when loading sessions and postings then summaries and statuses are mapped`() = runTest {

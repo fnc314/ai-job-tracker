@@ -1,4 +1,5 @@
 <resources>
   <string name="scrape_route_title">Scrape</string>
   <string name="scrape_history_title">Scrape History</string>
+  <string name="scrape_dismiss_error">Dismiss</string>
 </resources>

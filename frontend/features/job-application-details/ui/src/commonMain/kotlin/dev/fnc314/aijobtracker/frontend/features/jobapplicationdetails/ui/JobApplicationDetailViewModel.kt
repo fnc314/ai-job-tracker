@@ -70,6 +70,7 @@ public class JobApplicationDetailViewModel(
   public val artifactUrlsToOpen: Flow<String> = _artifactUrlsToOpen.receiveAsFlow()
 
   private var currentApplication: JobApplication? = null
+  private var currentApplicationId: String? = null
   private var currentCompany: Company? = null
   private var currentEvents: List<TrackerEvent> = emptyList()
   private var currentArtifacts: List<TrackerArtifact> = emptyList()
@@ -82,6 +83,8 @@ public class JobApplicationDetailViewModel(
   public fun onIntent(intent: JobApplicationDetailUiIntent) {
     when (intent) {
       is JobApplicationDetailUiIntent.Load -> handleLoad(intent.id)
+
+      JobApplicationDetailUiIntent.Refresh -> handleRefresh()
 
       is JobApplicationDetailUiIntent.UpdateStatus -> handleUpdateStatus(
         intent.newStatus,
@@ -102,6 +105,7 @@ public class JobApplicationDetailViewModel(
   }
 
   private fun handleLoad(id: String) {
+    currentApplicationId = id
     viewModelScope.launch {
       _uiState.value = JobApplicationDetailUiState.Loading
       try {
@@ -134,6 +138,51 @@ public class JobApplicationDetailViewModel(
         _uiState.value = JobApplicationDetailUiState.Error(
           message = e.message ?: "Failed to load application",
         )
+      }
+    }
+  }
+
+  private fun handleRefresh() {
+    val applicationId = currentApplicationId ?: return
+    val content = _uiState.value as? JobApplicationDetailUiState.Content ?: return
+    _uiState.value = content.copy(isRefreshing = true)
+
+    viewModelScope.launch {
+      try {
+        val app = loadApplicationUseCase(LoadJobApplicationUseCase.Params(id = applicationId))
+        if (app == null) {
+          _uiState.value = JobApplicationDetailUiState.Error("Application not found")
+          return@launch
+        }
+
+        val companies = loadCompaniesUseCase(LoadCompaniesUseCase.Params(forceRefresh = true))
+        val company = companies.find { it.name.equals(app.company, ignoreCase = true) }
+        val events = getEventsUseCase(GetEventsUseCase.Params(applicationId = app.id))
+        val artifacts = loadArtifactsUseCase(LoadArtifactsUseCase.Params(applicationId = app.id))
+        val model = createJobApplicationDetailUiModel(
+          app = app,
+          company = company,
+          events = events,
+          artifacts = artifacts,
+        )
+
+        currentApplication = app
+        currentCompany = company
+        currentEvents = model.timelineEvents
+        currentArtifacts = artifacts
+        val currentContent = _uiState.value as? JobApplicationDetailUiState.Content ?: return@launch
+        _uiState.value = currentContent.copy(model = model, isRefreshing = true)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        _uiState.value = JobApplicationDetailUiState.Error(
+          message = e.message ?: "Failed to refresh application",
+        )
+      } finally {
+        val currentContent = _uiState.value as? JobApplicationDetailUiState.Content
+        if (currentContent?.isRefreshing == true) {
+          _uiState.value = currentContent.copy(isRefreshing = false)
+        }
       }
     }
   }

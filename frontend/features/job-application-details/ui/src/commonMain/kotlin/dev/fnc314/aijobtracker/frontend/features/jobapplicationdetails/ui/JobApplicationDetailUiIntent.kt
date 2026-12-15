@@ -16,6 +16,9 @@ public sealed interface JobApplicationDetailUiIntent {
    */
   public data class Load(public val id: String) : JobApplicationDetailUiIntent
 
+  /** User requested refreshing the currently displayed application and its related data. */
+  public data object Refresh : JobApplicationDetailUiIntent
+
   /**
    * User initiated a lifecycle status change.
    *

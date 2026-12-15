@@ -20,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -192,76 +193,86 @@ private fun JobApplicationDetailContent(
         modifier = Modifier
           .fillMaxSize()
           .weight(1f),
-        contentAlignment = Alignment.TopCenter,
       ) {
-        if (isWide) {
-          // 2-column layout for Medium and Expanded viewports
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .widthIn(max = MaterialTheme.componentSizes.detailMaxWidth)
-              .padding(MaterialTheme.spacing.medium)
-              .verticalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+        PullToRefreshBox(
+          isRefreshing = state.isRefreshing,
+          onRefresh = { onIntent(JobApplicationDetailUiIntent.Refresh) },
+          modifier = Modifier.fillMaxSize(),
+        ) {
+          Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
           ) {
-            Column(
-              modifier = Modifier.weight(1f),
-              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            ) {
-              ApplicationSummarySection(
-                model = model,
-                onShowEvents = onShowEvents,
-              )
-              model.company?.let { CompanyProfileSection(company = it) }
-              ApplicationEmailsSection(model = model)
+            if (isWide) {
+              // 2-column layout for Medium and Expanded viewports
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .widthIn(max = MaterialTheme.componentSizes.detailMaxWidth)
+                  .padding(MaterialTheme.spacing.medium)
+                  .verticalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+              ) {
+                Column(
+                  modifier = Modifier.weight(1f),
+                  verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                ) {
+                  ApplicationSummarySection(
+                    model = model,
+                    onShowEvents = onShowEvents,
+                  )
+                  model.company?.let { CompanyProfileSection(company = it) }
+                  ApplicationEmailsSection(model = model)
+                }
+
+                Column(
+                  modifier = Modifier.weight(1f),
+                  verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+                ) {
+                  SectionHeader(stringResource(Res.string.detail_section_artifacts))
+                  ArtifactsList(
+                    artifacts = model.artifacts,
+                    onArtifactClick = { artifact ->
+                      onIntent(JobApplicationDetailUiIntent.OpenArtifact(artifact.id))
+                      onArtifactClick(artifact)
+                    },
+                    settings = settings,
+                    applicationId = model.id,
+                  )
+
+                  Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                }
+              }
+            } else {
+              // 1-column layout for Compact viewports
+              Column(
+                modifier = Modifier
+                  .fillMaxSize()
+                  .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
+              ) {
+                ApplicationSummarySection(
+                  model = model,
+                  onShowEvents = onShowEvents,
+                )
+                model.company?.let { CompanyProfileSection(company = it) }
+                ApplicationEmailsSection(model = model)
+
+                SectionHeader(stringResource(Res.string.detail_section_artifacts))
+                ArtifactsList(
+                  modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
+                  artifacts = model.artifacts,
+                  onArtifactClick = { artifact ->
+                    onIntent(JobApplicationDetailUiIntent.OpenArtifact(artifact.id))
+                    onArtifactClick(artifact)
+                  },
+                  settings = settings,
+                  applicationId = model.id,
+                )
+
+                Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+              }
             }
-
-            Column(
-              modifier = Modifier.weight(1f),
-              verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-            ) {
-              SectionHeader(stringResource(Res.string.detail_section_artifacts))
-              ArtifactsList(
-                artifacts = model.artifacts,
-                onArtifactClick = { artifact ->
-                  onIntent(JobApplicationDetailUiIntent.OpenArtifact(artifact.id))
-                  onArtifactClick(artifact)
-                },
-                settings = settings,
-                applicationId = model.id,
-              )
-
-              Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-            }
-          }
-        } else {
-          // 1-column layout for Compact viewports
-          Column(
-            modifier = Modifier
-              .fillMaxSize()
-              .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-          ) {
-            ApplicationSummarySection(
-              model = model,
-              onShowEvents = onShowEvents,
-            )
-            model.company?.let { CompanyProfileSection(company = it) }
-            ApplicationEmailsSection(model = model)
-
-            SectionHeader(stringResource(Res.string.detail_section_artifacts))
-            ArtifactsList(
-              modifier = Modifier.padding(horizontal = MaterialTheme.spacing.medium),
-              artifacts = model.artifacts,
-              onArtifactClick = { artifact ->
-                onIntent(JobApplicationDetailUiIntent.OpenArtifact(artifact.id))
-                onArtifactClick(artifact)
-              },
-              settings = settings,
-              applicationId = model.id,
-            )
-
-            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
           }
         }
       }
