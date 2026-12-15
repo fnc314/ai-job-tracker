@@ -250,6 +250,7 @@ dependencies {
     implementation(local.backend.job.post.ranking)
     implementation(local.backend.email.classification)
     implementation(local.backend.service)
+    implementation(local.backend.artifact.compilation)
     implementation(local.backend.ai.client)
 
     testImplementation(kotlin("test"))

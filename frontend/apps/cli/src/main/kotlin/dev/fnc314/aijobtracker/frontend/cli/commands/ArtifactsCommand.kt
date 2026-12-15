@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.core.ProgramResult
 import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.flag
+import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.cyan
 import com.github.ajalt.mordant.rendering.TextColors.green
@@ -45,9 +46,16 @@ public class ArtifactsCommand : CliktCommand(name = "artifacts") {
 
 internal class ArtifactsAddCommand : CliktCommand(name = "add") {
   private val applicationId: String by argument("id", help = "Application ID")
-  private val path: String? by option("--path", help = "Local file path")
+  private val paths: List<String> by option(
+    "--path",
+    help = "Local file or directory path (repeatable)",
+  ).multiple()
   private val kind: String? by option("--kind", help = "Artifact type (e.g. artifact:cv, artifact:cover-letter)")
-  private val filename: String? by option("--filename", help = "Override stored filename")
+  private val filename: String? by option("--filename", help = "Override stored filename (single-file only)")
+  private val lazy: Boolean by option(
+    "--lazy",
+    help = "Skip files already uploaded with matching sha256",
+  ).flag(default = false)
   private val noUpload: Boolean by option(
     "--no-upload",
     help = "Record path only without uploading to bucket",
@@ -56,13 +64,14 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
 
   override fun run() {
     val t = Terminal()
-    val rawPath = path?.takeIf { it.isNotBlank() } ?: run {
-      t.println(red("Error: --path <file> is required."))
+    if (paths.isEmpty()) {
+      t.println(red("Error: at least one --path <file|dir> is required."))
       return
     }
-    val file = resolveFile(rawPath)
-    if (!file.exists()) {
-      t.println(red("Error: file not found: ${file.absolutePath}"))
+    val files = resolveInputFiles(paths, t)
+    if (files.isEmpty()) return
+    if (files.size > 1 && filename != null) {
+      t.println(red("Error: --filename can only be used when registering a single file."))
       return
     }
     if (!dryRun) {
@@ -76,9 +85,61 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
       return
     }
 
+    val existingByFilename = if (lazy) {
+      appRef.collection("artifacts").get().get().documents.mapNotNull { doc ->
+        val fn = doc.getString("filename") ?: return@mapNotNull null
+        fn to doc
+      }.toMap()
+    } else {
+      emptyMap()
+    }
+
+    files.forEach { file ->
+      processSingleFile(file, snap.getString("status"), existingByFilename, appRef, t)
+    }
+  }
+
+  private fun resolveInputFiles(rawPaths: List<String>, t: Terminal): List<File> {
+    val supportedExtensions = setOf("md", "pdf", "txt", "tex")
+    val resolved = mutableListOf<File>()
+    for (rawPath in rawPaths) {
+      val target = resolveFile(rawPath)
+      if (!target.exists()) {
+        t.println(red("Error: file not found: ${target.absolutePath}"))
+        return emptyList()
+      }
+      if (target.isDirectory) {
+        target.walkTopDown()
+          .filter { it.isFile && it.extension.lowercase() in supportedExtensions }
+          .sortedBy { it.name }
+          .forEach(resolved::add)
+      } else {
+        resolved.add(target)
+      }
+    }
+    return resolved
+  }
+
+  private fun processSingleFile(
+    file: File,
+    currentStatus: String?,
+    existingByFilename: Map<String, DocumentSnapshot>,
+    appRef: com.google.cloud.firestore.DocumentReference,
+    t: Terminal,
+  ) {
     val artifactName = filename ?: file.name
     val artifactKind = kind ?: ArtifactUtils.inferArtifactKind(artifactName)
-    assertNotFrozenPostSubmission(snap.getString("status"), artifactName, artifactKind, t)
+    assertNotFrozenPostSubmission(currentStatus, artifactName, artifactKind, t)
+
+    if (lazy) {
+      val existing = existingByFilename[artifactName]
+      val existingSha = existing?.getString("sha256")
+      val existingRemote = existing?.getString("remoteUrl")
+      if (!existingRemote.isNullOrBlank() && existingSha == computeSha256(file)) {
+        t.println(yellow("↷ Skipped unchanged artifact: $artifactName"))
+        return
+      }
+    }
 
     t.println(cyan("Registering artifact for $applicationId: $artifactName ($artifactKind)..."))
     val remoteUrl = if (!noUpload && !dryRun) uploadToBucketSafely(file, artifactName, t) else null
