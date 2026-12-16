@@ -56,6 +56,7 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 
 - **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run detekt` before committing.
 - **Konsist**: Konsist architectural tests under `tests/` enforce visibility, KDoc coverage, naming conventions, and layer boundaries.
+- **actionlint**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run actionlint` (`actionlint -color -debug -verbose`, backed by `pipx:pyflakes` in `mise.toml`) and included in `mise run lint` / `mise run check`.
 
 ## Release & Changelog Protocol (MANDATORY)
 

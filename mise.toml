@@ -20,16 +20,17 @@
     prune = true
 
 [tools]
-  usage = { version = "7.6.0", workflow = "publish-cli.yml" }
-  gradle = "9.9.4"
-  java = "temurin-27.0.1.1+4"
-  node = "26.15.0"
-  ktlint = "2.0.0"
+  actionlint = "1.7.12"
   firebase = "15.40.0"
   fnox = "1.53.0"
-  "npm:skills" = "1.11.0"
   "github:afadesigns/zshellcheck" = "1.8.0"
+  gradle = "9.9.4"
+  java = "temurin-27.0.1.1+4"
+  ktlint = "2.0.0"
+  node = "26.15.0"
   "npm:modern-web-guidance" = "1.0.5"
-  python = "3.15.3"
-  uv = "0.13.16"
+  "npm:skills" = "1.11.0"
   "pipx:pyflakes" = "4.1.0"
+  python = "3.15.3"
+  usage = { version = "7.6.0", workflow = "publish-cli.yml" }
+  uv = "0.13.16"
