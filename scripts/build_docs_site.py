@@ -782,34 +782,47 @@ def render_navgraph_page(
     import json
 
     source_dir = navgraph_dir
-    inferred_json = source_dir / "nav-graph-inferred.json"
-    if not inferred_json.exists():
+    json_candidates = ("nav-graph.json", "nav-graph-inferred.json")
+
+    def find_graph_json(directory: Path) -> Path | None:
+        for name in json_candidates:
+            candidate = directory / name
+            if candidate.exists():
+                return candidate
+        return None
+
+    inferred_json = find_graph_json(source_dir)
+    if inferred_json is None:
         fallback_dir = repo_root / "frontend" / "apps" / "android" / "build" / "navgraph"
-        if (fallback_dir / "nav-graph-inferred.json").exists():
+        fallback_json = find_graph_json(fallback_dir)
+        if fallback_json is not None:
             source_dir = fallback_dir
-            inferred_json = source_dir / "nav-graph-inferred.json"
+            inferred_json = fallback_json
 
     navgraph_dest = output_dir / "navgraph"
     navgraph_dest.mkdir(parents=True, exist_ok=True)
 
-    if not inferred_json.exists():
+    if inferred_json is None or not inferred_json.exists():
         placeholder = wrap_with_material_layout(
             title="Navigation Graph & Screen Gallery",
             body_content=(
                 "<h1>Navigation Graph &amp; Screen Gallery</h1>"
                 "<p>Run <code>./gradlew :exportNavGraphAssets</code> to generate "
-                "<code>nav-graph-inferred.json</code> and rendered Compose screen thumbnails.</p>"
+                "<code>nav-graph.json</code> and rendered Compose screen thumbnails.</p>"
             ),
             base_prefix="../",
             version=version,
             current_nav="navgraph",
         )
         (navgraph_dest / "index.html").write_text(placeholder, encoding="utf-8")
-        print("⚠️ Warning: nav-graph-inferred.json not found; wrote placeholder navgraph/index.html")
+        print("⚠️ Warning: nav-graph.json not found; wrote placeholder navgraph/index.html")
         return
 
     graph_data = json.loads(inferred_json.read_text(encoding="utf-8"))
-    shutil.copy2(inferred_json, navgraph_dest / "nav-graph-inferred.json")
+    download_name = inferred_json.name
+    shutil.copy2(inferred_json, navgraph_dest / download_name)
+    if download_name != "nav-graph-inferred.json":
+        shutil.copy2(inferred_json, navgraph_dest / "nav-graph-inferred.json")
 
     thumbs_src = source_dir / "thumbs"
     thumbs_dest = navgraph_dest / "thumbs"

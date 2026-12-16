@@ -9,7 +9,9 @@ import dev.fnc314.aijobtracker.gradle.plugins.internal.TestingConventionPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 
 /**
  * Functional convention plugin configuring Android target support within a Kotlin Multiplatform library module.
@@ -57,6 +59,14 @@ public class AndroidKmpLibraryConventionPlugin :
       context(this) {
         android.lint.configure()
       }
+    }
+
+    val jvmTargetVersion =
+      JvmTarget.fromTarget(
+        CatalogTypes.LibsVersions.JVM_TARGET.asString(this),
+      )
+    tasks.withType(KotlinJvmCompile::class.java).configureEach { task ->
+      task.compilerOptions.jvmTarget.set(jvmTargetVersion)
     }
 
     plugins.apply(TestingConventionPlugin::class.java)

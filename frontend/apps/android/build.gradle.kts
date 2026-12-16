@@ -107,3 +107,19 @@ androidComponents {
     (variant as com.android.build.api.variant.HasUnitTestBuilder).enableUnitTest = true
   }
 }
+
+// Robolectric's ASM bytecode instrumentor does not support JDK 27 runtime classfiles (major 71).
+// Run Android unit tests (including navgraph preview rendering) on the configured JVM target (JDK 21).
+tasks.withType<Test>().configureEach {
+  javaLauncher.set(
+    javaToolchains.launcherFor {
+      languageVersion.set(
+        JavaLanguageVersion.of(
+          libs.versions.jvm.target
+            .get()
+            .toInt(),
+        ),
+      )
+    },
+  )
+}

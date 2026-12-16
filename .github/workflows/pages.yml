@@ -30,6 +30,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zsh
 
+      - name: Set up JDK 21 (for Robolectric navgraph preview rendering)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Set up JDK 27
         uses: actions/setup-java@v6
         with:
@@ -89,7 +95,7 @@ jobs:
           if [ ! -f frontend/apps/android/google-services.json ]; then
             cp frontend/apps/android/google-services.json.example frontend/apps/android/google-services.json
           fi
-          ./gradlew :exportNavGraphAssets --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8" "-Dkotlin.daemon.jvmargs=-Xmx2048M"
+          ./gradlew :exportNavGraphAssets --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8" "-Dkotlin.daemon.jvmargs=-Xmx2048M" "-Dorg.gradle.java.installations.fromEnv=JAVA_HOME,JAVA_HOME_21_X64"
         shell: zsh {0}
 
       - name: Assemble Public Documentation Site
