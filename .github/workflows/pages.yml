@@ -44,10 +44,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          # Optional: use 'basic' for open-source @actions/cache wrapper,
-          # or omit to use the default 'enhanced' provider (free for public repos)
-          cache-provider: basic
 
       - name: Cache Dokka external package lists
         uses: actions/cache@v4

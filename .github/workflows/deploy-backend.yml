@@ -26,8 +26,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          cache-provider: basic
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
