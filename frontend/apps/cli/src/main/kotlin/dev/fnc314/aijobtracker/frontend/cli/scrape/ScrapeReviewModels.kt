@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.cli.scrape
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -45,7 +46,7 @@ public data class ScrapeReviewMatchedApp(
  * Unified scraped posting entry rendered in the `/scrape` review HTML and JSON snapshot.
  *
  * @property id Stable identifier (Firestore document ID when available, otherwise deterministic `seen:` ID).
- * @property firestoreId Backing Firestore `scraped-postings` document ID, or `null` if local-only.
+ * @property remoteId Backing remote `scraped-postings` document ID, or `null` if local-only.
  * @property seenKey Key inside `job-scraper/seen_jobs.json`, or `null` if Firestore-only.
  * @property company Employer display name.
  * @property title Role title.
@@ -74,7 +75,8 @@ public data class ScrapeReviewMatchedApp(
 @Serializable
 public data class ScrapeReviewPosting(
   public val id: String,
-  public val firestoreId: String? = null,
+  @SerialName("firestoreId")
+  public val remoteId: String? = null,
   public val seenKey: String? = null,
   public val company: String,
   public val title: String,
@@ -198,7 +200,7 @@ public data class ScrapeReviewUpdateBatchRequest(public val items: List<ScrapeRe
  * @property updated Whether a matching posting was updated.
  * @property postingId Resolved posting identifier.
  * @property status Resulting normalized review status.
- * @property firestoreUpdated Whether Firestore `scraped-postings` was written.
+ * @property remoteUpdated Whether remote `scraped-postings` storage was written.
  * @property seenJobsUpdated Whether `job-scraper/seen_jobs.json` was updated.
  * @property message Human-readable summary or error detail.
  */
@@ -207,7 +209,8 @@ public data class ScrapeReviewUpdateResult(
   public val updated: Boolean,
   public val postingId: String,
   public val status: String,
-  public val firestoreUpdated: Boolean = false,
+  @SerialName("firestoreUpdated")
+  public val remoteUpdated: Boolean = false,
   public val seenJobsUpdated: Boolean = false,
   public val message: String = "",
 )

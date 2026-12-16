@@ -60,7 +60,7 @@ internal class FirestoreScrapeReviewRemoteStore(
   ): String {
     RemoteDataSourceProvider.assertWritesAllowed("update scraped posting status")
     val db = firestoreProvider()
-    val docId = posting.firestoreId?.takeIf { it.isNotBlank() }
+    val docId = posting.remoteId?.takeIf { it.isNotBlank() }
       ?: UUID.nameUUIDFromBytes(
         posting.normalizedUrl.ifBlank { posting.url.ifBlank { posting.id } }.toByteArray(Charsets.UTF_8),
       ).toString()
@@ -73,7 +73,7 @@ internal class FirestoreScrapeReviewRemoteStore(
       "updatedAt" to now,
     )
 
-    if (posting.firestoreId.isNullOrBlank()) {
+    if (posting.remoteId.isNullOrBlank()) {
       populateMinimalFields(payload, posting, now)
     }
 
@@ -288,7 +288,7 @@ public class ScrapeReviewService internal constructor(
       )
       updatedById[posting.id] = posting.copy(
         id = docId,
-        firestoreId = docId,
+        remoteId = docId,
         rawFitStatus = targetStatus.name,
         sources = (posting.sources + "firestore").distinct(),
       )
@@ -374,7 +374,7 @@ public class ScrapeReviewService internal constructor(
 
     postings[index] = current.copy(
       id = firestoreDocId,
-      firestoreId = firestoreDocId,
+      remoteId = firestoreDocId,
       status = transition.displayStatus,
       rawFitStatus = transition.firestoreStatus.name,
       rejectionReason = transition.displayReason,
@@ -387,7 +387,7 @@ public class ScrapeReviewService internal constructor(
       updated = true,
       postingId = firestoreDocId,
       status = transition.displayStatus,
-      firestoreUpdated = true,
+      remoteUpdated = true,
       seenJobsUpdated = seenUpdated,
       message = "Updated ${current.company} — ${current.title} to ${transition.displayStatus}",
     )
@@ -471,7 +471,7 @@ public class ScrapeReviewService internal constructor(
     if (cleanId.isNotEmpty()) {
       val byId = postings.indexOfFirst {
         it.id.equals(cleanId, ignoreCase = true) ||
-          it.firestoreId?.equals(cleanId, ignoreCase = true) == true
+          it.remoteId?.equals(cleanId, ignoreCase = true) == true
       }
       if (byId >= 0) return byId
     }

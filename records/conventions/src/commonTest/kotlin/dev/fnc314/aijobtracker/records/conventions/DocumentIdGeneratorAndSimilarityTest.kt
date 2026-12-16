@@ -4,9 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class DocumentIdGeneratorAndSimilarityTest {
+internal class DocumentIdGeneratorAndSimilarityTest {
   @Test
-  fun documentId_stripsRedundantCompanyPrefixFromRole() {
+  internal fun documentId_stripsRedundantCompanyPrefixFromRole() {
     assertEquals(
       "egen--senior-android-engineer",
       DocumentIdGenerator.documentId("Egen", "Senior Android Engineer (Kotlin)"),
@@ -22,7 +22,7 @@ class DocumentIdGeneratorAndSimilarityTest {
   }
 
   @Test
-  fun findSimilar_matchesCompanyPrefixedRoleAsDuplicate() {
+  internal fun findSimilar_matchesCompanyPrefixedRoleAsDuplicate() {
     val existing = listOf(
       PostingSimilarity.Candidate(
         id = "egen--senior-android-engineer-kotlin",

@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -81,7 +83,7 @@ private suspend fun handleAiRank(call: ApplicationCall, scoringConfigRepository:
  *
  * @param scoringConfigRepository [ScoringConfigRepository] used to load dynamic [ScoringWeights] once per request.
  */
-public fun Route.rankingRoutes(scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()) {
+public fun Route.rankingRoutes(scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()): Unit {
   post("/jobs/rank") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

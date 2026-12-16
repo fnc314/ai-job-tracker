@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -19,7 +21,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *
  * @param compilerService Document compiler service instance.
  */
-public fun Route.compilerRoutes(compilerService: DocumentCompilerService = DocumentCompilerService()) {
+public fun Route.compilerRoutes(compilerService: DocumentCompilerService = DocumentCompilerService()): Unit {
   post("/compiler/compile") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.service
 
 import com.google.cloud.Timestamp
@@ -216,7 +218,7 @@ public class FirestoreScrapeCacheRepository(
   private val databaseProvider: () -> Firestore? = { runCatching { BackendBootstrap.remoteDatabase }.getOrNull() },
 ) : ScrapeCacheRepository {
   /** Persists the session record when a remote Firestore database is configured. */
-  public override fun saveSession(session: ScrapeSessionRecord) {
+  public override fun saveSession(session: ScrapeSessionRecord): Unit {
     val db = databaseProvider() ?: return
     val proto = ScrapeSessionRecordBuilder.toProto(session)
     val remoteMap = ScrapeSessionRecordBuilder.toRemoteMap(proto)
@@ -231,7 +233,7 @@ public class FirestoreScrapeCacheRepository(
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
     statuses: Map<String, ScrapedPostingStatus>,
-  ) {
+  ): Unit {
     val db = databaseProvider() ?: return
     val coll = db.collection(POSTINGS_COLLECTION)
     for (posting in postings) {
@@ -617,7 +619,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
   private val postings = ConcurrentHashMap<String, CachedPostingEntry>()
 
   /** Stores a session in the in-memory cache, replacing an existing record with the same ID. */
-  public override fun saveSession(session: ScrapeSessionRecord) {
+  public override fun saveSession(session: ScrapeSessionRecord): Unit {
     sessions[session.sessionId] = session
   }
 
@@ -626,7 +628,7 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     sessionId: String,
     postings: List<ScrapedPostingRecord>,
     statuses: Map<String, ScrapedPostingStatus>,
-  ) {
+  ): Unit {
     for (posting in postings) {
       val docId = posting.uuid.ifBlank { posting.id }
       val current = this.postings[docId]

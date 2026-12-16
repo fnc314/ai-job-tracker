@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend
 
 import com.google.cloud.firestore.Firestore
@@ -26,7 +28,7 @@ public object BackendService {
   /**
    * Explicitly initializes the underlying Firebase application instance using available credentials.
    */
-  public fun initFirebaseApp() {
+  public fun initFirebaseApp(): Unit {
     BackendBootstrap.initFirebase()
   }
 

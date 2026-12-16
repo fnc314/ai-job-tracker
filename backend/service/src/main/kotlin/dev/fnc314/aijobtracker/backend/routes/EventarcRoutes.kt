@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.cloud.firestore.FirestoreException
@@ -26,7 +28,7 @@ private val eventarcJson = Json { ignoreUnknownKeys = true }
 /**
  * Registers Eventarc and CloudEvents ingestion routes for Firestore document mutations.
  */
-public fun Route.eventarcRoutes() {
+public fun Route.eventarcRoutes(): Unit {
   post("/events/firestore/application-changed") {
     BackendRouteErrors.executeRoute(call) {
       val ceType = call.request.header("ce-type")

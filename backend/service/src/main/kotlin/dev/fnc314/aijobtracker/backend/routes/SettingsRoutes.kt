@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -28,7 +30,7 @@ private val settingsJson =
  *
  * @param repository [ScoringConfigRepository] backing Firestore `meta/scoring-weights`.
  */
-public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()) {
+public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringConfigRepository()): Unit {
   get("/settings/scoring-weights") {
     BackendRouteErrors.executeRoute(call) {
       val config = repository.getScoringConfig()

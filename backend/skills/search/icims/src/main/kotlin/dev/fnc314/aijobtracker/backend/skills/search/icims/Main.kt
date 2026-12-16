@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.skills.search.icims
 
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchCliApp
@@ -7,6 +9,6 @@ import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchCliApp
  *
  * @param args Command-line arguments (`search`, `detail`, `health`).
  */
-public fun main(args: Array<String>) {
+public fun main(args: Array<String>): Unit {
   PortalSearchCliApp.run(IcimsSearchSkill.descriptor, args)
 }

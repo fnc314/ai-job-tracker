@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.cloud.Timestamp
@@ -59,7 +61,7 @@ public data class NotificationApiResponse(
  * - `GET /notifications/devices`
  * - `DELETE /notifications/devices`
  */
-public fun Route.notificationRoutes() {
+public fun Route.notificationRoutes(): Unit {
   post("/notifications/device/register") {
     withAuthorizedUid(call) { handleRegisterDevice(call) }
   }

@@ -411,7 +411,7 @@ public object ScrapeReviewMerger {
 
     return ScrapeReviewPosting(
       id = resolvedId,
-      firestoreId = merged.firestoreId,
+      remoteId = merged.firestoreId,
       seenKey = merged.seenKey,
       company = merged.company,
       title = merged.title,

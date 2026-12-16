@@ -1,3 +1,5 @@
+@file:Suppress("NoUnitReturn")
+
 package dev.fnc314.aijobtracker.backend.ranking
 
 import kotlinx.serialization.Serializable
@@ -32,7 +34,7 @@ public data class DimensionWeights(
    *
    * @throws IllegalArgumentException if weights are negative or do not sum to `1.0`.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     val sum = technical + experience + behavioral + career
     if (sum < MIN_WEIGHT_SUM || sum > MAX_WEIGHT_SUM) {
       throw IllegalArgumentException(
@@ -64,7 +66,7 @@ public data class BonusMultipliers(
    *
    * @throws IllegalArgumentException if any multiplier is negative.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     if (roleLevel < 0 || sector < 0 || location < 0) {
       throw IllegalArgumentException("Multipliers must be non-negative")
     }
@@ -184,7 +186,7 @@ public data class ScoringWeights(
    *
    * @throws IllegalArgumentException if any weight, multiplier, or location rule is invalid.
    */
-  public fun validate() {
+  public fun validate(): Unit {
     dimensions.validate()
     multipliers.validate()
     location.validate()

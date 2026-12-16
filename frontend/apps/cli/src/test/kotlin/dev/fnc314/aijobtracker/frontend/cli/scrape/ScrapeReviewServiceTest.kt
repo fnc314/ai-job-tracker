@@ -51,7 +51,7 @@ class ScrapeReviewServiceTest {
       appliedToId: String?,
       clearRejectionReason: Boolean,
     ): String {
-      val docId = posting.firestoreId ?: "fs-${posting.id.removePrefix("seen:")}"
+      val docId = posting.remoteId ?: "fs-${posting.id.removePrefix("seen:")}"
       updates.add(PersistedUpdate(docId, targetStatus, rejectionReason, appliedToId, clearRejectionReason))
       return docId
     }
