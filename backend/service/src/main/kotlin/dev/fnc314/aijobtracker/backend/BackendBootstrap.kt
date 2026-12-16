@@ -16,11 +16,13 @@ import java.io.IOException
 internal object BackendBootstrap {
   private var initialized: Boolean = false
 
+  /** Lazily initialized Firestore database client bound to the default Firebase app. */
   internal val remoteDatabase: Firestore by lazy {
     initFirebase()
     FirestoreClient.getFirestore(FirebaseApp.getInstance())
   }
 
+  /** Initializes the default [FirebaseApp] once using discovered GCP credentials and project ID. */
   internal fun initFirebase() {
     if (initialized) return
     try {

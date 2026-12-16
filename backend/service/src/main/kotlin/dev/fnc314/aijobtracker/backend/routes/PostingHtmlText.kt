@@ -7,6 +7,7 @@ private const val DIV_CLOSE_TOKEN_LENGTH: Int = 6
  * Low-level HTML fragment extraction and entity-decoding utilities for job posting parsing.
  */
 internal object PostingHtmlText {
+  /** Extracts the inner HTML of the first `<div>` matching [className] while balancing nested `<div>` tags. */
   internal fun extractDivContent(html: String, className: String): String? {
     val escaped = Regex.escape(className)
     val openRe = Regex("<div[^>]*class=[\"'][^\"']*$escaped[^\"']*[\"'][^>]*>", RegexOption.IGNORE_CASE)
@@ -28,10 +29,12 @@ internal object PostingHtmlText {
     return html.substring(open.range.last + 1, i - DIV_CLOSE_TOKEN_LENGTH)
   }
 
+  /** Returns the raw contents of the HTML `<title>` element in [html], if present. */
   internal fun extractTitleTag(html: String): String? =
     Regex("<title[^>]*>([\\s\\S]*?)</title>", RegexOption.IGNORE_CASE)
       .find(html)?.groupValues?.getOrNull(1)
 
+  /** Extracts the `content` attribute of a `<meta>` tag matching [attrName] and [attrValue] in [html]. */
   internal fun extractMetaContent(
     html: String,
     attrName: String,
@@ -49,10 +52,12 @@ internal object PostingHtmlText {
     return forward.find(html)?.groupValues?.getOrNull(1) ?: reverse.find(html)?.groupValues?.getOrNull(1)
   }
 
+  /** Strips inline HTML tags, collapses whitespace, and decodes entities in [fragment]. */
   internal fun cleanInlineHtml(fragment: String): String? =
     decodeHtmlEntities(fragment.replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim())
       .takeIf { it.isNotBlank() }
 
+  /** Converts block-level HTML tags in [fragment] to line breaks, removes remaining tags, and decodes entities. */
   internal fun cleanBlockHtml(fragment: String): String = decodeHtmlEntities(
     fragment
       .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
@@ -63,6 +68,7 @@ internal object PostingHtmlText {
       .trim(),
   )
 
+  /** Decodes common named and numeric HTML entities in [input] into plain characters. */
   internal fun decodeHtmlEntities(input: String): String = input
     .replace("&amp;", "&")
     .replace("&#x27;", "'")
@@ -73,6 +79,7 @@ internal object PostingHtmlText {
     .replace("&lt;", "<")
     .replace("&gt;", ">")
 
+  /** Removes `<script>`, `<style>`, and all remaining markup from [html], returning collapsed plain text. */
   internal fun stripHtml(html: String): String = html
     .replace(Regex("<script[^>]*>[\\s\\S]*?</script>", RegexOption.IGNORE_CASE), " ")
     .replace(Regex("<style[^>]*>[\\s\\S]*?</style>", RegexOption.IGNORE_CASE), " ")

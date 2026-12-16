@@ -28,6 +28,7 @@ import com.google.protobuf.Timestamp as ProtoTimestamp
  * Handles transactional event appending, hash chaining, and timeline projection alignment.
  */
 internal object EventTimelineService {
+  /** Atomically appends a hash-chained event to [applicationId], updates projections, and refreshes company metrics. */
   internal fun appendEventTransactional(
     applicationId: String,
     eventPayload: Map<String, Any?>,
@@ -217,6 +218,7 @@ internal object EventTimelineService {
     }
   }
 
+  /** Recomputes and optionally persists projected timeline, counters, and status fields for [applicationId]. */
   internal fun alignApplication(applicationId: String, dryRun: Boolean): Map<String, Any?> {
     val db = BackendBootstrap.remoteDatabase
     val appRef = db.collection("applications").document(applicationId)
@@ -330,8 +332,11 @@ internal object EventTimelineService {
     }
   }
 
+  /** Result of appending a timeline event along with any company needing metrics refresh. */
   private data class AppendOutcome(
+    /** Serializable response map returned to the caller. */
     internal val response: Map<String, Any?>,
+    /** Company slug whose metrics should be recalculated after the transaction, if status changed. */
     internal val companyIdToRefresh: String? = null,
   )
 }

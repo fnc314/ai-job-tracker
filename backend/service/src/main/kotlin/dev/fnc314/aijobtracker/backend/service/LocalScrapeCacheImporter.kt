@@ -319,17 +319,29 @@ public class LocalScrapeCacheImporter(
 
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
+  /** Parsed local scrape history entry normalized for Firestore cache import. */
   private data class ImportedRawEntry(
+    /** Original posting URL as recorded in local scrape history. */
     internal val rawUrl: String,
+    /** Tracking-stripped canonical posting URL. */
     internal val normalizedUrl: String,
+    /** Role title extracted from local history. */
     internal val title: String,
+    /** Hiring company name extracted from local history. */
     internal val company: String,
+    /** ISO calendar date (`YYYY-MM-DD`) when the posting was first seen. */
     internal val firstSeenDate: String,
+    /** Resolved source portal slug. */
     internal val portalSlug: String,
+    /** Quick-fit band (`high`, `medium`, `low`, or blank). */
     internal val quickFitBand: String,
+    /** Previously computed rank score, or `0` if unranked. */
     internal val rankScore: Int,
+    /** Previously recorded qualitative fit verdict. */
     internal val rankVerdict: String,
+    /** ISO calendar date when the posting was ranked. */
     internal val rankDate: String,
+    /** Mapped [ScrapedPostingStatus] corresponding to local status text. */
     internal val mappedStatus: ScrapedPostingStatus,
   )
 

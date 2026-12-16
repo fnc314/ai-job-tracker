@@ -19,6 +19,7 @@ import kotlin.system.exitProcess
  * and eliminating duplicated catch blocks across endpoints.
  */
 internal object BackendRouteErrors {
+  /** Executes [block] for [call], mapping expected exceptions to JSON error responses with [status]. */
   internal suspend inline fun executeRoute(
     call: ApplicationCall,
     status: HttpStatusCode = HttpStatusCode.InternalServerError,
@@ -51,6 +52,7 @@ internal object BackendRouteErrors {
     }
   }
 
+  /** Writes JSON [payload] to [call] with HTTP [status]. */
   internal suspend fun respondError(
     call: ApplicationCall,
     status: HttpStatusCode,
@@ -59,17 +61,20 @@ internal object BackendRouteErrors {
     call.respondText(payload, ContentType.Application.Json, status = status)
   }
 
+  /** Serializes [error] into a standard `{"status":"ERROR","message":"..."}` JSON payload. */
   internal fun defaultErrorJson(error: Throwable): String {
     val escaped = escapeJson(error.message.orEmpty())
     return """{"status":"ERROR","message":"$escaped"}"""
   }
 
+  /** Escapes backslashes, quotes, and newlines in [value] for safe embedding in a JSON string literal. */
   internal fun escapeJson(value: String): String = value
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
     .replace("\n", "\\n")
     .replace("\r", "\\r")
 
+  /** Runs CLI [block] for [operationName], reporting expected failures to stderr and exiting non-zero. */
   internal inline fun executeCli(operationName: String, block: () -> Any) {
     try {
       val result = block()

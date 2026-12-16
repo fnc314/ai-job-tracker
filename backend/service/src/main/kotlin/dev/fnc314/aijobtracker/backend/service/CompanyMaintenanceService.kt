@@ -12,6 +12,7 @@ import java.time.Instant
  * Handles company deduplication, orphan audits, and zero-application migrations.
  */
 internal object CompanyMaintenanceService {
+  /** Merges duplicate Firestore company documents into canonical slugs and reconciles application references. */
   internal fun deduplicateCompanies(dryRun: Boolean): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     val companiesSnapshot = db.collection("companies").get().get()
@@ -213,6 +214,7 @@ internal object CompanyMaintenanceService {
     println("Migrated application: ${sourceDoc.id} -> $targetDocId")
   }
 
+  /** Audits zero-application company records for garbage entries and optionally deletes them. */
   internal fun auditOrphanCompanies(dryRun: Boolean): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     val snapshot = db.collection("companies").get().get()
@@ -315,6 +317,7 @@ internal object CompanyMaintenanceService {
     return result
   }
 
+  /** Deletes garbage zero-application companies and migrates remaining prospects to `potentials`. */
   internal fun migrateZeroAppToPotentials(dryRun: Boolean): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     val snapshot = db.collection("companies").get().get()
@@ -451,41 +454,78 @@ internal object CompanyMaintenanceService {
     return (counts?.get("total") as? Number)?.toInt() ?: 0
   }
 
+  /** Existing company document paired with its normalized canonical identifier. */
   private data class CompanyEntry(
+    /** Existing Firestore document ID under `companies`. */
     internal val docId: String,
+    /** Raw Firestore document fields. */
     internal val data: Map<String, Any?>,
+    /** Normalized canonical slug computed from company name or document ID. */
     internal val canonicalId: String,
   )
 
-  private data class ApplicationSyncResult(internal val updatedCount: Int, internal val renamed: List<String>)
+  /** Summary of application documents updated during company ID normalization. */
+  private data class ApplicationSyncResult(
+    /** Number of applications whose `companyId` needed normalization. */
+    internal val updatedCount: Int,
+    /** Summary strings (`<oldId> -> <newId>`) of renamed application documents. */
+    internal val renamed: List<String>,
+  )
 
+  /** Snapshot of a company document evaluated during orphan and garbage auditing. */
   private data class AuditEntry(
+    /** Firestore company document identifier. */
     internal val docId: String,
+    /** Display name of the company document. */
     internal val name: String,
+    /** Whether the company has enrichment metadata populated. */
     internal val enriched: Boolean,
+    /** Total applications recorded in company metrics. */
     internal val appsTotal: Int,
+    /** Garbage classification reason, or `null` if not classified as garbage. */
     internal val garbageReason: String?,
   )
 
+  /** Company document staged for migration to `potentials` or garbage deletion. */
   private data class MigrateEntry(
+    /** Firestore company document identifier. */
     internal val docId: String,
+    /** Display name of the company document. */
     internal val name: String,
+    /** Raw Firestore document fields copied when migrating to `potentials`. */
     internal val data: Map<String, Any?>,
+    /** Garbage reason if scheduled for deletion, or `null` otherwise. */
     internal val garbageReason: String?,
   )
 
   private class AuditState {
+    /** All company documents scanned during the audit. */
     internal val allCompanies: MutableList<AuditEntry> = mutableListOf()
+
+    /** Unenriched zero-application companies identified as orphans. */
     internal val orphans: MutableList<AuditEntry> = mutableListOf()
+
+    /** Orphan companies classified as garbage for deletion. */
     internal val garbage: MutableList<AuditEntry> = mutableListOf()
+
+    /** Orphan companies flagged for manual review rather than deletion. */
     internal val flagged: MutableList<AuditEntry> = mutableListOf()
+
+    /** All companies with zero recorded applications. */
     internal val zeroAppCompanies: MutableList<AuditEntry> = mutableListOf()
+
+    /** Enriched companies that currently have zero recorded applications. */
     internal val enrichedZeroApp: MutableList<AuditEntry> = mutableListOf()
   }
 
   private class MigrationState {
+    /** Zero-application companies classified for permanent deletion. */
     internal val toDelete: MutableList<MigrateEntry> = mutableListOf()
+
+    /** Zero-application companies eligible to migrate to `potentials`. */
     internal val toMigrate: MutableList<MigrateEntry> = mutableListOf()
+
+    /** Zero-application companies explicitly preserved on the keep list. */
     internal val toKeep: MutableList<MigrateEntry> = mutableListOf()
   }
 }

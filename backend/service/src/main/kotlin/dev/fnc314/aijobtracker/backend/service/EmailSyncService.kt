@@ -58,6 +58,7 @@ internal object EmailSyncService {
     "other candidates were more aligned",
   )
 
+  /** Finds Firestore email message IDs matching [companyId] while excluding [excludeMessageId]. */
   internal fun findRelatedEmails(companyId: String, excludeMessageId: String): List<String> {
     val db = BackendBootstrap.remoteDatabase
     val companyWords = companyId.split("-").filter { it.length >= MIN_COMPANY_WORD_LENGTH }
@@ -81,6 +82,7 @@ internal object EmailSyncService {
     return if (companyWords.all { combined.contains(it) }) mid else null
   }
 
+  /** Backfills and classifies inbox messages from [inboxFile] into the Firestore `emails` collection. */
   internal fun backfillEmails(inboxFile: File?, dryRun: Boolean): Map<String, Any> {
     val file = EmailDiscoveryService.resolveInboxFile(inboxFile) ?: File("generated/email-inbox.json")
     if (!file.exists()) {
@@ -145,10 +147,23 @@ internal object EmailSyncService {
     state.created++
   }
 
-  private class BackfillState(internal val db: Firestore, internal val dryRun: Boolean) {
+  /** Mutable batch writer and progress counters for email backfill operations. */
+  private class BackfillState(
+    /** Firestore client used for committing batched email writes. */
+    internal val db: Firestore,
+    /** When `true`, skips Firestore write commits while recording counters. */
+    internal val dryRun: Boolean,
+  ) {
+    /** Active Firestore write batch accumulating upserts. */
     internal val batch = db.batch()
+
+    /** Number of pending writes currently queued in [batch]. */
     internal var batchSize: Int = 0
+
+    /** Total number of email documents created or updated. */
     internal var created: Int = 0
+
+    /** Count of processed emails classified as `NOISE`. */
     internal var noiseCount: Int = 0
   }
 
@@ -170,6 +185,7 @@ internal object EmailSyncService {
     return messageToApp
   }
 
+  /** Returns `true` when email metadata matches noise keywords without job or ATS sender signals. */
   internal fun isNoiseEmail(
     subject: String,
     sender: String,
@@ -181,6 +197,7 @@ internal object EmailSyncService {
     return !hasJobSignals && noisePatterns.any { it.containsMatchIn("$subject $snippet") }
   }
 
+  /** Classifies an interview email as `INTERVIEW_CONFIRMATION` or `INTERVIEW_REQUEST` from [combinedLower]. */
   internal fun classifyInterviewStatus(combinedLower: String): String =
     if (combinedLower.contains("confirmed") || combinedLower.contains("calendar")) {
       "INTERVIEW_CONFIRMATION"
@@ -232,6 +249,7 @@ internal object EmailSyncService {
     }
   }
 
+  /** Reassigns or reclassifies email [messageId] in Firestore and updates linked application message arrays. */
   internal fun rectifyEmail(
     messageId: String,
     targetApplicationId: String?,

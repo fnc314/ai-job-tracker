@@ -440,60 +440,101 @@ public object TaleoSearchSkill {
 
   private fun encodePart(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)
 
+  /** Configuration metadata for a known Taleo employer career portal. */
   private data class TaleoTenant(
+    /** Normalized lookup key for the Taleo tenant. */
     internal val key: String,
+    /** Human-readable employer display name. */
     internal val name: String,
+    /** Taleo career portal subdomain (`<subdomain>.taleo.net`). */
     internal val subdomain: String,
+    /** Taleo career section path segment. */
     internal val section: String,
+    /** Fallback location used when requisition columns omit location data. */
     internal val defaultLocation: String,
   )
 
+  /** Bootstrapped Taleo HTTP session parameters required for search API requests. */
   private data class TaleoSession(
+    /** Career section identifier used to initialize the session. */
     internal val section: String,
+    /** Numeric Taleo portal identifier scraped from the search page. */
     internal val portal: String,
+    /** Serialized `Cookie` header returned during session bootstrap. */
     internal val cookie: String,
   )
 
+  /** Resolved Taleo job detail URL and board identifiers for fetching a requisition. */
   private data class TaleoDetailTarget(
+    /** Fully qualified Taleo job detail page URL. */
     internal val url: String,
+    /** Portal-native Taleo requisition/job identifier. */
     internal val jobId: String,
+    /** Employer display name associated with the tenant. */
     internal val companyName: String,
+    /** Composite `<subdomain>:<section>` board identifier. */
     internal val boardKey: String,
   )
 
+  /** Request payload posted to the Taleo REST requisition search endpoint. */
   @Serializable
   private data class TaleoSearchPayload(
+    /** Whether Taleo multiline requisition rendering is requested. */
     internal val multilineEnabled: Boolean = false,
+    /** Sort criterion and order configuration for search results. */
     internal val sortingSelection: TaleoSortingSelection = TaleoSortingSelection(),
+    /** Keyword and location field criteria for the search request. */
     internal val fieldData: TaleoFieldData,
+    /** Primary search facet filter selections. */
     internal val filterSelectionParam: TaleoFilterParam,
+    /** Advanced search facet filter selections. */
     internal val advancedSearchFiltersSelectionParam: TaleoFilterParam = TaleoFilterParam(),
+    /** 1-based result page index. */
     internal val pageNo: Int = 1,
   )
 
+  /** Sort order configuration included in a Taleo search payload. */
   @Serializable
   private data class TaleoSortingSelection(
+    /** Taleo sort column selector code (`"3"` = posting date). */
     internal val sortBySelectionParam: String = "3",
+    /** Stringified boolean controlling ascending (`"true"`) vs descending (`"false"`) order. */
     internal val ascendingSortingOrder: String = "false",
   )
 
+  /** Field criteria container embedded in a Taleo search payload. */
   @Serializable
-  private data class TaleoFieldData(internal val fields: TaleoFieldValues, internal val valid: Boolean = true)
+  private data class TaleoFieldData(
+    /** Nested keyword and location filter values. */
+    internal val fields: TaleoFieldValues,
+    /** Validation flag expected by the Taleo REST search endpoint. */
+    internal val valid: Boolean = true,
+  )
 
+  /** Keyword and location query fields serialized for Taleo requisition search. */
   @Serializable
   private data class TaleoFieldValues(
+    /** Free-text search keyword sent under the `KEYWORD` JSON field. */
     @SerialName("KEYWORD")
     internal val keyword: String,
+    /** Location filter string sent under the `LOCATION` JSON field. */
     @SerialName("LOCATION")
     internal val location: String,
   )
 
+  /** Wrapper for facet filter selections sent to the Taleo search endpoint. */
   @Serializable
-  private data class TaleoFilterParam(internal val searchFilterSelections: List<TaleoFilterSelection> = emptyList())
+  private data class TaleoFilterParam(
+    /** Active facet filter selections forwarded to the Taleo search endpoint. */
+    internal val searchFilterSelections: List<TaleoFilterSelection> = emptyList(),
+  )
 
+  /** Single Taleo search facet filter with its selected option codes. */
   @Serializable
   private data class TaleoFilterSelection(
+    /** Taleo facet identifier (e.g., `"POSTING_DATE"`). */
     internal val id: String,
+    /** Selected facet option codes. */
     internal val selectedValues: List<String> = emptyList(),
   )
 }

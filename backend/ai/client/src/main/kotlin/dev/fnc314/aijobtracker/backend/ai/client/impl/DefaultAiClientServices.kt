@@ -55,14 +55,19 @@ private val jsonCodec = Json {
   isLenient = true
 }
 
+/**
+ * Lightweight HTTP transport for calling the Gemini REST API to generate structured JSON responses.
+ */
 internal object GeminiRestTransport {
   private val httpClient: HttpClient = HttpClient.newBuilder()
     .connectTimeout(Duration.ofSeconds(HTTP_CONNECT_TIMEOUT_SECONDS))
     .build()
 
+  /** Resolves the configured Gemini API key from `GEMINI_API_KEY` or `GOOGLE_API_KEY`. */
   internal fun resolveApiKey(): String? = System.getenv("GEMINI_API_KEY")?.takeIf { it.isNotBlank() }
     ?: System.getenv("GOOGLE_API_KEY")?.takeIf { it.isNotBlank() }
 
+  /** Sends [prompt] to Gemini [model] requesting JSON output and returns the first candidate text. */
   internal fun generateText(prompt: String, model: String = DEFAULT_GEMINI_MODEL): String? {
     val apiKey = resolveApiKey() ?: return null
     val endpoint = URI.create(
@@ -108,6 +113,9 @@ internal object GeminiRestTransport {
   }
 }
 
+/**
+ * Default [AiRankingService] backed by [GeminiRestTransport] with deterministic profile calibration fallback.
+ */
 internal class DefaultAiRankingService : AiRankingService {
   override suspend operator fun invoke(request: AiRankingRequest): Result<AiRankingResponse> =
     withContext(Dispatchers.IO) {
@@ -275,6 +283,10 @@ internal class DefaultAiRankingService : AiRankingService {
     (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) } ?: emptyList()
 }
 
+/**
+ * Default [ArtifactDraftingService] generating tailored LaTeX CV and cover letter drafts via Gemini
+ * with a grounded template fallback.
+ */
 internal class DefaultArtifactDraftingService : ArtifactDraftingService {
   override suspend operator fun invoke(request: DraftingRequest): Result<DraftingResponse> =
     withContext(Dispatchers.IO) {

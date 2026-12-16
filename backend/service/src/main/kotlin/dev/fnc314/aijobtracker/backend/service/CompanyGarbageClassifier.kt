@@ -5,17 +5,21 @@ package dev.fnc314.aijobtracker.backend.service
  * company records during orphan audits and potential-company migrations.
  */
 internal object CompanyGarbageClassifier {
+  /** Company document IDs explicitly preserved during orphan audits and migrations. */
   internal val keepList: Set<String> = setOf("motorola-solutions")
 
+  /** Legal entity suffixes flagged as unnormalized garbage during orphan company audits. */
   internal val auditCorporateSuffixes: List<String> = listOf(
     "KG", "GmbH", "LTD", "LTD.", "AB", "Co.", "BV", "B.V.", "LLP", "PVT",
   )
 
+  /** Expanded corporate suffixes flagged during zero-application migration to `potentials`. */
   internal val migrationCorporateSuffixes: List<String> = auditCorporateSuffixes + listOf(
     "AG", "S.A.", "S.A. DE C.V.", "INC.", "INC", "LLC", "PRIVATE LIMITED", "PRIVATE",
     "UNLIMITED", "CORPORATION", "CORP",
   )
 
+  /** Pre-approved company document IDs slated for deletion during zero-application migration. */
   internal val approvedDeleteIds: Set<String> = setOf(
     "bof-careers", "getpowerplay-talent", "hrtx", "indihire-consultants",
     "info-test-productteam", "jobgether", "jobs-for-humanity", "jobsbridge",
@@ -92,6 +96,7 @@ internal object CompanyGarbageClassifier {
   private val fourDigitsPattern = Regex("[0-9]{4}")
   private val anonymousPostingPattern = Regex("major.*operator", RegexOption.IGNORE_CASE)
 
+  /** Returns a human-readable garbage classification reason for [docId] and [name], or `null` if valid. */
   internal fun classifyGarbageReason(
     docId: String,
     name: String,

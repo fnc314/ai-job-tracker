@@ -31,6 +31,7 @@ internal object ArtifactJobRunner {
   private val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private val jobs = ConcurrentHashMap<String, ArtifactJobSnapshot>()
 
+  /** Fetches the current Firestore `status` field for [applicationId], or `null` if unavailable. */
   internal fun fetchApplicationStatus(applicationId: String): String? = runCatching {
     BackendService.remoteDatabase
       .collection("applications")
@@ -41,6 +42,7 @@ internal object ArtifactJobRunner {
       ?.getString("status")
   }.getOrNull()
 
+  /** Throws [SubmissionImmutableException] if [applicationId] is in a post-submission locked status. */
   internal fun assertMutableForSubmissionArtifacts(applicationId: String, persistToRemote: Boolean) {
     if (!persistToRemote && ApplyPipelineCoordinator.applicationStatusLookup === ::fetchApplicationStatus) return
     val currentStatus = ApplyPipelineCoordinator.applicationStatusLookup(applicationId)
@@ -52,6 +54,7 @@ internal object ArtifactJobRunner {
     }
   }
 
+  /** Launches asynchronous CV, cover letter, and outcome artifact drafting and returns the accepted handle. */
   internal fun startArtifactGenerationJob(
     applicationId: String,
     company: String,
@@ -106,6 +109,7 @@ internal object ArtifactJobRunner {
     )
   }
 
+  /** Executes drafting, LaTeX compilation, and optional remote persistence for [params]. */
   internal suspend fun executeArtifactJob(params: ArtifactExecutionParams): ArtifactJobSnapshot {
     assertMutableForSubmissionArtifacts(params.applicationId, params.persistToRemote)
     if (params.persistToRemote) {
@@ -402,6 +406,7 @@ internal object ArtifactJobRunner {
     "createdAt" to createdAt,
   )
 
+  /** Returns the cached or Firestore-persisted [ArtifactJobSnapshot] for [jobId], if found. */
   internal fun getJobSnapshot(jobId: String): ArtifactJobSnapshot? {
     jobs[jobId]?.let { return it }
     return runCatching {
@@ -443,29 +448,49 @@ internal object ArtifactJobRunner {
     db.collection("artifact_jobs").document(snapshot.jobId).set(data, SetOptions.merge()).get()
   }
 
+  /** Bundled execution parameters for running a single artifact generation job. */
   internal data class ArtifactExecutionParams(
+    /** Unique identifier for the artifact generation job. */
     internal val jobId: String,
+    /** Associated application document identifier. */
     internal val applicationId: String,
+    /** Target hiring company display name. */
     internal val company: String,
+    /** Target job role title. */
     internal val role: String,
+    /** Cleaned job posting text used as drafting context. */
     internal val postingText: String,
+    /** Service responsible for generating tailored LaTeX sources. */
     internal val draftingService: ArtifactDraftingService,
+    /** Compiler service used to render LaTeX sources to PDFs. */
     internal val compilerService: DocumentCompilerService,
+    /** Whether compiled artifacts and job status should be persisted to Firestore/GCS. */
     internal val persistToRemote: Boolean,
+    /** Local root directory under which generated artifact files are written. */
     internal val outputRootDir: File,
   )
 
+  /** Computed local filesystem paths and naming stems for a single artifact run. */
   private data class ArtifactPathContext(
+    /** Target directory for all generated artifacts of this run. */
     internal val artifactDir: File,
+    /** Sanitized `<company>_<role>` stem used for artifact filenames and IDs. */
     internal val fileStem: String,
+    /** Base filename (without extension) for the tailored CV document. */
     internal val cvBaseName: String,
+    /** Base filename (without extension) for the tailored cover letter document. */
     internal val coverBaseName: String,
+    /** Markdown contents rendered to `outcome.md`. */
     internal val outcomeContent: String,
   )
 
+  /** Combined outcome of LaTeX drafting and PDF compilation for an artifact job. */
   private data class CompiledArtifactOutcome(
+    /** Resulting job snapshot reflecting compilation success or failure. */
     internal val snapshot: ArtifactJobSnapshot,
+    /** Generated LaTeX source for the CV, if drafting succeeded. */
     internal val cvTex: String = "",
+    /** Generated LaTeX source for the cover letter, if drafting succeeded. */
     internal val coverTex: String = "",
   )
 }

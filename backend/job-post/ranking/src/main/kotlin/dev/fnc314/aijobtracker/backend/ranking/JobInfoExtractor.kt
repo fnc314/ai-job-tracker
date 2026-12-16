@@ -32,6 +32,7 @@ internal object JobInfoExtractor {
     "united states",
   )
 
+  /** Extracts structured [JobInfo] from header lines and heuristics in raw posting [text]. */
   internal fun extract(text: String): JobInfo {
     val lines = text.trim().split("\n")
       .take(HEADER_SCAN_LINE_LIMIT)

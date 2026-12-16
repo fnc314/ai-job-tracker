@@ -19,6 +19,7 @@ private const val APPLICATION_SCHEMA_VERSION: Int = 9
  * Handles application similarity lookups and Firestore status/rank persistence for the apply pipeline.
  */
 internal object RankedApplicationStore {
+  /** Queries Firestore applications by company slug and [url] and returns [PostingSimilarity] collisions. */
   internal fun findSimilarApplications(
     company: String,
     role: String,
@@ -42,6 +43,7 @@ internal object RankedApplicationStore {
     return PostingSimilarity.findSimilar(company, role, url, candidates)
   }
 
+  /** Creates or updates a `RANKED` application document in Firestore and appends a `RECALCULATE_FIT` event. */
   internal fun persistRankedApplication(
     applicationId: String,
     company: String,
@@ -130,6 +132,7 @@ internal object RankedApplicationStore {
     ).get()
   }
 
+  /** Validates and persists a status transition for [applicationId] along with a `CORRECT_STATUS` event. */
   internal fun transitionApplicationStatus(
     applicationId: String,
     newStatus: String,
@@ -162,6 +165,7 @@ internal object RankedApplicationStore {
     )
   }
 
+  /** Transitions [applicationId] to `SUBMITTED` in Firestore and records a user `APPLY` timeline event. */
   internal fun markApplicationSubmitted(applicationId: String, note: String) {
     val db = BackendService.remoteDatabase
     db.collection("applications").document(applicationId).set(

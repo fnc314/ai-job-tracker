@@ -66,6 +66,7 @@ internal object EmailDiscoveryService {
     Regex("re: ([^\\n,]+) (?:application|position|role)", RegexOption.IGNORE_CASE),
   )
 
+  /** Scans uncorrelated emails and optional [inboxFile] messages since [since] to find untracked applications. */
   internal fun discoverUntrackedApplications(inboxFile: File?, since: String?): List<DiscoveryCandidate> {
     val db = BackendBootstrap.remoteDatabase
     val trackedIndex = loadTrackedCompaniesIndex(db)
@@ -178,6 +179,7 @@ internal object EmailDiscoveryService {
     )
   }
 
+  /** Resolves an existing email inbox JSON dump from [inboxFile] or standard generated fallback paths. */
   internal fun resolveInboxFile(inboxFile: File?): File? = listOfNotNull(
     inboxFile,
     File("generated/email-inbox.json"),
@@ -345,6 +347,7 @@ internal object EmailDiscoveryService {
       ?.key
   }
 
+  /** Stages a `DISCOVER` pending proposal in Firestore for [candidates] unless [dryRun] is `true`. */
   internal fun stageDiscoveryProposals(candidates: List<DiscoveryCandidate>, dryRun: Boolean): Map<String, Any> {
     if (candidates.isEmpty()) {
       return mapOf(
@@ -425,5 +428,11 @@ internal object EmailDiscoveryService {
     }
   }
 
-  private data class TrackedCompaniesIndex(internal val companyIds: Set<String>, internal val namesLower: Set<String>)
+  /** Lookup index of company slugs and lowercased names already tracked in applications. */
+  private data class TrackedCompaniesIndex(
+    /** Canonical company slugs already referenced by tracked applications. */
+    internal val companyIds: Set<String>,
+    /** Lowercased company display names already referenced by tracked applications. */
+    internal val namesLower: Set<String>,
+  )
 }

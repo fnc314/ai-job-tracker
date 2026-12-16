@@ -147,8 +147,11 @@ public object PortalHealthEvaluator {
     sampleCount = sampleCount,
   )
 
+  /** Outcome of executing a portal health probe query, including any inconclusive reason. */
   private data class ProbeOutcome(
+    /** Sample postings returned by the health probe query. */
     internal val items: List<ScrapedPostingRecord> = emptyList(),
+    /** Diagnostic reason when the probe was rate-limited, blocked, or failed transport. */
     internal val inconclusiveReason: String? = null,
   )
 }

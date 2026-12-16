@@ -5,6 +5,9 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 
+/**
+ * Cross-checks qualifying application submissions against confirmation emails within a tolerance window.
+ */
 internal object SubmissionEmailValidator {
   private const val DEFAULT_WINDOW_HOURS = 72L
   private val defaultWindow: Duration = Duration.ofHours(DEFAULT_WINDOW_HOURS)
@@ -16,6 +19,7 @@ internal object SubmissionEmailValidator {
     "successfully applied",
   )
 
+  /** Validates submission confirmation emails for [applications] against [emails] within [window]. */
   internal fun validate(
     applications: List<Map<String, Any?>>,
     emails: List<Map<String, Any?>>,
@@ -114,8 +118,12 @@ internal object SubmissionEmailValidator {
   ): Boolean = Duration.between(submittedAt, receivedAt).abs() <= window
 }
 
+/** Aggregated email verification counts and discrepancy IDs produced by [SubmissionEmailValidator.validate]. */
 internal data class SubmissionEmailValidationResult(
+  /** Number of qualifying submissions matched to a confirmation email within the allowed window. */
   internal val verifiedSubmissionCount: Int,
+  /** Application IDs lacking any matching confirmation email. */
   internal val unverifiedSubmissionIds: List<String>,
+  /** Application IDs whose confirmation email timestamp fell outside the tolerance window or lacked a submit time. */
   internal val timestampMismatchIds: List<String>,
 )

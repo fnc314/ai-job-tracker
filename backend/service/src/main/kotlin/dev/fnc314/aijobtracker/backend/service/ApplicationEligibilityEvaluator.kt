@@ -17,10 +17,15 @@ import java.util.Locale
 import com.google.cloud.Timestamp as FirestoreTimestamp
 import com.google.protobuf.Timestamp as ProtoTimestamp
 
+/**
+ * Evaluates company [ApplicationPolicy] limits and cooldown rules against tracked applications
+ * to produce an [ApplicationEligibility] snapshot.
+ */
 internal object ApplicationEligibilityEvaluator {
   private val qualifyingStatuses = setOf("SUBMITTED", "INTERVIEWING", "OFFER", "REJECTED")
   private val interviewStatuses = setOf("INTERVIEWING", "INTERVIEW", "RECRUITER_SCREENED")
 
+  /** Computes [ApplicationEligibility] for [applications] under [policy] at instant [now]. */
   internal fun evaluate(
     policy: ApplicationPolicy?,
     applications: List<Map<String, Any?>>,
@@ -134,15 +139,18 @@ internal object ApplicationEligibilityEvaluator {
     }
   }
 
+  /** Returns `true` if [application] represents a qualifying submitted or post-submission application. */
   internal fun isQualifyingSubmission(application: Map<String, Any?>): Boolean {
     val status = (application["status"] as? String)?.trim()?.uppercase(Locale.ROOT).orEmpty()
     if (status !in qualifyingStatuses) return false
     return status == "SUBMITTED" || hasSubmissionEvidence(application)
   }
 
+  /** Resolves the effective submission timestamp for [application], falling back to its `date` field. */
   internal fun submissionInstant(application: Map<String, Any?>): Instant? =
     explicitSubmissionInstant(application) ?: parseInstant(application["date"])
 
+  /** Extracts an explicit submission confirmation timestamp from [application], if recorded. */
   internal fun explicitSubmissionInstant(application: Map<String, Any?>): Instant? {
     val confirmation = application["submissionConfirmation"] as? Map<*, *>
     return listOfNotNull(
@@ -152,6 +160,7 @@ internal object ApplicationEligibilityEvaluator {
     ).firstNotNullOfOrNull(::parseInstant)
   }
 
+  /** Parses supported timestamp values (Instant, Firestore/Proto Timestamp, Date, ISO String) into [Instant]. */
   internal fun parseInstant(value: Any?): Instant? = when (value) {
     is Instant -> value
     is FirestoreTimestamp -> value.toDate().toInstant()
@@ -336,17 +345,27 @@ internal object ApplicationEligibilityEvaluator {
     .setNanos(nano)
     .build()
 
+  /** Evaluated company policy rule currently restricting or warning on new applications. */
   private data class ActiveRule(
+    /** Policy limit rule currently restricting or warning on new applications. */
     internal val rule: ApplicationLimitRule,
+    /** Earliest instant at which the restriction expires, or `null` for concurrent/custom rules. */
     internal val eligibleAt: Instant?,
+    /** Whether the active restriction stems from a concurrent active-application cap. */
     internal val isConcurrent: Boolean,
+    /** Whether the rule enforces a hard company-wide block rather than a soft warning. */
     internal val isHardBlock: Boolean,
   )
 
+  /** Computed quota consumption and remaining capacity for an application limit rule. */
   private data class QuotaEvaluation(
+    /** Number of application slots already consumed within the rule window. */
     internal val usedSlots: Int,
+    /** Maximum number of applications allowed by the rule. */
     internal val maxSlots: Int,
+    /** Remaining available application slots (`maxSlots - usedSlots`, clamped at 0). */
     internal val remainingSlots: Int,
+    /** Priority of the rule used to break ties when selecting the tightest quota. */
     internal val priority: Int,
   )
 }

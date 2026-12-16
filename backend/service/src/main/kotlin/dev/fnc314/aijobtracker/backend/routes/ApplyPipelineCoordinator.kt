@@ -152,13 +152,20 @@ public data class ParsedPostingData(
  * URL scraping, Hunter.io company enrichment, deterministic + AI fit ranking, and artifact generation.
  */
 public object ApplyPipelineCoordinator {
+  /** Root directory where generated CV, cover letter, and outcome artifacts are written. */
   internal var artifactsRootDir: File = File("job-applications")
+
+  /** Lookup strategy returning the current application status by ID for immutability checks. */
   internal var applicationStatusLookup: (String) -> String? = ArtifactJobRunner::fetchApplicationStatus
+
+  /** Repository supplying dynamic scoring weights for deterministic and AI evaluation. */
   internal var scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository()
 
+  /** Verifies that [applicationId] is not locked in a post-submission status before writing artifacts. */
   internal fun assertMutableForSubmissionArtifacts(applicationId: String, persistToRemote: Boolean): Unit =
     ArtifactJobRunner.assertMutableForSubmissionArtifacts(applicationId, persistToRemote)
 
+  /** Resolves [rawUrl] to the most fetch-friendly URL (e.g., LinkedIn guest job posting endpoint). */
   internal fun resolveFetchUrl(rawUrl: String): String = PostingHtmlParser.resolveFetchUrl(rawUrl)
 
   /**
@@ -174,6 +181,7 @@ public object ApplyPipelineCoordinator {
   public fun fetchAndParsePosting(url: String?, rawText: String?): ParsedPostingData =
     PostingHtmlParser.fetchAndParsePosting(url, rawText)
 
+  /** Extracts structured company, role, location, and clean body copy from raw [html] and [originalUrl]. */
   internal fun parsePostingHtml(html: String, originalUrl: String): ParsedPostingData =
     PostingHtmlParser.parsePostingHtml(html, originalUrl)
 
@@ -477,9 +485,13 @@ public object ApplyPipelineCoordinator {
     note: String = "Application submitted via apply pipeline",
   ): Unit = RankedApplicationStore.markApplicationSubmitted(applicationId, note)
 
+  /** Gate 0 duplicate check outcome carrying the resolved ID, block status, and matches. */
   private data class GateZeroResult(
+    /** Resolved application identifier after applying duplicate resolution rules. */
     internal val applicationId: String,
+    /** Whether persistence is halted pending explicit user duplicate resolution. */
     internal val blocked: Boolean,
+    /** Existing similar applications discovered by Gate 0 matching. */
     internal val similar: List<PostingSimilarity.Match>,
   )
 }

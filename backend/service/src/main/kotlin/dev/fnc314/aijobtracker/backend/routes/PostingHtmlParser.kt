@@ -44,6 +44,7 @@ internal object PostingHtmlParser {
     "workday.com", "smartrecruiters.com", "icims.com", "jobvite.com", "indeed.com",
   )
 
+  /** Rewrites supported job board URLs (such as LinkedIn job views) to guest-accessible fetch URLs. */
   internal fun resolveFetchUrl(rawUrl: String): String {
     val linkedInId = Regex(
       "(?:linkedin\\.com/jobs/view/(?:[^/?#]*-)?|urn:li:jobPosting:|currentJobId=)(\\d{6,})",
@@ -56,6 +57,7 @@ internal object PostingHtmlParser {
     }
   }
 
+  /** Fetches [url] or parses [rawText] directly into structured [ParsedPostingData]. */
   internal fun fetchAndParsePosting(url: String?, rawText: String?): ParsedPostingData {
     if (!rawText.isNullOrBlank()) {
       val extracted = RankScorer.extractJobInfo(rawText)
@@ -74,6 +76,7 @@ internal object PostingHtmlParser {
     return parsePostingHtml(html.orEmpty(), url)
   }
 
+  /** Extracts company, role, location, links, and normalized body copy from posting [html] and [originalUrl]. */
   internal fun parsePostingHtml(html: String, originalUrl: String): ParsedPostingData {
     val jsonLd = extractJsonLd(html)
     val card = extractCardMetadata(html)
@@ -373,27 +376,45 @@ internal object PostingHtmlParser {
 
   private fun isAuthWall(text: String): Boolean = text.trim().lowercase() in authWallTitles
 
+  /** Metadata scraped from top-card HTML elements on a job posting page. */
   private data class CardMetadata(
+    /** Role title extracted from the top-card header element. */
     internal val role: String? = null,
+    /** Fallback role title extracted from the first `<h1>` heading. */
     internal val firstH1Role: String? = null,
+    /** Company name extracted from the top-card organization link or flavor span. */
     internal val company: String? = null,
+    /** Company LinkedIn profile URL extracted from the top-card link. */
     internal val companyLinkedinUrl: String? = null,
+    /** Location string extracted from the top-card bullet span. */
     internal val location: String? = null,
+    /** External apply link href extracted from the top-card link element. */
     internal val applyHref: String? = null,
   )
 
+  /** Structured posting fields extracted from embedded JSON-LD `JobPosting` blocks. */
   private data class JsonLdFields(
+    /** Hiring organization name from JSON-LD `JobPosting`. */
     internal val company: String? = null,
+    /** Job title from JSON-LD `JobPosting`. */
     internal val role: String? = null,
+    /** Formatted locality/region string from JSON-LD `jobLocation`. */
     internal val location: String? = null,
+    /** Direct company website derived from JSON-LD `sameAs`. */
     internal val website: String? = null,
+    /** Company LinkedIn URL derived from JSON-LD `sameAs`. */
     internal val linkedinUrl: String? = null,
+    /** Raw HTML or text description from JSON-LD `description`. */
     internal val description: String? = null,
   )
 
+  /** Company, role, and website hints inferred from a posting URL structure. */
   private data class UrlHints(
+    /** Company name inferred from the posting URL host or ATS path slug. */
     internal val company: String? = null,
+    /** Role title inferred from the posting URL path slug. */
     internal val role: String? = null,
+    /** Direct company website inferred from a non-job-board URL host. */
     internal val website: String? = null,
   )
 }

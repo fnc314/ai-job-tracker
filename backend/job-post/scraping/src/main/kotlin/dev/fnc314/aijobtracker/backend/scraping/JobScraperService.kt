@@ -188,9 +188,13 @@ public class JobScraperService(
   private fun requireDescriptor(id: SkillId.Search): PortalSkillDescriptor = registry.descriptor(id)
     ?: throw IllegalArgumentException("Portal '${id.slug}' is not registered.")
 
+  /** Per-portal search execution outcome capturing returned postings or an error message. */
   private data class PortalRunOutcome(
+    /** Portal identifier whose search was executed. */
     internal val id: SkillId.Search,
+    /** Raw postings returned when the portal query succeeded. */
     internal val postings: List<ScrapedPostingRecord> = emptyList(),
+    /** Failure message when the portal query failed, or `null` on success. */
     internal val error: String? = null,
   )
 

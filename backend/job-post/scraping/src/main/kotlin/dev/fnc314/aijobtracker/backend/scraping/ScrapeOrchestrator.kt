@@ -319,8 +319,11 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
       else -> "SCRAPE_FAILED"
     }
 
+  /** Partitioned scrape results separating unseen postings from detected duplicates. */
   private data class DuplicateClassification(
+    /** Postings not previously seen in storage or tracked applications. */
     internal val newPostings: List<ScrapedPostingRecord>,
+    /** Postings matched to previously seen URLs, dedup keys, or tracked applications. */
     internal val duplicates: List<ScrapedPostingRecord>,
   )
 

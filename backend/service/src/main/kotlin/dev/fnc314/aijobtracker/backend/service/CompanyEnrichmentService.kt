@@ -36,6 +36,7 @@ private const val HTTP_OK_STATUS: Int = 200
 internal object CompanyEnrichmentService {
   private val hunterJson = Json { ignoreUnknownKeys = true }
 
+  /** Enriches stale or incomplete Firestore company records via Hunter.io up to the credit budget. */
   internal fun batchEnrichCompanies(): Map<String, Any> {
     val snapshot = BackendBootstrap.remoteDatabase.collection("companies").get().get()
     val sixMonthsAgo = Instant.now().minus(Duration.ofDays(SIX_MONTHS_DAYS))
@@ -203,6 +204,7 @@ internal object CompanyEnrichmentService {
     )
   }
 
+  /** Creates a new Firestore company document for [name] and optional [website] if it does not already exist. */
   internal fun addCompany(name: String, website: String?): Map<String, Any?> {
     val db = BackendBootstrap.remoteDatabase
     val slug = DocumentIdGenerator.slug(name, fallback = "unknown-company")
@@ -231,6 +233,7 @@ internal object CompanyEnrichmentService {
     return mapOf("status" to "CREATED", "companyId" to slug, "company" to finalDoc)
   }
 
+  /** Ensures the Firestore company record for [companyName] is recently enriched via Hunter.io. */
   internal fun ensureCompanyEnriched(
     companyName: String,
     websiteHint: String?,
@@ -321,6 +324,7 @@ internal object CompanyEnrichmentService {
     )
   }
 
+  /** Merges non-blank enrichment fields from [request] into the target Firestore company document. */
   internal fun enrichCompany(request: CompanyEnrichmentRequest): Map<String, Any?> {
     val compRef = BackendBootstrap.remoteDatabase.collection("companies").document(request.companyId)
     val snap = compRef.get().get()
@@ -437,36 +441,67 @@ internal object CompanyEnrichmentService {
     }
   }
 
+  /** Structured company metadata payload merged into Firestore by [enrichCompany]. */
   internal data class CompanyEnrichmentRequest(
+    /** Canonical Firestore company document slug. */
     internal val companyId: String,
+    /** Official or display company name. */
     internal val companyName: String,
+    /** Company LinkedIn profile URL, if known. */
     internal val linkedinUrl: String? = null,
+    /** Raw industry or sector classification string. */
     internal val industry: String? = null,
+    /** Company logo image URL. */
     internal val logoUrl: String? = null,
+    /** External Hunter.io company identifier. */
     internal val hunterIoId: String? = null,
+    /** Company overview description. */
     internal val description: String? = null,
+    /** Year the company was founded. */
     internal val foundedYear: Int? = null,
+    /** Legal or ownership company type (e.g., public, private). */
     internal val companyType: String? = null,
+    /** Human-readable employee headcount band. */
     internal val employees: String? = null,
+    /** Numeric employee headcount estimate. */
     internal val employeesCount: Int? = null,
+    /** Full headquarters location string. */
     internal val location: String? = null,
+    /** Headquarters city name. */
     internal val city: String? = null,
+    /** Headquarters state or region name. */
     internal val state: String? = null,
+    /** Headquarters country name. */
     internal val country: String? = null,
+    /** Granular sub-industry classification. */
     internal val subIndustry: String? = null,
+    /** Company Twitter/X handle without URL prefix. */
     internal val twitterHandle: String? = null,
+    /** Company Crunchbase organization slug. */
     internal val crunchbaseHandle: String? = null,
+    /** Descriptive tags reported by Hunter.io. */
     internal val tags: List<String>? = null,
+    /** Total reported funding raised in USD. */
     internal val raised: Long? = null,
   )
 
   private class BatchEnrichState {
+    /** Count of company documents updated during the batch run. */
     internal var enriched: Int = 0
+
+    /** Count of company documents skipped due to freshness, budget, or no changes. */
     internal var skipped: Int = 0
+
+    /** Count of company documents that failed enrichment. */
     internal var errors: Int = 0
+
+    /** Total Hunter.io API credits consumed during the batch run. */
     internal var creditsUsed: Int = 0
+
+    /** Formatted `<companyId>: <message>` error entries collected during the batch run. */
     internal val errorDetails: MutableList<String> = mutableListOf()
 
+    /** Increments [errors] and appends a diagnostic entry for [companyId] and [error]. */
     internal fun recordError(companyId: String, error: Throwable) {
       errors++
       errorDetails.add("$companyId: ${error.message}")

@@ -142,10 +142,16 @@ public data class ScrapeSessionDetailResponse(
   public val postingStatuses: Map<String, String> = emptyMap(),
 )
 
+/**
+ * Response returned when archiving a scrape session to trash.
+ */
 @Serializable
 private data class ScrapeSessionArchiveResponse(
+  /** Archived scrape session identifier. */
   internal val sessionId: String,
+  /** Always `true` when the session was moved to trash. */
   internal val archived: Boolean = true,
+  /** Number of days the archived session is retained before purge. */
   internal val retentionDays: Int = 30,
 )
 
@@ -236,6 +242,9 @@ public fun Route.scrapingRoutes(
   scrapingRoutes(scraperService, cacheRepository, scoringConfigRepository, ScrapeJobRunner())
 }
 
+/**
+ * Registers scraping routes with an explicit [scrapeJobRunner] for testability and lifecycle control.
+ */
 internal fun Route.scrapingRoutes(
   scraperService: JobScraperService,
   cacheRepository: ScrapeCacheRepository,

@@ -6,9 +6,12 @@ import java.util.Base64
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
+/** Signs and validates short-lived HMAC-SHA256 tokens authorizing GCS artifact downloads. */
 internal object ArtifactLinkToken {
+  /** Maximum validity window (in seconds) for signed artifact download links. */
   internal const val LIFETIME_SECONDS: Long = 300L
 
+  /** Computes a URL-safe Base64 HMAC-SHA256 signature for [url] expiring at [expiresAt] using [secret]. */
   internal fun sign(
     url: String,
     expiresAt: Long,
@@ -20,6 +23,7 @@ internal object ArtifactLinkToken {
     return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(payload))
   }
 
+  /** Verifies that [signature] matches [url] and [expiresAt] within [LIFETIME_SECONDS] of [now]. */
   internal fun isValid(
     url: String,
     expiresAt: String,

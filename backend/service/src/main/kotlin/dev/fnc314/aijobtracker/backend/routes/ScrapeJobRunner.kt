@@ -34,6 +34,7 @@ internal class ScrapeJobRunner(
   private val jobs = ConcurrentHashMap<String, ScrapeJobSnapshot>()
   private val snapshotLock = Any()
 
+  /** Launches an asynchronous multi-portal scrape job and returns its initial `IN_PROGRESS` snapshot. */
   internal fun startScrapeJob(
     request: ScrapeRunRequest,
     portals: Set<SkillId.Search>?,
@@ -77,6 +78,7 @@ internal class ScrapeJobRunner(
     return initialSnapshot
   }
 
+  /** Returns the latest in-memory or Firestore-persisted [ScrapeJobSnapshot] for [jobId], if present. */
   internal fun getJobSnapshot(jobId: String): ScrapeJobSnapshot? {
     jobs[jobId]?.let { return it }
     return try {

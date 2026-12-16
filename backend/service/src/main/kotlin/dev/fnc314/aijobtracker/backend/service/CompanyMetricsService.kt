@@ -39,6 +39,7 @@ internal object CompanyMetricsService {
   )
   private val rejectedStatuses = setOf("REJECTED", "APPLICATION_WITHDRAWN", "PULLED")
 
+  /** Marks `PENDING` proposals older than [expirationDays] as `EXPIRED` and returns the expired count. */
   internal fun expireStaleProposals(expirationDays: Long): Int {
     val db = BackendBootstrap.remoteDatabase
     val cutoff = Timestamp.ofTimeSecondsAndNanos(
@@ -58,6 +59,7 @@ internal object CompanyMetricsService {
     return proposals.documents.size
   }
 
+  /** Marks due `PENDING` sync requests as `DONE` and returns the number of processed requests. */
   internal fun processDueSyncs(): Int {
     val db = BackendBootstrap.remoteDatabase
     val now = Timestamp.now()
@@ -73,6 +75,7 @@ internal object CompanyMetricsService {
     return syncs.documents.size
   }
 
+  /** Normalizes flat legacy company logo fields into the bundled nested `logo` map structure. */
   internal fun migrateCompanyLogos(dryRun: Boolean): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     val companies = db.collection("companies").get().get().documents
@@ -148,6 +151,7 @@ internal object CompanyMetricsService {
     }
   }
 
+  /** Aggregates status counts, percentages, salary ranges, fit scores, and channels for [applications]. */
   internal fun calculateMetricsForApplications(applications: List<Map<String, Any?>>): Map<String, Any> {
     val accumulator = MetricsAccumulator()
     applications.forEach(accumulator::record)
@@ -167,6 +171,7 @@ internal object CompanyMetricsService {
     private val channelCounts = mutableMapOf<String, Int>()
     private val locations = linkedSetOf<String>()
 
+    /** Incorporates status, fit rating, compensation, channel, and location from [app] into accumulators. */
     internal fun record(app: Map<String, Any?>) {
       recordStatus((app["status"] as? String)?.uppercase().orEmpty())
       recordFitRating(app)
@@ -228,6 +233,7 @@ internal object CompanyMetricsService {
       }
     }
 
+    /** Serializes the accumulated company metrics into a Firestore-compatible map representation. */
     internal fun toMetricsMap(): Map<String, Any> {
       val total = draft + submitted + interviewing + offer + rejected
       val divisor = if (total > 0) total.toFloat() else UNIT_FLOAT
@@ -302,6 +308,7 @@ internal object CompanyMetricsService {
     num.toLong().toString()
   }
 
+  /** Recomputes metrics and eligibility for [targetCompanyId] (or all companies when `null`). */
   internal fun recalculateCompanyMetrics(targetCompanyId: String?): Map<String, Any> {
     val db = BackendBootstrap.remoteDatabase
     var query = db.collection("applications") as Query
@@ -387,6 +394,7 @@ internal object CompanyMetricsService {
     }
   }
 
+  /** Executes periodic proposal expiration, due sync processing, and global company metrics recalculation. */
   internal fun performRoutineSweep(): Map<String, Any> {
     val expiredCount = runSweepStep("expireStaleProposals") { expireStaleProposals(DEFAULT_PROPOSAL_EXPIRATION_DAYS) }
     val syncCount = runSweepStep("processDueSyncs") { processDueSyncs() }

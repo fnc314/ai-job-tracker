@@ -85,10 +85,12 @@ internal object DealBreakerEvaluator {
     "data engineering" to listOf("data engineering"),
   )
 
+  /** Returns `true` if either [role] or [text] mentions core Android or Kotlin keywords. */
   internal fun isAndroidOrKotlinMentioned(role: String, text: String): Boolean =
     KeywordMatcher.containsAny(role, ANDROID_CORE_KEYWORDS) ||
       KeywordMatcher.containsAny(text, ANDROID_CORE_KEYWORDS)
 
+  /** Returns `true` when [role] and [text] indicate a primarily native Android engineering role. */
   internal fun isAndroidPrimaryRole(role: String, text: String): Boolean {
     val roleHasAndroid = KeywordMatcher.containsAny(role, ANDROID_CORE_KEYWORDS)
     val roleHasHybrid = KeywordMatcher.containsAny(role, HYBRID_STACK_KEYWORDS)
@@ -102,6 +104,7 @@ internal object DealBreakerEvaluator {
       (KeywordMatcher.containsKeyword(text, "android") && !KeywordMatcher.containsAny(text, HYBRID_STACK_KEYWORDS))
   }
 
+  /** Identifies non-Android weak-fit technology families referenced in [text] for non-Android-primary roles. */
   internal fun detectWeakTechFamilies(role: String, text: String): List<String> {
     if (isAndroidPrimaryRole(role, text)) return emptyList()
     return WEAK_TECH_FAMILIES
@@ -109,12 +112,14 @@ internal object DealBreakerEvaluator {
       .map { (family, _) -> family }
   }
 
+  /** Returns `true` if [role] denotes a people-management title without explicit IC exceptions. */
   internal fun isPeopleManagementTitle(role: String): Boolean {
     if (role.isBlank()) return false
     if (KeywordMatcher.containsAny(role, IC_ROLE_EXCEPTIONS)) return false
     return KeywordMatcher.containsAny(role, PEOPLE_MANAGEMENT_TITLE_KEYWORDS)
   }
 
+  /** Detects deal-breaker flags (`consulting`, `hybrid_stack`, `people_management`) in [text] and [role]. */
   internal fun checkDealBreakers(text: String, role: String = ""): List<String> {
     if (text.isBlank()) return emptyList()
     val effectiveRole = role.ifBlank { JobInfoExtractor.extract(text).role }
@@ -133,6 +138,7 @@ internal object DealBreakerEvaluator {
     return found
   }
 
+  /** Computes cumulative negative score penalties for hybrid-only, consulting, or management roles. */
   internal fun calculatePenalties(role: String, description: String): Int {
     var penalty = 0
     if (isHybridOnlyPenalty(role, description)) {

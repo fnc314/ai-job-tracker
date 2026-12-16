@@ -259,18 +259,28 @@ public object WorkdaySearchSkill {
 
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
 
+  /** Configuration metadata for a known Workday CXS employer career site. */
   private data class WorkdayTenant(
+    /** Human-readable company display name. */
     internal val name: String,
+    /** Workday CXS career site hostname (e.g., `nvidia.wd5.myworkdayjobs.com`). */
     internal val host: String,
+    /** Workday tenant slug used in CXS API paths. */
     internal val tenant: String,
+    /** External career site identifier configured under the tenant. */
     internal val site: String,
   )
 
+  /** Paginated search request body sent to the Workday CXS jobs endpoint. */
   @Serializable
   private data class WorkdaySearchRequest(
+    /** Facet filter map forwarded to the Workday CXS search API. */
     internal val appliedFacets: Map<String, List<String>> = emptyMap(),
+    /** Maximum number of postings requested in the page. */
     internal val limit: Int,
+    /** Zero-based pagination offset. */
     internal val offset: Int,
+    /** Free-text keyword query string. */
     internal val searchText: String,
   )
 }

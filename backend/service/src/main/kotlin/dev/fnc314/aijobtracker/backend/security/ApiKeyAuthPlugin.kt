@@ -8,7 +8,9 @@ import io.ktor.server.response.respondText
 
 private const val BEARER_PREFIX: String = "Bearer "
 
+/** Holds configurable API key lookup settings used by [ApiKeyAuthPlugin] and artifact link signing. */
 internal object ApiKeyAuthSettings {
+  /** Provider returning the active API key secret, defaulting to `JOB_TRACKER_API_KEY`. */
   internal var keyProvider: () -> String? = { System.getenv("JOB_TRACKER_API_KEY") }
 }
 

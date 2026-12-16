@@ -365,7 +365,9 @@ public object PortalSearchCliApp {
     .map { it.trim() }
     .filter { it.isNotEmpty() }
 
+  /** Encodes [response] with [SkillToolJson] for unit-test serialization assertions. */
   internal fun serializeForTest(response: PortalSearchResponseRecord): String = SkillToolJson.encodeToString(response)
 
+  /** Returns a zero-exit-code [ProgramResult] marker used by CLI tests. */
   internal fun exitCodeMarker(): ProgramResult = ProgramResult(0)
 }

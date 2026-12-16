@@ -41,6 +41,9 @@ public fun Route.artifactRoutes(): Unit {
   }
 }
 
+/**
+ * Registers artifact routes using an injectable [loadArtifactContent] loader for testing and storage decoupling.
+ */
 internal fun Route.artifactRoutes(loadArtifactContent: suspend (bucketName: String, blobPath: String) -> ByteArray?) {
   post("/artifacts/create") {
     handleCreateArtifact(call)
