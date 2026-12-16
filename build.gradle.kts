@@ -33,6 +33,14 @@ tasks.register("buildAll") {
   )
 }
 
+tasks.register<Sync>("exportNavGraphAssets") {
+  group = "documentation"
+  description = "Exports inferred Android navigation graph JSON and available preview thumbnails to build/docs/navgraph"
+  dependsOn(gradle.includedBuild("frontend").task(":apps:android:prepareNavGraphRobolectricRenderList"))
+  from(layout.projectDirectory.dir("frontend/apps/android/build/navgraph"))
+  into(layout.buildDirectory.dir("docs/navgraph"))
+}
+
 val kmpIncludedBuilds =
   listOf(
     gradle.includedBuild("frontend"),
