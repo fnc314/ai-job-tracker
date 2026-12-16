@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-#MISE description="Bump version in gradle/local.versions.toml, create git tag (version/X.Y.Z), and push by default"
+#MISE description="Bump version in gradle/local.versions.toml, gradle.properties, and pyproject.toml, create git tag (version/X.Y.Z), and push by default"
 #MISE alias="release"
 #USAGE arg "[version]" help="Semantic version to release (e.g. 1.0.0)"
 #USAGE flag "-n --no-push" help="Skip push, creating commit and tag locally only"
@@ -10,6 +10,8 @@ set -euo pipefail
 
 TOML_FILE="gradle/local.versions.toml"
 PROPERTIES_FILE="gradle.properties"
+PYPROJECT_FILE="pyproject.toml"
+UV_LOCK_FILE="uv.lock"
 CHANGELOG_FILE="CHANGELOG.md"
 VERSION=""
 NO_PUSH=false
@@ -59,16 +61,16 @@ if [[ "$(git tag --list "$TAG_NAME")" == "$TAG_NAME" ]]; then
     exit 1
 fi
 
-# Ensure working tree is clean, or only gradle/local.versions.toml, gradle.properties, and CHANGELOG.md are dirty
-UNCOMMITTED=$(git status --porcelain | awk -v toml="$TOML_FILE" -v properties="$PROPERTIES_FILE" -v changelog="$CHANGELOG_FILE" 'substr($0, 4) != toml && substr($0, 4) != properties && substr($0, 4) != changelog')
+# Ensure working tree is clean, or only version/changelog files are dirty
+UNCOMMITTED=$(git status --porcelain | awk -v toml="$TOML_FILE" -v properties="$PROPERTIES_FILE" -v pyproject="$PYPROJECT_FILE" -v uvlock="$UV_LOCK_FILE" -v changelog="$CHANGELOG_FILE" 'substr($0, 4) != toml && substr($0, 4) != properties && substr($0, 4) != pyproject && substr($0, 4) != uvlock && substr($0, 4) != changelog')
 if [[ -n "$UNCOMMITTED" ]]; then
-    print -r -- "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE:" >&2
+    print -r -- "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $PROPERTIES_FILE, $PYPROJECT_FILE, $UV_LOCK_FILE, and $CHANGELOG_FILE:" >&2
     git status -s >&2
     print -r -- "Please commit or stash your changes before tagging a release." >&2
     exit 1
 fi
 
-# Update gradle/local.versions.toml and gradle.properties
+# Update gradle/local.versions.toml, gradle.properties, and pyproject.toml
 if [[ -f "$TOML_FILE" ]]; then
     print -r -- "📝 Updating $TOML_FILE to version = \"$VERSION\"..."
     perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*\"[^\"]+\"/  version = \"$VERSION\"/" "$TOML_FILE"
@@ -82,6 +84,15 @@ if [[ -f "$PROPERTIES_FILE" ]]; then
     perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*.*/version=$VERSION/" "$PROPERTIES_FILE"
 fi
 
+if [[ -f "$PYPROJECT_FILE" ]]; then
+    print -r -- "📝 Updating $PYPROJECT_FILE to version = \"$VERSION\"..."
+    VERSION="$VERSION" perl -0777 -pi -e 's/(\[project\][^\[]*?\n[ \t]*version[ \t]*=[ \t]*")[^"]+(")/$1.$ENV{VERSION}.$2/se' "$PYPROJECT_FILE"
+    if [[ -f "$UV_LOCK_FILE" ]] && command -v uv >/dev/null 2>&1; then
+        print -r -- "📝 Refreshing $UV_LOCK_FILE for version $VERSION..."
+        uv lock --quiet
+    fi
+fi
+
 if [[ ! -f "scripts/generate_changelog.py" ]]; then
     print -r -- "❌ Error: scripts/generate_changelog.py not found; refusing to create a release without an updated changelog." >&2
     exit 1
@@ -90,9 +101,16 @@ fi
 print -r -- "📝 Generating $CHANGELOG_FILE for version/$VERSION..."
 python3 scripts/generate_changelog.py --next-version "$VERSION" --output "$CHANGELOG_FILE"
 
-git add "$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE"
+FILES_TO_STAGE=("$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE")
+if [[ -f "$PYPROJECT_FILE" ]]; then
+    FILES_TO_STAGE+=("$PYPROJECT_FILE")
+fi
+if [[ -f "$UV_LOCK_FILE" ]]; then
+    FILES_TO_STAGE+=("$UV_LOCK_FILE")
+fi
+git add "${FILES_TO_STAGE[@]}"
 git commit -m "chore(release): bump version to $VERSION"
-print -r -- "✓ Committed $TOML_FILE, $PROPERTIES_FILE, and $CHANGELOG_FILE bump."
+print -r -- "✓ Committed ${FILES_TO_STAGE[*]} bump."
 
 BRANCH=$(git branch --show-current)
 if [[ -z "$BRANCH" ]]; then

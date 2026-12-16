@@ -29,4 +29,6 @@
   fnox = "1.53.0"
   "npm:skills" = "1.11.0"
   "github:afadesigns/zshellcheck" = "1.8.0"
-"npm:modern-web-guidance" = "1.0.5"
+  "npm:modern-web-guidance" = "1.0.5"
+  python = "3.15.3"
+  uv = "0.13.16"
