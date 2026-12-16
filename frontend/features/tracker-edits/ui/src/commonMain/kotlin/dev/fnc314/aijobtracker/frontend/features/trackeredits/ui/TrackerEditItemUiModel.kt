@@ -56,6 +56,7 @@ public data class TrackerEditItemUiModel(
   public val rejectIntent: TrackerEditsUiIntent.RejectEdit,
 )
 
+/** Maps a domain [TrackerEdit] into a display-ready [TrackerEditItemUiModel]. */
 internal fun TrackerEdit.toUiModel(): TrackerEditItemUiModel {
   val uiChanges = changes.map { change ->
     TrackerEditChangeUiModel(

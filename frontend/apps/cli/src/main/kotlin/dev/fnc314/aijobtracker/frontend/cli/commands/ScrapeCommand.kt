@@ -137,7 +137,7 @@ public class ScrapeRunCommand : CliktCommand(name = "run") {
   }
 
   private companion object {
-    const val DEFAULT_RESULT_LIMIT = 20
+    private const val DEFAULT_RESULT_LIMIT = 20
   }
 }
 

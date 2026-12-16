@@ -20,13 +20,15 @@ import kotlinx.coroutines.tasks.await
 
 private const val TAG = "AIJT"
 
+/** Android [PlatformSignInHandler] backed by Credential Manager and Firebase Auth. */
 internal actual class PlatformSignInHandler(private val context: Context?, private val serverClientId: String? = null) {
   private val auth: FirebaseAuth by lazy { FirebaseAuth.getInstance() }
   private val credentialManager: CredentialManager? by lazy {
     context?.let { CredentialManager.create(it) }
   }
 
-  actual suspend fun signIn(): Result<UserAccount> = runCatching {
+  /** Starts interactive Google Sign-In via Android Credential Manager and Firebase Auth. */
+  internal actual suspend fun signIn(): Result<UserAccount> = runCatching {
     val ctx = context ?: throw IllegalStateException(
       "Android application context must be initialized before using PlatformSignInHandler",
     )
@@ -119,7 +121,8 @@ internal actual class PlatformSignInHandler(private val context: Context?, priva
     }
   }
 
-  actual suspend fun getCurrentUser(): UserAccount? {
+  /** Returns the currently authenticated Firebase user, or `null` if signed out. */
+  internal actual suspend fun getCurrentUser(): UserAccount? {
     val user = auth.currentUser
     return if (user != null) {
       Log.d(TAG, "getCurrentUser: Found authenticated user: ${user.uid}")
@@ -135,7 +138,8 @@ internal actual class PlatformSignInHandler(private val context: Context?, priva
     }
   }
 
-  actual suspend fun signOut(): Result<Unit> = runCatching {
+  /** Signs out of Firebase Auth and clears Android Credential Manager state. */
+  internal actual suspend fun signOut(): Result<Unit> = runCatching {
     Log.d(TAG, "signOut: Signing out from Firebase")
     auth.signOut()
     val cm = credentialManager
@@ -147,6 +151,7 @@ internal actual class PlatformSignInHandler(private val context: Context?, priva
   }
 }
 
+/** Creates an Android [PlatformSignInHandler] using the cached application context. */
 internal actual fun createPlatformSignInHandler(): PlatformSignInHandler {
   val context = ApplicationContextHolder.application
   return PlatformSignInHandler(context)

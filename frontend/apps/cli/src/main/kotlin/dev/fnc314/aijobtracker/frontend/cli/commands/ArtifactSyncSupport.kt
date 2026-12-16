@@ -16,27 +16,45 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.security.MessageDigest
 
+/** Default cloud storage bucket name used when `TRACKER_BUCKET` is unset. */
 internal const val DEFAULT_ARTIFACT_BUCKET: String = "dev-fnc314-ai-job-tracker-artifacts"
 private const val INLINE_CONTENT_MAX_BYTES: Long = 262_144L
 private const val SHA_CHUNK_BYTES: Int = 8192
 private val DATE_DIR_REGEX: Regex = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 
+/**
+ * Represents a discovered local artifact file and its parsed directory metadata.
+ */
 internal data class LocalArtifactFile(
-  val dateDir: String?,
-  val companyDir: String,
-  val roleDir: String?,
-  val file: File,
+  /** Optional `YYYY-MM-DD` date directory prefix, if nested under a dated folder. */
+  internal val dateDir: String?,
+  /** Company directory name containing the artifact. */
+  internal val companyDir: String,
+  /** Optional role subdirectory name under [companyDir]. */
+  internal val roleDir: String?,
+  /** Underlying local file reference. */
+  internal val file: File,
 ) {
-  val fallbackAppSlug: String
+  /** Fallback application slug derived from [companyDir] and [roleDir]. */
+  internal val fallbackAppSlug: String
     get() = if (roleDir.isNullOrBlank()) companyDir else "$companyDir--$roleDir"
 }
 
+/**
+ * Result of matching a [LocalArtifactFile] against existing tracked applications.
+ */
 internal data class MatchedAppResult(
-  val appId: String,
-  val currentStatus: String?,
-  val matchedExisting: Boolean,
+  /** Matched or fallback application slug identifier. */
+  internal val appId: String,
+  /** Current workflow status of the matched application, or `null` if unmatched. */
+  internal val currentStatus: String?,
+  /** Whether an existing application document was matched. */
+  internal val matchedExisting: Boolean,
 )
 
+/**
+ * Shared discovery, matching, hashing, upload, and document-building helpers for artifact commands.
+ */
 internal object ArtifactSyncSupport {
   private val IGNORED_FILENAMES: Set<String> =
     setOf(
@@ -86,24 +104,30 @@ internal object ArtifactSyncSupport {
       "ulta-beauty--technology-lead" to "ulta-beauty--tech-lead",
     )
 
+  /** Resolves the configured artifact storage bucket name from environment or default. */
   internal fun bucketName(): String = System.getenv("TRACKER_BUCKET")?.takeIf { it.isNotBlank() }
     ?: DEFAULT_ARTIFACT_BUCKET
 
+  /** Returns whether [filename] matches an ignored or build-junk artifact file. */
   internal fun isJunkArtifactFilename(filename: String): Boolean {
     val ext = filename.substringAfterLast('.', "").lowercase()
     return filename in IGNORED_FILENAMES || ext in JUNK_DOC_EXTENSIONS
   }
 
+  /** Returns whether [filename] is a Google Docs pointer (`.gdoc`) file. */
   internal fun isGdocFilename(filename: String): Boolean = filename.endsWith(".gdoc", ignoreCase = true)
 
+  /** Determines the MIME content type for [file]. */
   internal fun contentTypeFor(file: File): String = when (file.extension.lowercase()) {
     "tex" -> "text/x-tex"
     "zip" -> "application/zip"
     else -> ArtifactUtils.contentTypeFor(file)
   }
 
+  /** Determines the MIME content type from a raw [filename]. */
   internal fun contentTypeForName(filename: String): String = contentTypeFor(File(filename))
 
+  /** Computes the lowercase hex-encoded SHA-256 digest of [file]. */
   internal fun computeSha256(file: File): String {
     val md = MessageDigest.getInstance("SHA-256")
     FileInputStream(file).use { fis ->
@@ -116,6 +140,7 @@ internal object ArtifactSyncSupport {
     return md.digest().joinToString("") { "%02x".format(it) }
   }
 
+  /** Walks [docsDir] to discover uploadable local artifacts, optionally filtered by [companyFilter]. */
   internal fun discoverLocalArtifacts(docsDir: File, companyFilter: String?): List<LocalArtifactFile> {
     val normalizedFilter = companyFilter?.lowercase()?.trim()?.takeIf { it.isNotEmpty() }
     val discovered = mutableListOf<LocalArtifactFile>()
@@ -178,6 +203,7 @@ internal object ArtifactSyncSupport {
     return ext !in IGNORED_EXTENSIONS
   }
 
+  /** Matches a local artifact [entry] against [allApps] and [appById] using exact, alias, and fuzzy lookup. */
   internal fun matchApplication(
     entry: LocalArtifactFile,
     allApps: List<DocumentSnapshot>,
@@ -221,6 +247,7 @@ internal object ArtifactSyncSupport {
 
   private fun normalizeAlnum(raw: String): String = raw.lowercase().replace("[^a-z0-9]".toRegex(), "")
 
+  /** Lists existing artifact object paths in [bucketName], returning the bucket handle and path set. */
   internal fun listExistingArtifactBlobs(bucketName: String, t: Terminal): Pair<Bucket?, MutableSet<String>> = try {
     val bucket = StorageClient.getInstance().bucket(bucketName)
     val paths = mutableSetOf<String>()
@@ -239,6 +266,7 @@ internal object ArtifactSyncSupport {
     null to mutableSetOf()
   }
 
+  /** Uploads [file] to [blobPath] in [bucket] when missing or [forceUpload] is enabled. */
   internal fun uploadBlobIfNeeded(
     bucket: Bucket?,
     bucketName: String,
@@ -266,6 +294,7 @@ internal object ArtifactSyncSupport {
     }
   }
 
+  /** Constructs the Firestore artifact document map for [file] and its optional cloud storage binding. */
   internal fun buildArtifactDocument(
     artifactId: String,
     applicationId: String,
@@ -302,12 +331,14 @@ internal object ArtifactSyncSupport {
     return doc
   }
 
+  /** Reads UTF-8 inline text content for small Markdown or plain-text artifacts, or returns `null`. */
   internal fun readInlineContent(file: File): String? {
     val ext = file.extension.lowercase()
     if (ext !in INLINE_TEXT_EXTENSIONS || file.length() > INLINE_CONTENT_MAX_BYTES) return null
     return runCatching { file.readText(Charsets.UTF_8) }.getOrNull()
   }
 
+  /** Returns whether [doc] has both a `remoteUrl` and complete `storage` bucket/path metadata. */
   internal fun hasCloudBinding(doc: DocumentSnapshot): Boolean {
     val hasRemote = !doc.getString("remoteUrl").isNullOrBlank()
     val storageMap = doc.get("storage") as? Map<*, *>
@@ -318,6 +349,7 @@ internal object ArtifactSyncSupport {
     return hasRemote && hasStorage
   }
 
+  /** Returns whether [doc] references any storage path, remote URL, external URL, or PDF remote URL. */
   internal fun hasAnyUrl(doc: DocumentSnapshot): Boolean {
     val storageMap = doc.get("storage") as? Map<*, *>
     val hasStorage =

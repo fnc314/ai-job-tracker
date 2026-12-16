@@ -11,6 +11,7 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
+/** Default role search queries executed when `--query` is not explicitly provided. */
 internal val DEFAULT_SCRAPE_QUERY_TERMS = listOf(
   "Principal Android",
   "Staff Android",
@@ -20,44 +21,81 @@ internal val DEFAULT_SCRAPE_QUERY_TERMS = listOf(
   "Android Platform",
 )
 
+/**
+ * Summary counts and generation timestamp for a current-run scrape report.
+ */
 @Serializable
 internal data class ScrapeRunReportMeta(
-  val generatedAt: String,
-  val totalCount: Int,
-  val openCount: Int,
-  val unverifiedCount: Int,
-  val excludedDuplicates: Int,
-  val excludedClosed: Int,
-  val excludedExpired: Int,
+  /** ISO-8601 timestamp when the report was generated. */
+  internal val generatedAt: String,
+  /** Total number of eligible postings included in the report. */
+  internal val totalCount: Int,
+  /** Number of eligible postings confirmed as open. */
+  internal val openCount: Int,
+  /** Number of eligible postings with unverified availability. */
+  internal val unverifiedCount: Int,
+  /** Number of postings excluded as duplicates. */
+  internal val excludedDuplicates: Int,
+  /** Number of postings excluded as closed. */
+  internal val excludedClosed: Int,
+  /** Number of postings excluded as expired. */
+  internal val excludedExpired: Int,
 )
 
+/**
+ * Single eligible posting entry serialized into the current-run scrape report.
+ */
 @Serializable
 internal data class ScrapeRunReportPosting(
-  val posting: ScrapedPostingRecord,
-  val availability: ScrapeAvailability,
-  val availabilityEvidence: String,
-  val hunterCompanyMetadata: ScrapeHunterCompanyMetadata? = null,
+  /** Underlying scraped posting record. */
+  internal val posting: ScrapedPostingRecord,
+  /** Availability classification for the posting. */
+  internal val availability: ScrapeAvailability,
+  /** Human-readable explanation of [availability]. */
+  internal val availabilityEvidence: String,
+  /** Optional Hunter company metadata enriched by domain lookup. */
+  internal val hunterCompanyMetadata: ScrapeHunterCompanyMetadata? = null,
 )
 
+/**
+ * Hunter.io company enrichment metadata attached to a report posting.
+ */
 @Serializable
-internal data class ScrapeHunterCompanyMetadata(val domain: String, val company: HunterCompanyInfo)
+internal data class ScrapeHunterCompanyMetadata(
+  /** Normalized company domain queried in Hunter.io. */
+  internal val domain: String,
+  /** Enriched company profile returned by Hunter.io. */
+  internal val company: HunterCompanyInfo,
+)
 
+/**
+ * Full current-run scrape report written to `reports/scrape-review.json`.
+ */
 @Serializable
 internal data class ScrapeRunReport(
-  val meta: ScrapeRunReportMeta,
-  val session: ScrapeSessionRecord,
-  val postings: List<ScrapeRunReportPosting>,
-  val disabledPortals: List<String>,
-  val warnings: List<String>,
+  /** Summary counts and generation metadata. */
+  internal val meta: ScrapeRunReportMeta,
+  /** Underlying scrape session execution metadata. */
+  internal val session: ScrapeSessionRecord,
+  /** Eligible enriched postings discovered during this run. */
+  internal val postings: List<ScrapeRunReportPosting>,
+  /** Portal slugs skipped because they are disabled in skill configuration. */
+  internal val disabledPortals: List<String>,
+  /** Non-fatal warnings gathered across history loading, search, and enrichment. */
+  internal val warnings: List<String>,
 )
 
+/**
+ * Atomically serializes [ScrapeRunReport] payloads to JSON files on disk.
+ */
 internal object ScrapeRunReportWriter {
   private val json = Json {
     prettyPrint = true
     encodeDefaults = true
   }
 
-  fun write(report: ScrapeRunReport, destination: File): File {
+  /** Serializes [report] as pretty-printed JSON and atomically replaces [destination]. */
+  internal fun write(report: ScrapeRunReport, destination: File): File {
     val output = destination.absoluteFile
     val parent = output.parentFile ?: error("Report destination must have a parent directory.")
     check(parent.exists() || parent.mkdirs()) { "Could not create report directory '${parent.path}'." }

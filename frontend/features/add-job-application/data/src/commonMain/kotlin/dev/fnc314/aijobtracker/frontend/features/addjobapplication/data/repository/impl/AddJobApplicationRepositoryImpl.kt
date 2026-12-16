@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.R
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.repository.AddJobApplicationRepository
 import kotlinx.coroutines.CancellationException
 
+/** Default [AddJobApplicationRepository] implementation coordinating remote writes and local caching. */
 internal class AddJobApplicationRepositoryImpl(
   private val remoteDataSource: RemoteAddJobApplicationDataSource,
   private val localDataSource: LocalAddJobApplicationDataSource,

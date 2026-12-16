@@ -25,9 +25,16 @@ import java.net.URI
 import java.time.Instant
 import java.util.concurrent.ExecutionException
 
+/**
+ * Data access layer for the terminal tracker supporting Firestore queries, local cache fallback,
+ * browser launch, and fit recalculation queueing.
+ */
 internal object TrackerRepository {
   private const val RECALC_SCHEMA_VERSION = 4
 
+  /**
+   * Fetches job applications from Firestore when online, falling back to the local cache on error or offline mode.
+   */
   internal fun fetchApplications(
     firestore: Firestore?,
     isOffline: Boolean,
@@ -125,6 +132,9 @@ internal object TrackerRepository {
     }
   }
 
+  /**
+   * Reads and filters tracked job applications from the local JSON cache file.
+   */
   internal fun loadApplicationsFromCache(
     repoRoot: File,
     openOnly: Boolean,
@@ -233,6 +243,9 @@ internal object TrackerRepository {
     }
   }
 
+  /**
+   * Loads chronological timeline events for [applicationId] from Firestore or the local cache fallback.
+   */
   internal fun loadTimelineEvents(
     firestore: Firestore?,
     isOffline: Boolean,
@@ -300,6 +313,9 @@ internal object TrackerRepository {
     emptyList()
   }
 
+  /**
+   * Loads pending Gmail sync proposals from Firestore, `scripts/tracker.py`, or the local cache fallback.
+   */
   internal fun loadPendingProposals(
     firestore: Firestore?,
     isOffline: Boolean,
@@ -430,6 +446,9 @@ internal object TrackerRepository {
     }
   }
 
+  /**
+   * Opens the job posting or application portal URL for [app] in the default desktop browser.
+   */
   internal fun openBrowserUrl(
     app: ApplicationRecord?,
     applicationId: String,
@@ -470,6 +489,9 @@ internal object TrackerRepository {
     }
   }
 
+  /**
+   * Writes a fit-score recalculation request for [app] into `.recalc_queue` under [repoRoot].
+   */
   internal fun queueRecalculation(
     app: ApplicationRecord?,
     applicationId: String,

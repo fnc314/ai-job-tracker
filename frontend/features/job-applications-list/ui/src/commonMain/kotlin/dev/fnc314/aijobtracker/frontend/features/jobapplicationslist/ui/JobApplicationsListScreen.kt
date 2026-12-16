@@ -216,6 +216,7 @@ public fun JobApplicationsListScreen(
   }
 }
 
+/** Renders the toolbar, pull-to-refresh container, and responsive grouped list/grid for [content]. */
 @Composable
 internal fun JobApplicationsListContent(
   content: JobApplicationsListUiState.Content,

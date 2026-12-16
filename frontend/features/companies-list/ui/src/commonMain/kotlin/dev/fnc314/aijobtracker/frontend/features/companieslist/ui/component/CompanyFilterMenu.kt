@@ -42,6 +42,7 @@ import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.res
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.companies_filter_open_offer
 import org.jetbrains.compose.resources.stringResource
 
+/** Dropdown button allowing the user to select a [CompanyStatusFilter]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CompanyFilterMenu(

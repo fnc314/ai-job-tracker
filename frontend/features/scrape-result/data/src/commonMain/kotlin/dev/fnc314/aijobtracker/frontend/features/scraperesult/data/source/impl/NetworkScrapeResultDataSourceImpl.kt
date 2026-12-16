@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 
 private const val MAX_FIT_SCORE = 100
 
+/** Ktor-backed [ScrapeResultDataSource] calling the backend scrape posting endpoints. */
 internal class NetworkScrapeResultDataSourceImpl(
   private val client: HttpClient,
   private val baseUrl: String = RemoteNetworkConfig.baseUrl,
@@ -121,59 +122,138 @@ private fun displayName(portalId: String): String = portalId
   .split('-')
   .joinToString(" ") { segment -> segment.replaceFirstChar(Char::uppercase) }
 
+/** Response wrapper containing a single scraped posting detail payload. */
 @Serializable
-private data class PortalDetailResponseDto(@SerialName("posting") val posting: ScrapePostingDto)
+private data class PortalDetailResponseDto(
+  /** Detailed posting payload returned by the backend. */
+  @SerialName("posting")
+  internal val posting: ScrapePostingDto,
+)
 
+/** Request body for triggering fit ranking on a scraped posting. */
 @Serializable
-private data class ScrapeRankRequestDto(@SerialName("useAi") val useAi: Boolean)
+private data class ScrapeRankRequestDto(
+  /** Whether AI-powered evaluation should be executed when ranking. */
+  @SerialName("useAi")
+  internal val useAi: Boolean,
+)
 
+/** Response wrapper returning a re-ranked scraped posting payload. */
 @Serializable
-private data class ScrapeRankResponseDto(@SerialName("posting") val posting: ScrapePostingDto)
+private data class ScrapeRankResponseDto(
+  /** Updated posting payload after ranking completes. */
+  @SerialName("posting")
+  internal val posting: ScrapePostingDto,
+)
 
+/** Request body for patching the triage status of a scraped posting. */
 @Serializable
-private data class ScrapeStatusPatchDto(@SerialName("status") val status: String)
+private data class ScrapeStatusPatchDto(
+  /** Serialized API status value to persist for the posting. */
+  @SerialName("status")
+  internal val status: String,
+)
 
+/** Wire DTO representing a detailed scraped job posting from the backend API. */
 @Serializable
 private data class ScrapePostingDto(
-  @SerialName("id") val id: String = "",
-  @SerialName("uuid") val uuid: String = "",
-  @SerialName("role") val role: ScrapeRoleDto = ScrapeRoleDto(),
-  @SerialName("company") val company: ScrapeCompanyDto = ScrapeCompanyDto(),
-  @SerialName("location") val location: ScrapeLocationDto = ScrapeLocationDto(),
-  @SerialName("evaluation") val evaluation: ScrapeEvaluationDto = ScrapeEvaluationDto(),
-  @SerialName("source") val source: ScrapeSourceDto = ScrapeSourceDto(),
-  @SerialName("links") val links: ScrapeLinksDto = ScrapeLinksDto(),
-  @SerialName("keyRequirements") val keyRequirements: List<String> = emptyList(),
-  @SerialName("description") val description: String = "",
+  /** Legacy or portal-scoped identifier for the posting. */
+  @SerialName("id")
+  internal val id: String = "",
+  /** Stable UUID assigned to the scraped posting. */
+  @SerialName("uuid")
+  internal val uuid: String = "",
+  /** Role metadata extracted for the posting. */
+  @SerialName("role")
+  internal val role: ScrapeRoleDto = ScrapeRoleDto(),
+  /** Company metadata extracted for the posting. */
+  @SerialName("company")
+  internal val company: ScrapeCompanyDto = ScrapeCompanyDto(),
+  /** Location and work-mode metadata for the posting. */
+  @SerialName("location")
+  internal val location: ScrapeLocationDto = ScrapeLocationDto(),
+  /** Fit evaluation metrics and verdict for the posting. */
+  @SerialName("evaluation")
+  internal val evaluation: ScrapeEvaluationDto = ScrapeEvaluationDto(),
+  /** Source portal metadata for the posting. */
+  @SerialName("source")
+  internal val source: ScrapeSourceDto = ScrapeSourceDto(),
+  /** Apply and networking links associated with the posting. */
+  @SerialName("links")
+  internal val links: ScrapeLinksDto = ScrapeLinksDto(),
+  /** Extracted key requirements and matching skills. */
+  @SerialName("keyRequirements")
+  internal val keyRequirements: List<String> = emptyList(),
+  /** Full job description body text. */
+  @SerialName("description")
+  internal val description: String = "",
 )
 
+/** Wire DTO representing role metadata within a scraped posting. */
 @Serializable
-private data class ScrapeRoleDto(@SerialName("title") val title: String = "")
+private data class ScrapeRoleDto(
+  /** Job title of the scraped role. */
+  @SerialName("title")
+  internal val title: String = "",
+)
 
+/** Wire DTO representing employer metadata within a scraped posting. */
 @Serializable
-private data class ScrapeCompanyDto(@SerialName("name") val name: String = "")
+private data class ScrapeCompanyDto(
+  /** Employer display name. */
+  @SerialName("name")
+  internal val name: String = "",
+)
 
+/** Wire DTO representing location and work-mode metadata within a scraped posting. */
 @Serializable
 private data class ScrapeLocationDto(
-  @SerialName("raw") val raw: String = "",
-  @SerialName("workMode") val workMode: String = "",
+  /** Raw location text from the posting. */
+  @SerialName("raw")
+  internal val raw: String = "",
+  /** Work-mode indicator such as remote, hybrid, or onsite. */
+  @SerialName("workMode")
+  internal val workMode: String = "",
 )
 
+/** Wire DTO representing fit evaluation metrics and verdict within a scraped posting. */
 @Serializable
 private data class ScrapeEvaluationDto(
-  @SerialName("fitRating") val fitRating: Int = 0,
-  @SerialName("quickFitBand") val quickFitBand: String = "",
-  @SerialName("verdict") val verdict: String = "",
+  /** Numeric fit score from 0 to 100. */
+  @SerialName("fitRating")
+  internal val fitRating: Int = 0,
+  /** Heuristic quick-fit band label. */
+  @SerialName("quickFitBand")
+  internal val quickFitBand: String = "",
+  /** Detailed fit verdict narrative. */
+  @SerialName("verdict")
+  internal val verdict: String = "",
 )
 
+/** Wire DTO representing originating portal metadata within a scraped posting. */
 @Serializable
-private data class ScrapeSourceDto(@SerialName("portal") val portal: String = "")
+private data class ScrapeSourceDto(
+  /** Identifier of the portal that yielded the posting. */
+  @SerialName("portal")
+  internal val portal: String = "",
+)
 
+/** Wire DTO representing apply and networking links within a scraped posting. */
 @Serializable
 private data class ScrapeLinksDto(
-  @SerialName("source") val source: String = "",
-  @SerialName("normalized") val normalized: String = "",
-  @SerialName("canonicalApply") val canonicalApply: String = "",
-  @SerialName("recruiterSearch") val recruiterSearch: String = "",
-  @SerialName("peerSearch") val peerSearch: String = "",
+  /** Original raw posting URL from the source portal. */
+  @SerialName("source")
+  internal val source: String = "",
+  /** Normalized posting URL. */
+  @SerialName("normalized")
+  internal val normalized: String = "",
+  /** Canonical application URL if resolved. */
+  @SerialName("canonicalApply")
+  internal val canonicalApply: String = "",
+  /** Search URL for recruiters at the hiring company. */
+  @SerialName("recruiterSearch")
+  internal val recruiterSearch: String = "",
+  /** Search URL for engineering peers at the hiring company. */
+  @SerialName("peerSearch")
+  internal val peerSearch: String = "",
 )

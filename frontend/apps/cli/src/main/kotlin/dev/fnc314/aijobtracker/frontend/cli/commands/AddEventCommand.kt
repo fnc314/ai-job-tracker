@@ -18,6 +18,9 @@ import java.time.Instant
 import java.util.UUID
 import com.google.protobuf.Timestamp as ProtoTimestamp
 
+/**
+ * CLI command that appends a hash-chained timeline event to an existing application.
+ */
 internal class AddEventCommand : CliktCommand(name = "event") {
   private val applicationId: String by argument("id", help = "Application slug ID")
   private val eventType: String by argument("event_type", help = "Event type name (e.g. SEND_FOLLOW_UP, INTERVIEW)")

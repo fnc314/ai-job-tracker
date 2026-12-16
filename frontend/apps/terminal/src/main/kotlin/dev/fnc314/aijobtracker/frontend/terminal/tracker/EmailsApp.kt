@@ -26,6 +26,9 @@ import java.time.Instant
 import java.util.Scanner
 import java.util.concurrent.ExecutionException
 
+/**
+ * Interactive terminal view for browsing, filtering, and rectifying email evidence records.
+ */
 internal object EmailsApp {
   private const val EMAIL_TABLE_DISPLAY_LIMIT = 25
   private const val APP_ID_PREVIEW_CHARS = 28
@@ -40,13 +43,21 @@ internal object EmailsApp {
   private val scanner = Scanner(System.`in`)
   private val repoRoot: File by lazy { TrackerStorageHelper.findRepoRoot() }
 
+  /** Mutable filter criteria controlling which email evidence rows are displayed. */
   private class EmailFilterState(
-    var includeNoise: Boolean = false,
-    var filterQuery: String? = null,
-    var statusFilter: String? = null,
-    var unlinkedOnly: Boolean = false,
+    /** Whether emails classified as noise are included in the list. */
+    internal var includeNoise: Boolean = false,
+    /** Free-text search query matched against sender, subject, snippet, and application ID. */
+    internal var filterQuery: String? = null,
+    /** Optional exact email status filter. */
+    internal var statusFilter: String? = null,
+    /** Whether to restrict the view to emails not linked to an application. */
+    internal var unlinkedOnly: Boolean = false,
   )
 
+  /**
+   * Starts the interactive email evidence browsing and rectification loop.
+   */
   internal fun run() {
     val state = EmailFilterState()
     var running = true

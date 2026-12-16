@@ -102,7 +102,13 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-private data class PendingSwipeAction(val item: TrackerEditItemUiModel, val isApprove: Boolean)
+/** Deferred swipe approval or rejection queued while the undo snackbar is displayed. */
+private data class PendingSwipeAction(
+  /** Proposed tracker edit hidden while the undo snackbar is active. */
+  internal val item: TrackerEditItemUiModel,
+  /** Whether the deferred swipe action approves (`true`) or rejects (`false`) the edit. */
+  internal val isApprove: Boolean,
+)
 
 /**
  * Screen displaying the inbox of pending candidate updates and proposed edits with full-page inline editing,

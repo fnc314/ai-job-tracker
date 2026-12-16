@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** Default [AuthRepository] coordinating [RemoteAuthDataSource] and [LocalAuthDataSource]. */
 internal class AuthRepositoryImpl(
   private val remoteDataSource: RemoteAuthDataSource,
   private val localDataSource: LocalAuthDataSource,

@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.ApplicationContextHolder
 import dev.fnc314.aijobtracker.frontend.core.data.model.DevicePlatform
 import dev.fnc314.aijobtracker.frontend.core.data.model.PlatformDeviceInfo
 
+/** Android [PlatformDeviceInfoProvider] implementation reading device and package metadata. */
 internal class AndroidPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   override fun getDeviceInfo(): PlatformDeviceInfo {
     val context = ApplicationContextHolder.application
@@ -40,4 +41,5 @@ internal class AndroidPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   }
 }
 
+/** Creates the Android [PlatformDeviceInfoProvider] implementation. */
 public actual fun createPlatformDeviceInfoProvider(): PlatformDeviceInfoProvider = AndroidPlatformDeviceInfoProvider()

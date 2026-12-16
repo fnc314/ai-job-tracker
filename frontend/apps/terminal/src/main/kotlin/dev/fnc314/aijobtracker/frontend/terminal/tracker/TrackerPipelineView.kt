@@ -15,18 +15,29 @@ import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.widgets.Panel
 import java.util.Scanner
 
+/**
+ * Terminal UI renderer and interactive REPL for browsing and inspecting the job application pipeline.
+ */
 internal object TrackerPipelineView {
   private const val TIMESTAMP_PREVIEW_CHARS = 19
 
+  /** Mutable filter, limit, and sort criteria for the interactive pipeline table. */
   private class PipelineFilterState(
-    var openOnly: Boolean = false,
-    var statusFilter: String? = null,
-    var tagFilter: String? = null,
-    var limit: Int? = null,
-    var filterQuery: String? = null,
-    var sortCol: String? = null,
+    /** Whether only open applications are displayed. */
+    internal var openOnly: Boolean = false,
+    /** Optional status filter applied to fetched applications. */
+    internal var statusFilter: String? = null,
+    /** Optional tag filter applied to fetched applications. */
+    internal var tagFilter: String? = null,
+    /** Optional maximum number of rows displayed. */
+    internal var limit: Int? = null,
+    /** Optional free-text search query across ID, company, role, and tags. */
+    internal var filterQuery: String? = null,
+    /** Optional column name used to sort displayed rows. */
+    internal var sortCol: String? = null,
   )
 
+  /** Renders the top banner panel for the terminal pipeline view. */
   internal fun renderHeader(t: Terminal, isOffline: Boolean) {
     t.println()
     val sourceBadge = if (isOffline) yellow(" [SOURCE: CACHE (OFFLINE)]") else ""
@@ -39,6 +50,7 @@ internal object TrackerPipelineView {
     )
   }
 
+  /** Filters, sorts, and prints the summary bar and table of tracked applications. */
   internal fun listApplications(
     t: Terminal,
     isOffline: Boolean,
@@ -171,6 +183,7 @@ internal object TrackerPipelineView {
     }
   }
 
+  /** Prints detailed panels for an application, its linked emails, and its chronological timeline events. */
   internal fun inspectApplication(
     t: Terminal,
     app: ApplicationRecord?,
@@ -235,6 +248,7 @@ internal object TrackerPipelineView {
     }
   }
 
+  /** Runs the interactive terminal command loop initialized with the given filter options. */
   internal fun interactiveLoop(
     t: Terminal,
     initialOpenOnly: Boolean,

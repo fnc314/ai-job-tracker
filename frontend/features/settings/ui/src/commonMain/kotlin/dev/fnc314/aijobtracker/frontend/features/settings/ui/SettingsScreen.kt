@@ -179,6 +179,13 @@ public fun SettingsScreen(
   }
 }
 
+/**
+ * Renders the scrollable settings cards for appearance, sync, account, notifications, and scoring weights.
+ *
+ * @param model Presentation model containing current settings values.
+ * @param onIntent Callback invoked when the user interacts with a setting control.
+ * @param modifier Composable layout modifier.
+ */
 @Composable
 internal fun SettingsContent(
   model: SettingsUiModel,
@@ -715,40 +722,26 @@ internal fun ColorPickerDialog(
   // Decimal vs Hex mode toggle
   var isHexMode by remember { mutableStateOf(false) }
 
-  // Sync hex digits when mode changes
-  fun syncHexDigitsFromInt() {
-    rHigh = r.shr(4) and 0xF
-    rLow = r and 0xF
-    gHigh = g.shr(4) and 0xF
-    gLow = g and 0xF
-    bHigh = b.shr(4) and 0xF
-    bLow = b and 0xF
-  }
-
-  // Sync int values when mode changes (from hex digits)
-  fun syncIntFromHexDigits() {
-    r = (rHigh * 16) + rLow
-    g = (gHigh * 16) + gLow
-    b = (bHigh * 16) + bLow
-  }
-
   // When mode changes, sync the display values
   val wasHexMode = remember { mutableStateOf(isHexMode) }
   if (isHexMode != wasHexMode.value) {
     wasHexMode.value = isHexMode
     if (isHexMode) {
-      syncHexDigitsFromInt()
+      rHigh = r.shr(4) and 0xF
+      rLow = r and 0xF
+      gHigh = g.shr(4) and 0xF
+      gLow = g and 0xF
+      bHigh = b.shr(4) and 0xF
+      bLow = b and 0xF
     } else {
-      syncIntFromHexDigits()
+      r = (rHigh * 16) + rLow
+      g = (gHigh * 16) + gLow
+      b = (bHigh * 16) + bLow
     }
   }
 
   // Preview color is always derived from canonical int values
   val previewColor = intArrayOf(r, g, b).toColor()
-
-  fun buildHexString(): String = "#" + r.toString(16).padStart(2, '0').uppercase() +
-    g.toString(16).padStart(2, '0').uppercase() +
-    b.toString(16).padStart(2, '0').uppercase()
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -869,7 +862,7 @@ internal fun ColorPickerDialog(
     },
     confirmButton = {
       TextButton(
-        onClick = { onConfirm(buildHexString()) },
+        onClick = { onConfirm(buildHexString(r, g, b)) },
       ) {
         Text("Submit")
       }
@@ -881,6 +874,17 @@ internal fun ColorPickerDialog(
     },
   )
 }
+
+private const val HEX_RADIX: Int = 16
+private const val HEX_CHANNEL_WIDTH: Int = 2
+
+private fun buildHexString(
+  r: Int,
+  g: Int,
+  b: Int,
+): String = "#" + r.toString(HEX_RADIX).padStart(HEX_CHANNEL_WIDTH, '0').uppercase() +
+  g.toString(HEX_RADIX).padStart(HEX_CHANNEL_WIDTH, '0').uppercase() +
+  b.toString(HEX_RADIX).padStart(HEX_CHANNEL_WIDTH, '0').uppercase()
 
 /**
 * Filterable dropdown for selecting a decimal channel value (0-255).

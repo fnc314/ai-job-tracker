@@ -26,6 +26,15 @@ import dev.fnc314.aijobtracker.frontend.core.widgets.clickableUrl
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingDetail
 import kotlinx.coroutines.flow.StateFlow
 
+/**
+ * Displays detailed information, AI fit assessment, and actions for a scraped job posting.
+ *
+ * @param state Reactive UI state flow for the scrape result screen.
+ * @param onRank Callback invoked to trigger AI ranking on the posting.
+ * @param onIgnore Callback invoked to mark the posting as ignored.
+ * @param onApply Callback invoked to start an application for the displayed posting.
+ * @param modifier Layout modifier applied to the root container.
+ */
 @Composable
 internal fun ScrapeResultScreen(
   state: StateFlow<ScrapeResultUiState>,

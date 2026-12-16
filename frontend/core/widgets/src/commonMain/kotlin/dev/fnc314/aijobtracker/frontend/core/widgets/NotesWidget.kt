@@ -91,7 +91,13 @@ import kotlin.random.Random
 private var nextId = 0L
 private fun generateNoteId(): String = "note_${++nextId}_${Random.nextLong()}"
 
-private data class NoteItem(val id: String = generateNoteId(), val text: String = "")
+/** Editable note row entry keyed by a stable identifier for drag-to-reorder support. */
+private data class NoteItem(
+  /** Stable unique identifier used to key the note row across reorders. */
+  internal val id: String = generateNoteId(),
+  /** Current editable text content of the note item. */
+  internal val text: String = "",
+)
 
 /**
  * Interactive list-based notes widget supporting adding, editing, reordering, and deleting notes.
@@ -132,25 +138,27 @@ public fun NotesWidget(
     }
   }
 
-  fun notifyNotesChanged() {
+  val notifyNotesChanged: () -> Unit = {
     val filled = items.map { it.text.trim() }.filter { it.isNotEmpty() }.toImmutableList()
     onNotesChanged(filled)
   }
 
-  fun ensureTrailingEmpty(): NoteItem = if (items.isEmpty() || items.last().text.isNotEmpty()) {
-    val emptyItem = NoteItem(text = "")
-    items.add(emptyItem)
-    emptyItem
-  } else {
-    items.last()
+  val ensureTrailingEmpty: () -> NoteItem = {
+    if (items.isEmpty() || items.last().text.isNotEmpty()) {
+      val emptyItem = NoteItem(text = "")
+      items.add(emptyItem)
+      emptyItem
+    } else {
+      items.last()
+    }
   }
 
-  fun addNewNoteAndFocus() {
+  val addNewNoteAndFocus: () -> Unit = {
     val target = ensureTrailingEmpty()
     focusNewItemId = target.id
   }
 
-  fun commitDrafting(index: Int) {
+  val commitDrafting: (Int) -> Unit = { index ->
     if (items[index].text.isNotBlank()) {
       if (index == items.lastIndex) {
         val newItem = NoteItem(text = "")

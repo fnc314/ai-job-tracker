@@ -28,8 +28,10 @@ internal object TrackerEventMapper {
     "NO_RESPONSE",
   )
 
+  /** Returns whether [status] represents a terminal application lifecycle state. */
   internal fun isTerminalStatus(status: String): Boolean = status.uppercase() in TERMINAL_STATUSES
 
+  /** Converts a Firestore event document [data] map into a [TrackerEvent] protobuf message. */
   internal fun mapDocToTrackerEvent(
     id: String,
     data: Map<String, Any?>,
@@ -69,6 +71,7 @@ internal object TrackerEventMapper {
     return builder.build()
   }
 
+  /** Serializes a projected [Timeline] protobuf into a Firestore-compatible map. */
   internal fun buildTimelineMap(timeline: Timeline): Map<String, Any?> = mapOf(
     "submittedAt" to formatProtoTimestamp(timeline.hasSubmittedAt(), timeline.submittedAt.seconds),
     "submissionConfirmedAt" to formatProtoTimestamp(
@@ -80,6 +83,7 @@ internal object TrackerEventMapper {
     "daysSinceActivity" to timeline.daysSinceActivity,
   )
 
+  /** Serializes a projected [SubmissionConfirmation] protobuf into a Firestore-compatible map. */
   internal fun buildSubmissionConfirmationMap(confirmation: SubmissionConfirmation): Map<String, Any?> = mapOf(
     "isConfirmed" to confirmation.isConfirmed,
     "confidence" to confirmation.confidence.name,
@@ -89,6 +93,7 @@ internal object TrackerEventMapper {
     "sourceSubject" to confirmation.sourceSubject.takeIf { it.isNotBlank() },
   )
 
+  /** Triggers company metrics recalculation for [companyId], printing a warning on failure. */
   internal fun recalculateCompanyMetricsSafely(companyId: String, t: Terminal) {
     try {
       BackendService.recalculateCompanyMetrics(companyId)

@@ -18,6 +18,7 @@ public fun ScrapeNavScreen() {
   ScrapeFeedPreviewContent()
 }
 
+/** Navigation preview for [ScrapeNavScreen]. */
 @NavPreview(route = ScrapeKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -32,6 +33,7 @@ public fun ScrapeHistoryNavScreen() {
   ScrapeHistoryPreviewContent()
 }
 
+/** Navigation preview for [ScrapeHistoryNavScreen]. */
 @NavPreview(route = ScrapeHistoryKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -46,6 +48,7 @@ public fun ScrapeResultNavScreen() {
   ScrapeResultPreviewContent()
 }
 
+/** Navigation preview for [ScrapeResultNavScreen]. */
 @NavPreview(route = ScrapeResultKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable

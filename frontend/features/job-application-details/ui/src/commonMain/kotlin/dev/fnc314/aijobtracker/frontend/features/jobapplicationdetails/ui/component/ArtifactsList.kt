@@ -54,6 +54,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import kotlinx.collections.immutable.ImmutableList
 import org.jetbrains.compose.resources.stringResource
 
+/** Displays a list of viewable [artifacts] for an application with internal preview and external open actions. */
 @Composable
 internal fun ArtifactsList(
   artifacts: ImmutableList<TrackerArtifact>,
@@ -173,6 +174,7 @@ internal fun ArtifactsList(
   }
 }
 
+/** Renders a single card row for [artifact] with file metadata and preview/open controls. */
 @Composable
 internal fun ArtifactItem(
   artifact: TrackerArtifact,

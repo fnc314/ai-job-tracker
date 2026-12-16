@@ -19,6 +19,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
+/**
+ * CLI command that lists tracked job applications with optional status, open, limit, and JSON filters.
+ */
 internal class ListApplicationsCommand : CliktCommand(name = "list") {
   private val statuses: List<String> by option("--status", help = "Filter by status (repeatable)").multiple()
   private val openOnly: Boolean by option("--open", help = "Only open applications").flag(default = false)

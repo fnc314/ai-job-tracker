@@ -10,10 +10,22 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
 
-internal data class HunterEnrichmentResult(val postings: List<ScrapeRunReportPosting>, val warnings: List<String>)
+/**
+ * Output of enriching eligible scrape postings with Hunter company metadata.
+ */
+internal data class HunterEnrichmentResult(
+  /** Enriched postings formatted for the current-run scrape report. */
+  internal val postings: List<ScrapeRunReportPosting>,
+  /** Non-fatal warnings recorded during Hunter enrichment. */
+  internal val warnings: List<String>,
+)
 
+/**
+ * Enriches eligible scraped postings with company profile metadata from Hunter.io.
+ */
 internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterClient?) {
-  fun enrich(postings: List<ScrapeEligiblePosting>): HunterEnrichmentResult {
+  /** Enriches [postings] with deduplicated company domain lookups up to [MAX_LOOKUPS]. */
+  internal fun enrich(postings: List<ScrapeEligiblePosting>): HunterEnrichmentResult {
     val client = hunterClient
     if (client == null) {
       return HunterEnrichmentResult(
@@ -142,10 +154,16 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
       raised != null
   }
 
-  companion object {
-    const val MAX_LOOKUPS = 20
-    const val API_KEY_ENV = "HUNTER_IO_API_KEY"
-    val SHARED_PORTAL_HOSTS = setOf(
+  /** Configuration constants and factory helpers for [HunterCompanyMetadataEnricher]. */
+  internal companion object {
+    /** Maximum unique company domains queried per scrape run. */
+    internal const val MAX_LOOKUPS = 20
+
+    /** Environment variable holding the Hunter.io API key. */
+    internal const val API_KEY_ENV = "HUNTER_IO_API_KEY"
+
+    /** Shared ATS and job-board hostnames excluded from company domain inference. */
+    internal val SHARED_PORTAL_HOSTS = setOf(
       "ashbyhq.com",
       "freehire.com",
       "greenhouse.io",
@@ -160,7 +178,8 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
       "workday.com",
     )
 
-    fun configured(): HunterCompanyMetadataEnricher {
+    /** Creates an enricher backed by `HUNTER_IO_API_KEY` when set in the environment. */
+    internal fun configured(): HunterCompanyMetadataEnricher {
       val apiKey = System.getenv(API_KEY_ENV)?.takeIf(String::isNotBlank)
       return HunterCompanyMetadataEnricher(apiKey?.let(::HunterHttpClient))
     }

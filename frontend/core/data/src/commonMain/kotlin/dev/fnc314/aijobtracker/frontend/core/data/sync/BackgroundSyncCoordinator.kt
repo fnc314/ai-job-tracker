@@ -175,6 +175,6 @@ public class BackgroundSyncCoordinator(
   }
 
   private companion object {
-    const val TAG = "BackgroundSyncCoord"
+    private const val TAG = "BackgroundSyncCoord"
   }
 }

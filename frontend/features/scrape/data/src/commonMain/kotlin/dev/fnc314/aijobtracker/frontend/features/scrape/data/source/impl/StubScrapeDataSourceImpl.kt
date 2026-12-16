@@ -13,6 +13,7 @@ private const val FAIR_FIT_FIXTURE_SCORE = 61
 private const val LOW_FIT_FIXTURE_SCORE = 48
 private const val IMPORTED_FIT_FIXTURE_SCORE = 88
 
+/** In-memory fixture [ScrapeDataSource] used for previews, offline fallback, and testing. */
 internal class StubScrapeDataSourceImpl : ScrapeDataSource {
   override suspend fun getPortalOptions(): List<ScrapePortalOption> = listOf(
     ScrapePortalOption("greenhouse-search", "Greenhouse"),

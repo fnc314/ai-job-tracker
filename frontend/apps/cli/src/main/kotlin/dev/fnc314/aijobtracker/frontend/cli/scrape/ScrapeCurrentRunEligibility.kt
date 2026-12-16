@@ -7,28 +7,51 @@ import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+/**
+ * Filters current-run scraped postings against historical postings, seen jobs, and tracked applications.
+ */
 internal object ScrapeCurrentRunEligibility {
   private const val OPEN_AVAILABILITY_STATUS = "OPEN"
   private const val ISO_DATE_LENGTH = 10
   private val CLOSED_AVAILABILITY_STATUSES = setOf("CLOSED")
   private val EXPIRED_AVAILABILITY_STATUSES = setOf("EXPIRED")
 
+  /** Deduplication lookup sets and tracked application candidates for a scrape run. */
   private data class DedupContext(
-    val historyUrls: Set<String>,
-    val historyKeys: Set<String>,
-    val trackedApplications: List<PostingSimilarity.Candidate>,
-    val runUrls: MutableSet<String> = mutableSetOf(),
-    val runKeys: MutableSet<String> = mutableSetOf(),
+    /** Normalized URLs previously recorded in scrape history or seen jobs. */
+    internal val historyUrls: Set<String>,
+    /** Company-and-title deduplication keys previously recorded in history. */
+    internal val historyKeys: Set<String>,
+    /** Existing tracker applications mapped as similarity candidates. */
+    internal val trackedApplications: List<PostingSimilarity.Candidate>,
+    /** Normalized URLs already admitted within the current run. */
+    internal val runUrls: MutableSet<String> = mutableSetOf(),
+    /** Deduplication keys already admitted within the current run. */
+    internal val runKeys: MutableSet<String> = mutableSetOf(),
   )
 
   private sealed interface Classification {
-    data class Eligible(val posting: ScrapeEligiblePosting) : Classification
+    /** Posting passed deduplication and availability checks. */
+    data class Eligible(
+      /** Eligible posting paired with its availability assessment. */
+      internal val posting: ScrapeEligiblePosting,
+    ) : Classification
+
+    /** Posting matched an existing history record, current-run duplicate, or tracked application. */
     data object Duplicate : Classification
+
+    /** Posting was explicitly reported as closed by the portal. */
     data object Closed : Classification
+
+    /** Posting was reported as expired or has a past application deadline. */
     data object Expired : Classification
   }
 
-  fun filterEligibleCurrentRun(
+  /**
+   * Partitions [postings] against [history] as of [today], returning eligible open or unverified
+   * postings along with exclusion counts.
+   */
+  internal fun filterEligibleCurrentRun(
     postings: List<ScrapedPostingRecord>,
     history: ScrapeEligibilityHistory,
     today: LocalDate = LocalDate.now(ZoneOffset.UTC),

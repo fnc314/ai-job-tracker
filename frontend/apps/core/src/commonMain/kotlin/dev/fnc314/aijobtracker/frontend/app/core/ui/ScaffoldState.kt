@@ -25,16 +25,24 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.TopBarTitleSummarySlot
  * @property onDismissTitleDropdown Callback to dismiss the title summary dropdown.
  */
 internal class ScaffoldState(
-  val destination: JobApplicationsTrackerNavKey?,
-  val config: ToolbarConfig,
-  val showNavigationChrome: Boolean,
-  val childActionsSlot: TopBarActionsSlot,
-  val titleSummarySlot: TopBarTitleSummarySlot,
+  /** Current active navigation destination, if any. */
+  internal val destination: JobApplicationsTrackerNavKey?,
+  /** Resolved [ToolbarConfig] owned by [destination]. */
+  internal val config: ToolbarConfig,
+  /** Whether top-level navigation chrome should be shown. */
+  internal val showNavigationChrome: Boolean,
+  /** Slot for dynamic screen-level top-bar actions. */
+  internal val childActionsSlot: TopBarActionsSlot,
+  /** Slot for dynamic top-bar title summary dropdown content. */
+  internal val titleSummarySlot: TopBarTitleSummarySlot,
   isTitleDropdownExpanded: Boolean,
-  val onToggleTitleDropdown: () -> Unit,
-  val onDismissTitleDropdown: () -> Unit,
+  /** Callback to toggle [isTitleDropdownExpanded]. */
+  internal val onToggleTitleDropdown: () -> Unit,
+  /** Callback to dismiss the title summary dropdown. */
+  internal val onDismissTitleDropdown: () -> Unit,
 ) {
-  var isTitleDropdownExpanded: Boolean = isTitleDropdownExpanded
+  /** Whether the title summary dropdown is currently expanded. */
+  internal var isTitleDropdownExpanded: Boolean = isTitleDropdownExpanded
     private set
 }
 

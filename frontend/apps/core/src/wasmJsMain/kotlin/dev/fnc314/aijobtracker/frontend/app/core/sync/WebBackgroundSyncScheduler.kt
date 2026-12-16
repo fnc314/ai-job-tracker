@@ -88,7 +88,7 @@ public class WebBackgroundSyncScheduler(private val coordinator: BackgroundSyncC
   }
 
   private companion object {
-    const val TAG = "WebWasmSyncScheduler"
-    const val MIN_WEB_INTERVAL_MS = 60_000L
+    private const val TAG = "WebWasmSyncScheduler"
+    private const val MIN_WEB_INTERVAL_MS = 60_000L
   }
 }

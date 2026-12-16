@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.reposito
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.ArtifactContent
 import dev.fnc314.aijobtracker.frontend.features.documentsviewer.domain.usecase.LoadArtifactContentUseCase
 
+/** Default [LoadArtifactContentUseCase] implementation resolving inline, remote, or local artifact content. */
 internal class LoadArtifactContentUseCaseImpl(
   private val artifactsRepository: ArtifactsRepository,
   private val contentRepository: DocumentsViewerRepository,

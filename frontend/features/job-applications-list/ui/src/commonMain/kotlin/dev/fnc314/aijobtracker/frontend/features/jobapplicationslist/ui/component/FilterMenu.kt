@@ -50,6 +50,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_filter_tooltip
 import org.jetbrains.compose.resources.stringResource
 
+/** Toolbar dropdown menu for filtering job applications by status and recency age. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilterMenu(

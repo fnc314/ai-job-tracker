@@ -52,7 +52,13 @@ internal class ReclassifyCommand : CliktCommand(name = "reclassify") {
     Pattern.compile("phone screen", Pattern.CASE_INSENSITIVE),
   )
 
-  private class ReclassifyStats(var totalScanned: Int = 0, var reclassified: Int = 0)
+  /** Mutable counters tracking scanned and reclassified correspondence emails. */
+  private class ReclassifyStats(
+    /** Total number of `CORRESPONDENCE` emails scanned. */
+    internal var totalScanned: Int = 0,
+    /** Number of scanned emails matched for reclassification. */
+    internal var reclassified: Int = 0,
+  )
 
   override fun run() {
     val t = Terminal()

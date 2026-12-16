@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.Company
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.companieslist.data.source.LocalCompaniesListDataSource
 
+/** In-memory local implementation of [LocalCompaniesListDataSource]. */
 internal class LocalCompaniesListDataSourceImpl : LocalCompaniesListDataSource {
   private val memoryCache = mutableListOf<Company>()
 
@@ -24,6 +25,6 @@ internal class LocalCompaniesListDataSourceImpl : LocalCompaniesListDataSource {
   }
 
   private companion object {
-    const val TAG = "LocalCompaniesListDS"
+    private const val TAG = "LocalCompaniesListDS"
   }
 }

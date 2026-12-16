@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.features.scraperesult.data.source.Scrape
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingDetail
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingLink
 
+/** Fallback [ScrapeResultDataSource] deriving posting details from [ScrapeRepository] cards. */
 internal class StubScrapeResultDataSourceImpl(private val scrapeRepository: ScrapeRepository) :
   ScrapeResultDataSource {
   override suspend fun getPostingDetail(postingId: String): ScrapePostingDetail? {

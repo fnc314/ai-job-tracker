@@ -13,6 +13,7 @@ import kotlinx.io.IOException
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+/** Default [NotificationRemoteDataSource] implementation posting device notification events over HTTP. */
 internal class NotificationRemoteDataSourceImpl(
   private val networkDataSource: NetworkDataSource,
   private val authTokenProvider: AuthTokenProvider,

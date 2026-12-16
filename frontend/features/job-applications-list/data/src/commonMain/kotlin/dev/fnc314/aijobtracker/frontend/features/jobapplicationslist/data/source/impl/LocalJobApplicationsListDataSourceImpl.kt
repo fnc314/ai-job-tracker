@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 
+/**
+ * Default [LocalJobApplicationsListDataSource] backed by [DatabaseHolder] with an in-memory fallback flow.
+ */
 internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalJobApplicationsListDataSource {
   private val memoryCache = MutableStateFlow<List<JobApplication>>(emptyList())
@@ -78,6 +81,6 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
   }
 
   private companion object {
-    const val TAG = "LocalJobAppsListDS"
+    private const val TAG = "LocalJobAppsListDS"
   }
 }

@@ -28,6 +28,7 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapePorta
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
+/** Modal bottom sheet for configuring keywords, target portals, and remote filtering to launch a scrape run. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun LaunchScrapeSheet(

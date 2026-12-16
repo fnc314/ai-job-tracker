@@ -53,6 +53,9 @@ public class ProposalCommand : CliktCommand(name = "proposals") {
   override fun run(): Unit = Unit
 }
 
+/**
+ * CLI subcommand that lists staged proposals with optional state filtering and JSON output.
+ */
 internal class ListProposalsCommand : CliktCommand(name = "list") {
   private val state: String? by option("--state", help = "Filter by state (e.g. PENDING, APPROVED, REJECTED)")
   private val jsonOutput: Boolean by option("--json", help = "Output as JSON").flag(default = false)
@@ -120,6 +123,9 @@ internal class ListProposalsCommand : CliktCommand(name = "list") {
   }
 }
 
+/**
+ * CLI subcommand that displays proposed changes and unmatched messages for a single proposal.
+ */
 internal class ShowProposalCommand : CliktCommand(name = "show") {
   private val proposalId: String by argument("id", help = "Proposal ID")
 
@@ -190,6 +196,9 @@ internal class ShowProposalCommand : CliktCommand(name = "show") {
   }
 }
 
+/**
+ * CLI subcommand that approves a pending proposal and applies selected changes to applications.
+ */
 internal class ApproveProposalCommand : CliktCommand(name = "approve") {
   private val proposalId: String? by argument("id", help = "Proposal ID").optional()
   private val yes: Boolean by option("-y", "--yes", help = "Skip confirmation").flag(default = false)
@@ -311,6 +320,9 @@ internal class ApproveProposalCommand : CliktCommand(name = "approve") {
   }
 }
 
+/**
+ * CLI subcommand that marks a pending proposal as rejected with an optional reason.
+ */
 internal class RejectProposalCommand : CliktCommand(name = "reject") {
   private val proposalId: String by argument("id", help = "Proposal ID")
   private val reason: String? by option("--reason", help = "Rejection reason")
@@ -346,6 +358,9 @@ internal class RejectProposalCommand : CliktCommand(name = "reject") {
   }
 }
 
+/**
+ * CLI subcommand that expires pending proposals whose `dueAt` timestamp has passed.
+ */
 internal class ExpireProposalsCommand : CliktCommand(name = "expire") {
   override fun run() {
     val t = Terminal()
@@ -385,6 +400,9 @@ internal class ExpireProposalsCommand : CliktCommand(name = "expire") {
   }
 }
 
+/**
+ * CLI subcommand that edits or removes a specific change item inside a pending proposal.
+ */
 internal class EditProposalCommand : CliktCommand(name = "edit") {
   private val proposalId: String by argument("id", help = "Proposal ID to edit")
   private val item: String? by option("--item", "-i", help = "1-based index of the change item to edit or remove")
@@ -514,6 +532,9 @@ internal class EditProposalCommand : CliktCommand(name = "edit") {
   }
 }
 
+/**
+ * CLI subcommand that deletes proposals matching a specified state filter.
+ */
 internal class PurgeProposalsCommand : CliktCommand(name = "purge") {
   private val state: String? by option("--state", help = "Filter state to purge (default: PENDING)")
   private val force: Boolean by option("--force", "-f", help = "Bypass confirmation prompt").flag(default = false)

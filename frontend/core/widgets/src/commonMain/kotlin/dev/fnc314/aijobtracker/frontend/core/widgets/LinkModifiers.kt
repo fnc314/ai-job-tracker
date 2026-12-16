@@ -14,6 +14,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.launch
 
+/**
+ * Creates a platform-specific plain-text [ClipEntry] suitable for writing to [LocalClipboard].
+ *
+ * @param text The plain-text string to wrap as a clipboard entry.
+ * @return A [ClipEntry] representing [text] on the current platform.
+ */
 internal expect fun createPlainTextClipEntry(text: String): ClipEntry
 
 /**

@@ -6,6 +6,9 @@ import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 
+/**
+ * CLI command that lists synced mail provider job labels stored in `meta/sync`.
+ */
 internal class LabelsCommand : CliktCommand(name = "labels") {
   override fun run() {
     val t = Terminal()

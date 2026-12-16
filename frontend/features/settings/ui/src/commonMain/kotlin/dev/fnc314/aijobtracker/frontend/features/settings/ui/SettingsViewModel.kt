@@ -22,11 +22,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Transient UI state tracking unsaved scoring-weight edits, save progress, and feedback. */
 private data class ScoringDraftStatus(
-  val draft: ScoringWeights? = null,
-  val isSaving: Boolean = false,
-  val error: String? = null,
-  val savedBanner: Boolean = false,
+  /** Unsaved scoring weights draft, or `null` when synced with persisted weights. */
+  internal val draft: ScoringWeights? = null,
+  /** Whether a scoring weights save or reset request is currently running. */
+  internal val isSaving: Boolean = false,
+  /** Latest error message from saving or resetting scoring weights, if any. */
+  internal val error: String? = null,
+  /** Whether the post-save confirmation banner should be displayed. */
+  internal val savedBanner: Boolean = false,
 )
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
@@ -325,7 +330,7 @@ public class SettingsViewModel(
   }
 
   private companion object {
-    const val HEX_COLOR_LENGTH: Int = 6
-    val HEX_COLOR_REGEX: Regex = Regex("[0-9a-fA-F]{6}")
+    private const val HEX_COLOR_LENGTH: Int = 6
+    private val HEX_COLOR_REGEX: Regex = Regex("[0-9a-fA-F]{6}")
   }
 }

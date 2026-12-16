@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.features.scraperesult.data.source.Scrape
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.model.ScrapePostingDetail
 import dev.fnc314.aijobtracker.frontend.features.scraperesult.domain.repository.ScrapeResultRepository
 
+/** Default [ScrapeResultRepository] implementation delegating to [ScrapeResultDataSource]. */
 internal class ScrapeResultRepositoryImpl(private val dataSource: ScrapeResultDataSource) : ScrapeResultRepository {
   override suspend fun getPostingDetail(postingId: String): ScrapePostingDetail? =
     dataSource.getPostingDetail(postingId)

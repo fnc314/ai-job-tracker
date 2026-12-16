@@ -11,6 +11,9 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repo
 import kotlinx.coroutines.CancellationException
 import kotlin.time.Instant
 
+/**
+ * [BackgroundSyncTask] that force-refreshes job applications and detects status or timestamp deltas.
+ */
 internal class ApplicationsBackgroundSyncTask(
   private val repository: JobApplicationsListRepository,
   private val localDataSource: LocalJobApplicationsListDataSource,

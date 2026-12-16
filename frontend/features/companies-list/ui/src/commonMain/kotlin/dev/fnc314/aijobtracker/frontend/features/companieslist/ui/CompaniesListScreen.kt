@@ -112,6 +112,7 @@ internal fun CompaniesListScreen(
   }
 }
 
+/** Renders the loaded companies list content with filter, sort, search, and company cards. */
 @Composable
 internal fun CompaniesListContent(
   content: CompaniesListUiState.Content,

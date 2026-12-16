@@ -24,10 +24,16 @@ import java.io.IOException
 import java.util.Scanner
 import java.util.concurrent.ExecutionException
 
+/**
+ * Interactive terminal runner for inspecting, approving, and rejecting staged Gmail sync proposals.
+ */
 internal object ProposalsReviewRunner {
   private const val CREATED_AT_PREVIEW_CHARS = 19
   private const val SENDER_PREVIEW_CHARS = 20
 
+  /**
+   * Loads pending proposals and runs the interactive review loop until all items are processed or the user quits.
+   */
   internal fun runProposalsMode(
     t: Terminal,
     firestore: Firestore?,
@@ -505,7 +511,8 @@ private object ProposalDetailsRenderer {
       "This appears to be recruiter outreach, but the company name could not be extracted automatically.",
   )
 
-  fun render(t: Terminal, prop: ProposalRecord) {
+  /** Renders full proposal metadata, proposed state transitions, and unmatched email details to stderr. */
+  internal fun render(t: Terminal, prop: ProposalRecord) {
     val pid = prop.proposalId
     val panelContent = buildString {
       appendLine("Proposal ID:  ${bold(pid)}")

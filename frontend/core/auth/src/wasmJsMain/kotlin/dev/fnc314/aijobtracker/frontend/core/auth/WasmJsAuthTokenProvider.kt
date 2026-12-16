@@ -9,6 +9,7 @@ import kotlin.js.Promise
 private fun getWebIdTokenPromise(forceRefresh: Boolean): Promise<JsString?> =
   js("window.__aiJobTrackerAuth ? window.__aiJobTrackerAuth.getIdToken(forceRefresh) : Promise.resolve(null)")
 
+/** Kotlin/Wasm [AuthTokenProvider] implementation delegating to the Web Firebase Auth bridge. */
 @OptIn(ExperimentalWasmJsInterop::class)
 internal class WasmJsAuthTokenProvider : AuthTokenProvider {
   override suspend fun getIdToken(forceRefresh: Boolean): String? =

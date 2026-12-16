@@ -33,9 +33,12 @@ internal enum class WeightsSource {
  * Loaded [ScoringWeights] paired with provenance metadata for diagnostic logging.
  */
 internal data class LoadedWeights(
-  val weights: ScoringWeights,
-  val source: WeightsSource,
-  val detail: String,
+  /** Resolved scoring weights configuration. */
+  internal val weights: ScoringWeights,
+  /** Provenance tier from which [weights] were obtained. */
+  internal val source: WeightsSource,
+  /** Human-readable description of the resolved source and any overrides. */
+  internal val detail: String,
 )
 
 /**
@@ -55,6 +58,9 @@ internal object ScoringWeightsLoader {
       encodeDefaults = true
     }
 
+  /**
+   * Loads active [ScoringWeights] using CLI overrides, live Firestore, packaged snapshot, or built-in defaults.
+   */
   internal fun load(
     weightsJson: String? = null,
     ignoreLocation: Boolean = false,
@@ -133,6 +139,9 @@ internal object ScoringWeightsLoader {
     )
   }
 
+  /**
+   * Parses a raw JSON payload containing either a top-level `weights` object or direct weight fields.
+   */
   internal fun parseWeightsPayload(rawJson: String): ScoringWeights {
     val root = lenientJson.parseToJsonElement(rawJson).jsonObject
     val targetObj = root["weights"]?.jsonObject ?: root

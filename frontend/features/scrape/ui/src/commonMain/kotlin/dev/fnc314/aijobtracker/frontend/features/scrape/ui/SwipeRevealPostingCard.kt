@@ -51,6 +51,7 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPost
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+/** Swipe-to-reveal posting card exposing Apply, Investigate, Rank, and Ignore triage actions. */
 @Composable
 internal fun SwipeRevealPostingCard(
   posting: ScrapedPostingCard,

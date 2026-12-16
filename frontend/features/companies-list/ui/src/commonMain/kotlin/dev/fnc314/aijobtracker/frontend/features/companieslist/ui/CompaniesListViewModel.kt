@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** ViewModel managing loading, searching, filtering, sorting, and card expansion for companies. */
 internal class CompaniesListViewModel(
   private val loadAllCompanies: LoadAllCompaniesUseCase,
   private val filterCompanies: FilterCompaniesUseCase,
@@ -21,6 +22,8 @@ internal class CompaniesListViewModel(
 
   private val uiStateFlow: MutableStateFlow<CompaniesListUiState> =
     MutableStateFlow(CompaniesListUiState.Loading)
+
+  /** Observable UI state for the companies list screen. */
   internal val uiState: StateFlow<CompaniesListUiState> = uiStateFlow.asStateFlow()
 
   private var rawCompanies: List<Company> = emptyList()
@@ -33,6 +36,7 @@ internal class CompaniesListViewModel(
     loadCompanies(forceRefresh = false)
   }
 
+  /** Processes a user [intent] to update filtering, sorting, expansion, or refresh state. */
   internal fun onIntent(intent: CompaniesListUiIntent) {
     when (intent) {
       is CompaniesListUiIntent.Refresh -> {

@@ -13,79 +13,152 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
 
+/**
+ * Raw scraped posting document loaded from remote Firestore storage.
+ */
 internal data class RawFirestorePosting(
-  val docId: String,
-  val company: String,
-  val title: String,
-  val location: String,
-  val portal: String,
-  val url: String,
-  val normalizedUrl: String,
-  val fitStatus: String,
-  val rejectionReason: String,
-  val appliedToId: String,
-  val fitBand: String,
-  val fitRating: Int?,
-  val verdict: String,
-  val firstScrapedAt: String,
-  val lastScrapedAt: String,
-  val scrapeCount: Int,
-  val postingDate: String,
-  val applicationDeadline: String,
+  /** Firestore document identifier. */
+  internal val docId: String,
+  /** Employer company name. */
+  internal val company: String,
+  /** Job posting title. */
+  internal val title: String,
+  /** Job posting location text. */
+  internal val location: String,
+  /** Source portal slug. */
+  internal val portal: String,
+  /** Original posting URL. */
+  internal val url: String,
+  /** Normalized deduplication URL. */
+  internal val normalizedUrl: String,
+  /** Stored triage status token. */
+  internal val fitStatus: String,
+  /** Optional closure or rejection rationale. */
+  internal val rejectionReason: String,
+  /** Linked tracker application identifier, if applied. */
+  internal val appliedToId: String,
+  /** Quick fit band label. */
+  internal val fitBand: String,
+  /** Numeric fit rating score, if evaluated. */
+  internal val fitRating: Int?,
+  /** Short fit evaluation verdict. */
+  internal val verdict: String,
+  /** ISO-8601 timestamp when first scraped. */
+  internal val firstScrapedAt: String,
+  /** ISO-8601 timestamp when most recently scraped. */
+  internal val lastScrapedAt: String,
+  /** Total number of times the posting was observed. */
+  internal val scrapeCount: Int,
+  /** Reported posting publication date. */
+  internal val postingDate: String,
+  /** Reported application deadline date. */
+  internal val applicationDeadline: String,
 )
 
+/**
+ * Raw posting entry read from the local `seen_jobs.json` cache.
+ */
 internal data class RawSeenJobEntry(
-  val key: String,
-  val company: String,
-  val title: String,
-  val location: String,
-  val portal: String,
-  val url: String,
-  val firstSeen: String,
-  val fit: String,
-  val status: String,
-  val rankScore: Int?,
-  val rankVerdict: String,
-  val rejectionReason: String,
-  val appliedToId: String,
+  /** Map key used in `seen_jobs.json`. */
+  internal val key: String,
+  /** Employer company name. */
+  internal val company: String,
+  /** Job posting title. */
+  internal val title: String,
+  /** Job posting location text. */
+  internal val location: String,
+  /** Source portal slug. */
+  internal val portal: String,
+  /** Original posting URL. */
+  internal val url: String,
+  /** Date or timestamp when the posting was first seen. */
+  internal val firstSeen: String,
+  /** Recorded fit band label. */
+  internal val fit: String,
+  /** Local triage status token. */
+  internal val status: String,
+  /** Recorded numeric rank score, if present. */
+  internal val rankScore: Int?,
+  /** Recorded rank verdict summary. */
+  internal val rankVerdict: String,
+  /** Optional closure or dismissal rationale. */
+  internal val rejectionReason: String,
+  /** Linked tracker application identifier, if applied. */
+  internal val appliedToId: String,
 )
 
+/**
+ * Lightweight tracker application summary used for cross-checking scraped postings.
+ */
 internal data class RawTrackerApplication(
-  val id: String,
-  val company: String,
-  val companyId: String,
-  val role: String,
-  val status: String,
-  val date: String,
-  val jobUrl: String?,
+  /** Canonical application slug identifier. */
+  internal val id: String,
+  /** Employer company display name. */
+  internal val company: String,
+  /** Canonical company slug identifier. */
+  internal val companyId: String,
+  /** Applied role title. */
+  internal val role: String,
+  /** Current application funnel status. */
+  internal val status: String,
+  /** Application or last activity date (`YYYY-MM-DD`). */
+  internal val date: String,
+  /** Associated job posting URL, if recorded. */
+  internal val jobUrl: String?,
 )
 
+/**
+ * Aggregated historical scrape postings, seen entries, and tracked applications used for deduplication.
+ */
 internal data class ScrapeEligibilityHistory(
-  val firestorePostings: List<RawFirestorePosting> = emptyList(),
-  val seenEntries: List<RawSeenJobEntry> = emptyList(),
-  val applications: List<RawTrackerApplication> = emptyList(),
-  val warnings: List<String> = emptyList(),
+  /** Historical postings fetched from Firestore. */
+  internal val firestorePostings: List<RawFirestorePosting> = emptyList(),
+  /** Historical entries loaded from local `seen_jobs.json`. */
+  internal val seenEntries: List<RawSeenJobEntry> = emptyList(),
+  /** Existing tracked applications from Firestore. */
+  internal val applications: List<RawTrackerApplication> = emptyList(),
+  /** Non-fatal warnings encountered while loading history sources. */
+  internal val warnings: List<String> = emptyList(),
 )
 
+/**
+ * Availability classification for an eligible scraped posting.
+ */
 @Serializable
 internal enum class ScrapeAvailability {
+  /** Portal explicitly confirmed the posting is open. */
   OPEN,
+
+  /** Portal did not confirm active open status, and no closed/expired signal was present. */
   UNVERIFIED,
 }
 
+/**
+ * Current-run scraped posting that passed eligibility filtering, paired with availability metadata.
+ */
 @Serializable
 internal data class ScrapeEligiblePosting(
-  val posting: ScrapedPostingRecord,
-  val availability: ScrapeAvailability,
-  val availabilityEvidence: String,
+  /** Underlying scraped posting record. */
+  internal val posting: ScrapedPostingRecord,
+  /** Resolved availability classification. */
+  internal val availability: ScrapeAvailability,
+  /** Human-readable rationale describing the availability classification. */
+  internal val availabilityEvidence: String,
 )
 
+/**
+ * Result of filtering current-run postings for eligibility and counting excluded items.
+ */
 @Serializable
 internal data class ScrapeEligibilityResult(
-  val eligible: List<ScrapeEligiblePosting>,
-  val excludedDuplicates: Int,
-  val excludedClosed: Int,
-  val excludedExpired: Int,
+  /** Postings eligible for display and enrichment. */
+  internal val eligible: List<ScrapeEligiblePosting>,
+  /** Count of postings excluded as duplicates of history, current run, or tracked applications. */
+  internal val excludedDuplicates: Int,
+  /** Count of postings excluded because the portal reported them closed. */
+  internal val excludedClosed: Int,
+  /** Count of postings excluded because they expired or passed their deadline. */
+  internal val excludedExpired: Int,
 )
 
 /**
@@ -153,6 +226,7 @@ public object ScrapeReviewMerger {
     return "$scheme://$host$portPart$path$queryPart$hashRoute"
   }
 
+  /** Delegates current-run posting eligibility filtering against [history] as of [today]. */
   internal fun filterEligibleCurrentRun(
     postings: List<ScrapedPostingRecord>,
     history: ScrapeEligibilityHistory,
@@ -259,6 +333,9 @@ public object ScrapeReviewMerger {
     }
   }
 
+  /**
+   * Merges [firestorePostings] and [seenEntries], cross-checks against [applications], and returns a snapshot.
+   */
   internal fun merge(
     firestorePostings: List<RawFirestorePosting>,
     seenEntries: List<RawSeenJobEntry>,
@@ -315,6 +392,7 @@ public object ScrapeReviewMerger {
     return buildSnapshot(postings, applications.size, generatedAt)
   }
 
+  /** Recomputes snapshot summary metadata for an updated list of [postings]. */
   internal fun rebuildMeta(
     postings: List<ScrapeReviewPosting>,
     applicationsCheckedCount: Int,
@@ -356,11 +434,16 @@ public object ScrapeReviewMerger {
     )
   }
 
+  /** Resolved review status and application link details after cross-checking matches. */
   private data class ResolvedMatchState(
-    val status: String,
-    val appliedToId: String,
-    val rejectionReason: String,
-    val autoMatched: Boolean,
+    /** Resolved canonical review status after application cross-checking. */
+    internal val status: String,
+    /** Linked tracker application identifier, if matched or explicitly recorded. */
+    internal val appliedToId: String,
+    /** Effective closure or rejection reason for display. */
+    internal val rejectionReason: String,
+    /** Whether status was updated automatically via application matching. */
+    internal val autoMatched: Boolean,
   )
 
   private fun resolveMatchState(
@@ -514,6 +597,7 @@ public object ScrapeReviewMerger {
       .joinToString("&")
   }
 
+  /** Computes a slug-based `company--title` deduplication key, or empty string if either part is blank. */
   internal fun dedupKey(company: String, title: String): String {
     val c = DocumentIdGenerator.slug(company)
     val t = DocumentIdGenerator.slug(title)
@@ -526,30 +610,53 @@ public object ScrapeReviewMerger {
     lowerReason.contains("no longer") ||
     lowerReason.contains("filled")
 
+  /** Mutable accumulator merging Firestore and local seen-job fields for one posting. */
   private class MutableMergedPosting(
-    var firestoreId: String?,
-    var seenKey: String?,
-    var company: String,
-    var title: String,
-    var location: String,
-    var portal: String,
-    var url: String,
-    var normalizedUrl: String,
-    var rawFitStatus: String,
-    var seenStatus: String,
-    var rejectionReason: String,
-    var appliedToId: String,
-    var fitBand: String,
-    var fitRating: Int?,
-    var verdict: String,
-    var firstScrapedAt: String,
-    var lastScrapedAt: String,
-    var scrapeCount: Int,
-    var postingDate: String,
-    var applicationDeadline: String,
-    val sources: MutableSet<String>,
+    /** Remote Firestore document ID when backed by Firestore. */
+    internal var firestoreId: String?,
+    /** Local key when sourced from `seen_jobs.json`. */
+    internal var seenKey: String?,
+    /** Employer company name. */
+    internal var company: String,
+    /** Job posting title. */
+    internal var title: String,
+    /** Job posting location text. */
+    internal var location: String,
+    /** Source portal slug. */
+    internal var portal: String,
+    /** Original posting URL. */
+    internal var url: String,
+    /** Canonical normalized posting URL. */
+    internal var normalizedUrl: String,
+    /** Raw Firestore `fitStatus` token. */
+    internal var rawFitStatus: String,
+    /** Raw `seen_jobs.json` status token. */
+    internal var seenStatus: String,
+    /** Closure or rejection rationale. */
+    internal var rejectionReason: String,
+    /** Linked tracker application identifier. */
+    internal var appliedToId: String,
+    /** Fit band label. */
+    internal var fitBand: String,
+    /** Numeric fit rating score, if available. */
+    internal var fitRating: Int?,
+    /** Short fit evaluation verdict. */
+    internal var verdict: String,
+    /** Earliest scrape timestamp in ISO-8601 format. */
+    internal var firstScrapedAt: String,
+    /** Latest scrape timestamp in ISO-8601 format. */
+    internal var lastScrapedAt: String,
+    /** Total number of times the posting was observed. */
+    internal var scrapeCount: Int,
+    /** Reported posting publication date. */
+    internal var postingDate: String,
+    /** Reported application deadline date. */
+    internal var applicationDeadline: String,
+    /** Mutable set of data source identifiers contributing to this posting. */
+    internal val sources: MutableSet<String>,
   ) {
-    fun mergeSeen(seen: RawSeenJobEntry) {
+    /** Merges missing fields and timestamp bounds from a matching [seen] entry into this posting. */
+    internal fun mergeSeen(seen: RawSeenJobEntry) {
       sources.add("seen_jobs")
       seenKey = seenKey ?: seen.key
       company = company.ifBlank { seen.company }
@@ -572,8 +679,10 @@ public object ScrapeReviewMerger {
       if (lastScrapedAt.isBlank() || seenIso > lastScrapedAt) lastScrapedAt = seenIso
     }
 
-    companion object {
-      fun fromFirestore(fs: RawFirestorePosting, normUrl: String): MutableMergedPosting = MutableMergedPosting(
+    /** Factory methods constructing [MutableMergedPosting] instances from raw source records. */
+    internal companion object {
+      /** Creates a [MutableMergedPosting] initialized from a Firestore posting [fs] and [normUrl]. */
+      internal fun fromFirestore(fs: RawFirestorePosting, normUrl: String): MutableMergedPosting = MutableMergedPosting(
         firestoreId = fs.docId,
         seenKey = null,
         company = fs.company,
@@ -597,7 +706,8 @@ public object ScrapeReviewMerger {
         sources = linkedSetOf("firestore"),
       )
 
-      fun fromSeen(seen: RawSeenJobEntry, normUrl: String): MutableMergedPosting {
+      /** Creates a [MutableMergedPosting] initialized from a `seen_jobs.json` entry [seen] and [normUrl]. */
+      internal fun fromSeen(seen: RawSeenJobEntry, normUrl: String): MutableMergedPosting {
         val seenIso = seen.firstSeen.toIsoTimestampIfDate()
         return MutableMergedPosting(
           firestoreId = null,

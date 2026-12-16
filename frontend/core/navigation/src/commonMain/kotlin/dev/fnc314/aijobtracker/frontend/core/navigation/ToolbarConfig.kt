@@ -11,10 +11,14 @@ package dev.fnc314.aijobtracker.frontend.core.navigation
  *   actions via [LocalTopBarActionsSlot].
  */
 public data class ToolbarConfig(
-  val showBackButton: Boolean = true,
-  val showSettingsIcon: Boolean = false,
-  val showNavigationChrome: Boolean = false,
-  val supportsCustomActions: Boolean = false,
+  /** Whether to render the back arrow in the navigation icon slot. */
+  public val showBackButton: Boolean = true,
+  /** Whether to render the settings gear icon in the top-bar actions. */
+  public val showSettingsIcon: Boolean = false,
+  /** Whether to display top-level navigation chrome (bottom bar / rail). */
+  public val showNavigationChrome: Boolean = false,
+  /** Whether this destination contributes dynamic screen-level actions via [LocalTopBarActionsSlot]. */
+  public val supportsCustomActions: Boolean = false,
 ) {
   /** Standard preset toolbar configurations for common destination patterns. */
   public companion object {

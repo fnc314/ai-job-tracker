@@ -6,6 +6,9 @@ import dev.fnc314.aijobtracker.frontend.core.network.RemoteNetworkConfig
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.source.NetworkJobApplicationDetailsDataSource
 import io.ktor.http.encodeURLParameter
 
+/**
+ * Default [NetworkJobApplicationDetailsDataSource] requesting signed artifact URLs from the backend API.
+ */
 internal class NetworkJobApplicationDetailsDataSourceImpl(
   private val networkDataSource: NetworkDataSource,
   private val baseUrl: String = RemoteNetworkConfig.baseUrl,
@@ -27,6 +30,6 @@ internal class NetworkJobApplicationDetailsDataSourceImpl(
   }
 
   private companion object {
-    const val TAG = "NetJobAppDetailsDS"
+    private const val TAG = "NetJobAppDetailsDS"
   }
 }

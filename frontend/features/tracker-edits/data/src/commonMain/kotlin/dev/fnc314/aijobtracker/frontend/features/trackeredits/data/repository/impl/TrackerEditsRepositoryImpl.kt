@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.LocalT
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.RemoteTrackerEditsDataSource
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.domain.repository.TrackerEditsRepository
 
+/** Default [TrackerEditsRepository] combining remote operations with a local edit cache. */
 internal class TrackerEditsRepositoryImpl(
   private val remoteDataSource: RemoteTrackerEditsDataSource,
   private val localDataSource: LocalTrackerEditsDataSource,

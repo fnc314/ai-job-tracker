@@ -57,6 +57,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_sort_updated_at
 import org.jetbrains.compose.resources.stringResource
 
+/** Toolbar dropdown menu for choosing the job applications sort column and direction. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SortMenu(

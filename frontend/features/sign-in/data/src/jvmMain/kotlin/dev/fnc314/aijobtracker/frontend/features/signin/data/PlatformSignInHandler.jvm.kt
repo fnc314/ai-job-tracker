@@ -22,20 +22,27 @@ import java.net.URI
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
+/** Request payload sent to the backend OAuth token-exchange endpoint during desktop sign-in. */
 @Serializable
 private data class AuthExchangePayload(
-  val provider: String = "google",
-  val code: String,
-  val codeVerifier: String,
-  val redirectUri: String,
+  /** OAuth provider identifier (for example `"google"`). */
+  internal val provider: String = "google",
+  /** Authorization code returned by the OAuth redirect callback. */
+  internal val code: String,
+  /** PKCE code verifier paired with the initial authorization request. */
+  internal val codeVerifier: String,
+  /** Loopback redirect URI used during the OAuth exchange. */
+  internal val redirectUri: String,
 )
 
+/** Desktop JVM [PlatformSignInHandler] using loopback PKCE OAuth and OS keychain storage. */
 internal actual class PlatformSignInHandler {
   private val credentialStore by lazy { KeychainCredentialStore() }
   private val json = Json { ignoreUnknownKeys = true }
   private val httpClient by lazy { HttpClient(CIO) }
 
-  actual suspend fun signIn(): Result<UserAccount> = runCatching {
+  /** Runs desktop OAuth PKCE sign-in via the system browser or returns the stored session. */
+  internal actual suspend fun signIn(): Result<UserAccount> = runCatching {
     val existingSession = credentialStore.loadSession()
     if (existingSession != null) {
       return@runCatching existingSession.user
@@ -154,15 +161,18 @@ internal actual class PlatformSignInHandler {
     return user to customToken
   }
 
-  actual suspend fun getCurrentUser(): UserAccount? = credentialStore.loadSession()?.user
+  /** Loads the currently persisted desktop [UserAccount], or returns `null` if none exists. */
+  internal actual suspend fun getCurrentUser(): UserAccount? = credentialStore.loadSession()?.user
 
-  actual suspend fun signOut(): Result<Unit> = runCatching {
+  /** Clears the persisted desktop authentication session. */
+  internal actual suspend fun signOut(): Result<Unit> = runCatching {
     credentialStore.clearSession()
   }
 
   private companion object {
-    const val OAUTH_CALLBACK_TIMEOUT_MS: Long = 120_000L
+    private const val OAUTH_CALLBACK_TIMEOUT_MS: Long = 120_000L
   }
 }
 
+/** Creates a JVM desktop [PlatformSignInHandler] instance. */
 internal actual fun createPlatformSignInHandler(): PlatformSignInHandler = PlatformSignInHandler()

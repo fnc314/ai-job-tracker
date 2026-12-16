@@ -50,6 +50,7 @@ import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** Screen displaying scraped job postings, fit filters, launch controls, and swipe triage actions. */
 @Composable
 internal fun ScrapeScreen(
   onOpenHistory: () -> Unit,

@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.DevicePlatform
 import dev.fnc314.aijobtracker.frontend.core.data.model.PlatformDeviceInfo
 import java.net.InetAddress
 
+/** JVM desktop [PlatformDeviceInfoProvider] implementation reading host and OS system properties. */
 internal class JvmPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   override fun getDeviceInfo(): PlatformDeviceInfo {
     val hostName = try {
@@ -26,4 +27,5 @@ internal class JvmPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   }
 }
 
+/** Creates the JVM desktop [PlatformDeviceInfoProvider] implementation. */
 public actual fun createPlatformDeviceInfoProvider(): PlatformDeviceInfoProvider = JvmPlatformDeviceInfoProvider()

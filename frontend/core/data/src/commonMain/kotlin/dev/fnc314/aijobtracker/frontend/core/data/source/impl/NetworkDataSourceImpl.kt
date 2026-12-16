@@ -12,8 +12,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.io.IOException
 
+/** Default Ktor-backed [NetworkDataSource] implementation for HTTP GET and JSON POST requests. */
 internal class NetworkDataSourceImpl(override val client: HttpClient) : NetworkDataSource {
-  companion object {
+  private companion object {
     private const val SUCCESS_STATUS_RANGE_START: Int = 200
     private const val SUCCESS_STATUS_RANGE_END: Int = 299
   }

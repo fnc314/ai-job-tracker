@@ -10,6 +10,9 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.LocalDataSource
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.source.LocalJobApplicationDetailsDataSource
 
+/**
+ * Default [LocalJobApplicationDetailsDataSource] backed by [DatabaseHolder] and in-memory caches.
+ */
 internal class LocalJobApplicationDetailsDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalJobApplicationDetailsDataSource {
   private val applicationCache = mutableMapOf<String, JobApplication>()
@@ -63,6 +66,6 @@ internal class LocalJobApplicationDetailsDataSourceImpl(private val databaseHold
   }
 
   private companion object {
-    const val TAG = "LocalJobAppDetailsDS"
+    private const val TAG = "LocalJobAppDetailsDS"
   }
 }

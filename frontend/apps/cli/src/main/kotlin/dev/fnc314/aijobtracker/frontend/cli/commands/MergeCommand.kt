@@ -14,6 +14,9 @@ import com.google.cloud.firestore.FieldValue
 import com.google.cloud.firestore.Firestore
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 
+/**
+ * CLI command that merges a duplicate application record into a canonical record and deletes the duplicate.
+ */
 internal class MergeCommand : CliktCommand(name = "merge") {
   private val canonicalId: String by argument(
     "canonical",

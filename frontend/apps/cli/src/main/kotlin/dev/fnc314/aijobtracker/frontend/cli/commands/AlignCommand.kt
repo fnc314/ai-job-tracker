@@ -19,6 +19,9 @@ import dev.fnc314.aijobtracker.records.TrackerStatus
 import dev.fnc314.aijobtracker.records.parser.ApplicationTimelineProjector
 import dev.fnc314.aijobtracker.records.parser.EventChainBuilder
 
+/**
+ * CLI command that repairs event hash chains and realigns derived application projections.
+ */
 internal class AlignCommand : CliktCommand(name = "align") {
   private val applicationId: String? by argument(
     "id",

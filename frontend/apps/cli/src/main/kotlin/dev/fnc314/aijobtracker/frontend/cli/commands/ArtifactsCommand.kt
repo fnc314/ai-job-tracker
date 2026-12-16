@@ -42,6 +42,9 @@ public class ArtifactsCommand : CliktCommand(name = "artifacts") {
   override fun run(): Unit = Unit
 }
 
+/**
+ * CLI subcommand that registers and optionally uploads one or more local artifacts for an application.
+ */
 internal class ArtifactsAddCommand : CliktCommand(name = "add") {
   private val applicationId: String by argument("id", help = "Application ID")
   private val paths: List<String> by option(
@@ -211,6 +214,9 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
   }
 }
 
+/**
+ * CLI subcommand that scans `job-applications/`, syncs artifact metadata, and reconciles cloud bindings.
+ */
 internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
   private val company: String? by option("--company", help = "Limit sync to a specific company directory")
   private val upload: Boolean by option(
@@ -622,24 +628,40 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     )
   }
 
+  /** Shared Firestore, cloud storage, and output handles for an artifact sync run. */
   private data class SyncContext(
-    val db: Firestore,
-    val bucketName: String,
-    val bucket: Bucket?,
-    val existingBlobs: MutableSet<String>,
-    val now: Timestamp,
-    val stats: SyncStats,
-    val terminal: Terminal,
+    /** Remote Firestore client instance. */
+    internal val db: Firestore,
+    /** Target cloud storage bucket name. */
+    internal val bucketName: String,
+    /** Resolved storage bucket handle, or `null` if uploads are disabled or unavailable. */
+    internal val bucket: Bucket?,
+    /** Mutable set of blob paths already present in cloud storage. */
+    internal val existingBlobs: MutableSet<String>,
+    /** Timestamp recorded on created or updated artifact documents. */
+    internal val now: Timestamp,
+    /** Mutable counters tracking sync operations. */
+    internal val stats: SyncStats,
+    /** Terminal used for formatted status output. */
+    internal val terminal: Terminal,
   )
 
+  /** Mutable counters summarizing artifact discovery, upload, and cleanup totals. */
   private class SyncStats(
-    var foundCount: Int = 0,
-    var syncedCount: Int = 0,
-    var uploadedCount: Int = 0,
-    var untrackedUploadedCount: Int = 0,
-    var boundOnlyCount: Int = 0,
-    var dedupedCount: Int = 0,
-    var prunedJunkCount: Int = 0,
+    /** Number of matched local artifact files discovered. */
+    internal var foundCount: Int = 0,
+    /** Number of artifact documents written or updated. */
+    internal var syncedCount: Int = 0,
+    /** Number of matched artifact blobs uploaded to cloud storage. */
+    internal var uploadedCount: Int = 0,
+    /** Number of untracked local blobs uploaded to cloud storage. */
+    internal var untrackedUploadedCount: Int = 0,
+    /** Number of existing documents bound to cloud storage without full re-sync. */
+    internal var boundOnlyCount: Int = 0,
+    /** Number of duplicate artifact documents removed. */
+    internal var dedupedCount: Int = 0,
+    /** Number of junk artifact documents pruned. */
+    internal var prunedJunkCount: Int = 0,
   )
 }
 

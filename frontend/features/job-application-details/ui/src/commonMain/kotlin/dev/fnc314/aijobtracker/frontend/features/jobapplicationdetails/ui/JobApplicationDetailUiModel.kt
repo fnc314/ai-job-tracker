@@ -114,6 +114,7 @@ public data class JobApplicationDetailUiModel(
   }
 }
 
+/** Builds a [JobApplicationDetailUiModel] from domain records for [app], [company], [events], and [artifacts]. */
 internal fun createJobApplicationDetailUiModel(
   app: JobApplication,
   company: Company?,
@@ -150,6 +151,9 @@ internal fun createJobApplicationDetailUiModel(
   )
 }
 
+/**
+ * Returns [events] sorted newest-first, or synthesizes baseline creation/update events from [app] when empty.
+ */
 internal fun deriveTimelineEvents(app: JobApplication, events: List<TrackerEvent>): ImmutableList<TrackerEvent> {
   if (events.isNotEmpty()) return events.sortedByDescending { it.createdAt }.toImmutableList()
   return buildList {

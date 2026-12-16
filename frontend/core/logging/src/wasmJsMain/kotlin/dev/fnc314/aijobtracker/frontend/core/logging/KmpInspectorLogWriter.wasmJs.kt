@@ -13,13 +13,17 @@ public actual fun kmpInspectorLogWriter(): LogWriter = WasmJsConsoleLogWriter()
 
 @JsName("console")
 private external object BrowserConsole {
-  fun log(message: String)
+  /** Writes a debug or verbose log message to the browser console. */
+  public fun log(message: String)
 
-  fun info(message: String)
+  /** Writes an informational log message to the browser console. */
+  public fun info(message: String)
 
-  fun warn(message: String)
+  /** Writes a warning log message to the browser console. */
+  public fun warn(message: String)
 
-  fun error(message: String)
+  /** Writes an error log message to the browser console. */
+  public fun error(message: String)
 }
 
 private class WasmJsConsoleLogWriter : LogWriter() {

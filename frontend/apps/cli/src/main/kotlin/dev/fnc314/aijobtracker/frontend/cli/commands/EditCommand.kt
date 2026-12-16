@@ -19,6 +19,9 @@ import java.time.Instant
 import java.util.UUID
 import com.google.protobuf.Timestamp as ProtoTimestamp
 
+/**
+ * CLI command that edits metadata or status fields on an application and records a chained event.
+ */
 internal class EditCommand : CliktCommand(name = "edit") {
   private val applicationId: String by argument("id", help = "Application slug ID")
   private val company: String? by option("--company", help = "New company name")

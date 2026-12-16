@@ -15,15 +15,28 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
+/** Persisted desktop authentication session containing the user profile and optional token. */
 @Serializable
-internal data class StoredSession(val user: UserAccount, val customToken: String? = null)
+internal data class StoredSession(
+  /** Authenticated user profile details. */
+  internal val user: UserAccount,
+  /** Optional Firebase custom authentication token returned by the backend. */
+  internal val customToken: String? = null,
+)
 
+/** Storage abstraction for persisting and clearing desktop authentication sessions. */
 internal interface CredentialStore {
+  /** Persists the given [session] securely. */
   fun saveSession(session: StoredSession)
+
+  /** Loads the stored authentication session, or returns `null` if unavailable. */
   fun loadSession(): StoredSession?
+
+  /** Removes any persisted authentication session. */
   fun clearSession()
 }
 
+/** macOS Keychain-backed [CredentialStore] with an encrypted-file fallback for other OSes. */
 internal class KeychainCredentialStore : CredentialStore {
   private val serviceName = "dev.fnc314.aijobtracker.auth"
   private val accountName = "currentUserSession"
@@ -200,9 +213,9 @@ internal class EncryptedFileCredentialStore : CredentialStore {
   }
 
   private companion object {
-    const val AES_KEY_FILE_BYTES: Long = 32L
-    const val AES_KEY_SIZE_BITS: Int = 256
-    const val GCM_TAG_LENGTH_BITS: Int = 128
-    const val UNSIGNED_BYTE_MASK: Int = 0xFF
+    private const val AES_KEY_FILE_BYTES: Long = 32L
+    private const val AES_KEY_SIZE_BITS: Int = 256
+    private const val GCM_TAG_LENGTH_BITS: Int = 128
+    private const val UNSIGNED_BYTE_MASK: Int = 0xFF
   }
 }

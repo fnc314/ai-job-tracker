@@ -73,6 +73,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
+/** Dialog allowing the user to select a new [TrackerStatus] and optional note for an application. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UpdateStatusDialog(
@@ -155,6 +156,7 @@ internal fun UpdateStatusDialog(
   )
 }
 
+/** Dialog allowing the user to record a new timeline event with optional note and schedule timestamp. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RecordEventDialog(
@@ -256,6 +258,7 @@ internal fun RecordEventDialog(
   )
 }
 
+/** Dialog displaying full metadata, status transition, email reference, and note for [event]. */
 @Composable
 internal fun EventDetailDialog(event: TrackerEvent, onDismiss: () -> Unit) {
   val naText: String = stringResource(Res.string.dialog_event_na)

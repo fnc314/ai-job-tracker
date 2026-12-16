@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.usecase.LoadAllJobApplicationsUseCase
 
+/** Default [LoadAllJobApplicationsUseCase] delegating to [JobApplicationsListRepository]. */
 internal class LoadAllJobApplicationsUseCaseImpl(private val repository: JobApplicationsListRepository) :
   LoadAllJobApplicationsUseCase {
   override suspend fun invoke(params: LoadAllJobApplicationsUseCase.Params): OperationResult<List<JobApplication>> =

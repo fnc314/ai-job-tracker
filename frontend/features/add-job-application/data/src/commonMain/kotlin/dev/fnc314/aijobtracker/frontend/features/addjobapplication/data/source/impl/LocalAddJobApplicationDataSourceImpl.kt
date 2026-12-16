@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.LocalAddJobApplicationDataSource
 
+/** Local implementation of [LocalAddJobApplicationDataSource] backed by in-memory state and Room DAO. */
 internal class LocalAddJobApplicationDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalAddJobApplicationDataSource {
   private val applications = mutableListOf<JobApplication>()
@@ -35,6 +36,6 @@ internal class LocalAddJobApplicationDataSourceImpl(private val databaseHolder: 
   }
 
   private companion object {
-    const val TAG = "LocalAddJobAppDS"
+    private const val TAG = "LocalAddJobAppDS"
   }
 }

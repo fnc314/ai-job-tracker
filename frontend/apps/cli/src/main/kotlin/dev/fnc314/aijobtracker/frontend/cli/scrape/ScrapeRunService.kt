@@ -27,21 +27,45 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.time.Instant
 
+/**
+ * Result of probing scrape portal health along with any skipped disabled portals.
+ */
 @Serializable
-internal data class ScrapeHealthOutcome(val reports: List<PortalHealthReportRecord>, val disabledPortals: List<String>)
+internal data class ScrapeHealthOutcome(
+  /** Health reports returned by each probed portal. */
+  internal val reports: List<PortalHealthReportRecord>,
+  /** Portal slugs skipped because they are disabled in skill configuration. */
+  internal val disabledPortals: List<String>,
+)
 
 private class BackendClientException(message: String) : IOException(message)
 
+/** Resolved configuration and deduplication history prepared for a CLI scrape run. */
 private data class PreparedScrapeRun(
-  val mode: String,
-  val terms: List<String>,
-  val portals: List<SkillId.Search>,
-  val disabledPortals: List<String>,
-  val history: ScrapeEligibilityHistory,
+  /** Normalized execution mode (`auto`, `local`, or `remote`). */
+  internal val mode: String,
+  /** Normalized non-blank query terms for the run. */
+  internal val terms: List<String>,
+  /** Enabled search portals selected for execution. */
+  internal val portals: List<SkillId.Search>,
+  /** Disabled portal slugs excluded from this run. */
+  internal val disabledPortals: List<String>,
+  /** Historical postings, seen jobs, and tracked applications for deduplication. */
+  internal val history: ScrapeEligibilityHistory,
 )
 
-private data class SearchExecution(val response: ScrapeRunResponse, val warnings: List<String> = emptyList())
+/** Outcome of executing local or remote portal searches together with any warnings. */
+private data class SearchExecution(
+  /** Aggregated scrape session response from local or remote execution. */
+  internal val response: ScrapeRunResponse,
+  /** Non-fatal warnings recorded during search execution or fallback. */
+  internal val warnings: List<String> = emptyList(),
+)
 
+/**
+ * Orchestrates CLI scrape execution across remote backend or local portals, eligibility filtering,
+ * Hunter company enrichment, and current-run report persistence.
+ */
 internal class ScrapeRunService(
   private val projectRoot: File,
   private val companyMetadataEnricher: HunterCompanyMetadataEnricher = HunterCompanyMetadataEnricher.configured(),
@@ -50,7 +74,11 @@ internal class ScrapeRunService(
     .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
     .build()
 
-  suspend fun run(
+  /**
+   * Executes a scrape run, filters eligible current-run postings, enriches company metadata,
+   * and writes `reports/scrape-review.json`.
+   */
+  internal suspend fun run(
     mode: String,
     terms: List<String>,
     requestedPortals: List<String>,
@@ -195,7 +223,8 @@ internal class ScrapeRunService(
     warnings = prepared.history.warnings + execution.warnings + enrichment.warnings,
   )
 
-  suspend fun checkHealth(requestedPortals: List<String>): ScrapeHealthOutcome {
+  /** Probes portal availability for [requestedPortals] (or all enabled portals when empty). */
+  internal suspend fun checkHealth(requestedPortals: List<String>): ScrapeHealthOutcome {
     val selectedPortals = resolvePortals(requestedPortals)
     val disabledPortals = if (requestedPortals.isEmpty()) {
       selectedPortals.filter(::isDisabled).map { it.slug }
@@ -300,24 +329,24 @@ internal class ScrapeRunService(
   }
 
   private companion object {
-    const val API_KEY_ENV = "JOB_TRACKER_API_KEY"
-    const val BACKEND_URL_ENV = "JOB_TRACKER_BACKEND_URL"
-    const val CONNECT_TIMEOUT_SECONDS = 5L
-    const val DEFAULT_REPORT_PATH = "reports/scrape-review.json"
-    const val HIGH_PRIORITY_THRESHOLD = 70
-    const val MAX_ERROR_LENGTH = 500
-    const val MAX_LIMIT = 20
-    val MAX_QUERY_COUNT = DEFAULT_SCRAPE_QUERY_TERMS.size
-    const val MEDIUM_PRIORITY_THRESHOLD = 45
-    const val MIN_LIMIT = 1
-    const val MODE_LOCAL = "local"
-    const val MODE_REMOTE = "remote"
-    const val NO_FIT_RATING = -1
-    const val PRIORITY_ALL = 0
-    const val REMOTE_TIMEOUT_MINUTES = 3L
-    val EXECUTION_MODES = setOf("auto", MODE_LOCAL, MODE_REMOTE)
-    val HTTP_SUCCESS_RANGE = 200..299
-    val HTTP_CLIENT_ERROR_RANGE = 400..499
-    val DISABLED_PORTAL_PATTERN = Regex("(?m)^enabled:\\s*false\\b")
+    private const val API_KEY_ENV = "JOB_TRACKER_API_KEY"
+    private const val BACKEND_URL_ENV = "JOB_TRACKER_BACKEND_URL"
+    private const val CONNECT_TIMEOUT_SECONDS = 5L
+    private const val DEFAULT_REPORT_PATH = "reports/scrape-review.json"
+    private const val HIGH_PRIORITY_THRESHOLD = 70
+    private const val MAX_ERROR_LENGTH = 500
+    private const val MAX_LIMIT = 20
+    private val MAX_QUERY_COUNT = DEFAULT_SCRAPE_QUERY_TERMS.size
+    private const val MEDIUM_PRIORITY_THRESHOLD = 45
+    private const val MIN_LIMIT = 1
+    private const val MODE_LOCAL = "local"
+    private const val MODE_REMOTE = "remote"
+    private const val NO_FIT_RATING = -1
+    private const val PRIORITY_ALL = 0
+    private const val REMOTE_TIMEOUT_MINUTES = 3L
+    private val EXECUTION_MODES = setOf("auto", MODE_LOCAL, MODE_REMOTE)
+    private val HTTP_SUCCESS_RANGE = 200..299
+    private val HTTP_CLIENT_ERROR_RANGE = 400..499
+    private val DISABLED_PORTAL_PATTERN = Regex("(?m)^enabled:\\s*false\\b")
   }
 }

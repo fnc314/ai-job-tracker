@@ -24,9 +24,17 @@ import java.time.Instant
 import java.util.Locale
 import java.util.UUID
 
+/**
+ * Remote persistence abstraction for reading and updating scraped postings and tracked applications.
+ */
 internal interface ScrapeReviewRemoteStore {
+  /** Fetches all remote scraped posting documents. */
   fun fetchPostings(): List<RawFirestorePosting>
+
+  /** Fetches all remote tracked application summaries. */
   fun fetchApplications(): List<RawTrackerApplication>
+
+  /** Persists a triage status transition for [posting] and returns its remote document ID. */
   fun persistPostingUpdate(
     posting: ScrapeReviewPosting,
     targetStatus: ScrapedPostingStatus,
@@ -36,6 +44,9 @@ internal interface ScrapeReviewRemoteStore {
   ): String
 }
 
+/**
+ * Firestore-backed [ScrapeReviewRemoteStore] implementation reading `scraped-postings` and `applications`.
+ */
 internal class FirestoreScrapeReviewRemoteStore(
   private val firestoreProvider: () -> Firestore = { RemoteDataSourceProvider.remote },
 ) : ScrapeReviewRemoteStore {
@@ -298,9 +309,11 @@ public class ScrapeReviewService internal constructor(
     return ScrapeReviewMerger.rebuildMeta(updatedPostings, snapshot.meta.applicationsCheckedCount)
   }
 
+  /** Loads combined remote scrape history, tracked applications, and local `seen_jobs.json` entries. */
   internal fun loadEligibilityHistory(): ScrapeEligibilityHistory =
     ScrapeEligibilityHistoryLoader.load(remoteStore, readSeenJobs())
 
+  /** Returns the HTML review template string from the configured provider. */
   internal fun loadHtmlTemplate(): String = htmlTemplateProvider()
 
   /**
@@ -393,14 +406,22 @@ public class ScrapeReviewService internal constructor(
     )
   }
 
+  /** Resolved state changes applied across display, Firestore, and seen-jobs storage for a review action. */
   private data class StatusTransition(
-    val displayStatus: String,
-    val firestoreStatus: ScrapedPostingStatus,
-    val seenStatus: String,
-    val displayReason: String,
-    val firestoreReason: String?,
-    val clearFirestoreReason: Boolean,
-    val appliedToId: String,
+    /** Canonical display status string for the review UI. */
+    internal val displayStatus: String,
+    /** Target protobuf status persisted to Firestore. */
+    internal val firestoreStatus: ScrapedPostingStatus,
+    /** Status token written to `seen_jobs.json`. */
+    internal val seenStatus: String,
+    /** Closure or dismissal rationale shown in the review snapshot. */
+    internal val displayReason: String,
+    /** Optional rationale written to Firestore, or `null` when unchanged/cleared. */
+    internal val firestoreReason: String?,
+    /** Whether to delete any existing `rejectionReason` field in Firestore. */
+    internal val clearFirestoreReason: Boolean,
+    /** Linked tracker application identifier after the transition. */
+    internal val appliedToId: String,
   )
 
   private fun resolveTransition(
@@ -595,6 +616,7 @@ public class ScrapeReviewService internal constructor(
 
   /** Default current-run report and logical HTML route paths. */
   public companion object {
+    /** Default workspace-relative path to the local `seen_jobs.json` cache. */
     internal const val DEFAULT_SEEN_JOBS_PATH: String = "job-scraper/seen_jobs.json"
     private const val MANUAL_REOPEN_MARKER: String = "manual:reopen"
     private const val TEMPLATE_RESOURCE: String = "/scrape-review.html"

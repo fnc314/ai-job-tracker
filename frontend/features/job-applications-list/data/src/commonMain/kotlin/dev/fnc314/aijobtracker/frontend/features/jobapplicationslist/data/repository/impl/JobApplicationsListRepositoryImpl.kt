@@ -9,6 +9,9 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 
+/**
+ * Default [JobApplicationsListRepository] coordinating remote fetches, local caching, and TTL freshness checks.
+ */
 internal class JobApplicationsListRepositoryImpl(
   private val remoteDataSource: RemoteJobApplicationsListDataSource,
   private val localDataSource: LocalJobApplicationsListDataSource,

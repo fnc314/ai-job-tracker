@@ -9,6 +9,9 @@ import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 
+/**
+ * CLI command that verifies connectivity and read access to the remote application store.
+ */
 internal class CheckCommand : CliktCommand(name = "check") {
   override fun run() {
     val t = Terminal()

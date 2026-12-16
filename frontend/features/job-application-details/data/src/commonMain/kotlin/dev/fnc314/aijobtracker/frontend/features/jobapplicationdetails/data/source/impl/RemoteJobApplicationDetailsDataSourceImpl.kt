@@ -40,6 +40,9 @@ private fun resolveMappedStorage(record: RemoteRecord): ArtifactStorage? =
     ArtifactStorage(bucket = bucket, path = path).takeIf { bucket.isNotBlank() && path.isNotBlank() }
   }
 
+/**
+ * Default [RemoteJobApplicationDetailsDataSource] mapping Firestore documents to job application domain models.
+ */
 internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteJobApplicationDetailsDataSource {
 
@@ -373,6 +376,6 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
   }
 
   private companion object {
-    const val TAG = "RemoteJobAppDetailsDS"
+    private const val TAG = "RemoteJobAppDetailsDS"
   }
 }

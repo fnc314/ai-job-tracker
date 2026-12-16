@@ -9,6 +9,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.RemoteTrackerEditsDataSource
 
+/** Default [RemoteTrackerEditsDataSource] implementation backed by [RemoteDataSource]. */
 internal class RemoteTrackerEditsDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteTrackerEditsDataSource {
   override suspend fun getPendingEdits(): List<TrackerEdit> = emptyList<TrackerEdit>().also {
@@ -50,6 +51,6 @@ internal class RemoteTrackerEditsDataSourceImpl(private val remoteDataSource: Re
   }
 
   private companion object {
-    const val TAG = "RemoteTrackerEditsDS"
+    private const val TAG = "RemoteTrackerEditsDS"
   }
 }

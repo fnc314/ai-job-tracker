@@ -7,6 +7,7 @@ import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.coroutines.resume
 
+/** iOS [PlatformPushTokenProvider] implementation requesting user notification permissions. */
 internal class IosPlatformPushTokenProvider : PlatformPushTokenProvider {
   override suspend fun getPushToken(): String? {
     // Request iOS User Notification permissions (Alert, Badge, Sound)
@@ -28,4 +29,5 @@ internal class IosPlatformPushTokenProvider : PlatformPushTokenProvider {
   }
 }
 
+/** Creates the iOS [PlatformPushTokenProvider] implementation. */
 public actual fun createPlatformPushTokenProvider(): PlatformPushTokenProvider = IosPlatformPushTokenProvider()

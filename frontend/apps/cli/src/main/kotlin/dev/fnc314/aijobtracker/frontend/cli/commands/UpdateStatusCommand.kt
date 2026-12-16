@@ -21,6 +21,9 @@ import java.time.Instant
 import java.util.UUID
 import com.google.protobuf.Timestamp as ProtoTimestamp
 
+/**
+ * CLI command that transitions an application's funnel status and appends a hash-chained event.
+ */
 internal class UpdateStatusCommand : CliktCommand(name = "status") {
   private val applicationId: String by argument("id", help = "Application slug ID")
   private val newStatus: String by argument("status", help = "New funnel status value")

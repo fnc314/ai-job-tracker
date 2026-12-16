@@ -52,6 +52,7 @@ public fun JobApplicationListNavScreen() {
   }
 }
 
+/** Navigation preview for [JobApplicationListNavScreen]. */
 @NavPreview(route = JobApplicationListKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -77,6 +78,7 @@ public fun JobApplicationDetailsNavScreen() {
   }
 }
 
+/** Navigation preview for [JobApplicationDetailsNavScreen]. */
 @NavPreview(route = JobApplicationDetailsKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -101,6 +103,7 @@ public fun CompaniesListNavScreen() {
   }
 }
 
+/** Navigation preview for [CompaniesListNavScreen]. */
 @NavPreview(route = CompaniesListKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -121,6 +124,7 @@ public fun CompanyDetailsNavScreen() {
   }
 }
 
+/** Navigation preview for [CompanyDetailsNavScreen]. */
 @NavPreview(route = CompanyDetailsKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -128,6 +132,9 @@ internal fun CompanyDetailsPreview() {
   AppNavPreviewTheme { CompanyDetailsNavScreen() }
 }
 
+/**
+ * Standard vertical container displaying a screen header and preview cards for nav graph destinations.
+ */
 @Composable
 internal fun NavScreenContainer(
   title: String,
@@ -165,6 +172,9 @@ private fun NavHeader(title: String, subtitle: String) {
   }
 }
 
+/**
+ * Styled summary card rendered inside navigation graph destination previews.
+ */
 @Composable
 internal fun NavCard(title: String, subtitle: String) {
   Card(

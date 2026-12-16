@@ -8,6 +8,7 @@ import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.CancellationException
 import kotlinx.io.IOException
 
+/** Default [DocumentsViewerRepository] implementation fetching text and binary documents over HTTP. */
 internal class DocumentsViewerRepositoryImpl(private val networkDataSource: NetworkDataSource) :
   DocumentsViewerRepository {
   override suspend fun fetchText(url: String): String? {
@@ -66,6 +67,6 @@ internal class DocumentsViewerRepositoryImpl(private val networkDataSource: Netw
   }
 
   private companion object {
-    const val TAG = "AIJT:DocumentsRepo"
+    private const val TAG = "AIJT:DocumentsRepo"
   }
 }

@@ -18,19 +18,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** Shared session selection bus coordinating session navigation between history and feed screens. */
 internal class ScrapeSessionSelector {
-  private val _selectedSessionId: MutableStateFlow<String?> = MutableStateFlow(null)
-  val selectedSessionId: StateFlow<String?> = _selectedSessionId.asStateFlow()
+  private val selectedSessionIdFlow: MutableStateFlow<String?> = MutableStateFlow(null)
 
-  fun select(sessionId: String) {
-    _selectedSessionId.value = sessionId
+  /** Currently pending session ID selected by the user, or `null` when idle. */
+  internal val selectedSessionId: StateFlow<String?> = selectedSessionIdFlow.asStateFlow()
+
+  /** Publishes [sessionId] as the next scrape session to load. */
+  internal fun select(sessionId: String) {
+    selectedSessionIdFlow.value = sessionId
   }
 
-  fun clear() {
-    _selectedSessionId.value = null
+  /** Clears any pending selected session ID after it has been consumed. */
+  internal fun clear() {
+    selectedSessionIdFlow.value = null
   }
 }
 
+/** ViewModel managing scrape sessions, portal options, posting triage actions, and async scrape launches. */
 internal class ScrapeViewModel(
   private val getPortalOptions: GetScrapePortalOptionsUseCase,
   private val getSessions: GetScrapeSessionsUseCase,
@@ -40,8 +46,10 @@ internal class ScrapeViewModel(
   private val rankPosting: RankPostingUseCase,
   private val sessionSelector: ScrapeSessionSelector,
 ) : ViewModel() {
-  private val _uiState: MutableStateFlow<ScrapeUiState> = MutableStateFlow(ScrapeUiState.Loading)
-  val uiState: StateFlow<ScrapeUiState> = _uiState.asStateFlow()
+  private val uiStateFlow: MutableStateFlow<ScrapeUiState> = MutableStateFlow(ScrapeUiState.Loading)
+
+  /** Current observable UI state for the scrape feed screen. */
+  internal val uiState: StateFlow<ScrapeUiState> = uiStateFlow.asStateFlow()
 
   init {
     refresh()
@@ -55,13 +63,14 @@ internal class ScrapeViewModel(
     }
   }
 
-  fun selectSession(sessionId: String) {
+  /** Loads postings for [sessionId] and switches the active session in [uiState]. */
+  internal fun selectSession(sessionId: String) {
     viewModelScope.launch {
       try {
         val postings = getPostings(sessionId)
-        val current = _uiState.value
+        val current = uiStateFlow.value
         if (current is ScrapeUiState.Content) {
-          _uiState.value = current.copy(
+          uiStateFlow.value = current.copy(
             activeSessionId = sessionId,
             postings = postings,
             errorMessage = null,
@@ -72,7 +81,7 @@ internal class ScrapeViewModel(
             val portalsResult = async { getPortalOptions() }
             sessionsResult.await() to portalsResult.await()
           }
-          _uiState.value = ScrapeUiState.Content(sessions, sessionId, postings, portals)
+          uiStateFlow.value = ScrapeUiState.Content(sessions, sessionId, postings, portals)
         }
       } catch (cancelled: CancellationException) {
         throw cancelled
@@ -82,16 +91,17 @@ internal class ScrapeViewModel(
     }
   }
 
-  fun onIntent(intent: ScrapeUiIntent) {
+  /** Dispatches a [ScrapeUiIntent] to refresh, launch scrapes, dismiss errors, or triage postings. */
+  internal fun onIntent(intent: ScrapeUiIntent) {
     when (intent) {
       ScrapeUiIntent.Refresh -> {
         refresh()
       }
 
       ScrapeUiIntent.DismissError -> {
-        val current = _uiState.value
+        val current = uiStateFlow.value
         if (current is ScrapeUiState.Content) {
-          _uiState.value = current.copy(errorMessage = null)
+          uiStateFlow.value = current.copy(errorMessage = null)
         }
       }
 
@@ -144,13 +154,13 @@ internal class ScrapeViewModel(
   }
 
   private fun refresh(preferredSessionId: String? = null) {
-    val stateBeforeRefresh = _uiState.value
+    val stateBeforeRefresh = uiStateFlow.value
     val previouslyActiveSessionId = (stateBeforeRefresh as? ScrapeUiState.Content)?.activeSessionId
     viewModelScope.launch {
       if (stateBeforeRefresh is ScrapeUiState.Content) {
-        _uiState.value = stateBeforeRefresh.copy(isRefreshing = true)
+        uiStateFlow.value = stateBeforeRefresh.copy(isRefreshing = true)
       } else {
-        _uiState.value = ScrapeUiState.Loading
+        uiStateFlow.value = ScrapeUiState.Loading
       }
       try {
         val (sessions, portals) = coroutineScope {
@@ -162,7 +172,7 @@ internal class ScrapeViewModel(
           ?: sessions.firstOrNull { it.sessionId == previouslyActiveSessionId }?.sessionId
           ?: sessions.firstOrNull()?.sessionId
         val postings = activeSessionId?.let { getPostings(it) }.orEmpty()
-        _uiState.value = ScrapeUiState.Content(sessions, activeSessionId, postings, portals)
+        uiStateFlow.value = ScrapeUiState.Content(sessions, activeSessionId, postings, portals)
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
@@ -172,8 +182,8 @@ internal class ScrapeViewModel(
   }
 
   private fun showError(message: String) {
-    val current = _uiState.value
-    _uiState.value = if (current is ScrapeUiState.Content) {
+    val current = uiStateFlow.value
+    uiStateFlow.value = if (current is ScrapeUiState.Content) {
       current.copy(
         isRefreshing = false,
         isScraping = false,
@@ -186,8 +196,8 @@ internal class ScrapeViewModel(
   }
 
   private fun updateScrapingState(isScraping: Boolean, progressMessage: String? = null) {
-    val current = _uiState.value as? ScrapeUiState.Content ?: return
-    _uiState.value = current.copy(
+    val current = uiStateFlow.value as? ScrapeUiState.Content ?: return
+    uiStateFlow.value = current.copy(
       isScraping = isScraping,
       scrapingProgressMessage = progressMessage,
     )

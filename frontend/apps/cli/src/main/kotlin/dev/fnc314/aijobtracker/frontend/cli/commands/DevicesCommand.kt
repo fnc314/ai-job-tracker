@@ -30,6 +30,9 @@ public class DevicesCommand : CliktCommand(name = "devices") {
   override fun run(): Unit = Unit
 }
 
+/**
+ * CLI subcommand that lists registered client device installations.
+ */
 internal class ListDevicesCommand : CliktCommand(name = "list") {
   private val jsonOutput: Boolean by option("--json", help = "Output as JSON").flag(default = false)
 
@@ -86,6 +89,9 @@ internal class ListDevicesCommand : CliktCommand(name = "list") {
   }
 }
 
+/**
+ * CLI subcommand that purges all registered client device installation documents.
+ */
 internal class PurgeDevicesCommand : CliktCommand(name = "purge") {
   private val force: Boolean by option("--force", "-f", help = "Bypass confirmation prompt").flag(default = false)
 

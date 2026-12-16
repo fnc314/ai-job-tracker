@@ -9,18 +9,26 @@ import java.net.InetSocketAddress
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 
+/** Embedded loopback HTTP server capturing OAuth redirect callbacks on desktop JVM. */
 internal class DesktopOAuthServer {
   private var server: HttpServer? = null
 
-  val callbackDeferred = CompletableDeferred<OAuthCallbackResult>()
+  /** Deferred completed when the browser invokes the `/callback` endpoint. */
+  internal val callbackDeferred: CompletableDeferred<OAuthCallbackResult> =
+    CompletableDeferred<OAuthCallbackResult>()
 
-  data class OAuthCallbackResult(
-    val code: String?,
-    val state: String?,
-    val error: String?,
+  /** Query parameters extracted from the OAuth redirect callback. */
+  internal data class OAuthCallbackResult(
+    /** Authorization code returned by the OAuth provider, if present. */
+    internal val code: String?,
+    /** CSRF protection state token echoed back by the OAuth provider. */
+    internal val state: String?,
+    /** Error code returned by the OAuth provider if authorization failed. */
+    internal val error: String?,
   )
 
-  fun start(): Int {
+  /** Starts the loopback HTTP server on an ephemeral port and returns the bound port number. */
+  internal fun start(): Int {
     val httpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
     httpServer.createContext("/callback", CallbackHandler())
     httpServer.executor = null
@@ -29,7 +37,8 @@ internal class DesktopOAuthServer {
     return httpServer.address.port
   }
 
-  fun stop() {
+  /** Stops the embedded HTTP server and releases its bound socket. */
+  internal fun stop() {
     server?.stop(1)
     server = null
   }
@@ -113,6 +122,6 @@ internal class DesktopOAuthServer {
   }
 
   private companion object {
-    const val HTTP_OK_STATUS: Int = 200
+    private const val HTTP_OK_STATUS: Int = 200
   }
 }

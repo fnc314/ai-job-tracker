@@ -26,6 +26,10 @@ import kotlin.time.Clock
 private const val POLL_INTERVAL_MS = 2_500L
 private const val MAX_PREVIEW_CHARS = 280
 
+/**
+ * Default [ApplyAssistantRepository] implementation coordinating local session storage,
+ * backend evaluation/artifact endpoints, and remote Firestore synchronization.
+ */
 internal class ApplyAssistantRepositoryImpl(
   private val localDataSource: LocalApplyAssistantDataSource,
   private val networkDataSource: NetworkApplyAssistantDataSource,

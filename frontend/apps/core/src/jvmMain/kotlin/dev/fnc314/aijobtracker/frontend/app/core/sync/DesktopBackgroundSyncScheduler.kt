@@ -53,6 +53,6 @@ public class DesktopBackgroundSyncScheduler(private val coordinator: BackgroundS
   }
 
   private companion object {
-    const val TAG = "DesktopSyncScheduler"
+    private const val TAG = "DesktopSyncScheduler"
   }
 }

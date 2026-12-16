@@ -15,8 +15,10 @@ import dev.fnc314.aijobtracker.records.conventions.DocumentIdGenerator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Returns the canonical slug for a raw company name or identifier. */
 internal fun canonicalCompanySlug(raw: String): String = DocumentIdGenerator.slug(raw)
 
+/** Remote Firestore implementation of [RemoteCompaniesListDataSource] with deduplication. */
 internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteCompaniesListDataSource {
 
@@ -31,7 +33,7 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
   }
 
   private companion object {
-    const val TAG = "RemoteCompaniesListDS"
+    private const val TAG = "RemoteCompaniesListDS"
   }
 
   private fun deduplicateCompanies(companies: List<Company>): List<Company> = companies
@@ -112,13 +114,20 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
     valueSelector: (Company) -> T?,
   ): T? = primaryValue ?: group.firstNotNullOfOrNull(valueSelector)
 
+  /** Parsed company logo metadata extracted from a remote Firestore record. */
   private data class ParsedCompanyLogo(
-    val url: String?,
-    val format: LogoFormat,
-    val width: Int,
-    val height: Int,
-    val shape: LogoShape,
-    val fetchedAt: kotlin.time.Instant,
+    /** Resolved logo image URL, if present. */
+    internal val url: String?,
+    /** Parsed logo file format. */
+    internal val format: LogoFormat,
+    /** Logo width in pixels. */
+    internal val width: Int,
+    /** Logo height in pixels. */
+    internal val height: Int,
+    /** Parsed logo aspect shape. */
+    internal val shape: LogoShape,
+    /** Timestamp when the logo was fetched. */
+    internal val fetchedAt: kotlin.time.Instant,
   )
 
   private fun parseCompanyAliases(record: RemoteRecord): List<String> = (record.fields["aliases"] as? List<*>)

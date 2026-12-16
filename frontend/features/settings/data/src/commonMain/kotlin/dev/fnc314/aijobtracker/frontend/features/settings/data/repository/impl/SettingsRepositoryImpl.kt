@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.features.settings.data.source.LocalSetti
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.StateFlow
 
+/** Default [SettingsRepository] backed by [AppSettingsRepository] and [LocalSettingsDataSource]. */
 internal class SettingsRepositoryImpl(
   private val appSettingsRepository: AppSettingsRepository,
   private val localDataSource: LocalSettingsDataSource,

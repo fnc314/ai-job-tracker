@@ -13,6 +13,10 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.sour
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.domain.repository.JobApplicationDetailsRepository
 import kotlinx.coroutines.CancellationException
 
+/**
+ * Default [JobApplicationDetailsRepository] implementation coordinating remote, network, and local sources
+ * with TTL-based cache freshness checks.
+ */
 internal class JobApplicationDetailsRepositoryImpl(
   private val remoteDataSource: RemoteJobApplicationDetailsDataSource,
   private val networkDataSource: NetworkJobApplicationDetailsDataSource,

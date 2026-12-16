@@ -354,19 +354,32 @@ internal class SetCompanyPolicyCommand : CliktCommand(name = "set") {
  * Input options captured by `tracker companies policy set` before parsing into [ApplicationPolicy].
  */
 internal data class CompanyPolicyUpdateRequest(
-  val kind: String? = null,
-  val maxApplications: Int? = null,
-  val windowMonths: Int? = null,
-  val windowDays: Int? = null,
-  val scope: String? = null,
-  val trigger: String? = null,
-  val enforcement: String? = null,
-  val priority: Int? = null,
-  val rawPolicyText: String? = null,
-  val description: String? = null,
-  val sourceUrl: String? = null,
-  val notes: String? = null,
-  val appendRule: Boolean = false,
+  /** Limit rule kind enum token (for example `ROLLING_WINDOW` or `REJECTION_COOLDOWN`). */
+  internal val kind: String? = null,
+  /** Maximum applications permitted within the rule window. */
+  internal val maxApplications: Int? = null,
+  /** Cooldown or rolling window duration in months. */
+  internal val windowMonths: Int? = null,
+  /** Cooldown or rolling window duration in days. */
+  internal val windowDays: Int? = null,
+  /** Rule scope enum token (for example `COMPANY_WIDE`). */
+  internal val scope: String? = null,
+  /** Rule trigger enum token (for example `SUBMISSION` or `ANY_REJECTION`). */
+  internal val trigger: String? = null,
+  /** Policy enforcement severity enum token (for example `HARD` or `SOFT`). */
+  internal val enforcement: String? = null,
+  /** Ascending rule evaluation priority. */
+  internal val priority: Int? = null,
+  /** Verbatim policy text from employer documentation. */
+  internal val rawPolicyText: String? = null,
+  /** Human-readable summary of the rule. */
+  internal val description: String? = null,
+  /** Source URL documenting the employer policy. */
+  internal val sourceUrl: String? = null,
+  /** Optional operator notes about the policy. */
+  internal val notes: String? = null,
+  /** Whether to append the new rule to existing rules rather than replacing them. */
+  internal val appendRule: Boolean = false,
 )
 
 /**

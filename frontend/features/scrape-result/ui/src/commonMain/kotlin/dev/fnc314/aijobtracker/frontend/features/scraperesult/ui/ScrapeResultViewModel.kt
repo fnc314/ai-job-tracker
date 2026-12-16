@@ -13,62 +13,82 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** UI state for the scrape result detail screen. */
 internal sealed interface ScrapeResultUiState {
+  /** Initial loading state while posting details are fetched. */
   data object Loading : ScrapeResultUiState
-  data class Content(val detail: ScrapePostingDetail, val isRanking: Boolean = false) : ScrapeResultUiState
-  data class Error(val message: String) : ScrapeResultUiState
+
+  /** Loaded posting details state. */
+  data class Content(
+    /** Detailed metadata and description for the scraped posting. */
+    internal val detail: ScrapePostingDetail,
+    /** Whether an AI ranking request is currently in progress. */
+    internal val isRanking: Boolean = false,
+  ) : ScrapeResultUiState
+
+  /** Error state displaying a user-facing failure [message]. */
+  data class Error(
+    /** Human-readable description of the error. */
+    internal val message: String,
+  ) : ScrapeResultUiState
 }
 
+/** ViewModel managing loading, AI ranking, and status updates for a single scraped posting. */
 internal class ScrapeResultViewModel(
   private val postingId: String,
   private val getDetail: GetScrapePostingDetailUseCase,
   private val rankPosting: RankScrapePostingUseCase,
   private val updateStatus: UpdateScrapePostingStatusUseCase,
 ) : ViewModel() {
-  private val _uiState: MutableStateFlow<ScrapeResultUiState> =
+  private val uiStateFlow: MutableStateFlow<ScrapeResultUiState> =
     MutableStateFlow(ScrapeResultUiState.Loading)
-  val uiState: StateFlow<ScrapeResultUiState> = _uiState.asStateFlow()
+
+  /** Current UI state observed by the scrape result screen. */
+  internal val uiState: StateFlow<ScrapeResultUiState> = uiStateFlow.asStateFlow()
 
   init {
     refresh()
   }
 
-  fun rank() {
+  /** Triggers AI ranking for the current posting and updates [uiState] with the result. */
+  internal fun rank() {
     viewModelScope.launch {
-      val current = _uiState.value as? ScrapeResultUiState.Content ?: return@launch
-      _uiState.value = current.copy(isRanking = true)
+      val current = uiStateFlow.value as? ScrapeResultUiState.Content ?: return@launch
+      uiStateFlow.value = current.copy(isRanking = true)
       try {
         val detail = rankPosting(postingId)
-        _uiState.value = detail?.let(ScrapeResultUiState::Content)
+        uiStateFlow.value = detail?.let(ScrapeResultUiState::Content)
           ?: ScrapeResultUiState.Error("Posting details are unavailable")
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to rank posting")
+        uiStateFlow.value = ScrapeResultUiState.Error(error.message ?: "Unable to rank posting")
       }
     }
   }
 
-  fun markToApply() {
+  /** Marks the current posting as queued to apply. */
+  internal fun markToApply() {
     viewModelScope.launch {
       try {
         updateStatus(postingId, ScrapedPostingStatus.ToApply)
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
+        uiStateFlow.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
       }
     }
   }
 
-  fun ignore() {
+  /** Marks the current posting as ignored. */
+  internal fun ignore() {
     viewModelScope.launch {
       try {
         updateStatus(postingId, ScrapedPostingStatus.Ignored)
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
+        uiStateFlow.value = ScrapeResultUiState.Error(error.message ?: "Unable to update posting status")
       }
     }
   }
@@ -77,12 +97,12 @@ internal class ScrapeResultViewModel(
     viewModelScope.launch {
       try {
         val detail = getDetail(postingId)
-        _uiState.value = detail?.let(ScrapeResultUiState::Content)
+        uiStateFlow.value = detail?.let(ScrapeResultUiState::Content)
           ?: ScrapeResultUiState.Error("Posting details are unavailable")
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeResultUiState.Error(error.message ?: "Unable to load posting details")
+        uiStateFlow.value = ScrapeResultUiState.Error(error.message ?: "Unable to load posting details")
       }
     }
   }

@@ -125,13 +125,21 @@ public fun CompanyMetricsTextRow(
 
 private const val PERCENT_MULTIPLIER = 100
 
+/** Display model for a single status metric bucket rendered in the company metrics row. */
 private data class MetricItem(
-  val label: String,
-  val count: Int,
-  val percentage: Float,
-  val content: Color,
-  val container: Color = Color.Transparent,
+  /** Display label for this status bucket. */
+  internal val label: String,
+  /** Total count of applications in this status bucket. */
+  internal val count: Int,
+  /** Fractional share of applications in this status bucket (`0f..1f`). */
+  internal val percentage: Float,
+  /** Foreground text color for this metric tile. */
+  internal val content: Color,
+  /** Background container color for this metric tile. */
+  internal val container: Color = Color.Transparent,
 ) {
-  val percent: String = "${(percentage * PERCENT_MULTIPLIER).roundToInt()}%"
-  val display: String = "$count ($percent)"
+  private val percent: String = "${(percentage * PERCENT_MULTIPLIER).roundToInt()}%"
+
+  /** Formatted count and rounded percentage string rendered in the tile. */
+  internal val display: String = "$count ($percent)"
 }

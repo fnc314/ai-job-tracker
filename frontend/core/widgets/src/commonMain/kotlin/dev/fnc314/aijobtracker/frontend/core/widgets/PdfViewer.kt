@@ -138,6 +138,12 @@ public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
   }
 }
 
+/**
+ * Attempts to instantiate a [PdfDocumentRenderer] for [documentBytes], returning `null` on recoverable failure.
+ *
+ * @param documentBytes Raw PDF document bytes to decode.
+ * @return A ready [PdfDocumentRenderer], or `null` if initialization fails with an argument or state error.
+ */
 internal fun createPdfDocumentRendererOrNull(documentBytes: ByteArray): PdfDocumentRenderer? = try {
   PdfDocumentRenderer(documentBytes)
 } catch (e: CancellationException) {

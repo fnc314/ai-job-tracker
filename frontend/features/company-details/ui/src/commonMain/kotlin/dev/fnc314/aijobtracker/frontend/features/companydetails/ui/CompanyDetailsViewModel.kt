@@ -8,14 +8,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** ViewModel managing loading and refreshing details for a single company. */
 internal class CompanyDetailsViewModel(private val loadCompanyDetailsUseCase: LoadCompanyDetailsUseCase) :
   ViewModel() {
 
   private val uiStateFlow = MutableStateFlow<CompanyDetailsUiState>(CompanyDetailsUiState.Loading)
+
+  /** Observable UI state for the company details screen. */
   internal val uiState: StateFlow<CompanyDetailsUiState> = uiStateFlow.asStateFlow()
 
   private var currentCompanyId: String? = null
 
+  /** Loads company details for [companyId], optionally preserving current content when [forceRefresh] is true. */
   internal fun loadCompany(companyId: String, forceRefresh: Boolean = false) {
     currentCompanyId = companyId
     viewModelScope.launch {
@@ -51,6 +55,7 @@ internal class CompanyDetailsViewModel(private val loadCompanyDetailsUseCase: Lo
     }
   }
 
+  /** Processes a user [intent] dispatched from the company details screen. */
   internal fun onIntent(intent: CompanyDetailsUiIntent) {
     when (intent) {
       is CompanyDetailsUiIntent.Refresh -> {

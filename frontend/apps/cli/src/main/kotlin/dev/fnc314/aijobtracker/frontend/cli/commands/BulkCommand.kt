@@ -15,6 +15,9 @@ import kotlinx.serialization.json.jsonArray
 import java.io.File
 import java.io.IOException
 
+/**
+ * CLI command that validates and processes bulk application payloads from a JSON array file.
+ */
 internal class BulkCommand : CliktCommand(name = "bulk") {
   private val jsonFile: String by option(
     "--file",

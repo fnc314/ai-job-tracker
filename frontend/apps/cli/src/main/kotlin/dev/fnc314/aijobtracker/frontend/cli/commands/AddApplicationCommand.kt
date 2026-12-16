@@ -29,6 +29,9 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 
+/**
+ * CLI command that creates a new job application record from a JSON payload or file.
+ */
 internal class AddApplicationCommand : CliktCommand(name = "add") {
   private val jsonInput: String by option(
     "--json",
@@ -217,15 +220,24 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
     }
   }
 
+  /** Normalized CLI input values collected for creating a new application record. */
   private data class ApplicationInput(
-    val id: String,
-    val company: String,
-    val role: String,
-    val status: String,
-    val jobUrl: String?,
-    val jobApplicationUrl: String?,
-    val location: String?,
-    val channel: String?,
+    /** Unique application slug identifier. */
+    internal val id: String,
+    /** Target company display name. */
+    internal val company: String,
+    /** Target role or job title. */
+    internal val role: String,
+    /** Normalized initial application status. */
+    internal val status: String,
+    /** Optional canonical job posting URL. */
+    internal val jobUrl: String?,
+    /** Optional direct job application portal URL. */
+    internal val jobApplicationUrl: String?,
+    /** Optional raw location string for the role. */
+    internal val location: String?,
+    /** Optional submission or referral channel. */
+    internal val channel: String?,
   )
 
   private companion object {

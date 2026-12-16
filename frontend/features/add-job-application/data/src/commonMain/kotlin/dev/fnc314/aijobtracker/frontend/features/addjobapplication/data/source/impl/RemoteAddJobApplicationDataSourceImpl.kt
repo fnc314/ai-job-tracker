@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.data.source.RemoteAddJobApplicationDataSource
 
+/** Remote implementation of [RemoteAddJobApplicationDataSource]. */
 internal class RemoteAddJobApplicationDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteAddJobApplicationDataSource {
   override suspend fun saveJobApplication(application: JobApplication): String = application.id.also {
@@ -17,6 +18,6 @@ internal class RemoteAddJobApplicationDataSourceImpl(private val remoteDataSourc
   }
 
   private companion object {
-    const val TAG = "RemoteAddJobAppDS"
+    private const val TAG = "RemoteAddJobAppDS"
   }
 }

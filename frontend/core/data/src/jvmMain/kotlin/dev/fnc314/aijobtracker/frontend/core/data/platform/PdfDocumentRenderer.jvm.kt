@@ -38,6 +38,6 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
   }
 
   private companion object {
-    const val DEFAULT_RENDER_DPI: Float = 150f
+    private const val DEFAULT_RENDER_DPI: Float = 150f
   }
 }

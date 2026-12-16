@@ -38,6 +38,9 @@ import kotlinx.serialization.json.jsonObject
 private const val MAX_FIT_SCORE = 100
 private const val SCRAPE_JOB_POLL_INTERVAL_MS = 2_000L
 
+/**
+ * Default [ScrapeDataSource] communicating with the backend scrape HTTP endpoints via Ktor.
+ */
 internal class NetworkScrapeDataSourceImpl(
   private val client: HttpClient,
   private val baseUrl: String = RemoteNetworkConfig.baseUrl,
@@ -279,86 +282,163 @@ private fun displayName(portalId: String): String = portalId
 private const val HIGH_FIT_THRESHOLD: Int = 85
 private const val MEDIUM_FIT_THRESHOLD: Int = 55
 
+/** Wire DTO representing a search skill descriptor returned by `/skills`. */
 @Serializable
-private data class SkillDescriptorDto(@SerialName("id") val id: String)
+private data class SkillDescriptorDto(
+  /** Skill identifier returned by the backend `/skills` endpoint. */
+  @SerialName("id") internal val id: String,
+)
 
+/** Response wrapper containing recent scrape session summaries. */
 @Serializable
-private data class ScrapeSessionListDto(@SerialName("sessions") val sessions: List<ScrapeSessionDto> = emptyList())
+private data class ScrapeSessionListDto(
+  /** List of recent scrape session descriptors. */
+  @SerialName("sessions") internal val sessions: List<ScrapeSessionDto> = emptyList(),
+)
 
+/** Response wrapper containing a scrape session together with its postings and statuses. */
 @Serializable
 private data class ScrapeSessionDetailDto(
-  @SerialName("session") val session: ScrapeSessionDto,
-  @SerialName("postings") val postings: List<ScrapePostingDto> = emptyList(),
-  @SerialName("postingStatuses") val postingStatuses: Map<String, String> = emptyMap(),
+  /** Metadata for the requested scrape session. */
+  @SerialName("session") internal val session: ScrapeSessionDto,
+  /** Postings discovered during the scrape session. */
+  @SerialName("postings") internal val postings: List<ScrapePostingDto> = emptyList(),
+  /** Map from posting UUID/ID to its persisted triage status. */
+  @SerialName("postingStatuses") internal val postingStatuses: Map<String, String> = emptyMap(),
 )
 
+/** Wire DTO representing metadata and summary counts for a scrape session. */
 @Serializable
 private data class ScrapeSessionDto(
-  @SerialName("sessionId") val sessionId: String = "",
-  @SerialName("createdAt") val createdAt: String = "",
-  @SerialName("triggeredBy") val triggeredBy: String = "",
-  @SerialName("portals") val portals: ScrapePortalsDto = ScrapePortalsDto(),
-  @SerialName("counts") val counts: ScrapeCountsDto = ScrapeCountsDto(),
+  /** Unique identifier of the scrape session. */
+  @SerialName("sessionId") internal val sessionId: String = "",
+  /** ISO-8601 creation timestamp of the scrape session. */
+  @SerialName("createdAt") internal val createdAt: String = "",
+  /** Source or actor that triggered the scrape session. */
+  @SerialName("triggeredBy") internal val triggeredBy: String = "",
+  /** Portal configuration metadata for the session. */
+  @SerialName("portals") internal val portals: ScrapePortalsDto = ScrapePortalsDto(),
+  /** Aggregate discovery counts for the session. */
+  @SerialName("counts") internal val counts: ScrapeCountsDto = ScrapeCountsDto(),
 )
 
+/** Wire DTO listing portal identifiers requested for a scrape session. */
 @Serializable
-private data class ScrapePortalsDto(@SerialName("requested") val requested: List<String> = emptyList())
+private data class ScrapePortalsDto(
+  /** Portal identifiers requested for the scrape run. */
+  @SerialName("requested") internal val requested: List<String> = emptyList(),
+)
 
+/** Wire DTO holding aggregate discovery counts for a scrape session. */
 @Serializable
-private data class ScrapeCountsDto(@SerialName("discovered") val discovered: Int = 0)
+private data class ScrapeCountsDto(
+  /** Total number of postings discovered in the session. */
+  @SerialName("discovered") internal val discovered: Int = 0,
+)
 
+/** Wire DTO representing a scraped job posting returned by the scrape API. */
 @Serializable
 private data class ScrapePostingDto(
-  @SerialName("id") val id: String = "",
-  @SerialName("uuid") val uuid: String = "",
-  @SerialName("role") val role: ScrapeRoleDto = ScrapeRoleDto(),
-  @SerialName("company") val company: ScrapeCompanyDto = ScrapeCompanyDto(),
-  @SerialName("location") val location: ScrapeLocationDto = ScrapeLocationDto(),
-  @SerialName("evaluation") val evaluation: ScrapeEvaluationDto = ScrapeEvaluationDto(),
-  @SerialName("source") val source: ScrapeSourceDto = ScrapeSourceDto(),
-  @SerialName("links") val links: ScrapeLinksDto = ScrapeLinksDto(),
-  @SerialName("description") val description: String = "",
+  /** Raw posting identifier. */
+  @SerialName("id") internal val id: String = "",
+  /** Canonical UUID of the posting. */
+  @SerialName("uuid") internal val uuid: String = "",
+  /** Role title payload. */
+  @SerialName("role") internal val role: ScrapeRoleDto = ScrapeRoleDto(),
+  /** Employer payload. */
+  @SerialName("company") internal val company: ScrapeCompanyDto = ScrapeCompanyDto(),
+  /** Location and work-mode payload. */
+  @SerialName("location") internal val location: ScrapeLocationDto = ScrapeLocationDto(),
+  /** Fit evaluation payload. */
+  @SerialName("evaluation") internal val evaluation: ScrapeEvaluationDto = ScrapeEvaluationDto(),
+  /** Originating portal metadata. */
+  @SerialName("source") internal val source: ScrapeSourceDto = ScrapeSourceDto(),
+  /** URL links associated with the posting. */
+  @SerialName("links") internal val links: ScrapeLinksDto = ScrapeLinksDto(),
+  /** Plain-text or markdown posting description. */
+  @SerialName("description") internal val description: String = "",
 )
 
+/** Wire DTO representing role metadata within a scraped posting. */
 @Serializable
-private data class ScrapeRoleDto(@SerialName("title") val title: String = "")
+private data class ScrapeRoleDto(
+  /** Job title string. */
+  @SerialName("title") internal val title: String = "",
+)
 
+/** Wire DTO representing employer metadata within a scraped posting. */
 @Serializable
-private data class ScrapeCompanyDto(@SerialName("name") val name: String = "")
+private data class ScrapeCompanyDto(
+  /** Hiring company name. */
+  @SerialName("name") internal val name: String = "",
+)
 
+/** Wire DTO representing location and work-mode metadata within a scraped posting. */
 @Serializable
 private data class ScrapeLocationDto(
-  @SerialName("raw") val raw: String = "",
-  @SerialName("workMode") val workMode: String = "",
+  /** Raw display location string. */
+  @SerialName("raw") internal val raw: String = "",
+  /** Work-mode label such as Remote or Hybrid. */
+  @SerialName("workMode") internal val workMode: String = "",
 )
 
+/** Wire DTO representing fit evaluation score metadata within a scraped posting. */
 @Serializable
-private data class ScrapeEvaluationDto(@SerialName("fitRating") val fitRating: Int = 0)
+private data class ScrapeEvaluationDto(
+  /** Numeric fit rating score for the posting. */
+  @SerialName("fitRating") internal val fitRating: Int = 0,
+)
 
+/** Wire DTO representing originating portal metadata within a scraped posting. */
 @Serializable
-private data class ScrapeSourceDto(@SerialName("portal") val portal: String = "")
+private data class ScrapeSourceDto(
+  /** Source portal identifier. */
+  @SerialName("portal") internal val portal: String = "",
+)
 
+/** Wire DTO representing URL links associated with a scraped posting. */
 @Serializable
 private data class ScrapeLinksDto(
-  @SerialName("source") val source: String = "",
-  @SerialName("normalized") val normalized: String = "",
-  @SerialName("canonicalApply") val canonicalApply: String = "",
+  /** Original source URL. */
+  @SerialName("source") internal val source: String = "",
+  /** Normalized posting URL. */
+  @SerialName("normalized") internal val normalized: String = "",
+  /** Direct canonical application URL. */
+  @SerialName("canonicalApply") internal val canonicalApply: String = "",
 )
 
+/** Request body for launching a new scrape session on the backend. */
 @Serializable
 private data class ScrapeLaunchRequestDto(
-  @SerialName("query") val query: String,
-  @SerialName("terms") val terms: List<String>,
-  @SerialName("searches") val searches: List<String>,
-  @SerialName("includeRemote") val includeRemote: Boolean,
-  @SerialName("saveSeen") val saveSeen: Boolean = true,
+  /** Primary search query string. */
+  @SerialName("query") internal val query: String,
+  /** Full list of role keyword search terms. */
+  @SerialName("terms") internal val terms: List<String>,
+  /** Selected portal search skill identifiers. */
+  @SerialName("searches") internal val searches: List<String>,
+  /** Whether to include remote roles in the scrape. */
+  @SerialName("includeRemote") internal val includeRemote: Boolean,
+  /** Whether discovered postings should be recorded as seen. */
+  @SerialName("saveSeen") internal val saveSeen: Boolean = true,
 )
 
+/** Request body for patching the triage status of a scraped posting. */
 @Serializable
-private data class ScrapeStatusPatchDto(@SerialName("status") val status: String)
+private data class ScrapeStatusPatchDto(
+  /** Serialized target posting status value. */
+  @SerialName("status") internal val status: String,
+)
 
+/** Request body for triggering fit ranking on a scraped posting. */
 @Serializable
-private data class ScrapeRankRequestDto(@SerialName("useAi") val useAi: Boolean)
+private data class ScrapeRankRequestDto(
+  /** Whether to invoke AI-backed fit scoring. */
+  @SerialName("useAi") internal val useAi: Boolean,
+)
 
+/** Response wrapper returning an updated posting payload after fit ranking. */
 @Serializable
-private data class ScrapeRankResponseDto(@SerialName("posting") val posting: ScrapePostingDto)
+private data class ScrapeRankResponseDto(
+  /** Updated posting payload returned after ranking. */
+  @SerialName("posting") internal val posting: ScrapePostingDto,
+)

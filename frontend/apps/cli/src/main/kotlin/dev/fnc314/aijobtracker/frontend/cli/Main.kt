@@ -34,10 +34,16 @@ import dev.fnc314.aijobtracker.frontend.cli.commands.UpdateScoreCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.UpdateStatusCommand
 import dev.fnc314.aijobtracker.frontend.cli.commands.UpsertCommand
 
+/**
+ * Root Clikt command grouping all job search CLI subcommands.
+ */
 internal class JobSearchCli : CliktCommand(name = "jobsearch") {
   override fun run(): Unit = Unit
 }
 
+/**
+ * Parent Clikt command exposing job application tracker subcommands.
+ */
 internal class TrackerCommand : CliktCommand(name = "tracker") {
   init {
     subcommands(

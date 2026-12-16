@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEdit
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.data.source.LocalTrackerEditsDataSource
 
+/** In-memory [LocalTrackerEditsDataSource] implementation caching pending tracker edits. */
 internal class LocalTrackerEditsDataSourceImpl : LocalTrackerEditsDataSource {
   private val edits = mutableListOf<TrackerEdit>()
 
@@ -33,6 +34,6 @@ internal class LocalTrackerEditsDataSourceImpl : LocalTrackerEditsDataSource {
   }
 
   private companion object {
-    const val TAG = "LocalTrackerEditsDS"
+    private const val TAG = "LocalTrackerEditsDS"
   }
 }

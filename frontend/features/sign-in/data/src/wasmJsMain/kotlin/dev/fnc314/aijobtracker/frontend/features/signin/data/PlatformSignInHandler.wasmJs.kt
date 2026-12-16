@@ -24,23 +24,28 @@ private fun getCurrentUserPromise(): Promise<JsString?> =
 private fun signOutPromise(): Promise<JsAny?> =
   js("window.__aiJobTrackerAuth ? window.__aiJobTrackerAuth.signOut() : Promise.resolve(null)")
 
+/** Browser WasmJS [PlatformSignInHandler] bridging to the window Firebase auth helper. */
 @OptIn(ExperimentalWasmJsInterop::class)
 internal actual class PlatformSignInHandler {
-  actual suspend fun signIn(): Result<UserAccount> = runCatching {
+  /** Launches browser Google Sign-In via the WasmJS auth bridge and decodes the [UserAccount]. */
+  internal actual suspend fun signIn(): Result<UserAccount> = runCatching {
     val raw = signInWithGooglePromise().await<JsString?>()?.toString()
       ?: error("Google Sign-In returned an empty user payload.")
     authJson.decodeFromString<UserAccount>(raw)
   }
 
-  actual suspend fun getCurrentUser(): UserAccount? = runCatching {
+  /** Queries the WasmJS auth bridge for the currently authenticated user, or returns `null`. */
+  internal actual suspend fun getCurrentUser(): UserAccount? = runCatching {
     val raw = getCurrentUserPromise().await<JsString?>()?.toString() ?: return null
     authJson.decodeFromString<UserAccount>(raw)
   }.getOrNull()
 
-  actual suspend fun signOut(): Result<Unit> = runCatching {
+  /** Invokes sign-out on the browser WasmJS auth bridge. */
+  internal actual suspend fun signOut(): Result<Unit> = runCatching {
     signOutPromise().await<JsAny?>()
     Unit
   }
 }
 
+/** Creates a WasmJS [PlatformSignInHandler] instance. */
 internal actual fun createPlatformSignInHandler(): PlatformSignInHandler = PlatformSignInHandler()

@@ -14,6 +14,9 @@ import com.google.cloud.firestore.Firestore
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 
+/**
+ * CLI command that deletes one or more applications along with their subcollections and jobs.
+ */
 internal class DeleteApplicationCommand : CliktCommand(name = "delete") {
   private val ids: List<String> by argument(
     name = "ids",

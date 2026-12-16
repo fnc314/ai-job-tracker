@@ -12,6 +12,9 @@ import com.github.ajalt.mordant.terminal.Terminal
 import com.google.cloud.firestore.DocumentReference
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 
+/**
+ * CLI command that displays full details, linked emails, and timeline events for an application.
+ */
 internal class GetApplicationCommand : CliktCommand(name = "get") {
   private val applicationId: String by argument("id", help = "Application slug ID")
 

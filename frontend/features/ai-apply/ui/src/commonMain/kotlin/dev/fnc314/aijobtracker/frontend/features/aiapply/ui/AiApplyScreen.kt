@@ -559,10 +559,14 @@ private fun YesNoPromptCard(
   }
 }
 
+/** Row display metadata for a generated application artifact shown in [ArtifactsResultCard]. */
 private data class ArtifactCardItem(
-  val title: String,
-  val path: String,
-  val artifactId: String?,
+  /** Display title for the artifact row. */
+  internal val title: String,
+  /** Relative path or external URL of the artifact. */
+  internal val path: String,
+  /** Optional artifact document identifier for in-app preview. */
+  internal val artifactId: String?,
 )
 
 @Composable

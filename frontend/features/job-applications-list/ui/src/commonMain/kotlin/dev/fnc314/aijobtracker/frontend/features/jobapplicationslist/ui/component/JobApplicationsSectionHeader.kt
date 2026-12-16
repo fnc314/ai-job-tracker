@@ -42,11 +42,20 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import org.jetbrains.compose.resources.stringResource
 
 private object ApplicationSectionOrder {
-  const val INTERVIEWING: Int = 1
-  const val DRAFTING: Int = 2
-  const val APPLIED: Int = 3
-  const val REJECTED: Int = 4
-  const val PULLED: Int = 5
+  /** Section order for active interviewing applications. */
+  internal const val INTERVIEWING: Int = 1
+
+  /** Section order for drafting and in-progress applications. */
+  internal const val DRAFTING: Int = 2
+
+  /** Section order for submitted applications awaiting feedback. */
+  internal const val APPLIED: Int = 3
+
+  /** Section order for rejected applications. */
+  internal const val REJECTED: Int = 4
+
+  /** Section order for withdrawn or pulled applications. */
+  internal const val PULLED: Int = 5
 }
 
 /**

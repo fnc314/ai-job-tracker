@@ -13,7 +13,7 @@ import kotlinx.serialization.json.put
 /** Firestore operation metadata used to create HTTP-shaped Inspector network records. */
 internal enum class RemoteOperationKind(
   /** HTTP method displayed for this Firestore operation. */
-  val httpMethod: String,
+  internal val httpMethod: String,
 ) {
   /** Reads a collection once. */
   GET_COLLECTION("GET"),
@@ -34,25 +34,25 @@ internal enum class RemoteOperationKind(
 /** A platform-neutral record describing one Firestore read, write, or snapshot event. */
 internal data class RemoteOperationRecord(
   /** Firestore operation represented by this record. */
-  val operation: RemoteOperationKind,
+  internal val operation: RemoteOperationKind,
   /** Firebase project identifier. */
-  val projectId: String,
+  internal val projectId: String,
   /** Collection or document path. */
-  val path: String,
+  internal val path: String,
   /** Source that produced the data, such as `SERVER` or `CACHE_FALLBACK`. */
-  val source: String,
+  internal val source: String,
   /** Elapsed operation time in milliseconds. */
-  val durationMillis: Long,
+  internal val durationMillis: Long,
   /** HTTP-style status code, or `null` for a transport-level unavailable status. */
-  val statusCode: Int?,
+  internal val statusCode: Int?,
   /** Human-readable status reason. */
-  val reasonPhrase: String,
+  internal val reasonPhrase: String,
   /** Optional serialized write payload. */
-  val requestPayloadJson: String? = null,
+  internal val requestPayloadJson: String? = null,
   /** Optional serialized response summary. */
-  val responseSummaryJson: String? = null,
+  internal val responseSummaryJson: String? = null,
   /** Optional error details for failed operations. */
-  val errorText: String? = null,
+  internal val errorText: String? = null,
 )
 
 /** Formats bounded Firestore telemetry in a platform-independent way. */

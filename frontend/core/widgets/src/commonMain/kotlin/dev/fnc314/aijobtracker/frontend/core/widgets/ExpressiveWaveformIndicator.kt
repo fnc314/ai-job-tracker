@@ -33,16 +33,14 @@ import dev.fnc314.aijobtracker.frontend.core_widgets.generated.resources.widget_
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.sin
 
-private object ExpressiveWaveformGeometry {
-  const val CYCLE_RADIANS: Float = 6.2831855f
-  const val PHASE_DURATION_MS: Int = 4200
-  const val BREATH_DURATION_MS: Int = 1800
-  const val SAMPLE_COUNT: Int = 48
-  const val MIN_AMPLITUDE_FRACTION: Float = 0.14f
-  const val AMPLITUDE_RANGE_FRACTION: Float = 0.16f
-  const val TRACK_STROKE_FRACTION: Float = 0.08f
-  const val WAVE_STROKE_FRACTION: Float = 0.14f
-}
+private const val CYCLE_RADIANS: Float = 6.2831855f
+private const val PHASE_DURATION_MS: Int = 4200
+private const val BREATH_DURATION_MS: Int = 1800
+private const val SAMPLE_COUNT: Int = 48
+private const val MIN_AMPLITUDE_FRACTION: Float = 0.14f
+private const val AMPLITUDE_RANGE_FRACTION: Float = 0.16f
+private const val TRACK_STROKE_FRACTION: Float = 0.08f
+private const val WAVE_STROKE_FRACTION: Float = 0.14f
 
 /**
  * Displays an indeterminate Material 3 Expressive waveform while work is in progress.
@@ -61,10 +59,10 @@ public fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: S
   val transition = rememberInfiniteTransition(label = "ExpressiveWaveformTransition")
   val phase by transition.animateFloat(
     initialValue = 0f,
-    targetValue = ExpressiveWaveformGeometry.CYCLE_RADIANS,
+    targetValue = CYCLE_RADIANS,
     animationSpec = infiniteRepeatable(
       animation = tween(
-        durationMillis = ExpressiveWaveformGeometry.PHASE_DURATION_MS,
+        durationMillis = PHASE_DURATION_MS,
         easing = LinearEasing,
       ),
       repeatMode = RepeatMode.Restart,
@@ -76,7 +74,7 @@ public fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: S
     targetValue = 1f,
     animationSpec = infiniteRepeatable(
       animation = tween(
-        durationMillis = ExpressiveWaveformGeometry.BREATH_DURATION_MS,
+        durationMillis = BREATH_DURATION_MS,
         easing = FastOutSlowInEasing,
       ),
       repeatMode = RepeatMode.Reverse,
@@ -106,34 +104,34 @@ public fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: S
 
       val centerY = size.height / 2f
       val amplitude = size.height * (
-        ExpressiveWaveformGeometry.MIN_AMPLITUDE_FRACTION +
-          breath * ExpressiveWaveformGeometry.AMPLITUDE_RANGE_FRACTION
+        MIN_AMPLITUDE_FRACTION +
+          breath * AMPLITUDE_RANGE_FRACTION
         )
-      val points = FloatArray(ExpressiveWaveformGeometry.SAMPLE_COUNT + 1) { index ->
-        val progress = index.toFloat() / ExpressiveWaveformGeometry.SAMPLE_COUNT
+      val points = FloatArray(SAMPLE_COUNT + 1) { index ->
+        val progress = index.toFloat() / SAMPLE_COUNT
         val primaryHarmonic = sin(
-          (progress * ExpressiveWaveformGeometry.CYCLE_RADIANS * 1.35f + phase).toDouble(),
+          (progress * CYCLE_RADIANS * 1.35f + phase).toDouble(),
         ).toFloat()
         val secondaryHarmonic = sin(
-          (progress * ExpressiveWaveformGeometry.CYCLE_RADIANS * 2.6f - phase * 2f + 1.7f).toDouble(),
+          (progress * CYCLE_RADIANS * 2.6f - phase * 2f + 1.7f).toDouble(),
         ).toFloat()
         val tertiaryHarmonic = sin(
-          (progress * ExpressiveWaveformGeometry.CYCLE_RADIANS * 4.1f + phase * 3f + 3.9f).toDouble(),
+          (progress * CYCLE_RADIANS * 4.1f + phase * 3f + 3.9f).toDouble(),
         ).toFloat()
         centerY + amplitude * (
           primaryHarmonic * 0.56f + secondaryHarmonic * 0.29f + tertiaryHarmonic * 0.15f
           )
       }
-      val sampleStep = size.width / ExpressiveWaveformGeometry.SAMPLE_COUNT
+      val sampleStep = size.width / SAMPLE_COUNT
       val path = Path().apply {
         moveTo(0f, points.first())
-        for (index in 0 until ExpressiveWaveformGeometry.SAMPLE_COUNT) {
+        for (index in 0 until SAMPLE_COUNT) {
           val startX = index.toFloat() * sampleStep
           val endX = (index + 1).toFloat() * sampleStep
           val startY = points[index]
           val endY = points[index + 1]
           val previousY = points[(index - 1).coerceAtLeast(0)]
-          val followingY = points[(index + 2).coerceAtMost(ExpressiveWaveformGeometry.SAMPLE_COUNT)]
+          val followingY = points[(index + 2).coerceAtMost(SAMPLE_COUNT)]
           cubicTo(
             x1 = startX + sampleStep / 3f,
             y1 = startY + (endY - previousY) / 6f,
@@ -149,14 +147,14 @@ public fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: S
         color = trackColor,
         start = Offset(0f, centerY),
         end = Offset(size.width, centerY),
-        strokeWidth = size.height * ExpressiveWaveformGeometry.TRACK_STROKE_FRACTION,
+        strokeWidth = size.height * TRACK_STROKE_FRACTION,
         cap = StrokeCap.Round,
       )
       drawPath(
         path = path,
         color = waveColor,
         style = Stroke(
-          width = size.height * ExpressiveWaveformGeometry.WAVE_STROKE_FRACTION,
+          width = size.height * WAVE_STROKE_FRACTION,
           cap = StrokeCap.Round,
         ),
       )

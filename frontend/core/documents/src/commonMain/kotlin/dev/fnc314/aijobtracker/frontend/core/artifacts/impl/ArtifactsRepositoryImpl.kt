@@ -52,7 +52,7 @@ internal class ArtifactsRepositoryImpl(private val remoteDataSource: RemoteDataS
     }
 
   private companion object {
-    const val TAG = "AIJT:ArtifactsRepo"
+    private const val TAG = "AIJT:ArtifactsRepo"
   }
 
   private fun mapRecordToTrackerArtifact(record: RemoteRecord, fallbackApplicationId: String): TrackerArtifact {

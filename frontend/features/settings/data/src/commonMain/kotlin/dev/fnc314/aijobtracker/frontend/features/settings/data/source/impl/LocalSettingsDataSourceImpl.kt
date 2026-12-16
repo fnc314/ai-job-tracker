@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.settings.data.source.LocalSetti
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
+/** Local persistence implementation of [LocalSettingsDataSource] using JSON serialization. */
 internal class LocalSettingsDataSourceImpl(private val localDataSource: LocalDataSource) : LocalSettingsDataSource {
   private val json = Json {
     ignoreUnknownKeys = true

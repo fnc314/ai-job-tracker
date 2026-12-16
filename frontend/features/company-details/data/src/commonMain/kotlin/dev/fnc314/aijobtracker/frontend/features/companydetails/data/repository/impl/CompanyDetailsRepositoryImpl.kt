@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
+/** Default [CompanyDetailsRepository] implementation loading a company and its applications remotely. */
 internal class CompanyDetailsRepositoryImpl(private val remoteDataSource: RemoteDataSource) :
   CompanyDetailsRepository {
 
@@ -118,13 +119,20 @@ internal class CompanyDetailsRepositoryImpl(private val remoteDataSource: Remote
     fallbackKey: String,
   ): Instant = InstantParser.parse(record.fields[primaryKey] ?: record.fields[fallbackKey])
 
+  /** Parsed company logo metadata extracted from a remote company record. */
   private data class LogoMetadata(
-    val url: String?,
-    val format: LogoFormat,
-    val width: Int,
-    val height: Int,
-    val shape: LogoShape,
-    val fetchedAt: Instant?,
+    /** Resolved logo image URL, if present. */
+    internal val url: String?,
+    /** Parsed logo file format. */
+    internal val format: LogoFormat,
+    /** Logo width in pixels. */
+    internal val width: Int,
+    /** Logo height in pixels. */
+    internal val height: Int,
+    /** Parsed logo aspect shape. */
+    internal val shape: LogoShape,
+    /** Timestamp when the logo was fetched, or `null` if unknown. */
+    internal val fetchedAt: Instant?,
   )
 
   private fun mapRecordToJobApplication(record: RemoteRecord): JobApplication {

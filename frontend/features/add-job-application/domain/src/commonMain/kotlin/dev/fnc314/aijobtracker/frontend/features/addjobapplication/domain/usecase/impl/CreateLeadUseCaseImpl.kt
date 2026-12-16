@@ -7,6 +7,7 @@ import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.reposi
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.usecase.CreateLeadUseCase
 import kotlin.time.Clock
 
+/** Default [CreateLeadUseCase] implementation that constructs a drafting application lead and saves it. */
 internal class CreateLeadUseCaseImpl(private val repository: AddJobApplicationRepository) : CreateLeadUseCase {
   override suspend fun invoke(params: CreateLeadUseCase.Params): String {
     val channel = ApplicationChannel.fromRaw(params.channel).let {

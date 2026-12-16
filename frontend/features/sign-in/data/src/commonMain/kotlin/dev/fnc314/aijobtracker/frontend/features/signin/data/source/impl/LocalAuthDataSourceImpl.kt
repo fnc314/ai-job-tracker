@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.auth.model.UserAccount
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.signin.data.source.LocalAuthDataSource
 
+/** In-memory [LocalAuthDataSource] implementation caching the active [UserAccount]. */
 internal class LocalAuthDataSourceImpl : LocalAuthDataSource {
   private var cachedUser: UserAccount? = null
 
@@ -17,6 +18,6 @@ internal class LocalAuthDataSourceImpl : LocalAuthDataSource {
   }
 
   private companion object {
-    const val TAG = "LocalAuthDS"
+    private const val TAG = "LocalAuthDS"
   }
 }

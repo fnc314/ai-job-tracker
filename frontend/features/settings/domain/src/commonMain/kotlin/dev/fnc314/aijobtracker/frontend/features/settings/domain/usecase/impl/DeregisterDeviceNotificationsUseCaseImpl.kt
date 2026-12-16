@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.settings.SettingsStorage
 import dev.fnc314.aijobtracker.frontend.core.data.source.NotificationRemoteDataSource
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.DeregisterDeviceNotificationsUseCase
 
+/** Default [DeregisterDeviceNotificationsUseCase] deregistering the device and clearing cached tokens. */
 internal class DeregisterDeviceNotificationsUseCaseImpl(
   private val notificationRemoteDataSource: NotificationRemoteDataSource,
   private val platformDeviceInfoProvider: PlatformDeviceInfoProvider,

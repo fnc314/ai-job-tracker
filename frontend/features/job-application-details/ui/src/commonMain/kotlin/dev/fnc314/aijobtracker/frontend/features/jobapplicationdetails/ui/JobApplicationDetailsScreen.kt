@@ -288,6 +288,7 @@ private fun JobApplicationDetailContent(
   }
 }
 
+/** Card section summarizing the application's role, company, status, metadata, and timeline action. */
 @Composable
 internal fun ApplicationSummarySection(
   model: JobApplicationDetailUiModel,
@@ -435,6 +436,7 @@ internal fun ApplicationSummarySection(
   }
 }
 
+/** Section listing linked email evidence message IDs for [model] when present. */
 @Composable
 internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifier: Modifier = Modifier) {
   if (model.emailMessageIds.isEmpty()) return
@@ -484,6 +486,7 @@ internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifi
   }
 }
 
+/** Card section presenting the employer profile details for [company]. */
 @Composable
 internal fun CompanyProfileSection(company: Company, modifier: Modifier = Modifier) {
   val companyInitial = company.name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
@@ -541,6 +544,7 @@ internal fun CompanyProfileSection(company: Company, modifier: Modifier = Modifi
   }
 }
 
+/** Styled section heading displaying [title]. */
 @Composable
 internal fun SectionHeader(title: String, modifier: Modifier = Modifier) {
   Text(

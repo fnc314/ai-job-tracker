@@ -23,6 +23,7 @@ public fun AiApplyNavScreen() {
   }
 }
 
+/** Navigation preview for [AiApplyNavScreen]. */
 @NavPreview(route = AiApplyKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -44,6 +45,7 @@ public fun AddJobApplicationNavScreen() {
   }
 }
 
+/** Navigation preview for [AddJobApplicationNavScreen]. */
 @NavPreview(route = AddJobApplicationKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -63,6 +65,7 @@ public fun ArtifactPreviewNavScreen() {
   }
 }
 
+/** Navigation preview for [ArtifactPreviewNavScreen]. */
 @NavPreview(route = ArtifactPreviewKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -83,6 +86,7 @@ public fun TrackerEditsNavScreen() {
   }
 }
 
+/** Navigation preview for [TrackerEditsNavScreen]. */
 @NavPreview(route = TrackerEditsKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -104,6 +108,7 @@ public fun SettingsNavScreen() {
   }
 }
 
+/** Navigation preview for [SettingsNavScreen]. */
 @NavPreview(route = SettingsKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable
@@ -124,6 +129,7 @@ public fun SignInNavScreen() {
   }
 }
 
+/** Navigation preview for [SignInNavScreen]. */
 @NavPreview(route = SignInKey::class, primary = true)
 @Preview(showBackground = true)
 @Composable

@@ -9,8 +9,13 @@ import dev.fnc314.aijobtracker.frontend.core.data.platform.RemotePlatform
 import java.io.File
 import java.io.IOException
 
+/**
+ * Terminal application controller coordinating Firestore access, offline cache fallback, and CLI submodes.
+ */
 internal object TerminalApp {
   private val t: Terminal = Terminal()
+
+  /** Whether the terminal session is operating in offline cache-only mode. */
   internal var isOffline: Boolean = false
     private set
 
@@ -36,8 +41,12 @@ internal object TerminalApp {
     }
   }
 
+  /** Active Firestore client instance, or `null` when operating offline. */
   internal val remoteInstance: Firestore? get() = firestore
 
+  /**
+   * Parses command-line arguments and dispatches to the requested tracker mode or interactive loop.
+   */
   internal fun run(args: Array<String>) {
     val argsList = args.toList()
     if (dispatchSpecialMode(argsList)) return
@@ -93,6 +102,9 @@ internal object TerminalApp {
   private fun parseCliLaunchOptions(args: Array<String>): CliLaunchOptions =
     TrackerLaunchHelper.parseCliLaunchOptions(args)
 
+  /**
+   * Fetches tracked job applications from Firestore or falls back to the local cache.
+   */
   internal fun fetchApplications(
     openOnly: Boolean = false,
     statusFilter: String? = null,
@@ -109,6 +121,9 @@ internal object TerminalApp {
     onOfflineFallback = { isOffline = true },
   )
 
+  /**
+   * Loads tracked job applications exclusively from the local cache file and marks the session offline.
+   */
   internal fun loadApplicationsFromCache(
     openOnly: Boolean = false,
     statusFilter: String? = null,
@@ -118,6 +133,9 @@ internal object TerminalApp {
     return TrackerRepository.loadApplicationsFromCache(repoRoot, openOnly, statusFilter, tagFilter)
   }
 
+  /**
+   * Loads chronological timeline events for the given [applicationId].
+   */
   internal fun loadTimelineEvents(applicationId: String): List<TimelineEventRecord> =
     TrackerRepository.loadTimelineEvents(
       firestore = firestore,
@@ -127,6 +145,9 @@ internal object TerminalApp {
       onOfflineFallback = { isOffline = true },
     )
 
+  /**
+   * Loads staged Gmail sync proposals awaiting review.
+   */
   internal fun loadPendingProposals(): List<ProposalRecord> = TrackerRepository.loadPendingProposals(
     firestore = firestore,
     isOffline = isOffline,
@@ -134,6 +155,9 @@ internal object TerminalApp {
     onOfflineFallback = { isOffline = true },
   )
 
+  /**
+   * Runs the staged proposal review workflow, optionally auto-approving when [autoYes] is `true`.
+   */
   internal fun runProposalsMode(autoYes: Boolean = false) {
     ProposalsReviewRunner.runProposalsMode(
       t = t,
@@ -145,6 +169,9 @@ internal object TerminalApp {
     )
   }
 
+  /**
+   * Fetches and renders the job application pipeline table using the provided filter and sort options.
+   */
   internal fun listApplications(
     openOnly: Boolean = false,
     filterQuery: String? = null,
@@ -167,27 +194,44 @@ internal object TerminalApp {
     )
   }
 
+  /**
+   * Displays detailed metadata and timeline history for the specified [applicationId].
+   */
   internal fun inspectApplication(applicationId: String) {
     val app = fetchApplications().find { it.id.equals(applicationId, ignoreCase = true) }
     val events = if (app != null) loadTimelineEvents(app.id) else emptyList()
     TrackerPipelineView.inspectApplication(t, app, applicationId, events)
   }
 
+  /**
+   * Opens the posting or application URL for [applicationId] in the system browser.
+   */
   internal fun openBrowserUrl(applicationId: String): Boolean {
     val app = fetchApplications().find { it.id.equals(applicationId, ignoreCase = true) }
     return TrackerRepository.openBrowserUrl(app, applicationId, t)
   }
 
+  /**
+   * Queues a fit-score recalculation request for the specified [applicationId].
+   */
   internal fun queueRecalculation(applicationId: String): Boolean {
     val app = fetchApplications().find { it.id.equals(applicationId, ignoreCase = true) }
     return TrackerRepository.queueRecalculation(app, applicationId, repoRoot, t)
   }
 
+  /** Strips the `status:` prefix from a raw status value and converts it to uppercase. */
   internal fun cleanStatus(raw: String): String = raw.removePrefix("status:").uppercase()
+
+  /** Strips the `channel:` prefix from a raw channel identifier. */
   internal fun cleanChannel(raw: String): String = raw.removePrefix("channel:")
+
+  /** Strips the `actor:` prefix from a raw timeline actor identifier. */
   internal fun cleanActor(raw: String): String = raw.removePrefix("actor:")
+
+  /** Strips the `event:` prefix from a raw timeline event type. */
   internal fun cleanType(raw: String): String = raw.removePrefix("event:")
 
+  /** Normalizes a status string to the canonical lowercase `status:`-prefixed key. */
   internal fun normalizeStatusKey(status: String): String {
     val s = status.lowercase()
     return if (s.startsWith("status:")) s else "status:$s"
@@ -200,18 +244,27 @@ internal object TerminalApp {
   }
 }
 
+/** Parsed CLI flags and environment defaults for launching the tracker terminal UI. */
 private class CliLaunchOptions(
-  var openOnly: Boolean = System.getenv("TRACKER_FILTER_OPEN") == "1",
-  var statusFilter: String? = System.getenv("TRACKER_FILTER_STATUS"),
-  var tagFilter: String? = System.getenv("TRACKER_FILTER_TAG"),
-  var limitFilter: Int? = System.getenv("TRACKER_FILTER_LIMIT")?.toIntOrNull(),
-  var forceCache: Boolean = System.getenv("TRACKER_SOURCE")?.lowercase() == "cache",
-  var singleCommand: String? = null,
-  var singleArg: String? = null,
+  /** Whether to restrict initial listing to open applications. */
+  internal var openOnly: Boolean = System.getenv("TRACKER_FILTER_OPEN") == "1",
+  /** Optional initial status filter from environment or CLI flags. */
+  internal var statusFilter: String? = System.getenv("TRACKER_FILTER_STATUS"),
+  /** Optional initial tag filter from environment or CLI flags. */
+  internal var tagFilter: String? = System.getenv("TRACKER_FILTER_TAG"),
+  /** Optional row display limit from environment or CLI flags. */
+  internal var limitFilter: Int? = System.getenv("TRACKER_FILTER_LIMIT")?.toIntOrNull(),
+  /** Whether to force offline cache-backed reads. */
+  internal var forceCache: Boolean = System.getenv("TRACKER_SOURCE")?.lowercase() == "cache",
+  /** Optional one-shot command name supplied on the CLI. */
+  internal var singleCommand: String? = null,
+  /** Optional argument accompanying [singleCommand]. */
+  internal var singleArg: String? = null,
 )
 
 private object TrackerLaunchHelper {
-  fun launchRoadmapSubprocess(roadmapArgs: List<String>) {
+  /** Builds if necessary and launches the roadmap terminal subprocess with [roadmapArgs]. */
+  internal fun launchRoadmapSubprocess(roadmapArgs: List<String>) {
     val root = generateSequence(File("").absoluteFile) { it.parentFile }
       .firstOrNull { File(it, "ROADMAP.md").exists() } ?: File(".")
     val roadmapBin = File(
@@ -237,7 +290,8 @@ private object TrackerLaunchHelper {
     }
   }
 
-  fun parseCliLaunchOptions(args: Array<String>): CliLaunchOptions {
+  /** Parses CLI [args] into a [CliLaunchOptions] instance seeded from environment defaults. */
+  internal fun parseCliLaunchOptions(args: Array<String>): CliLaunchOptions {
     val opts = CliLaunchOptions()
     var i = 0
     while (i < args.size) {

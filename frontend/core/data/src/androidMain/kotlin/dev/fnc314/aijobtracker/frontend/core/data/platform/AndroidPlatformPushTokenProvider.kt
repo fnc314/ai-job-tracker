@@ -5,6 +5,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import kotlinx.coroutines.tasks.await
 
+/** Android [PlatformPushTokenProvider] implementation using Firebase Messaging and Installations. */
 internal class AndroidPlatformPushTokenProvider : PlatformPushTokenProvider {
   override suspend fun getPushToken(): String? = try {
     // In firebase-messaging 26.0.2 with V1 registration, register() completes FCM registration
@@ -20,8 +21,9 @@ internal class AndroidPlatformPushTokenProvider : PlatformPushTokenProvider {
   }
 
   private companion object {
-    const val FID_LOG_PREFIX_LENGTH: Int = 15
+    private const val FID_LOG_PREFIX_LENGTH: Int = 15
   }
 }
 
+/** Creates the Android [PlatformPushTokenProvider] implementation. */
 public actual fun createPlatformPushTokenProvider(): PlatformPushTokenProvider = AndroidPlatformPushTokenProvider()

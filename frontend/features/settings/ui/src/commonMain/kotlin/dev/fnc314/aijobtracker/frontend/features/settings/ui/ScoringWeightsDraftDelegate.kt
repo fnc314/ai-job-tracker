@@ -12,7 +12,8 @@ import kotlin.math.roundToInt
  * Pure draft mutation helper for scoring weight adjustments in [SettingsViewModel].
  */
 internal class ScoringWeightsDraftDelegate {
-  fun applyDraftIntent(current: ScoringWeights, intent: SettingsUiIntent): ScoringWeights? = when (intent) {
+  /** Applies a draft-mutating [intent] to [current] weights, or returns `null` if unhandled. */
+  internal fun applyDraftIntent(current: ScoringWeights, intent: SettingsUiIntent): ScoringWeights? = when (intent) {
     is SettingsUiIntent.UpdateDimensionWeights -> {
       updateDimensions(current, intent)
     }
@@ -229,12 +230,12 @@ internal class ScoringWeightsDraftDelegate {
     (value * PERCENT_ROUNDING_SCALE).roundToInt() / PERCENT_ROUNDING_SCALE
 
   private companion object {
-    const val MIN_DIMENSION_WEIGHT: Double = 0.0
-    const val MAX_DIMENSION_WEIGHT: Double = 1.0
-    const val MIN_MULTIPLIER: Double = 0.0
-    const val MAX_MULTIPLIER: Double = 3.0
-    const val MIN_HYBRID_PENALTY_FACTOR: Double = 0.0
-    const val MAX_HYBRID_PENALTY_FACTOR: Double = 1.0
-    const val PERCENT_ROUNDING_SCALE: Double = 100.0
+    private const val MIN_DIMENSION_WEIGHT: Double = 0.0
+    private const val MAX_DIMENSION_WEIGHT: Double = 1.0
+    private const val MIN_MULTIPLIER: Double = 0.0
+    private const val MAX_MULTIPLIER: Double = 3.0
+    private const val MIN_HYBRID_PENALTY_FACTOR: Double = 0.0
+    private const val MAX_HYBRID_PENALTY_FACTOR: Double = 1.0
+    private const val PERCENT_ROUNDING_SCALE: Double = 100.0
   }
 }

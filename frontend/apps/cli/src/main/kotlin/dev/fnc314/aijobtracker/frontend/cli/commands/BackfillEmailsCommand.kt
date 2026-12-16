@@ -27,6 +27,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.io.IOException
 
+/**
+ * CLI subcommand that backfills historical email associations onto tracked application records.
+ */
 internal class BackfillEmailsCommand : CliktCommand(name = "emails") {
   private val applyWrites: Boolean by option(
     "--apply",
@@ -39,19 +42,30 @@ internal class BackfillEmailsCommand : CliktCommand(name = "emails") {
     help = "Path to generated/gmail-job-labels.json",
   )
 
+  /** Cached Gmail inbox message metadata loaded for heuristic application matching. */
   private data class InboxMessage(
-    val messageId: String,
-    val subject: String,
-    val sender: String,
-    val snippet: String,
-    val receivedAt: String,
+    /** Unique provider message identifier. */
+    internal val messageId: String,
+    /** Email subject line. */
+    internal val subject: String,
+    /** Email sender header value. */
+    internal val sender: String,
+    /** Short body snippet preview. */
+    internal val snippet: String,
+    /** ISO-8601 timestamp when the message was received. */
+    internal val receivedAt: String,
   )
 
+  /** Mutable progress counters accumulated during historical email backfilling. */
   private class BackfillStats(
-    var eventsWithEmail: Int = 0,
-    var appsUpdated: Int = 0,
-    var linksCreated: Int = 0,
-    var inboxMatches: Int = 0,
+    /** Number of timeline events containing an email message ID. */
+    internal var eventsWithEmail: Int = 0,
+    /** Number of application records updated with new email links. */
+    internal var appsUpdated: Int = 0,
+    /** Total number of email links added across applications. */
+    internal var linksCreated: Int = 0,
+    /** Number of cached inbox messages matched via metadata heuristics. */
+    internal var inboxMatches: Int = 0,
   )
 
   override fun run() {

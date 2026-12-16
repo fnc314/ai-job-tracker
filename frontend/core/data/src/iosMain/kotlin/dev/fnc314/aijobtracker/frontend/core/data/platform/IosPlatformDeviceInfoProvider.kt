@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.core.data.platform
 import dev.fnc314.aijobtracker.frontend.core.data.model.DevicePlatform
 import dev.fnc314.aijobtracker.frontend.core.data.model.PlatformDeviceInfo
 
+/** iOS [PlatformDeviceInfoProvider] implementation returning static iOS device metadata. */
 internal class IosPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   override fun getDeviceInfo(): PlatformDeviceInfo = PlatformDeviceInfo(
     installationId = "ios-device",
@@ -14,4 +15,5 @@ internal class IosPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   )
 }
 
+/** Creates the iOS [PlatformDeviceInfoProvider] implementation. */
 public actual fun createPlatformDeviceInfoProvider(): PlatformDeviceInfoProvider = IosPlatformDeviceInfoProvider()

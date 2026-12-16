@@ -12,8 +12,12 @@ import org.jetbrains.compose.resources.StringResource
  * Navigation destination route for the full-page artifact preview screen.
  */
 @Serializable
-public data class DocumentViewerRoute(val applicationId: String, val artifactId: String) :
-  JobApplicationsTrackerNavKey {
+public data class DocumentViewerRoute(
+  /** Identifier of the job application owning the artifact. */
+  public val applicationId: String,
+  /** Identifier of the artifact to preview. */
+  public val artifactId: String,
+) : JobApplicationsTrackerNavKey {
   @Transient
   override val titleRes: StringResource = Res.string.artifact_previewer_route_title
 

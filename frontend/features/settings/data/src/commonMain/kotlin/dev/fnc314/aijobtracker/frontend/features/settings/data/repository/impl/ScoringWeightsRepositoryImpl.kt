@@ -42,6 +42,7 @@ private const val META_COLLECTION = "meta"
 private const val SCORING_WEIGHTS_DOC = "scoring-weights"
 private const val CURRENT_SCHEMA_VERSION = 15
 
+/** Default [ScoringWeightsRepository] syncing weights via Firestore and backend HTTP endpoints. */
 internal class ScoringWeightsRepositoryImpl(
   private val remoteDataSource: RemoteDataSource,
   private val httpClient: HttpClient,

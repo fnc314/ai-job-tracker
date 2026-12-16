@@ -11,6 +11,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
+/**
+ * CLI command that seeds the remote `meta/schema` document from local `tracker.schema.json`.
+ */
 internal class SeedCommand : CliktCommand(name = "seed") {
   override fun run() {
     val t = Terminal()

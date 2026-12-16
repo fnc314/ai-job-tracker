@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPost
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapedPostingStatus
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.repository.ScrapeRepository
 
+/** Default [ScrapeRepository] delegating scrape session and posting operations to [ScrapeDataSource]. */
 internal class ScrapeRepositoryImpl(private val dataSource: ScrapeDataSource) : ScrapeRepository {
   override suspend fun getPortalOptions(): List<ScrapePortalOption> = dataSource.getPortalOptions()
   override suspend fun getSessions(): List<ScrapeSessionSummary> = dataSource.getSessions()

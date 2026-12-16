@@ -126,6 +126,7 @@ internal fun CompanyDetailsScreen(
   }
 }
 
+/** Renders the loaded company details overview and list of associated job applications. */
 @Composable
 internal fun CompanyDetailsContent(
   details: CompanyDetailsUiModel,

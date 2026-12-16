@@ -53,6 +53,9 @@ public class EmailCommand : CliktCommand(name = "email") {
   override fun run(): Unit = Unit
 }
 
+/**
+ * CLI subcommand that fetches mail provider labels and caches job-related label metadata.
+ */
 internal class EmailSyncLabelsCommand : CliktCommand(name = "sync-labels") {
   private val verbose: Boolean by option("-v", "--verbose", help = "Print detailed progress").flag(default = false)
   private val labels: List<String> by option(
@@ -143,6 +146,9 @@ internal class EmailSyncLabelsCommand : CliktCommand(name = "sync-labels") {
   }
 }
 
+/**
+ * CLI subcommand that fetches matching job emails from the inbox and writes them to local cache.
+ */
 internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   private val verbose: Boolean by option("-v", "--verbose", help = "Print detailed progress").flag(default = false)
   private val labels: List<String> by option(
@@ -334,6 +340,9 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   }
 }
 
+/**
+ * CLI subcommand that classifies unread cached emails and stages review proposals.
+ */
 internal class EmailCollectCommand : CliktCommand(name = "collect") {
   private val jsonPath: String? by option("--json", help = "Inbox payload path")
   private val labelsPath: String? by option("--labels", help = "JSON inventory of email provider labels")
@@ -585,6 +594,9 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
   }
 }
 
+/**
+ * CLI subcommand that scans cached emails to discover and stage untracked application leads.
+ */
 internal class EmailDiscoverCommand : CliktCommand(name = "discover") {
   private val all: Boolean by option("--all", help = "Scan all cached emails").flag(default = false)
   private val since: String? by option("--since", help = "Only scan emails since this date (YYYY-MM-DD)")

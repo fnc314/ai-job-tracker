@@ -9,6 +9,9 @@ import com.github.ajalt.mordant.terminal.Terminal
 import com.google.cloud.Timestamp
 import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 
+/**
+ * CLI command that updates an application's fit rating score and appends a recalculation event.
+ */
 internal class UpdateScoreCommand : CliktCommand(name = "score") {
   private val applicationId: String by argument("id", help = "Application slug ID")
   private val score: Int by argument("score", help = "Recalculated fit score (0-100)").int()

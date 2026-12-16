@@ -23,7 +23,10 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.KoinIsolatedContext
 import org.koin.dsl.koinApplication
 
-class MainActivity : ComponentActivity() {
+/**
+ * Primary Android activity hosting the Compose application and handling incoming notification intents.
+ */
+public class MainActivity : ComponentActivity() {
 
   private val platformDeviceInfoProvider: PlatformDeviceInfoProvider by inject()
   private val notificationRemoteDataSource: NotificationRemoteDataSource by inject()
@@ -66,9 +69,12 @@ class MainActivity : ComponentActivity() {
   }
 }
 
+/**
+ * Android Studio preview for the root [App] composable with an isolated Koin context.
+ */
 @Preview
 @Composable
-fun AppAndroidPreview() {
+public fun AppAndroidPreview() {
   val dispatcherOwner = rememberNavigationEventDispatcherOwner(parent = null)
   val previewKoinApp = remember {
     koinApplication {

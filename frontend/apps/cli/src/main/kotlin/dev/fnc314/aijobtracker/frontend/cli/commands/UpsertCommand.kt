@@ -25,6 +25,9 @@ import java.io.File
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 
+/**
+ * CLI command that creates or updates an application document from a JSON payload or file.
+ */
 internal class UpsertCommand : CliktCommand(name = "upsert") {
   private val jsonInput: String by option(
     "--json",

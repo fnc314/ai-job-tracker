@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.core.auth
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.tasks.await
 
+/** Android [AuthTokenProvider] implementation backed by Firebase Authentication. */
 internal class AndroidAuthTokenProvider : AuthTokenProvider {
   override suspend fun getIdToken(forceRefresh: Boolean): String? {
     val user = FirebaseAuth.getInstance().currentUser ?: return null
@@ -14,4 +15,5 @@ internal class AndroidAuthTokenProvider : AuthTokenProvider {
   }
 }
 
+/** Creates the Android [AuthTokenProvider] backed by Firebase Authentication. */
 public actual fun createPlatformAuthTokenProvider(): AuthTokenProvider = AndroidAuthTokenProvider()

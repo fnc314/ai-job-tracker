@@ -4,8 +4,15 @@ import com.google.cloud.firestore.FirestoreException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ExecutionException
 
+/**
+ * Loads historical scraped postings, tracked applications, and local seen entries for eligibility checks.
+ */
 internal object ScrapeEligibilityHistoryLoader {
-  fun load(remoteStore: ScrapeReviewRemoteStore, seenEntries: List<RawSeenJobEntry>): ScrapeEligibilityHistory {
+  /** Fetches remote history from [remoteStore] and combines it with [seenEntries], recording non-fatal warnings. */
+  internal fun load(
+    remoteStore: ScrapeReviewRemoteStore,
+    seenEntries: List<RawSeenJobEntry>,
+  ): ScrapeEligibilityHistory {
     val warnings = mutableListOf<String>()
     val firestorePostings = fetch("Firestore scrape history", warnings, remoteStore::fetchPostings)
     val applications = fetch("tracked applications", warnings, remoteStore::fetchApplications)

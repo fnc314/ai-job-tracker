@@ -86,7 +86,7 @@ public class WebBackgroundSyncScheduler(private val coordinator: BackgroundSyncC
   private fun isDocumentVisible(): Boolean = js("document.visibilityState === 'visible'") as Boolean
 
   private companion object {
-    const val TAG = "WebJsSyncScheduler"
-    const val MIN_WEB_INTERVAL_MS = 60_000L
+    private const val TAG = "WebJsSyncScheduler"
+    private const val MIN_WEB_INTERVAL_MS = 60_000L
   }
 }

@@ -78,12 +78,18 @@ import org.jetbrains.compose.resources.stringResource
  * Data class carrying all UI metadata for a top-level destination.
  */
 private data class TopLevelDestinationInfo(
-  val enumValue: TopLevelDestination,
-  val route: JobApplicationsTrackerNavKey,
-  val labelRes: StringResource,
-  val selectedIcon: ImageVector,
-  val unselectedIcon: ImageVector,
-  val contentDescriptionRes: StringResource,
+  /** Top-level navigation destination identifier. */
+  internal val enumValue: TopLevelDestination,
+  /** Navigation route associated with this destination. */
+  internal val route: JobApplicationsTrackerNavKey,
+  /** Localized label string resource for navigation chrome. */
+  internal val labelRes: StringResource,
+  /** Icon displayed when this destination is selected. */
+  internal val selectedIcon: ImageVector,
+  /** Icon displayed when this destination is unselected. */
+  internal val unselectedIcon: ImageVector,
+  /** Localized accessibility content description string resource. */
+  internal val contentDescriptionRes: StringResource,
 )
 
 /**

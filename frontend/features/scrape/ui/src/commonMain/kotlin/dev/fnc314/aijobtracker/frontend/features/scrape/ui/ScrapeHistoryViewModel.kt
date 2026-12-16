@@ -11,31 +11,55 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** UI state for the scrape session history screen. */
 internal sealed interface ScrapeHistoryUiState {
+  /** Initial loading state while fetching saved scrape sessions. */
   data object Loading : ScrapeHistoryUiState
-  data class Content(val sessions: List<ScrapeSessionSummary>, val isRefreshing: Boolean = false) :
-    ScrapeHistoryUiState
-  data class Error(val message: String) : ScrapeHistoryUiState
+
+  /** Loaded state holding the available [sessions] and pull-to-refresh indicator. */
+  data class Content(
+    /** Saved scrape session summaries to display. */
+    internal val sessions: List<ScrapeSessionSummary>,
+    /** Whether a pull-to-refresh fetch is currently in flight. */
+    internal val isRefreshing: Boolean = false,
+  ) : ScrapeHistoryUiState
+
+  /** Terminal error state displaying [message]. */
+  data class Error(
+    /** Human-readable error message describing the failure. */
+    internal val message: String,
+  ) : ScrapeHistoryUiState
 }
 
+/** User intents handled by [ScrapeHistoryViewModel]. */
 internal sealed interface ScrapeHistoryUiIntent {
+  /** Reloads the list of saved scrape sessions. */
   data object Refresh : ScrapeHistoryUiIntent
-  data class Archive(val sessionId: String) : ScrapeHistoryUiIntent
+
+  /** Archives and removes the scrape session identified by [sessionId]. */
+  data class Archive(
+    /** Unique identifier of the scrape session to archive. */
+    internal val sessionId: String,
+  ) : ScrapeHistoryUiIntent
 }
 
+/** ViewModel managing scrape history loading, refresh, and session archival. */
 internal class ScrapeHistoryViewModel(
   private val getSessions: GetScrapeSessionsUseCase,
   private val archiveSession: ArchiveScrapeSessionUseCase,
 ) : ViewModel() {
-  private val _uiState: MutableStateFlow<ScrapeHistoryUiState> =
+  private val uiStateFlow: MutableStateFlow<ScrapeHistoryUiState> =
     MutableStateFlow(ScrapeHistoryUiState.Loading)
-  val uiState: StateFlow<ScrapeHistoryUiState> = _uiState.asStateFlow()
+
+  /** Current observable UI state for the scrape history screen. */
+  internal val uiState: StateFlow<ScrapeHistoryUiState> = uiStateFlow.asStateFlow()
 
   init {
     refresh()
   }
 
-  fun onIntent(intent: ScrapeHistoryUiIntent) {
+  /** Dispatches a [ScrapeHistoryUiIntent] to refresh or archive scrape sessions. */
+  internal fun onIntent(intent: ScrapeHistoryUiIntent) {
     when (intent) {
       ScrapeHistoryUiIntent.Refresh -> refresh()
       is ScrapeHistoryUiIntent.Archive -> archive(intent.sessionId)
@@ -50,25 +74,25 @@ internal class ScrapeHistoryViewModel(
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to archive scrape session")
+        uiStateFlow.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to archive scrape session")
       }
     }
   }
 
   private fun refresh() {
-    val stateBeforeRefresh = _uiState.value
+    val stateBeforeRefresh = uiStateFlow.value
     viewModelScope.launch {
       if (stateBeforeRefresh is ScrapeHistoryUiState.Content) {
-        _uiState.value = stateBeforeRefresh.copy(isRefreshing = true)
+        uiStateFlow.value = stateBeforeRefresh.copy(isRefreshing = true)
       } else {
-        _uiState.value = ScrapeHistoryUiState.Loading
+        uiStateFlow.value = ScrapeHistoryUiState.Loading
       }
       try {
-        _uiState.value = ScrapeHistoryUiState.Content(getSessions())
+        uiStateFlow.value = ScrapeHistoryUiState.Content(getSessions())
       } catch (cancelled: CancellationException) {
         throw cancelled
       } catch (error: Exception) {
-        _uiState.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to load scrape history")
+        uiStateFlow.value = ScrapeHistoryUiState.Error(error.message ?: "Unable to load scrape history")
       }
     }
   }

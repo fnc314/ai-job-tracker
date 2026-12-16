@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.source.NotificationRemoteDataS
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.RegisterDeviceNotificationsUseCase
 
+/** Default [RegisterDeviceNotificationsUseCase] registering push tokens and caching registration state. */
 internal class RegisterDeviceNotificationsUseCaseImpl(
   private val notificationRemoteDataSource: NotificationRemoteDataSource,
   private val platformDeviceInfoProvider: PlatformDeviceInfoProvider,
@@ -53,6 +54,6 @@ internal class RegisterDeviceNotificationsUseCaseImpl(
   }
 
   private companion object {
-    const val TOKEN_LOG_PREFIX_LENGTH: Int = 10
+    private const val TOKEN_LOG_PREFIX_LENGTH: Int = 10
   }
 }

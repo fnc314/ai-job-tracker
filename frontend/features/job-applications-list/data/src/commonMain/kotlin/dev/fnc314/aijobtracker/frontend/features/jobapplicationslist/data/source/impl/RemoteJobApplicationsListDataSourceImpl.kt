@@ -15,10 +15,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
+/**
+ * Default [RemoteJobApplicationsListDataSource] mapping remote application documents to [JobApplication] models.
+ */
 internal class RemoteJobApplicationsListDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteJobApplicationsListDataSource {
   private companion object {
-    const val TAG = "RemoteJobAppsListDS"
+    private const val TAG = "RemoteJobAppsListDS"
   }
 
   override suspend operator fun invoke(): List<JobApplication> = withContext(Dispatchers.Default) {

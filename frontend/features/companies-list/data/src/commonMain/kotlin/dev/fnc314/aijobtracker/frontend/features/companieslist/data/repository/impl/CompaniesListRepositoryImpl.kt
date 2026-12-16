@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.features.companieslist.data.source.Local
 import dev.fnc314.aijobtracker.frontend.features.companieslist.data.source.RemoteCompaniesListDataSource
 import dev.fnc314.aijobtracker.frontend.features.companieslist.domain.repository.CompaniesListRepository
 
+/** Default [CompaniesListRepository] implementation with TTL-based local cache freshness. */
 internal class CompaniesListRepositoryImpl(
   private val localDataSource: LocalCompaniesListDataSource,
   private val remoteDataSource: RemoteCompaniesListDataSource,

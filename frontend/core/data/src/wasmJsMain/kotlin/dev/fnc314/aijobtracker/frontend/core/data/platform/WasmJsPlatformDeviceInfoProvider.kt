@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.frontend.core.data.platform
 import dev.fnc314.aijobtracker.frontend.core.data.model.DevicePlatform
 import dev.fnc314.aijobtracker.frontend.core.data.model.PlatformDeviceInfo
 
+/** Kotlin/Wasm [PlatformDeviceInfoProvider] implementation returning web client metadata. */
 internal class WasmJsPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   override fun getDeviceInfo(): PlatformDeviceInfo = PlatformDeviceInfo(
     installationId = "wasm-client",
@@ -14,4 +15,5 @@ internal class WasmJsPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
   )
 }
 
+/** Creates the Kotlin/Wasm [PlatformDeviceInfoProvider] implementation. */
 public actual fun createPlatformDeviceInfoProvider(): PlatformDeviceInfoProvider = WasmJsPlatformDeviceInfoProvider()

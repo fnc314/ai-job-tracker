@@ -57,6 +57,7 @@ private const val ISO_MINUTE_LENGTH = 2
 private const val HOURS_PER_CYCLE = 12
 private const val FIRST_MONTH_INDEX = 0
 
+/** Screen listing historical scrape sessions with date sorting, selection, and animated archive deletion. */
 @Composable
 internal fun ScrapeHistoryScreen(
   modifier: Modifier = Modifier,

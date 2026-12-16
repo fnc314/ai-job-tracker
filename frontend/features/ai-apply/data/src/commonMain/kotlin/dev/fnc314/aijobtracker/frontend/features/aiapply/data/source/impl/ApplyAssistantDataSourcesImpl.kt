@@ -75,21 +75,34 @@ private val internalJson = Json {
   encodeDefaults = true
 }
 
+/** Serializable JSON metadata payload embedded in persisted AI apply chat messages. */
 @Serializable
 private data class SerializedMessagePayload(
-  val evaluationStatus: String? = null,
-  val promptStep: String? = null,
-  val artifactJobId: String? = null,
-  val artifactJobStatus: String? = null,
-  val cvArtifactId: String? = null,
-  val cvPdfUrl: String? = null,
-  val coverLetterArtifactId: String? = null,
-  val coverLetterPdfUrl: String? = null,
-  val outcomeArtifactId: String? = null,
-  val outcomeUrl: String? = null,
-  val error: String? = null,
+  /** Wire key of the evaluation tracker status, if present. */
+  internal val evaluationStatus: String? = null,
+  /** Workflow step name associated with a yes/no prompt message. */
+  internal val promptStep: String? = null,
+  /** Identifier of the associated artifact generation job. */
+  internal val artifactJobId: String? = null,
+  /** Status string of the associated artifact generation job. */
+  internal val artifactJobStatus: String? = null,
+  /** Identifier of the generated CV artifact. */
+  internal val cvArtifactId: String? = null,
+  /** Path or URL of the generated CV PDF. */
+  internal val cvPdfUrl: String? = null,
+  /** Identifier of the generated cover letter artifact. */
+  internal val coverLetterArtifactId: String? = null,
+  /** Path or URL of the generated cover letter PDF. */
+  internal val coverLetterPdfUrl: String? = null,
+  /** Identifier of the generated outcome markdown artifact. */
+  internal val outcomeArtifactId: String? = null,
+  /** Path or URL of the generated outcome markdown document. */
+  internal val outcomeUrl: String? = null,
+  /** Error message reported by the artifact job, if any. */
+  internal val error: String? = null,
 ) {
-  fun toArtifactJob(fallbackAppId: String, sessionJob: ApplyArtifactJobState?): ApplyArtifactJobState? {
+  /** Reconstructs an [ApplyArtifactJobState] from this payload, falling back to [sessionJob] fields. */
+  internal fun toArtifactJob(fallbackAppId: String, sessionJob: ApplyArtifactJobState?): ApplyArtifactJobState? {
     val id = artifactJobId ?: return null
     return ApplyArtifactJobState(
       jobId = id,
@@ -106,23 +119,39 @@ private data class SerializedMessagePayload(
   }
 }
 
+/** Canonical identifiers, filenames, and storage paths for a job application's artifacts. */
 internal data class CanonicalArtifactSpec(
-  val applicationId: String,
-  val companySlug: String,
-  val roleSlug: String,
-  val dateDir: String,
-  val fileStem: String,
-  val cvArtifactId: String,
-  val cvFilename: String,
-  val cvPath: String,
-  val coverArtifactId: String,
-  val coverFilename: String,
-  val coverPath: String,
-  val outcomeArtifactId: String,
-  val outcomeFilename: String,
-  val outcomePath: String,
+  /** Canonical application document identifier. */
+  internal val applicationId: String,
+  /** Normalized company slug. */
+  internal val companySlug: String,
+  /** Normalized role slug. */
+  internal val roleSlug: String,
+  /** ISO date directory segment (YYYY-MM-DD). */
+  internal val dateDir: String,
+  /** Underscore-delimited filename stem derived from company and role slugs. */
+  internal val fileStem: String,
+  /** Document identifier for the CV artifact. */
+  internal val cvArtifactId: String,
+  /** Filename for the CV source artifact. */
+  internal val cvFilename: String,
+  /** Relative storage path for the CV artifact. */
+  internal val cvPath: String,
+  /** Document identifier for the cover letter artifact. */
+  internal val coverArtifactId: String,
+  /** Filename for the cover letter source artifact. */
+  internal val coverFilename: String,
+  /** Relative storage path for the cover letter artifact. */
+  internal val coverPath: String,
+  /** Document identifier for the outcome summary artifact. */
+  internal val outcomeArtifactId: String,
+  /** Filename for the outcome summary artifact. */
+  internal val outcomeFilename: String,
+  /** Relative storage path for the outcome summary artifact. */
+  internal val outcomePath: String,
 )
 
+/** Helper utilities for canonical artifact naming, grounded templates, and payload parsing. */
 internal object CanonicalArtifactHelper {
   private val contractions = mapOf(
     "sr" to "senior",
@@ -160,13 +189,17 @@ internal object CanonicalArtifactHelper {
     "spot-on" to "spoton",
   )
 
-  fun currentIsoDate(): String = Clock.System.now().toString().take(ISO_DATE_LENGTH)
+  /** Returns the current UTC date formatted as `YYYY-MM-DD`. */
+  internal fun currentIsoDate(): String = Clock.System.now().toString().take(ISO_DATE_LENGTH)
 
-  fun slug(value: String, fallback: String): String = DocumentIdGenerator.slug(value, fallback)
+  /** Converts [value] into a canonical URL-safe slug, using [fallback] when empty. */
+  internal fun slug(value: String, fallback: String): String = DocumentIdGenerator.slug(value, fallback)
 
-  fun documentId(company: String, role: String?): String = DocumentIdGenerator.documentId(company, role)
+  /** Generates a canonical application document identifier for [company] and optional [role]. */
+  internal fun documentId(company: String, role: String?): String = DocumentIdGenerator.documentId(company, role)
 
-  fun forJob(
+  /** Builds a [CanonicalArtifactSpec] describing all canonical artifact IDs and paths for a job. */
+  internal fun forJob(
     company: String,
     role: String,
     applicationId: String? = null,
@@ -195,7 +228,8 @@ internal object CanonicalArtifactHelper {
     )
   }
 
-  fun buildGroundedCvTex(company: String, role: String): String {
+  /** Generates a grounded LaTeX CV source targeting [company] and [role]. */
+  internal fun buildGroundedCvTex(company: String, role: String): String {
     val safeCompany = escapeLatex(company.ifBlank { "Hiring Team" })
     val safeRole = escapeLatex(role.ifBlank { "Principal Android Software Engineer" })
     return """
@@ -228,7 +262,8 @@ internal object CanonicalArtifactHelper {
     """.trimIndent()
   }
 
-  fun buildGroundedCoverTex(company: String, role: String): String {
+  /** Generates a grounded LaTeX cover letter targeting [company] and [role]. */
+  internal fun buildGroundedCoverTex(company: String, role: String): String {
     val safeCompany = escapeLatex(company.ifBlank { "Hiring Team" })
     val safeRole = escapeLatex(role.ifBlank { "Principal Android Software Engineer" })
     return """
@@ -263,7 +298,8 @@ internal object CanonicalArtifactHelper {
     """.trimIndent()
   }
 
-  fun buildOutcomeMarkdown(
+  /** Generates an outcome markdown summary for [company], [role], [jobUrl], and [evaluation]. */
+  internal fun buildOutcomeMarkdown(
     company: String,
     role: String,
     jobUrl: String?,
@@ -298,7 +334,8 @@ internal object CanonicalArtifactHelper {
     }.trimEnd()
   }
 
-  fun buildRestoredJobState(entity: ApplySessionEntity): ApplyArtifactJobState? {
+  /** Reconstructs an [ApplyArtifactJobState] from a persisted [ApplySessionEntity]. */
+  internal fun buildRestoredJobState(entity: ApplySessionEntity): ApplyArtifactJobState? {
     val jobId = entity.artifactJobId?.takeIf { it.isNotBlank() } ?: return null
     val resolvedStatus = entity.artifactJobStatus ?: "IN_PROGRESS"
     val isSuccess = resolvedStatus == "SUCCESS"
@@ -317,7 +354,8 @@ internal object CanonicalArtifactHelper {
     )
   }
 
-  fun parseRemoteDeterministic(
+  /** Parses a remote deterministic evaluation JSON payload into a [NetworkDeterministicResult]. */
+  internal fun parseRemoteDeterministic(
     obj: JsonObject,
     text: String?,
     companyOverride: String?,
@@ -352,7 +390,8 @@ internal object CanonicalArtifactHelper {
     )
   }
 
-  fun buildDraftArtifactEntries(
+  /** Builds remote Firestore metadata entries for drafted CV, cover letter, and outcome artifacts. */
+  internal fun buildDraftArtifactEntries(
     applicationId: String,
     company: String,
     role: String,
@@ -444,6 +483,7 @@ internal object CanonicalArtifactHelper {
 private fun kotlinx.serialization.json.JsonElement.toStringList(): List<String> =
   (this as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull?.takeIf(String::isNotBlank) }.orEmpty()
 
+/** Local implementation of [LocalApplyAssistantDataSource] backed by Room and an in-memory cache. */
 internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: DatabaseHolder) :
   LocalApplyAssistantDataSource {
 
@@ -627,6 +667,7 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
   }
 }
 
+/** HTTP implementation of [NetworkApplyAssistantDataSource] with deterministic local fallbacks. */
 internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpClient) :
   NetworkApplyAssistantDataSource {
 
@@ -865,6 +906,7 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
   }
 }
 
+/** Remote Firestore implementation of [RemoteApplyAssistantDataSource]. */
 internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: RemoteDataSource) :
   RemoteApplyAssistantDataSource {
 
