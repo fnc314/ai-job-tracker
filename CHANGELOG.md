@@ -2,6 +2,13 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.12.3 (2026-12-16)
+
+- docs(frontend): enforce explicit visibility and non-private KDoc repo-wide
+- docs(backend): add KDoc to all non-private declarations
+- docs(tools,internal): enforce explicit visibility and non-private KDoc
+- test(konsist): never skip assessments and enforce repo-wide visibility & non-private KDoc
+
 ## version/5.12.2 (2026-12-16)
 
 - fix(docs): register root :exportNavGraphAssets task for GitHub Pages release
