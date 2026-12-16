@@ -38,6 +38,8 @@ jobs:
   lint:
     name: Lint skills, commands, settings
     runs-on: ubuntu-latest
+    env:
+      MISE_JOBS: "1"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,6 +49,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zsh
       - uses: jdx/mise-action@v5
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - run: mise run lint
         shell: zsh {0}
 
@@ -75,6 +80,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zsh
       - uses: jdx/mise-action@v5
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - run: mise run test
         shell: zsh {0}
 
@@ -165,6 +173,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
       - name: Install Zsh
         run: |
           sudo apt-get update

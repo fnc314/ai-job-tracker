@@ -16,13 +16,43 @@ permissions:
 jobs:
   mise-docs-all:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Install Zsh
         run: |
           sudo apt-get update
           sudo apt-get install -y zsh
-      - uses: jdx/mise-action@v5
-      - run: mise run docs:all
-
+      - name: Set up JDK 27
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '27'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Set up mise
+        uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+          env: false
+      - name: Configure Environment and Android SDK
+        run: |
+          if [ -f .env.ci ]; then
+            cat .env.ci >> $GITHUB_ENV
+          fi
+          mkdir -p "${HOME}/.android"
+          touch "${HOME}/.android/analytics.settings"
+          ANDROID_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          mkdir -p "${ANDROID_DIR}/licenses"
+          echo -e "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e\n2fa28118083d4d7204f0292bd4f5e7304e420247" > "${ANDROID_DIR}/licenses/android-sdk-license"
+          echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > "${ANDROID_DIR}/licenses/android-sdk-preview-license"
+          echo -e "\n859f317696f67ef3d7f30a50a5560e7834b43903" > "${ANDROID_DIR}/licenses/android-sdk-arm-dbt-license"
+          echo -e "\n601085b94cd77f0b54ff86406957099ebe79c4d6" > "${ANDROID_DIR}/licenses/android-googletv-license"
+          echo -e "\n33b6a2b64607f11b759f320ef9dff4ae5c47d97a" > "${ANDROID_DIR}/licenses/google-gdk-license"
+          echo -e "\ne9acab5b5fbb560a72cfaecce8946896ff6aab9d" > "${ANDROID_DIR}/licenses/mips-android-sysimage-license"
+        shell: zsh {0}
+      - run: mise run --skip-tools docs:all
+        shell: zsh {0}

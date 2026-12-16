@@ -9,4 +9,13 @@ if [[ ! -f "$google_services_json" ]]; then
   cp "${google_services_json}.example" "$google_services_json"
 fi
 
-"${MISE_PROJECT_ROOT}/gradlew" :dokkaGenerateHtml --stacktrace "$@"
+GRADLE_ARGS=()
+if [[ "${CI:-false}" == "true" || "${GITHUB_ACTIONS:-false}" == "true" ]]; then
+  GRADLE_ARGS+=(
+    "--max-workers=2"
+    "-Dorg.gradle.jvmargs=-Xmx4096M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8"
+    "-Dkotlin.daemon.jvmargs=-Xmx2048M"
+  )
+fi
+
+"${MISE_PROJECT_ROOT}/gradlew" :dokkaGenerateHtml --stacktrace "${GRADLE_ARGS[@]}" "$@"
