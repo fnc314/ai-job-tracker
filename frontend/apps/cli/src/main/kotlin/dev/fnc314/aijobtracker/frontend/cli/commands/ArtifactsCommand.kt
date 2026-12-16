@@ -13,9 +13,11 @@ import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.terminal.Terminal
 import com.google.cloud.Timestamp
+import com.google.cloud.firestore.DocumentReference
 import com.google.cloud.firestore.DocumentSnapshot
 import com.google.cloud.firestore.Firestore
 import com.google.cloud.firestore.SetOptions
+import com.google.cloud.storage.Bucket
 import com.google.cloud.storage.StorageException
 import com.google.firebase.FirebaseException
 import com.google.firebase.cloud.StorageClient
@@ -23,12 +25,8 @@ import dev.fnc314.aijobtracker.frontend.cli.db.RemoteDataSourceProvider
 import dev.fnc314.aijobtracker.records.parser.ArtifactUtils
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import java.io.File
-import java.io.FileInputStream
 import java.io.IOException
-import java.security.MessageDigest
 import java.util.UUID
-
-private const val SHA_BUFFER_SIZE_BYTES = 8192
 
 /**
  * Command group for artifact registration, uploading, and local directory syncing.
@@ -85,14 +83,8 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
       return
     }
 
-    val existingByFilename = if (lazy) {
-      appRef.collection("artifacts").get().get().documents.mapNotNull { doc ->
-        val fn = doc.getString("filename") ?: return@mapNotNull null
-        fn to doc
-      }.toMap()
-    } else {
-      emptyMap()
-    }
+    val existingDocs = appRef.collection("artifacts").get().get().documents
+    val existingByFilename = existingDocs.groupBy { it.getString("filename").orEmpty() }
 
     files.forEach { file ->
       processSingleFile(file, snap.getString("status"), existingByFilename, appRef, t)
@@ -123,34 +115,50 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
   private fun processSingleFile(
     file: File,
     currentStatus: String?,
-    existingByFilename: Map<String, DocumentSnapshot>,
-    appRef: com.google.cloud.firestore.DocumentReference,
+    existingByFilename: Map<String, List<DocumentSnapshot>>,
+    appRef: DocumentReference,
     t: Terminal,
   ) {
     val artifactName = filename ?: file.name
     val artifactKind = kind ?: ArtifactUtils.inferArtifactKind(artifactName)
-    assertNotFrozenPostSubmission(currentStatus, artifactName, artifactKind, t)
+    val sha256 = ArtifactSyncSupport.computeSha256(file)
+    val existingGroup = existingByFilename[artifactName].orEmpty()
+    val canonical = existingGroup.firstOrNull { ArtifactSyncSupport.hasCloudBinding(it) }
+      ?: existingGroup.firstOrNull()
 
-    if (lazy) {
-      val existing = existingByFilename[artifactName]
-      val existingSha = existing?.getString("sha256")
-      val existingRemote = existing?.getString("remoteUrl")
-      if (!existingRemote.isNullOrBlank() && existingSha == computeSha256(file)) {
-        t.println(yellow("↷ Skipped unchanged artifact: $artifactName"))
-        return
-      }
+    assertNotFrozenPostSubmission(currentStatus, artifactName, artifactKind, canonical, sha256, t)
+
+    if (lazy && canonical != null && ArtifactSyncSupport.hasCloudBinding(canonical) &&
+      canonical.getString("sha256") == sha256
+    ) {
+      t.println(yellow("↷ Skipped unchanged artifact: $artifactName"))
+      return
     }
 
     t.println(cyan("Registering artifact for $applicationId: $artifactName ($artifactKind)..."))
-    val remoteUrl = if (!noUpload && !dryRun) uploadToBucketSafely(file, artifactName, t) else null
-    val docData = buildArtifactDocData(file, artifactName, artifactKind, remoteUrl)
+    val bucketName = ArtifactSyncSupport.bucketName()
+    val blobPath = "artifacts/$applicationId/$artifactName"
+    val uploadedPath = if (!noUpload && !dryRun) uploadToBucketSafely(file, bucketName, blobPath, t) else null
+    val artifactId = canonical?.id ?: UUID.randomUUID().toString()
+    val docData = ArtifactSyncSupport.buildArtifactDocument(
+      artifactId = artifactId,
+      applicationId = applicationId,
+      artifactName = artifactName,
+      artifactKind = artifactKind,
+      file = file,
+      sha256 = sha256,
+      bucketName = bucketName,
+      blobPath = uploadedPath,
+      now = Timestamp.now(),
+      isNew = canonical == null,
+    )
 
     if (dryRun) {
       t.println(green("✓ [dry-run] Validated artifact registration: $docData"))
       return
     }
-    val artifactId = docData["artifactId"] as String
     appRef.collection("artifacts").document(artifactId).set(docData, SetOptions.merge()).get()
+    existingGroup.filter { it.id != artifactId }.forEach { it.reference.delete().get() }
     t.println(green("✓ Successfully registered artifact $artifactId for application $applicationId"))
   }
 
@@ -158,13 +166,20 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
     currentStatus: String?,
     artifactName: String,
     artifactKind: String,
+    existing: DocumentSnapshot?,
+    localSha256: String,
     t: Terminal,
   ) {
-    if (StatusNormalizer.isSubmissionLocked(currentStatus) && ArtifactUtils.isSubmissionFrozenKind(artifactKind)) {
+    if (!StatusNormalizer.isSubmissionLocked(currentStatus) || !ArtifactUtils.isSubmissionFrozenKind(artifactKind)) {
+      return
+    }
+    val existingSha = existing?.getString("sha256")
+    val isSameContentBinding = existing == null || existingSha.isNullOrBlank() || existingSha == localSha256
+    if (!isSameContentBinding) {
       t.println(
         red(
           "Error: application '$applicationId' is in post-submission status '$currentStatus'; " +
-            "HR-visible artifact '$artifactName' ($artifactKind) is immutable and cannot be added or overwritten.",
+            "HR-visible artifact '$artifactName' ($artifactKind) is immutable and cannot be overwritten.",
         ),
       )
       throw ProgramResult(1)
@@ -173,56 +188,39 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
 
   private fun uploadToBucketSafely(
     file: File,
-    artifactName: String,
+    bucketName: String,
+    blobPath: String,
     t: Terminal,
-  ): String? {
-    val bucketName = System.getenv("TRACKER_BUCKET") ?: "dev-fnc314-ai-job-tracker-artifacts"
-    val blobPath = "artifacts/$applicationId/$artifactName"
-    return try {
-      val bucket = StorageClient.getInstance().bucket(bucketName)
-      bucket.create(blobPath, file.readBytes(), "application/octet-stream")
-      val remoteUrl = "gs://$bucketName/$blobPath"
-      t.println(green("✓ Uploaded to $remoteUrl"))
-      remoteUrl
-    } catch (e: StorageException) {
-      t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
-      null
-    } catch (e: FirebaseException) {
-      t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
-      null
-    } catch (e: IOException) {
-      t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
-      null
-    } catch (e: IllegalStateException) {
-      t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
-      null
-    }
-  }
-
-  private fun buildArtifactDocData(
-    file: File,
-    artifactName: String,
-    artifactKind: String,
-    remoteUrl: String?,
-  ): MutableMap<String, Any?> {
-    val now = Timestamp.now()
-    val docData = mutableMapOf<String, Any?>(
-      "artifactId" to UUID.randomUUID().toString(),
-      "filename" to artifactName,
-      "kind" to artifactKind,
-      "localPath" to file.path,
-      "sha256" to computeSha256(file),
-      "sizeBytes" to file.length(),
-      "createdAt" to now,
-      "updatedAt" to now,
-    )
-    remoteUrl?.let { docData["remoteUrl"] = it }
-    return docData
+  ): String? = try {
+    val bucket = StorageClient.getInstance().bucket(bucketName)
+    bucket.create(blobPath, file.readBytes(), ArtifactSyncSupport.contentTypeFor(file))
+    t.println(green("✓ Uploaded to gs://$bucketName/$blobPath"))
+    blobPath
+  } catch (e: StorageException) {
+    t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
+    null
+  } catch (e: FirebaseException) {
+    t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
+    null
+  } catch (e: IOException) {
+    t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
+    null
+  } catch (e: IllegalStateException) {
+    t.println(yellow("Warning: could not upload to GCS bucket: ${e.message}"))
+    null
   }
 }
 
 internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
   private val company: String? by option("--company", help = "Limit sync to a specific company directory")
+  private val upload: Boolean by option(
+    "--upload",
+    help = "Upload missing/updated artifacts to GCS and bind storage/remoteUrl in Firestore",
+  ).flag(default = false)
+  private val includeUntracked: Boolean by option(
+    "--include-untracked",
+    help = "Also upload local directories without a Firestore application doc to GCS",
+  ).flag(default = false)
   private val dryRun: Boolean by option("--dry-run", help = "Preview changes without writing").flag(default = false)
 
   override fun run() {
@@ -241,197 +239,408 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     val db = RemoteDataSourceProvider.remote
     val allApps = db.collection("applications").get().get().documents
     val appById = allApps.associateBy { it.id.lowercase().trim() }
-    val targetCompany = company?.lowercase()?.trim()
-    val companyDirs = (docsDir.listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") } ?: emptyList())
-      .filter { targetCompany == null || it.name.lowercase().contains(targetCompany) }
-
-    val stats = SyncStats()
-    val now = Timestamp.now()
-    for (cDir in companyDirs) {
-      syncCompanyDirectory(db, allApps, appById, cDir, now, stats, t)
-    }
-
-    if (dryRun) {
-      t.println(
-        green(
-          "✓ [dry-run] Discovered ${stats.foundCount} local artifact file(s) across ${companyDirs.size} company directories.",
-        ),
-      )
+    val localEntries = ArtifactSyncSupport.discoverLocalArtifacts(docsDir, company)
+    val bucketName = ArtifactSyncSupport.bucketName()
+    val (bucket, existingBlobs) = if (upload) {
+      ArtifactSyncSupport.listExistingArtifactBlobs(bucketName, t)
     } else {
-      t.println(
-        green(
-          "✓ Successfully synced ${stats.syncedCount} / ${stats.foundCount} artifact file(s) across ${companyDirs.size} company directories.",
-        ),
-      )
+      null to mutableSetOf()
     }
+
+    val context = SyncContext(
+      db = db,
+      bucketName = bucketName,
+      bucket = bucket,
+      existingBlobs = existingBlobs,
+      now = Timestamp.now(),
+      stats = SyncStats(),
+      terminal = t,
+    )
+
+    val (matchedEntries, unmatchedEntries) = partitionEntries(localEntries, allApps, appById)
+    syncMatchedEntries(matchedEntries, context)
+    if (upload && includeUntracked) {
+      uploadUntrackedEntries(unmatchedEntries, context)
+    }
+    if (upload && company.isNullOrBlank()) {
+      reconcileRemainingFirestoreDocs(allApps, localEntries, context)
+    }
+    printSummary(context)
   }
 
-  private fun syncCompanyDirectory(
-    db: Firestore,
+  private fun partitionEntries(
+    entries: List<LocalArtifactFile>,
     allApps: List<DocumentSnapshot>,
     appById: Map<String, DocumentSnapshot>,
-    cDir: File,
-    now: Timestamp,
-    stats: SyncStats,
-    t: Terminal,
-  ) {
-    val companyName = cDir.name.lowercase().trim()
-    for (file in collectArtifactFiles(cDir)) {
-      val relPath = file.relativeTo(cDir).path
-      val appMatch = matchApplicationForFile(allApps, appById, cDir.name, companyName, relPath)
-      val appId = appMatch.appId
-      val artifactName = file.name
-      val artifactKind = ArtifactUtils.inferArtifactKind(artifactName)
-      val sha256 = computeSha256(file)
-
-      if (shouldSkipFrozenArtifact(db, appId, appMatch.currentStatus, artifactName, artifactKind, sha256, t)) {
-        continue
-      }
-
-      stats.foundCount++
-      if (dryRun) {
-        t.println("  • Discovered: [${cDir.name}] $relPath ($artifactKind) -> appId: $appId")
+  ): Pair<Map<String, List<Pair<MatchedAppResult, LocalArtifactFile>>>, List<LocalArtifactFile>> {
+    val matched = linkedMapOf<String, MutableList<Pair<MatchedAppResult, LocalArtifactFile>>>()
+    val unmatched = mutableListOf<LocalArtifactFile>()
+    for (entry in entries) {
+      val match = ArtifactSyncSupport.matchApplication(entry, allApps, appById)
+      if (match.matchedExisting) {
+        matched.getOrPut(match.appId) { mutableListOf() }.add(match to entry)
       } else {
-        persistSyncedArtifact(db, appId, artifactName, artifactKind, file, sha256, now)
-        stats.syncedCount++
+        unmatched.add(entry)
+      }
+    }
+    return matched to unmatched
+  }
+
+  private fun syncMatchedEntries(
+    matchedByApp: Map<String, List<Pair<MatchedAppResult, LocalArtifactFile>>>,
+    ctx: SyncContext,
+  ) {
+    for ((appId, pairs) in matchedByApp) {
+      val appRef = ctx.db.collection("applications").document(appId)
+      val existingDocs = appRef.collection("artifacts").get().get().documents
+      val existingByFilename = existingDocs.groupBy { it.getString("filename").orEmpty() }
+      val dedupedLocal = linkedMapOf<String, Pair<MatchedAppResult, LocalArtifactFile>>()
+      pairs.forEach { pair -> dedupedLocal[pair.second.file.name] = pair }
+
+      for ((artifactName, pair) in dedupedLocal) {
+        val (match, entry) = pair
+        syncSingleMatchedFile(appRef, appId, match.currentStatus, entry.file, artifactName, existingByFilename, ctx)
       }
     }
   }
 
-  private fun collectArtifactFiles(cDir: File): List<File> = cDir.walkTopDown().filter { file ->
-    file.isFile &&
-      !file.name.startsWith(".") &&
-      file.name != "cover.cls" &&
-      !file.path.contains("/OpenFonts/") &&
-      !file.name.endsWith(".aux") &&
-      !file.name.endsWith(".log") &&
-      !file.name.endsWith(".out")
-  }.toList()
+  private fun syncSingleMatchedFile(
+    appRef: DocumentReference,
+    appId: String,
+    currentStatus: String?,
+    file: File,
+    artifactName: String,
+    existingByFilename: Map<String, List<DocumentSnapshot>>,
+    ctx: SyncContext,
+  ) {
+    val artifactKind = ArtifactUtils.inferArtifactKind(artifactName)
+    val sha256 = ArtifactSyncSupport.computeSha256(file)
+    val existingGroup = existingByFilename[artifactName].orEmpty()
+    val canonical = existingGroup.firstOrNull { ArtifactSyncSupport.hasCloudBinding(it) }
+      ?: existingGroup.firstOrNull()
+    val blobPath = "artifacts/$appId/$artifactName"
 
-  private fun matchApplicationForFile(
-    allApps: List<DocumentSnapshot>,
-    appById: Map<String, DocumentSnapshot>,
-    dirName: String,
-    companyName: String,
-    relPath: String,
-  ): MatchedAppResult {
-    val pathSegments = relPath.split(File.separatorChar)
-    val roleFolder = if (pathSegments.size >= 2) pathSegments[0] else null
-    val candidateAppId = if (roleFolder != null) "$dirName--$roleFolder" else dirName
-    val matchedApp = appById[candidateAppId]
-      ?: appById[candidateAppId.replace("_", "-")]
-      ?: allApps.find { doc -> matchesAppDocument(doc, companyName, roleFolder) }
-    return MatchedAppResult(
-      appId = matchedApp?.id ?: candidateAppId,
-      currentStatus = matchedApp?.getString("status"),
+    val existingSha = canonical?.getString("sha256")
+    val isFrozenDrift = isFrozenDrift(currentStatus, artifactKind, existingSha, sha256)
+    if (isFrozenDrift) {
+      handleFrozenDrift(appRef, canonical, appId, artifactName, blobPath, file, existingGroup, ctx)
+      return
+    }
+
+    ctx.stats.foundCount++
+    if (upload) {
+      val forceReupload = existingSha != null && existingSha != sha256
+      val uploaded = ArtifactSyncSupport.uploadBlobIfNeeded(
+        bucket = ctx.bucket,
+        bucketName = ctx.bucketName,
+        existingBlobs = ctx.existingBlobs,
+        blobPath = blobPath,
+        file = file,
+        forceUpload = forceReupload,
+        dryRun = dryRun,
+        t = ctx.terminal,
+      )
+      if (uploaded) ctx.stats.uploadedCount++
+    }
+
+    val effectiveBlobPath = if (upload && (blobPath in ctx.existingBlobs || dryRun)) blobPath else null
+    writeMatchedArtifactDoc(
+      appRef = appRef,
+      appId = appId,
+      artifactName = artifactName,
+      artifactKind = artifactKind,
+      file = file,
+      sha256 = sha256,
+      canonical = canonical,
+      existingGroup = existingGroup,
+      effectiveBlobPath = effectiveBlobPath,
+      ctx = ctx,
     )
   }
 
-  private fun matchesAppDocument(
-    doc: DocumentSnapshot,
-    companyName: String,
-    roleFolder: String?,
-  ): Boolean {
-    val docComp = (doc.getString("company") ?: "").lowercase().replace("\\s+".toRegex(), "-")
-    val docCompId = (doc.getString("companyId") ?: "").lowercase()
-    val isCompanyMatch = docComp == companyName || docCompId == companyName || doc.id.startsWith("$companyName--")
-    if (!isCompanyMatch) return false
-    if (roleFolder == null) return true
-
-    val roleNormalized = roleFolder.replace("-", "").lowercase()
-    val docIdNormalized = doc.id.replace("-", "").lowercase()
-    val docRoleNormalized = (doc.getString("role") ?: "").replace("[^a-zA-Z0-9]".toRegex(), "").lowercase()
-    return docIdNormalized.contains(roleNormalized) ||
-      (docRoleNormalized.isNotEmpty() && roleNormalized.contains(docRoleNormalized))
-  }
-
-  private fun shouldSkipFrozenArtifact(
-    db: Firestore,
-    appId: String,
+  private fun isFrozenDrift(
     currentStatus: String?,
-    artifactName: String,
     artifactKind: String,
-    sha256: String,
-    t: Terminal,
-  ): Boolean {
-    if (!StatusNormalizer.isSubmissionLocked(
-        currentStatus,
-      ) || !ArtifactUtils.isSubmissionFrozenKind(artifactKind)
-    ) {
-      return false
-    }
-    val existingSnap = db.collection("applications").document(appId)
-      .collection("artifacts")
-      .whereEqualTo("filename", artifactName)
-      .get()
-      .get()
-    val existingSha = existingSnap.documents.firstOrNull()?.getString("sha256")
-    when {
-      existingSnap.isEmpty -> t.println(
-        yellow(
-          "⚠ FROZEN SKIP [$appId/$artifactName]: status=$currentStatus; " +
-            "refusing to register new HR-visible artifact post-submission.",
-        ),
-      )
+    existingSha: String?,
+    localSha: String,
+  ): Boolean = StatusNormalizer.isSubmissionLocked(currentStatus) &&
+    ArtifactUtils.isSubmissionFrozenKind(artifactKind) &&
+    !existingSha.isNullOrBlank() &&
+    existingSha != localSha
 
-      !existingSha.isNullOrBlank() && existingSha != sha256 -> t.println(
-        red(
-          "✗ FROZEN DRIFT [$appId/$artifactName]: status=$currentStatus; " +
-            "local sha256 differs from submitted snapshot — skipping overwrite.",
-        ),
-      )
-    }
-    return true
-  }
-
-  private fun persistSyncedArtifact(
-    db: Firestore,
+  private fun writeMatchedArtifactDoc(
+    appRef: DocumentReference,
     appId: String,
     artifactName: String,
     artifactKind: String,
     file: File,
     sha256: String,
-    now: Timestamp,
+    canonical: DocumentSnapshot?,
+    existingGroup: List<DocumentSnapshot>,
+    effectiveBlobPath: String?,
+    ctx: SyncContext,
   ) {
-    val appRef = db.collection("applications").document(appId)
-    val existingSnap = appRef.collection("artifacts")
-      .whereEqualTo("filename", artifactName)
-      .get()
-      .get()
-    val artifactId = if (!existingSnap.isEmpty) existingSnap.documents[0].id else UUID.randomUUID().toString()
-    val docData = mutableMapOf<String, Any?>(
-      "artifactId" to artifactId,
-      "filename" to artifactName,
-      "kind" to artifactKind,
-      "localPath" to file.absolutePath,
-      "sha256" to sha256,
-      "sizeBytes" to file.length(),
-      "updatedAt" to now,
-    )
-    if (existingSnap.isEmpty) {
-      docData["createdAt"] = now
+    val needsDocWrite = needsMetadataUpdate(canonical, file, sha256, effectiveBlobPath)
+    val duplicateCount = (existingGroup.size - 1).coerceAtLeast(0)
+    if (dryRun) {
+      if (needsDocWrite || duplicateCount > 0) {
+        ctx.terminal.println("  • Sync [$appId] $artifactName ($artifactKind) dupes=$duplicateCount")
+      }
+      return
     }
-    appRef.collection("artifacts").document(artifactId).set(docData, SetOptions.merge()).get()
-    if (artifactKind in singletonArtifactKinds) {
-      appRef.collection("artifacts")
-        .whereEqualTo("kind", artifactKind)
-        .get()
-        .get()
-        .documents
-        .filter { it.id != artifactId }
-        .forEach { it.reference.delete().get() }
+
+    val artifactId = canonical?.id ?: UUID.randomUUID().toString()
+    if (needsDocWrite) {
+      val docData = ArtifactSyncSupport.buildArtifactDocument(
+        artifactId = artifactId,
+        applicationId = appId,
+        artifactName = artifactName,
+        artifactKind = artifactKind,
+        file = file,
+        sha256 = sha256,
+        bucketName = ctx.bucketName,
+        blobPath = effectiveBlobPath,
+        now = ctx.now,
+        isNew = canonical == null,
+      )
+      appRef.collection("artifacts").document(artifactId).set(docData, SetOptions.merge()).get()
+      ctx.stats.syncedCount++
+    }
+    existingGroup.filter { it.id != artifactId }.forEach {
+      it.reference.delete().get()
+      ctx.stats.dedupedCount++
     }
   }
 
-  private val singletonArtifactKinds = setOf(
-    "artifact:outcome",
-    "artifact:cover-letter",
-    "artifact:cv",
-    "artifact:questions",
+  private fun needsMetadataUpdate(
+    canonical: DocumentSnapshot?,
+    file: File,
+    sha256: String,
+    effectiveBlobPath: String?,
+  ): Boolean {
+    if (canonical == null) return true
+    if (effectiveBlobPath != null && !ArtifactSyncSupport.hasCloudBinding(canonical)) return true
+    return canonical.getString("localPath") != file.absolutePath ||
+      canonical.getString("sha256") != sha256 ||
+      canonical.getLong("size") == null
+  }
+
+  private fun handleFrozenDrift(
+    appRef: DocumentReference,
+    canonical: DocumentSnapshot?,
+    appId: String,
+    artifactName: String,
+    blobPath: String,
+    file: File,
+    existingGroup: List<DocumentSnapshot>,
+    ctx: SyncContext,
+  ) {
+    ctx.terminal.println(
+      yellow("⚠ FROZEN DRIFT [$appId/$artifactName]: preserving submitted hash; ensuring GCS binding only."),
+    )
+    if (!upload || canonical == null) return
+    if (blobPath !in ctx.existingBlobs) {
+      val uploaded = ArtifactSyncSupport.uploadBlobIfNeeded(
+        ctx.bucket,
+        ctx.bucketName,
+        ctx.existingBlobs,
+        blobPath,
+        file,
+        forceUpload = false,
+        dryRun = dryRun,
+        t = ctx.terminal,
+      )
+      if (uploaded) ctx.stats.uploadedCount++
+    }
+    if (!dryRun && blobPath in ctx.existingBlobs && !ArtifactSyncSupport.hasCloudBinding(canonical)) {
+      appRef.collection("artifacts").document(canonical.id).set(
+        mapOf(
+          "remoteUrl" to "gs://${ctx.bucketName}/$blobPath",
+          "storage" to mapOf("bucket" to ctx.bucketName, "path" to blobPath),
+          "contentType" to ArtifactSyncSupport.contentTypeForName(artifactName),
+          "updatedAt" to ctx.now,
+        ),
+        SetOptions.merge(),
+      ).get()
+      ctx.stats.boundOnlyCount++
+    }
+    if (!dryRun) {
+      existingGroup.filter { it.id != canonical.id }.forEach {
+        it.reference.delete().get()
+        ctx.stats.dedupedCount++
+      }
+    }
+  }
+
+  private fun uploadUntrackedEntries(entries: List<LocalArtifactFile>, ctx: SyncContext) {
+    val deduped = linkedMapOf<Pair<String, String>, LocalArtifactFile>()
+    entries.forEach { entry -> deduped[entry.fallbackAppSlug.lowercase() to entry.file.name] = entry }
+    for ((key, entry) in deduped) {
+      val (slug, filename) = key
+      val blobPath = "artifacts/$slug/$filename"
+      val uploaded = ArtifactSyncSupport.uploadBlobIfNeeded(
+        bucket = ctx.bucket,
+        bucketName = ctx.bucketName,
+        existingBlobs = ctx.existingBlobs,
+        blobPath = blobPath,
+        file = entry.file,
+        forceUpload = false,
+        dryRun = dryRun,
+        t = ctx.terminal,
+      )
+      if (uploaded) ctx.stats.untrackedUploadedCount++
+    }
+  }
+
+  private fun reconcileRemainingFirestoreDocs(
+    allApps: List<DocumentSnapshot>,
+    localEntries: List<LocalArtifactFile>,
+    ctx: SyncContext,
+  ) {
+    val localByFilename = localEntries.groupBy { it.file.name }
+    for (appDoc in allApps) {
+      val appId = appDoc.id
+      val appRef = appDoc.reference
+      val docs = appRef.collection("artifacts").get().get().documents
+      val nonJunk = pruneJunkDocs(docs, ctx)
+      dedupeAndBindRemainingDocs(appRef, appId, nonJunk, localByFilename, ctx)
+    }
+  }
+
+  private fun pruneJunkDocs(docs: List<DocumentSnapshot>, ctx: SyncContext): List<DocumentSnapshot> {
+    val kept = mutableListOf<DocumentSnapshot>()
+    for (doc in docs) {
+      val fn = doc.getString("filename").orEmpty()
+      if (ArtifactSyncSupport.isJunkArtifactFilename(fn)) {
+        if (!dryRun) doc.reference.delete().get()
+        ctx.stats.prunedJunkCount++
+      } else {
+        kept.add(doc)
+      }
+    }
+    return kept
+  }
+
+  private fun dedupeAndBindRemainingDocs(
+    appRef: DocumentReference,
+    appId: String,
+    docs: List<DocumentSnapshot>,
+    localByFilename: Map<String, List<LocalArtifactFile>>,
+    ctx: SyncContext,
+  ) {
+    val byFilename = docs.groupBy { it.getString("filename").orEmpty() }
+    for ((fn, group) in byFilename) {
+      if (fn.isNotBlank()) {
+        val canonical = group.firstOrNull { ArtifactSyncSupport.hasCloudBinding(it) }
+          ?: group.firstOrNull { ArtifactSyncSupport.hasAnyUrl(it) }
+          ?: group.first()
+        if (!dryRun) {
+          group.filter { it.id != canonical.id }.forEach {
+            it.reference.delete().get()
+            ctx.stats.dedupedCount++
+          }
+        }
+        if (!ArtifactSyncSupport.isGdocFilename(fn) && !ArtifactSyncSupport.hasCloudBinding(canonical)) {
+          bindOrUploadSingleDoc(appRef, appId, fn, canonical, localByFilename, ctx)
+        }
+      }
+    }
+  }
+
+  private fun bindOrUploadSingleDoc(
+    appRef: DocumentReference,
+    appId: String,
+    fn: String,
+    doc: DocumentSnapshot,
+    localByFilename: Map<String, List<LocalArtifactFile>>,
+    ctx: SyncContext,
+  ) {
+    val existingRemote = doc.getString("remoteUrl") ?: doc.getString("pdfRemoteUrl")
+    val existingBlobPath = existingRemote
+      ?.takeIf { it.startsWith("gs://${ctx.bucketName}/") }
+      ?.removePrefix("gs://${ctx.bucketName}/")
+    val targetBlobPath = existingBlobPath ?: "artifacts/$appId/$fn"
+    val localFile = resolveLocalFileForDoc(doc, fn, localByFilename)
+
+    if (targetBlobPath !in ctx.existingBlobs && localFile != null) {
+      val uploaded = ArtifactSyncSupport.uploadBlobIfNeeded(
+        ctx.bucket,
+        ctx.bucketName,
+        ctx.existingBlobs,
+        targetBlobPath,
+        localFile,
+        forceUpload = false,
+        dryRun = dryRun,
+        t = ctx.terminal,
+      )
+      if (uploaded) ctx.stats.uploadedCount++
+    }
+
+    if (targetBlobPath in ctx.existingBlobs || (dryRun && localFile != null)) {
+      if (!dryRun) {
+        val update = mutableMapOf<String, Any?>(
+          "remoteUrl" to "gs://${ctx.bucketName}/$targetBlobPath",
+          "storage" to mapOf("bucket" to ctx.bucketName, "path" to targetBlobPath),
+          "contentType" to ArtifactSyncSupport.contentTypeForName(fn),
+          "updatedAt" to ctx.now,
+        )
+        if (localFile != null) {
+          update["localPath"] = localFile.absolutePath
+          update["size"] = localFile.length()
+          update["sizeBytes"] = localFile.length()
+          update["sha256"] = ArtifactSyncSupport.computeSha256(localFile)
+          ArtifactSyncSupport.readInlineContent(localFile)?.let { update["content"] = it }
+        }
+        appRef.collection("artifacts").document(doc.id).set(update, SetOptions.merge()).get()
+      }
+      ctx.stats.boundOnlyCount++
+    }
+  }
+
+  private fun resolveLocalFileForDoc(
+    doc: DocumentSnapshot,
+    fn: String,
+    localByFilename: Map<String, List<LocalArtifactFile>>,
+  ): File? {
+    val lp = doc.getString("localPath")
+    if (!lp.isNullOrBlank()) {
+      val direct = File(lp)
+      if (direct.isFile) return direct
+    }
+    return localByFilename[fn]?.lastOrNull()?.file
+  }
+
+  private fun printSummary(ctx: SyncContext) {
+    val s = ctx.stats
+    val prefix = if (dryRun) "[dry-run] " else ""
+    ctx.terminal.println(
+      green(
+        "✓ ${prefix}Artifacts sync complete: found=${s.foundCount}, synced=${s.syncedCount}, " +
+          "uploaded=${s.uploadedCount}, untrackedUploaded=${s.untrackedUploadedCount}, " +
+          "boundUrls=${s.boundOnlyCount}, deduped=${s.dedupedCount}, prunedJunk=${s.prunedJunkCount}",
+      ),
+    )
+  }
+
+  private data class SyncContext(
+    val db: Firestore,
+    val bucketName: String,
+    val bucket: Bucket?,
+    val existingBlobs: MutableSet<String>,
+    val now: Timestamp,
+    val stats: SyncStats,
+    val terminal: Terminal,
   )
 
-  private class SyncStats(var foundCount: Int = 0, var syncedCount: Int = 0)
-  private data class MatchedAppResult(val appId: String, val currentStatus: String?)
+  private class SyncStats(
+    var foundCount: Int = 0,
+    var syncedCount: Int = 0,
+    var uploadedCount: Int = 0,
+    var untrackedUploadedCount: Int = 0,
+    var boundOnlyCount: Int = 0,
+    var dedupedCount: Int = 0,
+    var prunedJunkCount: Int = 0,
+  )
 }
 
 private fun findJobApplicationsDir(): File? {
@@ -464,16 +673,4 @@ private fun resolveFile(path: String): File {
     current = current.parentFile
   }
   return f
-}
-
-private fun computeSha256(file: File): String {
-  val md = MessageDigest.getInstance("SHA-256")
-  FileInputStream(file).use { fis ->
-    val buffer = ByteArray(SHA_BUFFER_SIZE_BYTES)
-    var bytesRead: Int
-    while (fis.read(buffer).also { bytesRead = it } != -1) {
-      md.update(buffer, 0, bytesRead)
-    }
-  }
-  return md.digest().joinToString("") { "%02x".format(it) }
 }
