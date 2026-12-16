@@ -32,3 +32,46 @@ tasks.register("buildAll") {
     gradle.includedBuild("frontend").task(":apps:terminal:installDist"),
   )
 }
+
+val kmpIncludedBuilds =
+  listOf(
+    gradle.includedBuild("frontend"),
+    gradle.includedBuild("records"),
+  )
+val useYarnForKmpBuilds: Provider<Boolean> =
+  providers
+    .gradleProperty("kotlin.js.yarn")
+    .map(String::toBoolean)
+    .orElse(true)
+
+val packageLockToYarnLockTasks: Map<String, String> =
+  mapOf(
+    "kotlinUpgradePackageLock" to "kotlinUpgradeYarnLock",
+    "kotlinWasmUpgradePackageLock" to "kotlinWasmUpgradeYarnLock",
+    "kotlinRestorePackageLock" to "kotlinRestoreYarnLock",
+    "kotlinWasmRestorePackageLock" to "kotlinWasmRestoreYarnLock",
+    "kotlinStorePackageLock" to "kotlinStoreYarnLock",
+    "kotlinWasmStorePackageLock" to "kotlinWasmStoreYarnLock",
+  )
+
+packageLockToYarnLockTasks.values.forEach { lockTaskName ->
+  tasks.register(lockTaskName) {
+    group = "kotlin node"
+    description = "Delegates $lockTaskName to KMP included builds"
+    dependsOn(kmpIncludedBuilds.map { it.task(":$lockTaskName") })
+  }
+}
+
+packageLockToYarnLockTasks.forEach { (packageLockTaskName, yarnLockTaskName) ->
+  tasks.register(packageLockTaskName) {
+    val targetTaskName =
+      if (useYarnForKmpBuilds.get()) {
+        yarnLockTaskName
+      } else {
+        packageLockTaskName
+      }
+    group = "kotlin node"
+    description = "Delegates $packageLockTaskName to :$targetTaskName in KMP included builds"
+    dependsOn(kmpIncludedBuilds.map { it.task(":$targetTaskName") })
+  }
+}

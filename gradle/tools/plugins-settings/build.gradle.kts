@@ -1,6 +1,6 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
   alias(libs.plugins.kotlinJvm)
@@ -18,15 +18,19 @@ kotlin {
   }
   explicitApi()
   jvmToolchain(
-    libs.versions.jvm.toolchain.get().toInt()
+    libs.versions.jvm.toolchain
+      .get()
+      .toInt(),
   )
   compilerOptions {
-    apiVersion = libs.versions.kotlin.asProvider().map {
-      KotlinVersion.fromVersion(it.substringBeforeLast("."))
-    }
-    languageVersion = libs.versions.kotlin.asProvider().map {
-      KotlinVersion.fromVersion(it.substringBeforeLast("."))
-    }
+    apiVersion =
+      libs.versions.kotlin.asProvider().map {
+        KotlinVersion.fromVersion(it.substringBeforeLast("."))
+      }
+    languageVersion =
+      libs.versions.kotlin.asProvider().map {
+        KotlinVersion.fromVersion(it.substringBeforeLast("."))
+      }
   }
 }
 
@@ -53,20 +57,31 @@ dependencies {
 gradlePlugin {
   plugins {
     create("settings-build-cache") {
-      id = tools.plugins.settings.build.cache.map { it.pluginId }.get()
+      id =
+        tools.plugins.settings.build.cache
+          .map { it.pluginId }
+          .get()
       description = "Settings convention plugin configuring the local Gradle build cache per settings directory"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.BuildCacheSettingsPlugin"
       displayName = "Build Cache Settings Convention"
     }
     create("settings-repositories") {
-      id = tools.plugins.settings.repositories.map { it.pluginId }.get()
-      description = "Settings convention plugin configuring default repositories, RepositoriesMode.PREFER_SETTINGS, and TYPESAFE_PROJECT_ACCESSORS"
+      id =
+        tools.plugins.settings.repositories
+          .map { it.pluginId }
+          .get()
+      description =
+        "Settings convention plugin configuring default repositories, RepositoriesMode.PREFER_SETTINGS, and TYPESAFE_PROJECT_ACCESSORS"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.RepositorySettingsPlugin"
       displayName = "Repository Settings Convention"
     }
     create("settings-vulnerabilities") {
-      id = tools.plugins.settings.vulnerabilities.map { it.pluginId }.get()
-      description = "Settings convention plugin enforcing gradle/vulnerabilities.versions.toml constraints across buildscript and project classpaths"
+      id =
+        tools.plugins.settings.vulnerabilities
+          .map { it.pluginId }
+          .get()
+      description =
+        "Settings convention plugin enforcing gradle/vulnerabilities.versions.toml constraints across buildscript and project classpaths"
       implementationClass = "dev.fnc314.aijobtracker.gradletools.settings.VulnerabilityConstraintsSettingsPlugin"
       displayName = "Vulnerability Constraints Settings Convention"
     }

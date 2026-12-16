@@ -121,6 +121,8 @@
   desugaring = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar" }
   detekt-rules-ktlint-wrapper = { group = "dev.detekt", name = "detekt-rules-ktlint-wrapper", version.ref = "detekt" }
   detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+  dokka-core = { group = "org.jetbrains.dokka", name = "dokka-core", version.ref = "dokka" }
+  dokka-base = { group = "org.jetbrains.dokka", name = "dokka-base", version.ref = "dokka" }
   dokka-gradle-plugin = { group = "org.jetbrains.dokka", name = "dokka-gradle-plugin", version.ref = "dokka" }
   firebase-admin = { group = "com.google.firebase", name = "firebase-admin", version.ref = "firebase-admin" }
   firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebase-auth" }
@@ -224,6 +226,10 @@
     "compose-material-icons-core",
     "compose-material-icons-extended",
     "kotlinx-collections-immutable",
+  ]
+  dokka = [
+    "dokka-base",
+    "dokka-core",
   ]
   firebase-android = [
     "firebase-firestore",

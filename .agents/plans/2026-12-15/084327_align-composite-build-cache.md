@@ -1,11 +1,11 @@
 # Implementation Plan: Align Composite Build Cache Configuration
 
-**Status:** Draft / Proposed  
-**Date:** 2026-12-15  
-**Target:** repository-wide  
-**Harness:** Junie  
-**Model:** gpt-6-luna  
-**Session:** junie-session-261215-082310-rqn8  
+**Status:** Draft / Proposed
+**Date:** 2026-12-15
+**Target:** repository-wide
+**Harness:** Junie
+**Model:** gpt-6-luna
+**Session:** junie-session-261215-082310-rqn8
 
 ---
 
@@ -35,7 +35,7 @@ buildCache {
   local {
     isEnabled = true
     isPush = true
-    directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/ai-job-tracker")
+    directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/${settingsDir.name}")
   }
 }
 ```

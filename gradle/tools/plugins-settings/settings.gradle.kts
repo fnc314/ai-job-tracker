@@ -37,6 +37,6 @@ buildCache {
   local {
     isEnabled = true
     isPush = true
-    directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/ai-job-tracker")
+    directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/${settingsDir.name}")
   }
 }
