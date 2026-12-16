@@ -13,8 +13,10 @@ GRADLE_ARGS=()
 if [[ "${CI:-false}" == "true" || "${GITHUB_ACTIONS:-false}" == "true" ]]; then
   GRADLE_ARGS+=(
     "--max-workers=2"
-    "-Dorg.gradle.jvmargs=-Xmx4096M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8"
+    "-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8"
     "-Dkotlin.daemon.jvmargs=-Xmx2048M"
+    "-Pdokka.isolation=process"
+    "-Pdokka.worker.maxHeapSize=3g"
   )
 fi
 

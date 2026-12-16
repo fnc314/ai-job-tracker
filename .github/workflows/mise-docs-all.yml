@@ -32,6 +32,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+      - name: Cache Dokka external package lists
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/dokka
+          key: dokka-packagelists-${{ runner.os }}-${{ hashFiles('gradle/tools/plugins-docs/src/main/kotlin/**/LeafDocsConventionPlugin.kt') }}
+          restore-keys: |
+            dokka-packagelists-${{ runner.os }}-
       - name: Set up mise
         uses: jdx/mise-action@v5
         with:

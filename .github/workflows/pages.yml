@@ -39,9 +39,17 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          # Optional: use 'basic' for open-source @actions/cache wrapper, 
+          # Optional: use 'basic' for open-source @actions/cache wrapper,
           # or omit to use the default 'enhanced' provider (free for public repos)
           cache-provider: basic
+
+      - name: Cache Dokka external package lists
+        uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/dokka
+          key: dokka-packagelists-${{ runner.os }}-${{ hashFiles('gradle/tools/plugins-docs/src/main/kotlin/**/LeafDocsConventionPlugin.kt') }}
+          restore-keys: |
+            dokka-packagelists-${{ runner.os }}-
 
       - name: Set up mise
         uses: jdx/mise-action@v5
@@ -81,7 +89,7 @@ jobs:
           if [ ! -f frontend/apps/android/google-services.json ]; then
             cp frontend/apps/android/google-services.json.example frontend/apps/android/google-services.json
           fi
-          ./gradlew :exportNavGraphAssets --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx4096M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8" "-Dkotlin.daemon.jvmargs=-Xmx2048M"
+          ./gradlew :exportNavGraphAssets --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8" "-Dkotlin.daemon.jvmargs=-Xmx2048M"
         shell: zsh {0}
 
       - name: Assemble Public Documentation Site
