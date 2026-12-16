@@ -9,10 +9,11 @@ import kotlin.test.Test
  *
  * Enforces architectural boundaries and comprehensive KDoc documentation on every public declaration.
  */
-class BackendArchitectureTest : BaseArchitectureTest() {
+public class BackendArchitectureTest : BaseArchitectureTest() {
 
+  /** Verifies that all public production declarations in `backend` have KDoc. */
   @Test
-  fun `all public declarations in backend have KDoc`() {
+  public fun `all public declarations in backend have KDoc`() {
     val decls = backendScope.classes() +
       backendScope.interfaces() +
       backendScope.objects() +
@@ -30,8 +31,9 @@ class BackendArchitectureTest : BaseArchitectureTest() {
       .assertTrue { it.hasKDoc }
   }
 
+  /** Verifies that all public production functions in `backend` declare explicit return types. */
   @Test
-  fun `all public functions in backend have explicit return types`() {
+  public fun `all public functions in backend have explicit return types`() {
     backendScope
       .functions()
       .filter { it.hasPublicModifier }

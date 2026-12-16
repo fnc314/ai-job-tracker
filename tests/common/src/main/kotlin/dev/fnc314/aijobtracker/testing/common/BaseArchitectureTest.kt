@@ -43,4 +43,25 @@ public abstract class BaseArchitectureTest {
   public val gradleToolsScope: KoScope by lazy {
     Konsist.scopeFromDirectory("gradle/tools")
   }
+
+  /**
+   * Scoped access to the `internal` subsystem.
+   */
+  public val internalScope: KoScope by lazy {
+    Konsist.scopeFromDirectory("internal")
+  }
+
+  /**
+   * Scoped access to the `tests` subsystem itself so Konsist suites enforce their own rules.
+   */
+  public val testsScope: KoScope by lazy {
+    Konsist.scopeFromDirectory("tests")
+  }
+
+  /**
+   * All production subsystem scopes evaluated by repository-wide Konsist rules.
+   */
+  public val allRepositoryScopes: List<KoScope> by lazy {
+    listOf(recordsScope, backendScope, gradleToolsScope, frontendScope, internalScope)
+  }
 }

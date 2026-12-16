@@ -10,4 +10,8 @@ dependencies {
 
 tasks.test {
   useJUnitPlatform()
+  // Konsist scans repository Kotlin sources directly from disk outside Gradle task inputs.
+  // Never treat architectural/standards assessments as up-to-date or cacheable.
+  outputs.upToDateWhen { false }
+  outputs.cacheIf { false }
 }

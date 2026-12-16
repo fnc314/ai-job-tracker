@@ -10,10 +10,11 @@ import kotlin.test.Test
  * Enforces architectural boundaries, naming standards, zero Android framework dependency leakage,
  * and comprehensive KDoc documentation on every public declaration.
  */
-class RecordsArchitectureTest : BaseArchitectureTest() {
+public class RecordsArchitectureTest : BaseArchitectureTest() {
 
+  /** Verifies that `records` contains no Android or AndroidX imports. */
   @Test
-  fun `no android imports exist within records project`() {
+  public fun `no android imports exist within records project`() {
     recordsScope
       .files
       .assertTrue { file ->
@@ -21,8 +22,9 @@ class RecordsArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that all production source files in `records` reside under `dev.fnc314.aijobtracker.records`. */
   @Test
-  fun `all records source files reside within dev fnc314 aijobtracker records package`() {
+  public fun `all records source files reside within dev fnc314 aijobtracker records package`() {
     recordsScope
       .files
       .filterNot {
@@ -35,8 +37,9 @@ class RecordsArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that all public functions in `records:parser` declare explicit return types. */
   @Test
-  fun `all public declarations in parser have explicit return types`() {
+  public fun `all public declarations in parser have explicit return types`() {
     recordsScope
       .functions()
       .filter { it.hasPublicModifier }
@@ -51,8 +54,9 @@ class RecordsArchitectureTest : BaseArchitectureTest() {
       .assertTrue { it.hasReturnType() }
   }
 
+  /** Verifies that `records` does not contain standalone `*ByString` lookup maps or `EnumMapping`. */
   @Test
-  fun `no standalone ByString enum lookup maps or EnumMapping monolith exist in records`() {
+  public fun `no standalone ByString enum lookup maps or EnumMapping monolith exist in records`() {
     recordsScope
       .properties()
       .assertTrue { prop -> !prop.name.endsWith("ByString") }
@@ -62,8 +66,9 @@ class RecordsArchitectureTest : BaseArchitectureTest() {
       .assertTrue { obj -> obj.name != "EnumMapping" }
   }
 
+  /** Verifies that all public production declarations in `records` have KDoc. */
   @Test
-  fun `all public declarations in records have KDoc`() {
+  public fun `all public declarations in records have KDoc`() {
     val decls = recordsScope.classes() +
       recordsScope.interfaces() +
       recordsScope.objects() +

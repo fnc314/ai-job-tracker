@@ -1,141 +1,143 @@
 package dev.fnc314.aijobtracker.standards
 
+import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 import com.lemonappdev.konsist.api.provider.KoContainingDeclarationProvider
+import com.lemonappdev.konsist.api.provider.KoKDocProvider
 import com.lemonappdev.konsist.api.provider.modifier.KoActualModifierProvider
-import com.lemonappdev.konsist.api.provider.modifier.KoExpectModifierProvider
 import com.lemonappdev.konsist.api.provider.modifier.KoOverrideModifierProvider
+import com.lemonappdev.konsist.api.provider.modifier.KoVisibilityModifierProvider
 import com.lemonappdev.konsist.api.verify.assertTrue
 import dev.fnc314.aijobtracker.testing.common.BaseArchitectureTest
 import kotlin.test.Test
 
 /**
  * Repository-wide architectural tests enforcing explicit visibility modifiers (aligning with `explicitApi`)
- * and KDoc documentation priorities.
+ * and mandatory KDoc documentation for every declaration more visible than `private`, including `tests/` itself.
  */
-class VisibilityAndKDocRulesTest : BaseArchitectureTest() {
+public class VisibilityAndKDocRulesTest : BaseArchitectureTest() {
 
+  /** Verifies all non-private declarations in `records` have KDoc. */
   @Test
-  fun `all public declarations and interfaces across repository have KDoc including expect declarations`() {
-    val allScopes = listOf(recordsScope, backendScope, gradleToolsScope, frontendScope)
+  public fun `all declarations more visible than private in records have KDoc`() {
+    recordsScope.assertNonPrivateDeclarationsHaveKDoc()
+  }
 
-    for (scope in allScopes) {
-      val decls = scope.classes() +
-        scope.interfaces() +
-        scope.objects() +
-        scope.functions() +
-        scope.properties()
+  /** Verifies all non-private declarations in `backend` have KDoc. */
+  @Test
+  public fun `all declarations more visible than private in backend have KDoc`() {
+    backendScope.assertNonPrivateDeclarationsHaveKDoc()
+  }
 
-      decls
-        .filter { it.hasPublicModifier || (it is KoInterfaceDeclaration && it.hasPublicModifier) }
-        .filterNot {
-          it.containingFile.path.contains("/test/") ||
-            it.containingFile.path.contains("/jvmTest/") ||
-            it.containingFile.path.contains("/androidTest/") ||
-            it.containingFile.path.contains("/commonTest/") ||
-            it.containingFile.path.contains("/build/") ||
-            it.containingFile.path.contains("/bin/")
-        }
+  /** Verifies all non-private declarations in `gradle/tools` have KDoc. */
+  @Test
+  public fun `all declarations more visible than private in gradle tools have KDoc`() {
+    gradleToolsScope.assertNonPrivateDeclarationsHaveKDoc()
+  }
+
+  /** Verifies all non-private declarations in `frontend` have KDoc. */
+  @Test
+  public fun `all declarations more visible than private in frontend have KDoc`() {
+    frontendScope.assertNonPrivateDeclarationsHaveKDoc()
+  }
+
+  /** Verifies all non-private declarations in `internal` have KDoc. */
+  @Test
+  public fun `all declarations more visible than private in internal have KDoc`() {
+    internalScope.assertNonPrivateDeclarationsHaveKDoc()
+  }
+
+  /** Verifies all non-private declarations in `tests` itself have KDoc. */
+  @Test
+  public fun `all declarations more visible than private in tests have KDoc`() {
+    testsScope.assertNonPrivateDeclarationsHaveKDoc(excludeTestDirectories = false)
+  }
+
+  /** Verifies all production declarations in `records` declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in records have explicit visibility modifiers`() {
+    recordsScope.assertExplicitVisibilityModifiers()
+  }
+
+  /** Verifies all production declarations in `backend` declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in backend have explicit visibility modifiers`() {
+    backendScope.assertExplicitVisibilityModifiers()
+  }
+
+  /** Verifies all production declarations in `gradle/tools` declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in gradle tools have explicit visibility modifiers`() {
+    gradleToolsScope.assertExplicitVisibilityModifiers()
+  }
+
+  /** Verifies all production declarations in `frontend` declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in frontend have explicit visibility modifiers`() {
+    frontendScope.assertExplicitVisibilityModifiers()
+  }
+
+  /** Verifies all production declarations in `internal` declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in internal have explicit visibility modifiers`() {
+    internalScope.assertExplicitVisibilityModifiers()
+  }
+
+  /** Verifies all declarations in `tests` itself declare explicit visibility modifiers. */
+  @Test
+  public fun `all declarations in tests have explicit visibility modifiers`() {
+    testsScope.assertExplicitVisibilityModifiers(excludeTestDirectories = false)
+  }
+
+  private fun KoScope.assertNonPrivateDeclarationsHaveKDoc(excludeTestDirectories: Boolean = true) {
+    val decls =
+      (classes() + interfaces() + objects() + functions() + properties())
+        .filterNot { isExcludedPath(it.containingFile.path, excludeTestDirectories) }
+        .filter { it.isMoreVisibleThanPrivate() }
         .filterNot { (it as? KoActualModifierProvider)?.hasActualModifier == true }
         .filterNot { (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true }
-        .assertTrue { it.hasKDoc }
+
+    decls.assertTrue { it.hasKDoc }
+  }
+
+  private fun KoScope.assertExplicitVisibilityModifiers(excludeTestDirectories: Boolean = true) {
+    val decls =
+      (classes() + interfaces() + objects() + functions() + properties())
+        .filterNot { isExcludedPath(it.containingFile.path, excludeTestDirectories) }
+
+    decls.assertTrue {
+      it.hasPublicModifier ||
+        it.hasInternalModifier ||
+        it.hasPrivateModifier ||
+        it.hasProtectedModifier ||
+        (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true ||
+        (it as? KoContainingDeclarationProvider)?.containingDeclaration is KoInterfaceDeclaration
     }
   }
 
-  @Test
-  fun `all declarations in records have explicit visibility modifiers`() {
-    val decls = recordsScope.classes() +
-      recordsScope.interfaces() +
-      recordsScope.objects() +
-      recordsScope.functions() +
-      recordsScope.properties()
-
-    decls
-      .filterNot {
-        it.containingFile.path.contains("/test/") ||
-          it.containingFile.path.contains("/jvmTest/") ||
-          it.containingFile.path.contains("/build/") ||
-          it.containingFile.path.contains("/bin/")
-      }
-      .assertTrue {
-        it.hasPublicModifier || it.hasInternalModifier || it.hasPrivateModifier || it.hasProtectedModifier ||
-          (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true ||
-          (it as? KoContainingDeclarationProvider)?.containingDeclaration is KoInterfaceDeclaration
-      }
-  }
-
-  @Test
-  fun `all declarations in backend have explicit visibility modifiers`() {
-    val decls = backendScope.classes() +
-      backendScope.interfaces() +
-      backendScope.objects() +
-      backendScope.functions() +
-      backendScope.properties()
-
-    decls
-      .filterNot {
-        it.containingFile.path.contains("/test/") ||
-          it.containingFile.path.contains("/jvmTest/") ||
-          it.containingFile.path.contains("/build/") ||
-          it.containingFile.path.contains("/bin/")
-      }
-      .assertTrue {
-        it.hasPublicModifier || it.hasInternalModifier || it.hasPrivateModifier || it.hasProtectedModifier ||
-          (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true ||
-          (it as? KoContainingDeclarationProvider)?.containingDeclaration is KoInterfaceDeclaration
-      }
-  }
-
-  @Test
-  fun `all declarations in gradle tools have explicit visibility modifiers`() {
-    val decls = gradleToolsScope.classes() +
-      gradleToolsScope.interfaces() +
-      gradleToolsScope.objects() +
-      gradleToolsScope.functions() +
-      gradleToolsScope.properties()
-
-    decls
-      .filterNot {
-        it.containingFile.path.contains("/test/") ||
-          it.containingFile.path.contains("/jvmTest/") ||
-          it.containingFile.path.contains("/build/") ||
-          it.containingFile.path.contains("/bin/")
-      }
-      .assertTrue {
-        it.hasPublicModifier || it.hasInternalModifier || it.hasPrivateModifier || it.hasProtectedModifier ||
-          (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true ||
-          (it as? KoContainingDeclarationProvider)?.containingDeclaration is KoInterfaceDeclaration
-      }
-  }
-
-  @Test
-  fun `audit internal declarations KDoc coverage across repository`() {
-    val allScopes = listOf(recordsScope, backendScope, gradleToolsScope, frontendScope)
-    var totalInternal = 0
-    var internalWithKDoc = 0
-
-    for (scope in allScopes) {
-      val decls = scope.classes() +
-        scope.interfaces() +
-        scope.objects() +
-        scope.functions() +
-        scope.properties()
-
-      val internalDecls = decls
-        .filter { it.hasInternalModifier }
-        .filterNot {
-          it.containingFile.path.contains("/test/") ||
-            it.containingFile.path.contains("/jvmTest/") ||
-            it.containingFile.path.contains("/androidTest/") ||
-            it.containingFile.path.contains("/build/")
-        }
-
-      totalInternal += internalDecls.size
-      internalWithKDoc += internalDecls.count { it.hasKDoc }
+  private fun isExcludedPath(path: String, excludeTestDirectories: Boolean): Boolean {
+    if (path.contains("/build/") || path.contains("/bin/")) {
+      return true
     }
+    if (!excludeTestDirectories) {
+      return false
+    }
+    return path.contains("/test/") ||
+      path.contains("/jvmTest/") ||
+      path.contains("/androidTest/") ||
+      path.contains("/commonTest/") ||
+      path.contains("/jsTest/") ||
+      path.contains("/wasmJsTest/") ||
+      path.contains("/iosTest/")
+  }
 
-    println(
-      "Internal declarations KDoc coverage: $internalWithKDoc / $totalInternal (${if (totalInternal > 0) (internalWithKDoc * 100 / totalInternal) else 0}%)",
-    )
+  private fun KoVisibilityModifierProvider.isMoreVisibleThanPrivate(): Boolean {
+    if (hasPrivateModifier) {
+      return false
+    }
+    return hasPublicModifier ||
+      hasInternalModifier ||
+      hasProtectedModifier ||
+      (this as? KoContainingDeclarationProvider)?.containingDeclaration is KoInterfaceDeclaration
   }
 }

@@ -11,7 +11,7 @@ import kotlin.test.Test
  * 1. Any interface that contains exactly one abstract method to implement must be declared as a `fun interface`.
  * 2. Directly declared single abstract methods must use `operator fun invoke(...)`.
  */
-class SingleAbstractMethodArchitectureTest : BaseArchitectureTest() {
+public class SingleAbstractMethodArchitectureTest : BaseArchitectureTest() {
 
   private val excludedInterfaces = setOf(
     "BaseConventionPlugin",
@@ -21,8 +21,9 @@ class SingleAbstractMethodArchitectureTest : BaseArchitectureTest() {
     "NotificationPermissionRequester",
   )
 
+  /** Verifies that all non-sealed single-abstract-method interfaces are declared as `fun interface`. */
   @Test
-  fun `single abstract method interfaces must be declared as fun interfaces`() {
+  public fun `single abstract method interfaces must be declared as fun interfaces`() {
     val allScopes = listOf(recordsScope, backendScope, gradleToolsScope, frontendScope)
 
     for (scope in allScopes) {
@@ -50,8 +51,9 @@ class SingleAbstractMethodArchitectureTest : BaseArchitectureTest() {
     }
   }
 
+  /** Verifies that single-abstract-method interfaces name their abstract method `operator fun invoke`. */
   @Test
-  fun `single abstract method interface functions must be named invoke and declare operator modifier`() {
+  public fun `single abstract method interface functions must be named invoke and declare operator modifier`() {
     val allScopes = listOf(recordsScope, backendScope, gradleToolsScope, frontendScope)
 
     for (scope in allScopes) {

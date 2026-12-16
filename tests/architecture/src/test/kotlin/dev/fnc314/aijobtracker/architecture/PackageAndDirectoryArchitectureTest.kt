@@ -9,10 +9,11 @@ import kotlin.test.Test
  *
  * Checks that all packages start with the canonical root and match physical filesystem directory paths.
  */
-class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
+public class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
 
+  /** Verifies `gradle/tools` packages start with the canonical `dev.fnc314.aijobtracker` root. */
   @Test
-  fun `gradle tools packages start with dev fnc314 aijobtracker`() {
+  public fun `gradle tools packages start with dev fnc314 aijobtracker`() {
     gradleToolsScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -21,8 +22,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `gradle/tools` file directories match their declared Kotlin package names. */
   @Test
-  fun `gradle tools directory paths match package declarations`() {
+  public fun `gradle tools directory paths match package declarations`() {
     gradleToolsScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -33,8 +35,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `records` packages start with the canonical `dev.fnc314.aijobtracker` root. */
   @Test
-  fun `records parser packages start with dev fnc314 aijobtracker`() {
+  public fun `records parser packages start with dev fnc314 aijobtracker`() {
     recordsScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -43,8 +46,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `records` file directories match their declared Kotlin package names. */
   @Test
-  fun `records parser directory paths match package declarations`() {
+  public fun `records parser directory paths match package declarations`() {
     recordsScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -55,8 +59,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `backend` packages start with `dev.fnc314.aijobtracker.backend`. */
   @Test
-  fun `backend packages start with dev fnc314 aijobtracker`() {
+  public fun `backend packages start with dev fnc314 aijobtracker`() {
     backendScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -65,8 +70,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `backend` file directories match their declared Kotlin package names. */
   @Test
-  fun `backend directory paths match package declarations`() {
+  public fun `backend directory paths match package declarations`() {
     backendScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -77,8 +83,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `frontend` packages start with `dev.fnc314.aijobtracker.frontend`. */
   @Test
-  fun `frontend packages start with dev fnc314 aijobtracker`() {
+  public fun `frontend packages start with dev fnc314 aijobtracker`() {
     frontendScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
@@ -87,8 +94,9 @@ class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies `frontend` file directories match their declared Kotlin package names. */
   @Test
-  fun `frontend directory paths match package declarations`() {
+  public fun `frontend directory paths match package declarations`() {
     frontendScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }

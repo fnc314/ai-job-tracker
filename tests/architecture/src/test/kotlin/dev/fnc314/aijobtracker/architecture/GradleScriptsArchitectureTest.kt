@@ -13,7 +13,7 @@ import kotlin.test.Test
  * 2. Settings scripts maintain standard repository or included-build definitions.
  * 3. Gradle scripts avoid raw hardcoded version strings outside version catalogs.
  */
-class GradleScriptsArchitectureTest : BaseArchitectureTest() {
+public class GradleScriptsArchitectureTest : BaseArchitectureTest() {
 
   private val allGradleScripts by lazy {
     Konsist
@@ -27,8 +27,9 @@ class GradleScriptsArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that every `settings.gradle.kts` file contains expected Gradle settings blocks. */
   @Test
-  fun `all settings gradle files maintain expected build configurations`() {
+  public fun `all settings gradle files maintain expected build configurations`() {
     val settingsFiles = allGradleScripts.filter { it.name == "settings.gradle.kts" }
 
     settingsFiles.assertTrue { file ->
@@ -39,8 +40,9 @@ class GradleScriptsArchitectureTest : BaseArchitectureTest() {
     }
   }
 
+  /** Verifies that frontend feature and core module build scripts apply local convention plugins. */
   @Test
-  fun `feature and core module build scripts apply local convention plugins`() {
+  public fun `feature and core module build scripts apply local convention plugins`() {
     val moduleBuildScripts = allGradleScripts
       .filter { it.name == "build.gradle.kts" }
       .filter { it.path.contains("/frontend/features/") || it.path.contains("/frontend/core/") }

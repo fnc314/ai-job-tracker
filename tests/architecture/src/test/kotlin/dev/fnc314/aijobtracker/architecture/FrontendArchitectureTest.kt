@@ -17,10 +17,11 @@ import kotlin.test.assertTrue as kotlinAssertTrue
  * 3. All ViewModel declarations adhere to naming conventions.
  * 4. All public declarations contain comprehensive KDoc documentation.
  */
-class FrontendArchitectureTest : BaseArchitectureTest() {
+public class FrontendArchitectureTest : BaseArchitectureTest() {
 
+  /** Verifies that `Color(...)` literals are never constructed outside `core/design-system`. */
   @Test
-  fun `no files outside of core design system call Color constructor`() {
+  public fun `no files outside of core design system call Color constructor`() {
     frontendScope
       .files
       .filterNot { it.path.contains("/core/design-system/") || it.path.contains("/build/") }
@@ -29,8 +30,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that all `ViewModel` subclasses live in a `.ui` package and end with `ViewModel`. */
   @Test
-  fun `view models reside in ui package and end with ViewModel suffix`() {
+  public fun `view models reside in ui package and end with ViewModel suffix`() {
     frontendScope
       .classes()
       .filter { it.hasParentWithName("ViewModel") }
@@ -39,8 +41,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that all `*UseCase` classes expose an `execute` or `invoke` entry point. */
   @Test
-  fun `all use cases have execute or invoke method`() {
+  public fun `all use cases have execute or invoke method`() {
     frontendScope
       .classes()
       .filter { it.name.endsWith("UseCase") }
@@ -51,8 +54,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that sealed `WireContract` interfaces declare `Known`, `Unrecognized`, and `fromWireKey`. */
   @Test
-  fun `all sealed WireContract interfaces declare Known enum Unrecognized class and fromWireKey`() {
+  public fun `all sealed WireContract interfaces declare Known enum Unrecognized class and fromWireKey`() {
     frontendScope
       .interfaces()
       .filter { it.hasSealedModifier && it.hasParentInterfaceWithName("WireContract") }
@@ -66,8 +70,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that frontend code contains no standalone `*ByString` enum lookup maps. */
   @Test
-  fun `no standalone ByString enum lookup maps exist`() {
+  public fun `no standalone ByString enum lookup maps exist`() {
     frontendScope
       .properties()
       .assertTrue { prop ->
@@ -75,8 +80,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that internal `*Impl` classes reside inside an `.impl` package. */
   @Test
-  fun `internal implementation classes ending with Impl reside in impl package`() {
+  public fun `internal implementation classes ending with Impl reside in impl package`() {
     frontendScope
       .classes()
       .filter { it.name.endsWith("Impl") && it.hasInternalModifier }
@@ -85,8 +91,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that feature `domain` modules do not import `data` or `ui` packages. */
   @Test
-  fun `feature domain code does not import data or ui packages`() {
+  public fun `feature domain code does not import data or ui packages`() {
     frontendScope
       .files
       .filter { it.path.contains("/features/") && it.path.contains("/domain/") }
@@ -102,8 +109,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that all feature `*DataSource` interfaces and implementations are `internal`. */
   @Test
-  fun `all datasource interfaces and implementations are internal`() {
+  public fun `all datasource interfaces and implementations are internal`() {
     val classAndIface = frontendScope.classes() + frontendScope.interfaces()
     classAndIface
       .filter { it.name.contains("DataSource") && it.containingFile.path.contains("/features/") }
@@ -112,23 +120,15 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       }
   }
 
+  /** Verifies that public frontend declarations are named for interfaces rather than concrete tools. */
   @Test
-  fun `public declarations do not name a tool`() {
+  public fun `public declarations do not name a tool`() {
     val baselineFile = File(rootDir, "docs/interface-naming-baseline.md").takeIf { it.exists() }
       ?: File(rootDir, "docs/interface-naming-baseline.txt")
     val baseline = baselineFile
       .readLines()
       .filter { it.isNotBlank() && !it.startsWith("#") }
       .toSet()
-    val substrings = listOf("firestore", "firebase", "gmail", "composio", "kermit", "jpype")
-    val tokens = setOf("gcs", "room", "ktor", "notion")
-    fun namesTool(name: String): Boolean {
-      if (substrings.any { name.lowercase().contains(it) }) return true
-      return Regex(
-        "[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\\d+",
-      ).findAll(name).any { it.value.lowercase() in tokens }
-    }
-    fun relPath(path: String): String = File(path).normalize().relativeTo(rootDir).path
     val declarations =
       frontendScope.classes() + frontendScope.interfaces() + frontendScope.objects() + frontendScope.functions() +
         frontendScope.properties()
@@ -150,8 +150,9 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
     )
   }
 
+  /** Verifies that all Compose `strings.xml` files use indexed format specifiers (`%1$s`, `%1$d`). */
   @Test
-  fun `all composeResources strings xml files use indexed format specifiers`() {
+  public fun `all composeResources strings xml files use indexed format specifiers`() {
     val frontendDir = File(rootDir, "frontend")
     val stringsFiles = frontendDir.walkTopDown()
       .filter { file ->
@@ -172,15 +173,16 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
     )
   }
 
+  /** Verifies that all public production declarations in `frontend` have KDoc. */
   @Test
-  fun `all public declarations in frontend have KDoc`() {
+  public fun `all public declarations in frontend have KDoc`() {
     val decls = frontendScope.classes() +
       frontendScope.interfaces() +
       frontendScope.objects() +
       frontendScope.functions() +
       frontendScope.properties()
 
-    val missing = decls
+    decls
       .filter { it.hasPublicModifier }
       .filterNot {
         it.containingFile.path.contains("/test/") ||
@@ -194,4 +196,15 @@ class FrontendArchitectureTest : BaseArchitectureTest() {
       .filterNot { (it as? KoOverrideModifierProvider)?.hasOverrideModifier == true }
       .assertTrue { it.hasKDoc }
   }
+
+  private fun namesTool(name: String): Boolean {
+    val substrings = listOf("firestore", "firebase", "gmail", "composio", "kermit", "jpype")
+    val tokens = setOf("gcs", "room", "ktor", "notion")
+    if (substrings.any { name.lowercase().contains(it) }) return true
+    return Regex(
+      "[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\\d+",
+    ).findAll(name).any { it.value.lowercase() in tokens }
+  }
+
+  private fun relPath(path: String): String = File(path).normalize().relativeTo(rootDir).path
 }

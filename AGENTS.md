@@ -34,9 +34,10 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 
 ## Coding Style & Architecture Standards (MANDATORY)
 
-### 1. KDoc Requirement for Public Declarations
+### 1. Explicit Visibility & KDoc Requirements (Repo-Wide)
 
-- **All `public` declarations** (classes, interfaces, objects, companion objects, functions, and properties) must have descriptive, complete KDoc documentation.
+- **Explicit Visibility**: Every Kotlin declaration across all production subsystems (`records`, `backend`, `frontend`, `gradle/tools`, `internal`) must declare an explicit visibility modifier (`public`, `internal`, `protected`, or `private`), excluding `override` declarations and interface members.
+- **KDoc for Non-Private Declarations**: Every declaration more visible than `private` (`public`, `internal`, `protected`, and interface members — including classes, interfaces, objects, companion objects, functions, and properties) must have descriptive, complete KDoc documentation.
 - **Expect / Actual Declarations**: Both `expect` and `actual` declarations require full KDoc documentation explaining their platform-agnostic contract and platform-specific behaviors.
 - **Interfaces & API Contracts**: All `interface` definitions and API-exposed members must document behavior, parameters, and return types. This is verified continuously via Konsist architectural tests.
 
@@ -55,7 +56,7 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 ### 3. Static Analysis & Verification
 
 - **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run detekt` before committing.
-- **Konsist**: Konsist architectural tests under `tests/` enforce visibility, KDoc coverage, naming conventions, and layer boundaries.
+- **Konsist**: Konsist architectural and standards tests under `tests/` enforce repo-wide explicit visibility, KDoc coverage for all non-`private` declarations, naming conventions, and layer boundaries. Both `tests/standards` and `tests/architecture` disable Gradle up-to-date/build-cache skipping (`outputs.upToDateWhen { false }`, `outputs.cacheIf { false }`), and `mise run konsist` runs with `--rerun-tasks --no-build-cache` so assessments are never skipped.
 - **actionlint**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run actionlint` (`actionlint -color -debug -verbose`, backed by `pipx:pyflakes` in `mise.toml`) and included in `mise run lint` / `mise run check`.
 
 ## Release & Changelog Protocol (MANDATORY)
