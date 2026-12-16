@@ -16,15 +16,21 @@ import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+/** Navigation outcome returned from the interactive roadmap list view. */
 internal data class ListViewSelection(
-  val nextView: String,
-  val selectedItem: RoadmapItem?,
-  val selectedIndex: Int,
+  /** Target screen identifier (`stay`, `list`, `detail`, `add`, or `exit`). */
+  internal val nextView: String,
+  /** Selected roadmap item when transitioning to `detail`, or `null` otherwise. */
+  internal val selectedItem: RoadmapItem?,
+  /** Updated zero-based highlight index in the item list. */
+  internal val selectedIndex: Int,
 )
 
+/** Interactive table view for browsing, selecting, and dispatching commands on roadmap items. */
 internal object RoadmapListView {
   private const val CLEAR_COMMAND_REMAINING_CHARS = 4
 
+  /** Renders the active roadmap list and loops until the user transitions to another view. */
   internal fun renderListView(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -250,7 +256,9 @@ internal object RoadmapListView {
   }
 }
 
+/** Detailed inspection and edit-dispatch view for a single [RoadmapItem]. */
 internal object RoadmapDetailView {
+  /** Renders full metadata, linked plans, and changelog for [item], then processes one command. */
   internal fun renderDetailView(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -481,20 +489,28 @@ internal object RoadmapDetailView {
   }
 }
 
+/** Interactive terminal forms for adding new roadmap items and freezing the active roadmap. */
 internal object RoadmapFormViews {
   private const val MIN_CLEAR_REASON_LENGTH = 50
   private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
   private val CRITICALITY_OPTIONS = listOf("PIVOTAL", "HIGH", "MEDIUM", "LOW", "NOT_SET")
   private val PRIORITY_OPTIONS = listOf("CRITICAL", "HIGH", "MEDIUM", "LOW", "NOT_SET")
 
+  /** Collected field values submitted through the interactive new roadmap item form. */
   private data class NewItemFormData(
-    val name: String,
-    val description: String,
-    val criticality: String,
-    val priority: String,
-    val shortDescription: String,
+    /** Entered title for the new roadmap item. */
+    internal val name: String,
+    /** Entered long-form objective description. */
+    internal val description: String,
+    /** Selected criticality rating. */
+    internal val criticality: String,
+    /** Selected priority rating. */
+    internal val priority: String,
+    /** Accepted or customized short description. */
+    internal val shortDescription: String,
   )
 
+  /** Prompts the user to fill out and confirm a new [RoadmapItem], persisting it to [roadmapFile]. */
   internal fun renderAddForm(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -698,6 +714,7 @@ internal object RoadmapFormViews {
     return newItem
   }
 
+  /** Runs multi-step confirmation prompts and freezes all active [items] in [roadmapFile]. */
   internal fun handleClearRoadmap(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,

@@ -8,38 +8,49 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 
+/** Returns the `commonMain` Kotlin source set. */
 internal val KotlinMultiplatformExtension.commonMain: KotlinSourceSet
   get() = sourceSets.getByName("commonMain")
 
+/** Configures and returns the `commonMain` Kotlin source set. */
 internal fun KotlinMultiplatformExtension.commonMain(configure: KotlinSourceSet.() -> Unit): KotlinSourceSet =
   commonMain.apply(configure)
 
+/** Returns the `commonTest` Kotlin source set. */
 internal val KotlinMultiplatformExtension.commonTest: KotlinSourceSet
   get() = sourceSets.getByName("commonTest")
 
+/** Configures and returns the `commonTest` Kotlin source set. */
 internal fun KotlinMultiplatformExtension.commonTest(configure: KotlinSourceSet.() -> Unit): KotlinSourceSet =
   commonTest.apply(configure)
 
+/** Returns the `jvmMain` Kotlin source set if present on this project. */
 internal val KotlinMultiplatformExtension.jvmMain: KotlinSourceSet?
   get() = sourceSets.findByName("jvmMain")
 
+/** Configures and returns the `jvmMain` Kotlin source set if present. */
 internal fun KotlinMultiplatformExtension.jvmMain(configure: KotlinSourceSet.() -> Unit): KotlinSourceSet? =
   jvmMain?.apply(configure)
 
+/** Returns the `iosMain` Kotlin source set if present on this project. */
 internal val KotlinMultiplatformExtension.iosMain: KotlinSourceSet?
   get() = sourceSets.findByName("iosMain")
 
+/** Configures the `iosMain` Kotlin source set if present. */
 internal fun KotlinMultiplatformExtension.iosMain(configure: KotlinSourceSet.() -> Unit) {
   iosMain?.apply(configure)
 }
 
+/** Returns the project's [KotlinMultiplatformExtension]. */
 internal val Project.kotlinMultiplatform: KotlinMultiplatformExtension
   get() = extensions.getByType(KotlinMultiplatformExtension::class.java)
 
+/** Configures the project's [KotlinMultiplatformExtension]. */
 internal inline fun Project.kotlinMultiplatform(crossinline configure: KotlinMultiplatformExtension.() -> Unit) {
   kotlinMultiplatform.configure()
 }
 
+/** Returns whether either the Kotlin JVM or Kotlin Multiplatform plugin is applied. */
 internal val Project.hasKotlinPlugin: Boolean
   get() = plugins.let {
     it.hasPlugin(
@@ -50,6 +61,7 @@ internal val Project.hasKotlinPlugin: Boolean
       )
   }
 
+/** Returns whether an Android application or multiplatform library plugin is applied. */
 internal val Project.hasAndroidPlugin: Boolean
   get() = plugins.let {
     it.hasPlugin(
@@ -103,6 +115,7 @@ internal inline fun Project.configureKotlinMultiplatformExtension(
   }
 }
 
+/** Returns the Kotlin API and language [KotlinVersion] derived from the catalog Kotlin version. */
 internal val Project.kotlinApiAndLanguageVersion: KotlinVersion
   get() = CatalogTypes.LibsVersions.KOTLIN.asString(project = this).let {
     KotlinVersion.fromVersion(it.substringBeforeLast("."))

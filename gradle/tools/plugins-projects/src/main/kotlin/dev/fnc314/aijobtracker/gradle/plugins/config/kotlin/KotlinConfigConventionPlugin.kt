@@ -5,8 +5,6 @@ import org.gradle.api.Project
 import org.jetbrains.compose.DependencyCompatibilityExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
-import dev.fnc314.aijobtracker.gradle.plugins.config.ComposeDependenciesConventionPlugin
-import dev.fnc314.aijobtracker.gradle.plugins.functional.ComposeConventionPlugin
 import dev.fnc314.aijobtracker.gradle.plugins.configureKotlinMultiplatformExtension
 import dev.fnc314.aijobtracker.gradle.plugins.hasKotlinPlugin
 
@@ -19,6 +17,7 @@ private val KOTLIN_OPT_INS = setOf(
     "kotlinx.serialization.ExperimentalSerializationApi",
 )
 
+/** Internal contract for Kotlin and Compose Multiplatform configuration convention plugins. */
 internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
     /** Set of compiler opt-in annotations configured across Kotlin source sets. */
     public val optIns: Set<String> get() = KOTLIN_OPT_INS

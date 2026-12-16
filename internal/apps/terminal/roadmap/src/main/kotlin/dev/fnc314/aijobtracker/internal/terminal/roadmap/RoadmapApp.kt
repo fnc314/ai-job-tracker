@@ -7,6 +7,7 @@ import com.github.ajalt.mordant.rendering.TextStyles.dim
 import com.github.ajalt.mordant.terminal.Terminal
 import java.io.File
 
+/** Interactive terminal application for viewing and editing `ROADMAP.md` items. */
 internal object RoadmapApp {
   private const val STATUS_BAR_MAX_WIDTH = 80
 
@@ -15,11 +16,16 @@ internal object RoadmapApp {
   private val roadmapFile: File by lazy { File(repoRoot, "ROADMAP.md") }
   private val plansReadme: File by lazy { File(repoRoot, ".agents/plans/README.md") }
 
+  /** Mutable navigation state tracking loaded roadmap items, active view, and cursor selection. */
   private class NavigationState(
-    var items: List<RoadmapItem>,
-    var currentView: String,
-    var selectedItem: RoadmapItem?,
-    var selectedIndex: Int,
+    /** Currently loaded active roadmap items. */
+    internal var items: List<RoadmapItem>,
+    /** Active screen identifier (`list`, `detail`, `add`, or `exit`). */
+    internal var currentView: String,
+    /** Currently inspected roadmap item, or `null` when none is selected. */
+    internal var selectedItem: RoadmapItem?,
+    /** Zero-based cursor index in the list view. */
+    internal var selectedIndex: Int,
   )
 
   private fun findRepoRoot(): File {
@@ -33,6 +39,7 @@ internal object RoadmapApp {
     return File(".").canonicalFile
   }
 
+  /** Launches the interactive roadmap TUI using optional command-line [args]. */
   internal fun run(args: Array<String>) {
     if (!roadmapFile.exists()) {
       t.println(red("ROADMAP.md not found. Nothing to manage."))

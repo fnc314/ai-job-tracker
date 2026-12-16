@@ -100,14 +100,15 @@ public class LeafDocsConventionPlugin : DocsConventionPlugin() {
 }
 
 private data class KmpPlatformPresence(
-  val isKmpProject: Boolean,
-  val hasAndroidSources: Boolean,
-  val hasJsSources: Boolean,
-  val hasWasmJsSources: Boolean,
-  val hasWebSources: Boolean,
-  val hasIosSources: Boolean,
+  private val isKmpProject: Boolean,
+  private val hasAndroidSources: Boolean,
+  private val hasJsSources: Boolean,
+  private val hasWasmJsSources: Boolean,
+  private val hasWebSources: Boolean,
+  private val hasIosSources: Boolean,
 ) {
-  fun shouldSuppressSourceSet(sourceSetName: String): Boolean {
+  /** Returns whether Dokka should suppress the given [sourceSetName] for this project. */
+  internal fun shouldSuppressSourceSet(sourceSetName: String): Boolean {
     if (sourceSetName == "iosSimulatorArm64Main") {
       return true
     }
@@ -149,10 +150,14 @@ private fun Project.hasSourceFiles(relativeDir: String): Boolean {
   return dir.walkTopDown().any { it.isFile && (it.extension == "kt" || it.extension == "java") }
 }
 
+/** Feature flags selecting which third-party external documentation links to register for a module. */
 private data class ExternalLinkScope(
-  val includeCli: Boolean,
-  val includeKtor: Boolean,
-  val includeAndroidAndCompose: Boolean,
+  /** Whether to register external links for CLI libraries (Clikt, Mordant). */
+  internal val includeCli: Boolean,
+  /** Whether to register external links for Ktor APIs. */
+  internal val includeKtor: Boolean,
+  /** Whether to register external links for AndroidX and Compose/Coil APIs. */
+  internal val includeAndroidAndCompose: Boolean,
 )
 
 private fun Project.resolveExternalLinkScope(): ExternalLinkScope {

@@ -14,39 +14,48 @@ import org.gradle.api.Project
 
 /** Common internal contract providing typed catalog access and execution hooks. */
 internal interface BaseConventionPlugin {
-    fun <T> Project.fromCatalog(item: CatalogTypes<T>): T = item.fromCatalog(this)
+  /** Resolves [item] from the configured version catalogs on the receiver [Project]. */
+  fun <T> Project.fromCatalog(item: CatalogTypes<T>): T = item.fromCatalog(this)
 
-    fun Project.configurePlugin(): Unit
+  /** Applies this convention plugin's configuration to the receiver [Project]. */
+  fun Project.configurePlugin(): Unit
 }
 
 /** Typed internal contract for AGP-integrated plugins. */
 internal interface ProjectPlugins<
-        AndroidPlugin : Plugin<Project>,
-        Ext : AndroidComponentsExtension<*, *, *>
-        > : BaseConventionPlugin {
+  AndroidPlugin : Plugin<Project>,
+  Ext : AndroidComponentsExtension<*, *, *>,
+> : BaseConventionPlugin {
 
-    val extensionClass: Class<Ext>
-    val pluginClass: Class<AndroidPlugin>
+  /** Android components extension class exposed by [pluginClass]. */
+  val extensionClass: Class<Ext>
 
-    fun Project.androidExtension(): Ext = extensions.getByType(extensionClass)
+  /** Underlying Android Gradle Plugin class associated with this contract. */
+  val pluginClass: Class<AndroidPlugin>
 
-    interface AndroidApplication : ProjectPlugins<AppPlugin, ApplicationAndroidComponentsExtension> {
-        override val pluginClass: Class<AppPlugin> get() = AppPlugin::class.java
-        override val extensionClass: Class<ApplicationAndroidComponentsExtension>
-            get() = ApplicationAndroidComponentsExtension::class.java
-    }
+  /** Retrieves the typed Android components extension registered on the receiver [Project]. */
+  fun Project.androidExtension(): Ext = extensions.getByType(extensionClass)
 
-    interface AndroidLibrary : ProjectPlugins<LibraryPlugin, LibraryAndroidComponentsExtension> {
-        override val pluginClass: Class<LibraryPlugin> get() = LibraryPlugin::class.java
-        override val extensionClass: Class<LibraryAndroidComponentsExtension>
-            get() = LibraryAndroidComponentsExtension::class.java
-    }
+  /** Contract specialization for Android application projects. */
+  interface AndroidApplication : ProjectPlugins<AppPlugin, ApplicationAndroidComponentsExtension> {
+    override val pluginClass: Class<AppPlugin> get() = AppPlugin::class.java
+    override val extensionClass: Class<ApplicationAndroidComponentsExtension>
+      get() = ApplicationAndroidComponentsExtension::class.java
+  }
 
-    interface MultiplatformLibrary :
-        ProjectPlugins<KotlinMultiplatformAndroidPlugin, KotlinMultiplatformAndroidComponentsExtension> {
-        override val pluginClass: Class<KotlinMultiplatformAndroidPlugin>
-            get() = KotlinMultiplatformAndroidPlugin::class.java
-        override val extensionClass: Class<KotlinMultiplatformAndroidComponentsExtension>
-            get() = KotlinMultiplatformAndroidComponentsExtension::class.java
-    }
+  /** Contract specialization for Android library projects. */
+  interface AndroidLibrary : ProjectPlugins<LibraryPlugin, LibraryAndroidComponentsExtension> {
+    override val pluginClass: Class<LibraryPlugin> get() = LibraryPlugin::class.java
+    override val extensionClass: Class<LibraryAndroidComponentsExtension>
+      get() = LibraryAndroidComponentsExtension::class.java
+  }
+
+  /** Contract specialization for Kotlin Multiplatform Android library projects. */
+  interface MultiplatformLibrary :
+    ProjectPlugins<KotlinMultiplatformAndroidPlugin, KotlinMultiplatformAndroidComponentsExtension> {
+    override val pluginClass: Class<KotlinMultiplatformAndroidPlugin>
+      get() = KotlinMultiplatformAndroidPlugin::class.java
+    override val extensionClass: Class<KotlinMultiplatformAndroidComponentsExtension>
+      get() = KotlinMultiplatformAndroidComponentsExtension::class.java
+  }
 }

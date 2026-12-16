@@ -12,6 +12,7 @@ import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.widgets.Panel
 import java.io.File
 
+/** Interactive single-field editors and quick status actions for roadmap items. */
 internal object RoadmapEditors {
   private const val COMPLETION_MIN = 0
   private const val COMPLETION_MAX = 100
@@ -20,6 +21,7 @@ internal object RoadmapEditors {
   private const val MAX_COMPLEXITY = 5
   private const val COMPLEXITY_OPTION_COUNT = 6
 
+  /** Prompts the user to update the criticality of [item] in [roadmapFile]. */
   internal fun updateCriticality(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -39,6 +41,7 @@ internal object RoadmapEditors {
     )
   }
 
+  /** Prompts the user to update the priority of [item] in [roadmapFile]. */
   internal fun updatePriority(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -49,6 +52,7 @@ internal object RoadmapEditors {
     updateEnumField(t, session, roadmapFile, item, "priority", "Priority", options, item.priority.uppercase())
   }
 
+  /** Prompts the user to update the status of [item] in [roadmapFile]. */
   internal fun updateStatus(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -158,6 +162,7 @@ internal object RoadmapEditors {
     }
   }
 
+  /** Prompts the user to adjust the completion percentage of [item] in [roadmapFile]. */
   internal fun updateCompletion(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -278,6 +283,7 @@ internal object RoadmapEditors {
     }
   }
 
+  /** Prompts the user to update the complexity score (0-5) of [item] in [roadmapFile]. */
   internal fun updateComplexity(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -350,6 +356,7 @@ internal object RoadmapEditors {
     }
   }
 
+  /** Prompts the user to replace the short description of [item] in [roadmapFile]. */
   internal fun updateShortDesc(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -384,6 +391,7 @@ internal object RoadmapEditors {
     }
   }
 
+  /** Marks [item] as `DONE` with 100% completion and records a changelog entry in [roadmapFile]. */
   internal fun markComplete(
     t: Terminal,
     roadmapFile: File,
@@ -400,6 +408,7 @@ internal object RoadmapEditors {
     t.println(green("✔ Marked ${item.id} as complete"))
   }
 
+  /** Marks [item] as `CANCELLED` and records a changelog entry in [roadmapFile]. */
   internal fun markCancelled(
     t: Terminal,
     roadmapFile: File,
@@ -411,11 +420,13 @@ internal object RoadmapEditors {
   }
 }
 
+/** Interactive full-screen multi-line editor and file importer for roadmap text sections. */
 internal object RoadmapMultiLineEditor {
   private const val HEADER_FOOTER_RESERVED_LINES = 6
   private const val CURSOR_CONTEXT_OFFSET = 3
   private const val LINE_NUMBER_PAD_WIDTH = 4
 
+  /** Prompts the user to edit or import a multi-line section ([fieldKey]) of [item]. */
   internal fun updateMultiLineField(
     t: Terminal,
     session: RoadmapTerminalInput.RawSession,
@@ -559,10 +570,14 @@ internal object RoadmapMultiLineEditor {
     }
   }
 
+  /** Mutable line buffer and cursor coordinates for the interactive multi-line terminal editor. */
   private class EditorState(
-    val lines: MutableList<String>,
-    var cursorLine: Int,
-    var cursorCol: Int,
+    /** Mutable buffer of text lines being edited. */
+    internal val lines: MutableList<String>,
+    /** Zero-based index of the active line containing the cursor. */
+    internal var cursorLine: Int,
+    /** Zero-based column offset of the cursor within the active line. */
+    internal var cursorCol: Int,
   )
 
   private fun runEditorLoop(

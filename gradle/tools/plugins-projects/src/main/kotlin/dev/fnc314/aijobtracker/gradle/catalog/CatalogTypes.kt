@@ -11,7 +11,9 @@ import org.gradle.plugin.use.PluginDependency
 
 /** Explicit binding between a Gradle version catalog name and its backing TOML file. */
 internal enum class CatalogSource(
+  /** Gradle version catalog name registered in settings. */
   internal val catalogName: String,
+  /** Repository-relative path to the backing TOML file. */
   internal val tomlFile: String,
 ) {
   LIBS("libs", "gradle/libs.versions.toml"),
@@ -20,17 +22,23 @@ internal enum class CatalogSource(
   VULNERABILITIES("vulnerabilities", "gradle/vulnerabilities.versions.toml"),
   ;
 
+  /** Resolves the [VersionCatalog] corresponding to this source on [project]. */
   internal fun resolve(project: Project): VersionCatalog =
     project.extensions.getByType(VersionCatalogsExtension::class.java).named(catalogName)
 }
 
 /** Base typed contract for catalog entry lookups. Kept internal to prevent leaking to consuming buildscripts. */
 internal sealed interface CatalogTypes<out T> {
+  /** Version catalog source containing this entry. */
   val source: CatalogSource
+
+  /** Key name of this entry within its backing version catalog. */
   val catalogKey: String
 
+  /** Resolves this entry from the appropriate version catalog on [project]. */
   fun fromCatalog(project: Project): T
 
+  /** Adds this library or bundle entry to dependency configuration [config] on [project]. */
   fun applyToConfig(
     project: Project,
     config: String,
@@ -46,8 +54,10 @@ internal sealed interface CatalogTypes<out T> {
     }
   }
 
+  /** Shorthand operator delegating to [fromCatalog] for [project]. */
   operator fun invoke(project: Project): T = fromCatalog(project)
 
+  /** Catalog entry contract resolving to a [VersionConstraint]. */
   sealed interface VersionEntry : CatalogTypes<VersionConstraint> {
     override fun fromCatalog(project: Project): VersionConstraint =
       source.resolve(project).findVersion(catalogKey).orElseThrow {
@@ -61,6 +71,7 @@ internal sealed interface CatalogTypes<out T> {
     fun asInt(project: Project): Int = asString(project).toInt()
   }
 
+  /** Catalog entry contract resolving to a library dependency provider. */
   sealed interface LibraryEntry : CatalogTypes<Provider<MinimalExternalModuleDependency>> {
     override fun fromCatalog(project: Project): Provider<MinimalExternalModuleDependency> =
       source.resolve(project).findLibrary(catalogKey).orElseThrow {
@@ -68,6 +79,7 @@ internal sealed interface CatalogTypes<out T> {
       }
   }
 
+  /** Catalog entry contract resolving to a dependency bundle provider. */
   sealed interface BundleEntry : CatalogTypes<Provider<ExternalModuleDependencyBundle>> {
     override fun fromCatalog(project: Project): Provider<ExternalModuleDependencyBundle> =
       source.resolve(project).findBundle(catalogKey).orElseThrow {
@@ -75,6 +87,7 @@ internal sealed interface CatalogTypes<out T> {
       }
   }
 
+  /** Catalog entry contract resolving to a Gradle plugin dependency provider. */
   sealed interface PluginEntry : CatalogTypes<Provider<PluginDependency>> {
     override fun fromCatalog(project: Project): Provider<PluginDependency> =
       source.resolve(project).findPlugin(catalogKey).orElseThrow {

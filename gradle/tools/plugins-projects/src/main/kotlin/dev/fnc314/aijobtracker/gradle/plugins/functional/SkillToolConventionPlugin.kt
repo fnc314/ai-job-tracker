@@ -131,13 +131,16 @@ public class SkillToolConventionPlugin @Inject constructor(
  */
 @DisableCachingByDefault(because = "Fast local descriptor merge before fat-JAR packaging")
 internal abstract class MergeServiceFilesTask : DefaultTask() {
+  /** Runtime classpath archives and resource directories scanned for service descriptors. */
   @get:InputFiles
   @get:Classpath
   internal abstract val classpathFiles: ConfigurableFileCollection
 
+  /** Output directory where merged `META-INF/services/` descriptors are written. */
   @get:OutputDirectory
   internal abstract val outputDirectory: DirectoryProperty
 
+  /** Scans [classpathFiles] and writes deduplicated service loader files into [outputDirectory]. */
   @TaskAction
   internal fun merge(): Unit {
     val outRoot = outputDirectory.get().asFile

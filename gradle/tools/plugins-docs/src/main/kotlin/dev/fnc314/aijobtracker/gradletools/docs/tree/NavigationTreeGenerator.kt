@@ -10,15 +10,23 @@ import java.io.File
 public object NavigationTreeGenerator {
 
   private sealed interface TreeNode {
+    /** Branch node representing a directory grouping child modules or subfolders. */
     data class Folder(
+      /** Child tree nodes keyed by their segment name. */
       internal val children: MutableMap<String, TreeNode> = mutableMapOf(),
     ) : TreeNode
 
+    /** Leaf node representing a single documented Dokka module. */
     data class Leaf(
+      /** Backing Dokka module descriptor. */
       internal val module: DokkaConfiguration.DokkaModuleDescription,
+      /** Output path relative to the aggregated Dokka root directory. */
       internal val relPath: String,
+      /** Generated source output directory for the module. */
       internal val srcDir: File,
+      /** Display name of the leaf module segment. */
       internal val name: String,
+      /** Full normalized hierarchy path including subsystem prefix. */
       internal val fullPath: String,
     ) : TreeNode
   }

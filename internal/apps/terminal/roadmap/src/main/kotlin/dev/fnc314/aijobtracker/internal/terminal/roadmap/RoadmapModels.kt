@@ -7,31 +7,53 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
+/** Parsed representation of a single active roadmap item from `ROADMAP.md`. */
 internal data class RoadmapItem(
-  val id: String,
-  val title: String,
-  val shortDesc: String,
-  val criticality: String,
-  val priority: String,
-  val complexity: Int,
-  val status: String,
-  val completionPercent: Int,
-  val creationDate: String,
-  val objective: String,
-  val scope: String,
-  val dependencies: String,
-  val acceptanceCriteria: String,
-  val notes: String,
-  val linkedPlans: List<String>,
-  val changelog: List<RoadmapChangelogEntry>,
+  /** Unique roadmap identifier (e.g., `RM-001`). */
+  internal val id: String,
+  /** Human-readable title of the roadmap item. */
+  internal val title: String,
+  /** One-line summary displayed in the list view. */
+  internal val shortDesc: String,
+  /** Criticality level (e.g., `PIVOTAL`, `HIGH`, `MEDIUM`, `LOW`, `NOT_SET`). */
+  internal val criticality: String,
+  /** Priority level (e.g., `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `NOT_SET`). */
+  internal val priority: String,
+  /** Numeric complexity rating from `0` (Unknown) to `5` (Critical). */
+  internal val complexity: Int,
+  /** Lifecycle status (e.g., `OPEN`, `IN_PROGRESS`, `DONE`, `CANCELLED`, `FROZEN`). */
+  internal val status: String,
+  /** Estimated completion percentage in the range `0..100`. */
+  internal val completionPercent: Int,
+  /** Creation date formatted as `yyyy-MM-dd`. */
+  internal val creationDate: String,
+  /** Detailed objective text for the roadmap item. */
+  internal val objective: String,
+  /** Optional scope section describing included and excluded work. */
+  internal val scope: String,
+  /** Dependency notes or `None` when unblocked. */
+  internal val dependencies: String,
+  /** Optional acceptance criteria checklist or description. */
+  internal val acceptanceCriteria: String,
+  /** Optional free-form notes associated with the item. */
+  internal val notes: String,
+  /** Plan paths or references linked to this roadmap item. */
+  internal val linkedPlans: List<String>,
+  /** Chronological changelog entries recorded for this item. */
+  internal val changelog: List<RoadmapChangelogEntry>,
 )
 
+/** Single row in a roadmap item's Markdown changelog table. */
 internal data class RoadmapChangelogEntry(
-  val date: String,
-  val change: String,
-  val details: String,
+  /** Entry date formatted as `yyyy-MM-dd`. */
+  internal val date: String,
+  /** Short summary of the change type. */
+  internal val change: String,
+  /** Additional details describing the change. */
+  internal val details: String,
 )
 
+/** Formatting helpers for complexity labels, item age, and auto-generated descriptions. */
 internal object RoadmapFormatting {
   private const val CORE_SUBJECT_WORD_LIMIT = 3
   private const val COMPLEXITY_TRIVIAL = 1
@@ -41,6 +63,7 @@ internal object RoadmapFormatting {
   private const val COMPLEXITY_CRITICAL = 5
   private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
+  /** Maps a numeric complexity [level] (1-5) to its human-readable label. */
   internal fun complexityLabel(level: Int): String = when (level) {
     COMPLEXITY_TRIVIAL -> "Trivial"
     COMPLEXITY_SIMPLE -> "Simple"
@@ -50,6 +73,7 @@ internal object RoadmapFormatting {
     else -> "Unknown"
   }
 
+  /** Calculates the elapsed age in days since [creationDate], or `"Unknown"` if invalid. */
   internal fun calculateAge(creationDate: String): String {
     if (creationDate.isBlank()) return "Unknown"
     return try {
@@ -62,6 +86,7 @@ internal object RoadmapFormatting {
     }
   }
 
+  /** Generates a concise default short description from item [name] and [criticality]. */
   internal fun generateShortDescription(name: String, criticality: String): String {
     val action = when {
       name.contains("migrate", ignoreCase = true) -> "Migrate"
@@ -80,6 +105,7 @@ internal object RoadmapFormatting {
   }
 }
 
+/** Markdown parser for reading active [RoadmapItem] entries from `ROADMAP.md`. */
 internal object RoadmapParser {
   private const val BYTES_PER_KB = 1024.0
   private const val MAX_RECOMMENDED_SIZE_KB = 50
@@ -94,6 +120,7 @@ internal object RoadmapParser {
   )
   private val linkPattern = Regex("\\[`([^`]+)`\\]\\(\\.?/([^)]+)\\)")
 
+  /** Parses all active roadmap items from [roadmapFile], ignoring the frozen archive section. */
   internal fun parse(roadmapFile: File, plansReadme: File? = null): List<RoadmapItem> {
     if (!roadmapFile.exists()) return emptyList()
     val content = roadmapFile.readText()
@@ -146,29 +173,22 @@ internal object RoadmapParser {
     var currentSection: String? = null
     val sectionBuilder = StringBuilder()
 
-    fun flushCurrentSection() {
-      if (currentSection != null) {
-        fields[currentSection!!] = sectionBuilder.toString().trim()
-        sectionBuilder.clear()
-      }
-    }
-
     for (line in block.lines().drop(1)) {
       val fieldMatch = fieldPattern.matchEntire(line)
       when {
         fieldMatch != null -> {
-          flushCurrentSection()
+          flushSection(currentSection, sectionBuilder, fields)
           fields[fieldMatch.groupValues[1]] = fieldMatch.groupValues[2].trim()
           currentSection = null
         }
 
         line.startsWith("**Linked Plans**") -> {
-          flushCurrentSection()
+          flushSection(currentSection, sectionBuilder, fields)
           currentSection = "LinkedPlans"
         }
 
         line.startsWith("**Changelog**") -> {
-          flushCurrentSection()
+          flushSection(currentSection, sectionBuilder, fields)
           currentSection = "Changelog"
         }
 
@@ -177,8 +197,19 @@ internal object RoadmapParser {
         }
       }
     }
-    flushCurrentSection()
+    flushSection(currentSection, sectionBuilder, fields)
     return fields
+  }
+
+  private fun flushSection(
+    currentSection: String?,
+    sectionBuilder: StringBuilder,
+    fields: MutableMap<String, String>,
+  ) {
+    if (currentSection != null) {
+      fields[currentSection] = sectionBuilder.toString().trim()
+      sectionBuilder.clear()
+    }
   }
 
   private fun parseLinkedPlans(raw: String?, plansReadme: File?): List<String> {
@@ -202,6 +233,7 @@ internal object RoadmapParser {
     }
   }
 
+  /** Finds plan file links referencing [itemId] inside [plansReadme]. */
   internal fun findLinkedPlansForItem(itemId: String, plansReadme: File): List<String> {
     if (!plansReadme.exists()) return emptyList()
     return plansReadme.readText().lines()
@@ -210,6 +242,7 @@ internal object RoadmapParser {
   }
 }
 
+/** Markdown writer for mutating items, changelogs, and frozen archives in `ROADMAP.md`. */
 internal object RoadmapWriter {
   private const val CHANGELOG_PREVIEW_MAX_CHARS = 80
   private const val FROZEN_HEADER_SEARCH_OFFSET = 500
@@ -228,6 +261,7 @@ internal object RoadmapWriter {
     "dependencies" to "Dependencies",
   )
 
+  /** Inserts a new [item] block into [roadmapFile] ahead of the frozen items section. */
   internal fun addItem(roadmapFile: File, item: RoadmapItem): Boolean {
     val content = if (roadmapFile.exists()) roadmapFile.readText() else ""
     val frozenMatch = Regex("^## Frozen Items", RegexOption.MULTILINE).find(content)
@@ -282,6 +316,7 @@ internal object RoadmapWriter {
     }
   }
 
+  /** Updates [field] to [value] for [itemId] in [roadmapFile] and appends a changelog entry. */
   internal fun updateField(
     roadmapFile: File,
     itemId: String,
@@ -359,6 +394,7 @@ internal object RoadmapWriter {
     return contentEnd
   }
 
+  /** Appends a dated row with [change] and [details] to [itemId]'s changelog table in [roadmapFile]. */
   internal fun appendChangelog(
     roadmapFile: File,
     itemId: String,
@@ -381,6 +417,7 @@ internal object RoadmapWriter {
     roadmapFile.writeText(content.substring(0, bounds.first) + updatedBlock + content.substring(bounds.second))
   }
 
+  /** Archives all active items in [roadmapFile] under the frozen section with the given [reason]. */
   internal fun freezeAllItems(roadmapFile: File, reason: String): Boolean {
     val content = roadmapFile.readText()
     val frozenMatch = Regex("^## Frozen Items", RegexOption.MULTILINE).find(content) ?: return false

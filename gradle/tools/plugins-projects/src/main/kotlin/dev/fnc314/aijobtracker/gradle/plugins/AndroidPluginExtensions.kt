@@ -77,6 +77,12 @@ internal fun Lint.configure() {
   targetSdk = CatalogTypes.LibsVersions.ANDROID_TARGET_SDK.asInt(project = project)
 }
 
+/**
+ * Configures Java source/target compatibility and core library desugaring on the receiver [CompileOptions].
+ *
+ * @param project A [Project] instance providing the configured JVM target version.
+ * @receiver A [CompileOptions] instance.
+ */
 context(project: Project)
 internal fun CompileOptions.configure() {
   val javaVersion =

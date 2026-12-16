@@ -14,6 +14,7 @@ import java.io.IOException
 import java.util.Scanner
 import java.util.concurrent.TimeUnit
 
+/** Raw terminal input, escape sequence decoding, and terminal dimension utilities for the roadmap TUI. */
 internal object RoadmapTerminalInput {
   private const val STTY_TIMEOUT_SECONDS = 2L
   private const val DEFAULT_TERMINAL_WIDTH = 80
@@ -58,11 +59,15 @@ internal object RoadmapTerminalInput {
     MOD_SHIFT_OPT to "shift_opt_",
   )
 
+  /** Active terminal raw-input session supporting Mordant raw mode or `stty` fallback restoration. */
   internal class RawSession(
+    /** Native Mordant raw mode scope, or `null` when using fallback or line-based input. */
     internal val rawMode: RawModeScope?,
+    /** Whether `stty`-based raw byte reading is active instead of Mordant raw mode. */
     internal val useFallbackRawMode: Boolean,
     private val fallbackSttyRestore: ProcessBuilder?,
   ) {
+    /** Closes raw mode and restores original terminal settings if fallback `stty` was enabled. */
     internal fun restore() {
       rawMode?.close()
       if (useFallbackRawMode) {
@@ -78,6 +83,7 @@ internal object RoadmapTerminalInput {
     }
   }
 
+  /** Enters raw terminal mode on [t], falling back to `stty` or line input if unavailable. */
   internal fun enterRawSession(t: Terminal): RawSession = try {
     RawSession(rawMode = t.enterRawMode(), useFallbackRawMode = false, fallbackSttyRestore = null)
   } catch (e: IOException) {
@@ -128,6 +134,7 @@ internal object RoadmapTerminalInput {
     RawSession(rawMode = null, useFallbackRawMode = false, fallbackSttyRestore = null)
   }
 
+  /** Reads and normalizes a single keypress or escape sequence from [session]. */
   internal fun readKey(session: RawSession): String {
     if (session.useFallbackRawMode) return readKeyFallback()
     val rm = session.rawMode ?: return readKeyFromScanner()
@@ -248,6 +255,7 @@ internal object RoadmapTerminalInput {
     "enter"
   }
 
+  /** Reads a single line of text from [session], returning `"escape"` or `"exit"` on cancellation. */
   internal fun readSingleLine(t: Terminal, session: RawSession): String {
     val typed = StringBuilder()
     while (true) {
@@ -277,6 +285,7 @@ internal object RoadmapTerminalInput {
     }
   }
 
+  /** Reads a digits-only line from [session], rejecting non-numeric characters inline. */
   internal fun readNumericLine(t: Terminal, session: RawSession): String {
     val typed = StringBuilder()
     while (true) {
@@ -312,6 +321,7 @@ internal object RoadmapTerminalInput {
     }
   }
 
+  /** Reads an input line from [session] while cycling through [options] on Tab via [onCycle]. */
   internal fun readInputLineWithTab(
     t: Terminal,
     session: RawSession,
@@ -364,6 +374,7 @@ internal object RoadmapTerminalInput {
     }
   }
 
+  /** Returns the current terminal width from `COLUMNS`, defaulting to 80 columns. */
   internal fun getTerminalWidth(): Int = try {
     System.getenv("COLUMNS")?.toIntOrNull() ?: DEFAULT_TERMINAL_WIDTH
   } catch (e: SecurityException) {
@@ -371,6 +382,7 @@ internal object RoadmapTerminalInput {
     DEFAULT_TERMINAL_WIDTH
   }
 
+  /** Returns the current terminal height from `LINES`, defaulting to 24 rows. */
   internal fun getTerminalHeight(): Int = try {
     System.getenv("LINES")?.toIntOrNull() ?: DEFAULT_TERMINAL_HEIGHT
   } catch (e: SecurityException) {
