@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.13.1 (2026-12-16)
+
+- Add Google Maven Central mirror ahead of mavenCentral() to prevent CI 429 rate limits
+
 ## version/5.13.0 (2026-12-16)
 
 - Migrate docs site builder to Gradle :buildDocsSite, add dependency report, expandable changelog, and unify AI Job Tracker branding
