@@ -105,7 +105,6 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_light
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_system
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
 * Top-level Stateful composable hosting the application settings screen.
@@ -119,8 +118,8 @@ import org.koin.compose.viewmodel.koinViewModel
 public fun SettingsScreen(
   onNavigateBack: () -> Unit,
   onSignOut: () -> Unit,
+  viewModel: SettingsViewModel,
   modifier: Modifier = Modifier,
-  viewModel: SettingsViewModel = koinViewModel(),
 ) {
   val uiState: SettingsUiState by viewModel.uiState.collectAsState()
 

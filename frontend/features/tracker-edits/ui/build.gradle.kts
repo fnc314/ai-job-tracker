@@ -3,7 +3,6 @@ plugins {
     alias(tools.plugins.projects.android.kmp.library)
     alias(tools.plugins.projects.compose)
     alias(tools.plugins.projects.dependencies.compose)
-    alias(tools.plugins.projects.dependencies.di)
     alias(tools.plugins.projects.dependencies.navigation)
     alias(tools.plugins.projects.dependencies.serialization)
 }

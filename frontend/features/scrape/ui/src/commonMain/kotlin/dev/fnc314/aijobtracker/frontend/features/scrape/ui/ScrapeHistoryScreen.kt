@@ -49,7 +49,6 @@ import dev.fnc314.aijobtracker.frontend.core.widgets.FitBadgeText
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeDateSortOrder
 import dev.fnc314.aijobtracker.frontend.features.scrape.domain.model.ScrapeSessionSummary
-import org.koin.compose.viewmodel.koinViewModel
 
 private const val ISO_HOUR_LENGTH = 2
 private const val ISO_MINUTE_START_INDEX = 3
@@ -59,10 +58,10 @@ private const val FIRST_MONTH_INDEX = 0
 
 /** Screen listing historical scrape sessions with date sorting, selection, and animated archive deletion. */
 @Composable
-internal fun ScrapeHistoryScreen(
+public fun ScrapeHistoryScreen(
+  viewModel: ScrapeHistoryViewModel,
   modifier: Modifier = Modifier,
   onSelectSession: (String) -> Unit = {},
-  viewModel: ScrapeHistoryViewModel = koinViewModel(),
 ) {
   val state by viewModel.uiState.collectAsState()
   val actionSlot = LocalTopBarActionsSlot.current

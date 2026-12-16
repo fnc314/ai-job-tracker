@@ -9,8 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** ViewModel managing loading and refreshing details for a single company. */
-internal class CompanyDetailsViewModel(private val loadCompanyDetailsUseCase: LoadCompanyDetailsUseCase) :
-  ViewModel() {
+public class CompanyDetailsViewModel(private val loadCompanyDetailsUseCase: LoadCompanyDetailsUseCase) : ViewModel() {
 
   private val uiStateFlow = MutableStateFlow<CompanyDetailsUiState>(CompanyDetailsUiState.Loading)
 

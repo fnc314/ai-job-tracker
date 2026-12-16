@@ -1,6 +1,8 @@
 plugins {
     alias(tools.plugins.projects.kotlin.multiplatform)
     alias(tools.plugins.projects.android.kmp.library)
+    alias(tools.plugins.projects.compose)
+    alias(tools.plugins.projects.dependencies.compose)
     alias(tools.plugins.projects.dependencies.koin)
     alias(tools.plugins.projects.dependencies.navigation)
 }
@@ -12,6 +14,7 @@ kotlin {
             implementation(projects.features.trackerEdits.domain)
             implementation(projects.features.trackerEdits.data)
             implementation(projects.core.data)
+            implementation(projects.core.navigation)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

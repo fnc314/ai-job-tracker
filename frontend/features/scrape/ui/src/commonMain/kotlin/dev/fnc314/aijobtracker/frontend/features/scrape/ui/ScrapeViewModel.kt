@@ -19,25 +19,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** Shared session selection bus coordinating session navigation between history and feed screens. */
-internal class ScrapeSessionSelector {
+public class ScrapeSessionSelector {
   private val selectedSessionIdFlow: MutableStateFlow<String?> = MutableStateFlow(null)
 
   /** Currently pending session ID selected by the user, or `null` when idle. */
-  internal val selectedSessionId: StateFlow<String?> = selectedSessionIdFlow.asStateFlow()
+  public val selectedSessionId: StateFlow<String?> = selectedSessionIdFlow.asStateFlow()
 
   /** Publishes [sessionId] as the next scrape session to load. */
-  internal fun select(sessionId: String) {
+  public fun select(sessionId: String) {
     selectedSessionIdFlow.value = sessionId
   }
 
   /** Clears any pending selected session ID after it has been consumed. */
-  internal fun clear() {
+  public fun clear() {
     selectedSessionIdFlow.value = null
   }
 }
 
 /** ViewModel managing scrape sessions, portal options, posting triage actions, and async scrape launches. */
-internal class ScrapeViewModel(
+public class ScrapeViewModel(
   private val getPortalOptions: GetScrapePortalOptionsUseCase,
   private val getSessions: GetScrapeSessionsUseCase,
   private val getPostings: GetSessionPostingsUseCase,

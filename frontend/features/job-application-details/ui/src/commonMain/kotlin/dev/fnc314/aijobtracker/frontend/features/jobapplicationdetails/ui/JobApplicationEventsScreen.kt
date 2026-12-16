@@ -20,7 +20,6 @@ import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.compon
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_error_prefix
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 
 /**
  * Dedicated JetLime Events timeline screen for a job application.
@@ -34,8 +33,8 @@ import org.koin.compose.koinInject
 @Composable
 public fun JobApplicationEventsScreen(
   applicationId: String,
+  viewModel: JobApplicationDetailViewModel,
   modifier: Modifier = Modifier,
-  viewModel: JobApplicationDetailViewModel = koinInject(),
 ) {
   val uiState by viewModel.uiState.collectAsState()
 

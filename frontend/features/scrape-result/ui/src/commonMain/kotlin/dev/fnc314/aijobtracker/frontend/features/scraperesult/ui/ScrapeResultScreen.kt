@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @param modifier Layout modifier applied to the root container.
  */
 @Composable
-internal fun ScrapeResultScreen(
+public fun ScrapeResultScreen(
   state: StateFlow<ScrapeResultUiState>,
   onRank: () -> Unit,
   onIgnore: () -> Unit,

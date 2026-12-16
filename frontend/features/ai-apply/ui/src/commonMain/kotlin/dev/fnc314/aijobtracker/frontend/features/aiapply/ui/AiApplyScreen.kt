@@ -92,8 +92,6 @@ import dev.fnc314.aijobtracker.frontend.features_ai_apply_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_ai_apply_ui.generated.resources.apply_welcome_title
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.getKoin
-import org.koin.compose.viewmodel.koinViewModel
 
 private const val SCORE_ANIMATION_DURATION_MS = 700
 private const val DESCRIPTION_MIN_LINES = 6
@@ -115,10 +113,12 @@ private const val DESCRIPTION_MAX_LINES = 12
  * @param initialDescription Posting description to prefill when opened from a scraped posting.
  * @param onOpenApplication Callback accepting an application ID to open its detail view.
  * @param onPreviewArtifact Callback accepting `(applicationId, artifactId)` to review an artifact in-app.
- * @param applyViewModel Backing [ApplyAssistantViewModel] provided via Koin.
+ * @param applyViewModel Backing [ApplyAssistantViewModel].
+ * @param artifactsRepository Optional [ArtifactsRepository] for artifact downloads/previews.
  */
 @Composable
 public fun AiApplyScreen(
+  applyViewModel: ApplyAssistantViewModel,
   modifier: Modifier = Modifier,
   initialUrl: String = "",
   initialCompany: String = "",
@@ -126,13 +126,11 @@ public fun AiApplyScreen(
   initialDescription: String = "",
   onOpenApplication: (String) -> Unit = {},
   onPreviewArtifact: (String, String) -> Unit = { _, _ -> },
-  applyViewModel: ApplyAssistantViewModel = koinViewModel(),
+  artifactsRepository: ArtifactsRepository? = null,
 ) {
   val state by applyViewModel.uiState.collectAsState()
   val listState = rememberLazyListState()
   val messages = state.session?.messages.orEmpty()
-  val koin = getKoin()
-  val artifactsRepository = remember(koin) { koin.getOrNull<ArtifactsRepository>() }
   val fileOpener = remember { PlatformFileOpener() }
 
   LaunchedEffect(initialUrl, initialCompany, initialRole, initialDescription) {

@@ -1,15 +1,24 @@
 package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.sync
 
 import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
+import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
 import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncTask
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTaskResult
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.LocalJobApplicationsListDataSource
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.impl.LocalJobApplicationsListDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import kotlinx.coroutines.CancellationException
 import kotlin.time.Instant
+
+/** Creates a [BackgroundSyncTask] that force-refreshes job applications. */
+public fun createApplicationsBackgroundSyncTask(
+  repository: JobApplicationsListRepository,
+  databaseHolder: DatabaseHolder,
+): BackgroundSyncTask =
+  ApplicationsBackgroundSyncTask(repository, LocalJobApplicationsListDataSourceImpl(databaseHolder))
 
 /**
  * [BackgroundSyncTask] that force-refreshes job applications and detects status or timestamp deltas.

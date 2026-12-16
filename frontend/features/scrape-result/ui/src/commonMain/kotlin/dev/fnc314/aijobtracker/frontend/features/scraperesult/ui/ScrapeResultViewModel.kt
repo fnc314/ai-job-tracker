@@ -14,27 +14,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** UI state for the scrape result detail screen. */
-internal sealed interface ScrapeResultUiState {
+public sealed interface ScrapeResultUiState {
   /** Initial loading state while posting details are fetched. */
-  data object Loading : ScrapeResultUiState
+  public data object Loading : ScrapeResultUiState
 
   /** Loaded posting details state. */
-  data class Content(
+  public data class Content(
     /** Detailed metadata and description for the scraped posting. */
-    internal val detail: ScrapePostingDetail,
+    public val detail: ScrapePostingDetail,
     /** Whether an AI ranking request is currently in progress. */
-    internal val isRanking: Boolean = false,
+    public val isRanking: Boolean = false,
   ) : ScrapeResultUiState
 
   /** Error state displaying a user-facing failure [message]. */
-  data class Error(
+  public data class Error(
     /** Human-readable description of the error. */
-    internal val message: String,
+    public val message: String,
   ) : ScrapeResultUiState
 }
 
 /** ViewModel managing loading, AI ranking, and status updates for a single scraped posting. */
-internal class ScrapeResultViewModel(
+public class ScrapeResultViewModel(
   private val postingId: String,
   private val getDetail: GetScrapePostingDetailUseCase,
   private val rankPosting: RankScrapePostingUseCase,
@@ -44,14 +44,14 @@ internal class ScrapeResultViewModel(
     MutableStateFlow(ScrapeResultUiState.Loading)
 
   /** Current UI state observed by the scrape result screen. */
-  internal val uiState: StateFlow<ScrapeResultUiState> = uiStateFlow.asStateFlow()
+  public val uiState: StateFlow<ScrapeResultUiState> = uiStateFlow.asStateFlow()
 
   init {
     refresh()
   }
 
   /** Triggers AI ranking for the current posting and updates [uiState] with the result. */
-  internal fun rank() {
+  public fun rank() {
     viewModelScope.launch {
       val current = uiStateFlow.value as? ScrapeResultUiState.Content ?: return@launch
       uiStateFlow.value = current.copy(isRanking = true)
@@ -68,7 +68,7 @@ internal class ScrapeResultViewModel(
   }
 
   /** Marks the current posting as queued to apply. */
-  internal fun markToApply() {
+  public fun markToApply() {
     viewModelScope.launch {
       try {
         updateStatus(postingId, ScrapedPostingStatus.ToApply)
@@ -81,7 +81,7 @@ internal class ScrapeResultViewModel(
   }
 
   /** Marks the current posting as ignored. */
-  internal fun ignore() {
+  public fun ignore() {
     viewModelScope.launch {
       try {
         updateStatus(postingId, ScrapedPostingStatus.Ignored)

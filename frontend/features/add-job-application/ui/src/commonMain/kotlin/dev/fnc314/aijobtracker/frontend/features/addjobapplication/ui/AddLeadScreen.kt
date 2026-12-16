@@ -52,7 +52,6 @@ import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generate
 import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generated.resources.add_lead_tags_placeholder
 import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generated.resources.add_lead_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Screen providing an interactive form to record an early-stage prospective lead.
@@ -62,7 +61,7 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun AddLeadScreen(onNavigateBack: () -> Unit, viewModel: AddLeadViewModel = koinViewModel()) {
+public fun AddLeadScreen(onNavigateBack: () -> Unit, viewModel: AddLeadViewModel) {
   val uiState by viewModel.uiState.collectAsState()
 
   LaunchedEffect(uiState) {

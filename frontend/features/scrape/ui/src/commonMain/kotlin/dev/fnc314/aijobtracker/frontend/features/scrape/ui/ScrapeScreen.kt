@@ -48,16 +48,15 @@ import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.R
 import dev.fnc314.aijobtracker.frontend.features_scrape_ui.generated.resources.scrape_dismiss_error
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /** Screen displaying scraped job postings, fit filters, launch controls, and swipe triage actions. */
 @Composable
-internal fun ScrapeScreen(
+public fun ScrapeScreen(
   onOpenHistory: () -> Unit,
   onInvestigate: (String) -> Unit,
   onApply: (ScrapedPostingCard) -> Unit,
+  viewModel: ScrapeViewModel,
   modifier: Modifier = Modifier,
-  viewModel: ScrapeViewModel = koinViewModel(),
 ) {
   val state by viewModel.uiState.collectAsState()
   val actionSlot = LocalTopBarActionsSlot.current

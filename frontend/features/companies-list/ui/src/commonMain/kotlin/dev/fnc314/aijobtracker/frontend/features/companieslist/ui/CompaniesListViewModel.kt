@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 /** ViewModel managing loading, searching, filtering, sorting, and card expansion for companies. */
-internal class CompaniesListViewModel(
+public class CompaniesListViewModel(
   private val loadAllCompanies: LoadAllCompaniesUseCase,
   private val filterCompanies: FilterCompaniesUseCase,
   private val sortCompanies: SortCompaniesUseCase,

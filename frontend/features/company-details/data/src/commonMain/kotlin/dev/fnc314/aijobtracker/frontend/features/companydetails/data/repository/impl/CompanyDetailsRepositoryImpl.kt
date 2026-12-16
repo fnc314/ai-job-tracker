@@ -18,6 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
+/** Creates a [CompanyDetailsRepository] backed by [remoteDataSource]. */
+public fun createCompanyDetailsRepository(remoteDataSource: RemoteDataSource): CompanyDetailsRepository =
+  CompanyDetailsRepositoryImpl(remoteDataSource)
+
 /** Default [CompanyDetailsRepository] implementation loading a company and its applications remotely. */
 internal class CompanyDetailsRepositoryImpl(private val remoteDataSource: RemoteDataSource) :
   CompanyDetailsRepository {

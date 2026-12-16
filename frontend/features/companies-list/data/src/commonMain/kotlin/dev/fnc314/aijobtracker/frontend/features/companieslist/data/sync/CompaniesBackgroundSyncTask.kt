@@ -7,6 +7,10 @@ import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTaskResult
 import dev.fnc314.aijobtracker.frontend.features.companieslist.domain.repository.CompaniesListRepository
 import kotlinx.coroutines.CancellationException
 
+/** Creates a [BackgroundSyncTask] that refreshes the cached companies list. */
+public fun createCompaniesBackgroundSyncTask(companiesListRepository: CompaniesListRepository): BackgroundSyncTask =
+  CompaniesBackgroundSyncTask(companiesListRepository)
+
 /** Background synchronization task that refreshes the cached companies list. */
 internal class CompaniesBackgroundSyncTask(private val companiesListRepository: CompaniesListRepository) :
   BackgroundSyncTask {

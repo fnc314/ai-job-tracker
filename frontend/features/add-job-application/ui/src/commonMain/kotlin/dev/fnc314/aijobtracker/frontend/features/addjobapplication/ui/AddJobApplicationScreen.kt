@@ -77,7 +77,6 @@ import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generate
 import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generated.resources.add_app_work_mode_label
 import dev.fnc314.aijobtracker.frontend.features_add_job_application_ui.generated.resources.add_form_required_hint
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Screen providing an interactive form to create and submit a new job application record.
@@ -89,10 +88,7 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-public fun AddJobApplicationScreen(
-  onNavigateBack: () -> Unit,
-  viewModel: AddJobApplicationViewModel = koinViewModel(),
-) {
+public fun AddJobApplicationScreen(onNavigateBack: () -> Unit, viewModel: AddJobApplicationViewModel) {
   val uiState by viewModel.uiState.collectAsState()
 
   LaunchedEffect(uiState) {

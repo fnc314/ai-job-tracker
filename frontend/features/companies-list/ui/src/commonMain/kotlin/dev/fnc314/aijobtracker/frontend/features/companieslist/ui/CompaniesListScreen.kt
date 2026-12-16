@@ -59,16 +59,15 @@ import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.res
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.companies_sort_menu_tooltip
 import kotlinx.collections.immutable.toImmutableList
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Top-level screen presenting the catalog of employers.
  */
 @Composable
-internal fun CompaniesListScreen(
+public fun CompaniesListScreen(
   onCompanyClick: (companyId: String) -> Unit,
+  viewModel: CompaniesListViewModel,
   modifier: Modifier = Modifier,
-  viewModel: CompaniesListViewModel = koinViewModel(),
 ) {
   val state by viewModel.uiState.collectAsState()
   val titleSummarySlot = LocalTopBarTitleSummarySlot.current

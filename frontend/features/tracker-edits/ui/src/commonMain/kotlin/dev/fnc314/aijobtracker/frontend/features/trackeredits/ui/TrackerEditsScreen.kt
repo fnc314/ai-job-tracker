@@ -100,7 +100,6 @@ import dev.fnc314.aijobtracker.frontend.features_tracker_edits_ui.generated.reso
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /** Deferred swipe approval or rejection queued while the undo snackbar is displayed. */
 private data class PendingSwipeAction(
@@ -120,7 +119,7 @@ public fun TrackerEditsScreen(
   onEditClick: (String) -> Unit = {},
   settings: AppSettings = AppSettings(),
   onSettingsChange: (AppSettings) -> Unit = {},
-  viewModel: TrackerEditsViewModel = koinViewModel(),
+  viewModel: TrackerEditsViewModel,
 ) {
   val uiState: TrackerEditsUiState by viewModel.uiState.collectAsState()
   val snackbarHostState = remember { SnackbarHostState() }

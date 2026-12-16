@@ -44,7 +44,7 @@ internal sealed interface ScrapeHistoryUiIntent {
 }
 
 /** ViewModel managing scrape history loading, refresh, and session archival. */
-internal class ScrapeHistoryViewModel(
+public class ScrapeHistoryViewModel(
   private val getSessions: GetScrapeSessionsUseCase,
   private val archiveSession: ArchiveScrapeSessionUseCase,
 ) : ViewModel() {

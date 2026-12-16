@@ -207,4 +207,19 @@ public class FrontendArchitectureTest : BaseArchitectureTest() {
   }
 
   private fun relPath(path: String): String = File(path).normalize().relativeTo(rootDir).path
+
+  /** Ensures Koin DI is isolated to `frontend:features:*:module` and never leaks into `domain`, `data`, or `ui`. */
+  @Test
+  public fun `feature domain data and ui modules do not depend on koin`() {
+    frontendScope
+      .files
+      .filter { file ->
+        val path = file.path.replace('\\', '/')
+        path.contains("/frontend/features/") &&
+          !path.contains("/build/") &&
+          (path.contains("/domain/") || path.contains("/data/") || path.contains("/ui/"))
+      }.assertTrue { file ->
+        file.imports.none { import -> import.name.startsWith("org.koin") }
+      }
+  }
 }

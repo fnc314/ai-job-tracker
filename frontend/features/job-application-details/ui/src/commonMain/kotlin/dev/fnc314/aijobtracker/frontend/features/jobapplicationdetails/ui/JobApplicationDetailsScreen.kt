@@ -83,7 +83,6 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_tracker_id_label
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.email_evidence_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 
 /**
  * Primary detail screen displaying comprehensive information about a single job application.
@@ -103,8 +102,8 @@ import org.koin.compose.koinInject
 public fun JobApplicationDetailsScreen(
   applicationId: String,
   onNavigateBack: () -> Unit,
+  viewModel: JobApplicationDetailViewModel,
   modifier: Modifier = Modifier,
-  viewModel: JobApplicationDetailViewModel = koinInject(),
   onShowEvents: () -> Unit = {},
   onArtifactClick: (TrackerArtifact) -> Unit = {},
   settings: AppSettings = AppSettings(),

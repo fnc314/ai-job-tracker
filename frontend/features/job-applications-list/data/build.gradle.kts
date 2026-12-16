@@ -1,7 +1,6 @@
 plugins {
   alias(tools.plugins.projects.kotlin.multiplatform)
   alias(tools.plugins.projects.android.kmp.library)
-  alias(tools.plugins.projects.dependencies.di)
   alias(tools.plugins.projects.dependencies.datasource)
 }
 

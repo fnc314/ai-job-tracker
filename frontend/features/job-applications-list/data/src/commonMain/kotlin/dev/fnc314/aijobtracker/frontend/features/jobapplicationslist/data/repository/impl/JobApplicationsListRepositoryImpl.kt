@@ -1,13 +1,28 @@
 package dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.repository.impl
 
 import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
+import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
 import dev.fnc314.aijobtracker.frontend.core.data.model.JobApplication
 import dev.fnc314.aijobtracker.frontend.core.data.model.OperationResult
+import dev.fnc314.aijobtracker.frontend.core.data.source.RemoteDataSource
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.LocalJobApplicationsListDataSource
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.RemoteJobApplicationsListDataSource
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.impl.LocalJobApplicationsListDataSourceImpl
+import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.data.source.impl.RemoteJobApplicationsListDataSourceImpl
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationslist.domain.repository.JobApplicationsListRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+
+/** Creates a [JobApplicationsListRepository] from [remoteDataSource], [databaseHolder], and [cacheFreshness]. */
+public fun createJobApplicationsListRepository(
+  remoteDataSource: RemoteDataSource,
+  databaseHolder: DatabaseHolder,
+  cacheFreshness: CacheFreshnessTracker,
+): JobApplicationsListRepository = JobApplicationsListRepositoryImpl(
+  RemoteJobApplicationsListDataSourceImpl(remoteDataSource),
+  LocalJobApplicationsListDataSourceImpl(databaseHolder),
+  cacheFreshness,
+)
 
 /**
  * Default [JobApplicationsListRepository] coordinating remote fetches, local caching, and TTL freshness checks.

@@ -57,7 +57,6 @@ import dev.fnc314.aijobtracker.frontend.features_company_details_ui.generated.re
 import dev.fnc314.aijobtracker.frontend.features_company_details_ui.generated.resources.company_details_salary_label
 import dev.fnc314.aijobtracker.frontend.features_company_details_ui.generated.resources.company_details_source_label
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Screen presenting detailed profile metrics and associated job applications for a single company.
@@ -70,13 +69,13 @@ import org.koin.compose.viewmodel.koinViewModel
  * @param viewModel [CompanyDetailsViewModel] managing UI state.
  */
 @Composable
-internal fun CompanyDetailsScreen(
+public fun CompanyDetailsScreen(
   companyId: String,
   onNavigateBack: () -> Unit,
   onNavigateToApplication: (applicationId: String) -> Unit,
+  viewModel: CompanyDetailsViewModel,
   modifier: Modifier = Modifier,
   onOpenUrl: ((String) -> Unit)? = null,
-  viewModel: CompanyDetailsViewModel = koinViewModel(),
 ) {
   LaunchedEffect(companyId) {
     viewModel.loadCompany(companyId)

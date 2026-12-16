@@ -1,6 +1,8 @@
 package dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.usecase
 
 import dev.fnc314.aijobtracker.frontend.core.data.repository.UseCase
+import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.repository.AddJobApplicationRepository
+import dev.fnc314.aijobtracker.frontend.features.addjobapplication.domain.usecase.impl.CreateLeadUseCaseImpl
 
 /**
  * Use case capturing an informal unsubmitted opportunity lead in [dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus.DRAFTING] status.
@@ -24,3 +26,11 @@ public fun interface CreateLeadUseCase : UseCase<CreateLeadUseCase.Params, Strin
     public val tags: List<String> = emptyList(),
   )
 }
+
+/**
+ * Creates a [CreateLeadUseCase] backed by [repository].
+ *
+ * @param repository Repository persisting newly created leads.
+ */
+public fun createCreateLeadUseCase(repository: AddJobApplicationRepository): CreateLeadUseCase =
+  CreateLeadUseCaseImpl(repository)

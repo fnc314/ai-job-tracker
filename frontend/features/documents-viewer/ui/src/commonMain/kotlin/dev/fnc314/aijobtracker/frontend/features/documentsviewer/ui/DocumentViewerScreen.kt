@@ -57,7 +57,6 @@ import kotlinx.coroutines.launch
 import kotlinx.io.IOException
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 
 private fun mapLoadErrorRes(e: Throwable): StringResource = when {
   e.message?.contains("not found", ignoreCase = true) == true -> {
@@ -84,16 +83,18 @@ private fun mapLoadErrorRes(e: Throwable): StringResource = when {
  *
  * @param applicationId Application identifier for loading the artifact.
  * @param artifactId Artifact identifier for loading the content.
+ * @param loadContent Use case for loading artifact content.
+ * @param artifactsRepo Repository for resolving artifact metadata.
  * @param modifier Composable layout modifier.
  */
 @Composable
 public fun DocumentViewerScreen(
   applicationId: String,
   artifactId: String,
+  loadContent: LoadArtifactContentUseCase,
+  artifactsRepo: ArtifactsRepository,
   modifier: Modifier = Modifier,
 ) {
-  val loadContent = koinInject<LoadArtifactContentUseCase>()
-  val artifactsRepo = koinInject<ArtifactsRepository>()
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
 

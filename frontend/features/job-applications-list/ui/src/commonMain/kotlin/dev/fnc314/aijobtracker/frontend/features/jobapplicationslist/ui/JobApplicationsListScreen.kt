@@ -65,7 +65,6 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_tooltip_refresh
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Main dashboard screen displaying the collection of tracked job applications in an adaptive list or grid.
@@ -86,8 +85,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 public fun JobApplicationsListScreen(
   onApplicationClick: (String) -> Unit,
+  viewModel: JobApplicationsListViewModel,
   modifier: Modifier = Modifier,
-  viewModel: JobApplicationsListViewModel = koinViewModel(),
   settings: AppSettings = AppSettings(),
   onAddApplicationClick: () -> Unit = {},
   onAddLeadClick: () -> Unit = {},
