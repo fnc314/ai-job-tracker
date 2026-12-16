@@ -2,6 +2,14 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.12.1 (2026-12-16)
+
+- chore(release): add Python/uv metadata and sync pyproject.toml in release task
+- fix(ci): harden workflows against Dokka OOM, add Gradle caching, and serialize lint jobs
+- fix(konsist): resolve explicit return type, visibility, and tool-naming violations
+- fix(gradle): add Google Maven repository to pluginManagement for Android settings plugin
+- Kdocer customized
+
 ## version/5.12.0 (2026-12-16)
 
 - chore(kdoc): add project-level .kdocer.yaml configuration
