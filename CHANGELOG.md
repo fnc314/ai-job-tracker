@@ -2,6 +2,13 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.12.2 (2026-12-16)
+
+- fix(docs): register root :exportNavGraphAssets task for GitHub Pages release
+- perf(dokka): tune worker isolation, CI build caching, and KMP source sets
+- feat(lint): add actionlint to unified mise linting protocols
+- chore(tooling): remove pyproject.toml and uv.lock in favor of pipx:pyflakes
+
 ## version/5.12.1 (2026-12-16)
 
 - chore(release): add Python/uv metadata and sync pyproject.toml in release task
