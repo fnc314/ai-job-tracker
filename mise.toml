@@ -32,3 +32,4 @@
   "npm:modern-web-guidance" = "1.0.5"
   python = "3.15.3"
   uv = "0.13.16"
+  "pipx:pyflakes" = "4.1.0"

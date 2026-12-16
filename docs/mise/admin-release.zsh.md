@@ -1,6 +1,6 @@
 ## `admin:release`
 
-Bump version in gradle/local.versions.toml, gradle.properties, and pyproject.toml, create git tag (version/X.Y.Z), and push by default
+Bump version in gradle/local.versions.toml and gradle.properties, create git tag (version/X.Y.Z), and push by default
 
 - **Usage:** `admin:release [FLAGS] [version]`
 - **Aliases:** `release`
