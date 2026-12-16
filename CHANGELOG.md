@@ -2,6 +2,14 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.12.0 (2026-12-16)
+
+- chore(kdoc): add project-level .kdocer.yaml configuration
+- build(gradle): align composite build cache, KMP lock delegation, and Android settings
+- feat(cli): enhance artifacts sync with GCS upload, deduplication, and cloud binding
+- fix(ranking): enforce word-boundary matching and role-aware deal-breakers
+- adds modern-web-guidance as a direct dependency
+
 ## version/5.11.0 (2026-12-15)
 
 - aligns all /plans/ with repo canonnical structure
