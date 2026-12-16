@@ -466,16 +466,30 @@ public object LocationScorer {
     listOf(
       Regex("""\bfully remote\b""", RegexOption.IGNORE_CASE),
       Regex("""\b100% remote\b""", RegexOption.IGNORE_CASE),
-      Regex("""\bremote\s*-\s*us\b""", RegexOption.IGNORE_CASE),
-      Regex("""\bremote\s*\(\s*us\s*\)""", RegexOption.IGNORE_CASE),
+      Regex("""\bremote\s*-\s*u\.?s\.?a?\.?\b""", RegexOption.IGNORE_CASE),
+      Regex("""\bremote\s*\(\s*u\.?s\.?a?\.?\s*\)""", RegexOption.IGNORE_CASE),
       Regex("""\bremote only\b""", RegexOption.IGNORE_CASE),
       Regex("""\bwork from home\b""", RegexOption.IGNORE_CASE),
       Regex("""\bwfh\b""", RegexOption.IGNORE_CASE),
+      Regex(
+        """(?:[-–—]\s*remote|\(\s*remote\s*\))(?=\s*$|\s+at\b|\s*[,;|])""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+      ),
     )
 
   private val HYBRID_CUES: List<Regex> =
     listOf(
       Regex("""\bhybrid\b""", RegexOption.IGNORE_CASE),
+      Regex("""\b\d\s*(?:-\s*\d)?\s*days?\s*(?:a|per)?\s*week\s*in[\s-]office\b""", RegexOption.IGNORE_CASE),
+      Regex("""\bdays?\s+in\s+(?:the\s+)?office\b""", RegexOption.IGNORE_CASE),
+    )
+
+  private val BODY_HYBRID_CUES: List<Regex> =
+    listOf(
+      Regex(
+        """\bhybrid\b(?!\s+(?:mobile|app|apps|cloud|architecture|framework|stack|sdk|sdks|model|models|search|approach|system|systems))""",
+        RegexOption.IGNORE_CASE,
+      ),
       Regex("""\b\d\s*(?:-\s*\d)?\s*days?\s*(?:a|per)?\s*week\s*in[\s-]office\b""", RegexOption.IGNORE_CASE),
       Regex("""\bdays?\s+in\s+(?:the\s+)?office\b""", RegexOption.IGNORE_CASE),
     )
@@ -512,7 +526,7 @@ public object LocationScorer {
     if (headerHasRemote && !headerIsOnsite) return WorkMode.REMOTE_FULL
     if (headerIsOnsite) return WorkMode.ONSITE_FULL_TIME
 
-    if (HYBRID_CUES.any { it.containsMatchIn(combined) }) return WorkMode.HYBRID
+    if (BODY_HYBRID_CUES.any { it.containsMatchIn(combined) }) return WorkMode.HYBRID
     val hasOnsite = ONSITE_CUES.any { it.containsMatchIn(combined) }
     val hasStrongRemote = REMOTE_CUES.any { it.containsMatchIn(combined) }
     if (hasStrongRemote && !hasOnsite) return WorkMode.REMOTE_FULL

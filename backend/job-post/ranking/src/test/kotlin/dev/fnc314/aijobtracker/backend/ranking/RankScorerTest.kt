@@ -331,4 +331,168 @@ class RankScorerTest {
     assertTrue(json.contains("\"overall\""), "JSON should contain overall key")
     assertTrue(json.contains("\"verdict\""), "JSON should contain verdict key")
   }
+
+  // === Regression Tests (Klaviyo 4480466696 & Word-Boundary / Disambiguation Fixes) ===
+
+  @Test
+  fun testSubstringWordsDoNotFalseTriggerPeopleManagementOrSectorOrSeniority() {
+    // "detector" and "factors" contain "cto"; "scenarios" contains "ios"; "Native" contains "iv";
+    // "building blocks" contains "block"; "purchase" contains "chase".
+    val text = """
+      Title: Android Engineer
+      Company: Acme Retail
+      Location: Remote
+      We build Android and Kotlin apps for ecommerce purchase scenarios using modular building blocks.
+      It is unlawful to require a lie detector test. Base salary depends on several factors.
+      We will never ask for payment, bank details, or personal financial information.
+      You will report directly to the CTO and partner closely with Engineering Managers.
+    """.trimIndent()
+
+    val result = RankScorer.evaluate(text)
+    assertTrue(
+      "people_management" !in result.dealBreakers,
+      "Substrings ('detector', 'factors') and reporting-to-CTO prose must not trigger people_management: ${result.dealBreakers}",
+    )
+    assertEquals(
+      0,
+      RankScorer.detectSectorBonus("Acme Retail", text),
+      "Anti-scam footer and 'purchase'/'building blocks' must not trigger FinServ bonus",
+    )
+    assertEquals(
+      0,
+      RankScorer.detectRoleLevelBonus("React Native Developer", "React Native cross-platform"),
+      "'Native' must not match Roman numeral 'iv' as Senior",
+    )
+  }
+
+  @Test
+  fun testExtractJobInfoPrioritizesExplicitHeadersOverHyphenatedTitle() {
+    val linkedInDetailText = """
+      Title: Software Engineer II (Mobile Developer - Android/Kotlin) - Remote
+      Company: Klaviyo
+      Location: Boston, MA
+      URL: https://www.linkedin.com/jobs/view/4480466696
+    """.trimIndent()
+
+    val info = RankScorer.extractJobInfo(linkedInDetailText)
+    assertEquals("Klaviyo", info.company)
+    assertEquals("Software Engineer II (Mobile Developer - Android/Kotlin) - Remote", info.role)
+    assertEquals("Boston, MA", info.location)
+
+    val unlabeledTitleWithExplicitCompany = """
+      Software Engineer II (Mobile Developer - Android/Kotlin) - Remote
+      Company: Klaviyo
+      Location: Boston, MA
+    """.trimIndent()
+
+    val info2 = RankScorer.extractJobInfo(unlabeledTitleWithExplicitCompany)
+    assertEquals("Klaviyo", info2.company)
+    assertEquals("Software Engineer II (Mobile Developer - Android/Kotlin) - Remote", info2.role)
+    assertEquals("Boston, MA", info2.location)
+  }
+
+  @Test
+  fun testKlaviyoAndroidSdkPostingRanksAsAndroidRoleWithNoFalseDealBreakers() {
+    val klaviyoPosting = """
+      Title: Software Engineer II (Mobile Developer - Android/Kotlin) - Remote
+      Company: Klaviyo
+      Location: Boston, MA
+
+      The Mobile App Growth team owns Klaviyo's mobile SDKs across iOS, Android, React Native, Expo, and Flutter.
+      This role is open to fully remote work from within The United States.
+      Design, build, and ship features and fixes to the Android SDK — your primary area of ownership.
+      Pitch in on our other mobile SDKs (iOS, React Native, Expo, and Flutter) when priorities call for it.
+      Contribute to backend services, infrastructure, and embedded web UI for mobile inbox and geofencing.
+      Contribute to documentation, sample apps, and integration guides.
+      Collaborate across platforms to keep tracking and messaging behavior consistent.
+      Android-first — 1-3 years of professional Android development experience, ideally including Kotlin.
+      High ownership as AI tooling raises how much one engineer can credibly own.
+      Adaptable, production-tested Android lifecycle, threading, and Gradle.
+      Quality-minded with testing practices and CI/CD for mobile.
+      Bonus: exposure to iOS/Swift or backend services.
+      Technologies We Use: iOS (Swift), Android (Kotlin), React Native, Flutter, TypeScript.
+      It is unlawful in Massachusetts to require or administer a lie detector test.
+      The base salary offered for this position is determined by several factors.
+      We will never ask for payment, bank details, or personal financial information.
+      AI fluency and interview process guidelines apply.
+    """.trimIndent()
+
+    val result = RankScorer.evaluate(klaviyoPosting)
+    assertEquals("Klaviyo", result.company)
+    assertEquals("Software Engineer II (Mobile Developer - Android/Kotlin) - Remote", result.role)
+    assertTrue(
+      result.dealBreakers.isEmpty(),
+      "Android-primary Klaviyo posting must have no false deal-breakers, got ${result.dealBreakers}",
+    )
+    assertTrue(
+      result.technical >= 60,
+      "Android/Kotlin SDK role should score >= 60 on technical alignment, got ${result.technical}",
+    )
+    assertTrue(
+      result.strengths.any { it.contains("Android/Kotlin") },
+      "Should recognize Android/Kotlin technical strength, got strengths=${result.strengths}, gaps=${result.gaps}",
+    )
+    assertTrue(
+      result.gaps.none { it.contains("may not be Android-focused") },
+      "Must not claim posting may not be Android-focused: ${result.gaps}",
+    )
+    assertEquals(WorkMode.REMOTE_FULL, result.location?.workMode)
+    assertEquals("PASS", result.locationVerdict)
+    assertTrue(
+      result.overall >= 55,
+      "Klaviyo Android/Kotlin Remote role should score at least Moderate Fit (>=55), got ${result.overall}",
+    )
+  }
+
+  @Test
+  fun testCapitalOneCalibrationOnlyAppliesToMobileEngineer4() {
+    assertEquals(95, RankScorer.applyCalibration(60, "Capital One", "Mobile Engineer 4, Android"))
+    assertEquals(60, RankScorer.applyCalibration(60, "Capital One", "Junior iOS Developer"))
+  }
+
+  @Test
+  fun testPeopleManagementTitlesPenalizedAndNotGivenPrincipalIcBonus() {
+    assertEquals(
+      0,
+      RankScorer.detectRoleLevelBonus("Director of Engineering, Android", "Android Kotlin"),
+      "Director of Engineering should not receive IC Principal bonus",
+    )
+    assertEquals(
+      -20,
+      RankScorer.calculateDealBreakerPenalties("Director of Engineering, Android", "Lead Android teams"),
+      "Director of Engineering should receive people management penalty",
+    )
+    assertTrue(
+      "people_management" in RankScorer.checkDealBreakers("VP of Engineering at Acme\nLead mobile org"),
+      "VP of Engineering title should trigger people_management deal-breaker",
+    )
+  }
+
+  @Test
+  fun testHybridOnlyTitleStillPenalizedEvenWhenDeployingToAndroid() {
+    val text = """
+      Senior React Native Engineer at AppCorp
+      Location: Remote
+      Build our cross-platform React Native application deployed to iOS and Android.
+    """.trimIndent()
+
+    val result = RankScorer.evaluate(text)
+    assertTrue("hybrid_stack" in result.dealBreakers, "React Native title must trigger hybrid_stack")
+    assertEquals(
+      -30,
+      RankScorer.calculateDealBreakerPenalties("Senior React Native Engineer", text),
+      "React Native title must incur -30 even when body mentions deploying to Android",
+    )
+  }
+
+  @Test
+  fun testFormatMarkdownReflectsCustomWeights() {
+    val weights = ScoringWeights(
+      dimensions = DimensionWeights(technical = 0.40, experience = 0.20, behavioral = 0.10, career = 0.30),
+    )
+    val result = RankScorer.evaluate("Senior Android Engineer at Google", weights)
+    val md = RankScorer.formatMarkdown(result, trackerRecord = null, weights = weights)
+    assertTrue(md.contains("Technical (40%)"), "Expected dynamic Technical (40%) label in markdown:\n$md")
+    assertTrue(md.contains("Experience (20%)"), "Expected dynamic Experience (20%) label in markdown:\n$md")
+  }
 }

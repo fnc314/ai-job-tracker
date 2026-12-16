@@ -197,4 +197,24 @@ class LocationScorerTest {
     assertEquals(4, zurichResult.points)
     assertTrue(zurichResult.reason.contains("zurich"))
   }
+
+  @Test
+  fun testTitleRemoteSuffixAndHybridTechTermsDoNotMisclassifyRemoteRoles() {
+    // Scrape card with city in Location header and "- Remote" in the title (no body description)
+    val scrapeCard = LocationScorer.evaluate(
+      locationHeader = "Boston, MA",
+      fullText = "Title: Software Engineer II (Mobile Developer - Android/Kotlin) - Remote\nCompany: Klaviyo",
+    )
+    assertEquals(WorkMode.REMOTE_FULL, scrapeCard.workMode)
+    assertEquals(8, scrapeCard.points)
+    assertEquals(LocationTier.TIER_1_POSITIVE, scrapeCard.tier)
+
+    // Fully remote body that also mentions "hybrid mobile apps" must remain REMOTE_FULL, not HYBRID
+    val hybridTechRemote = LocationScorer.evaluate(
+      locationHeader = "Boston, MA",
+      fullText = "This role is open to fully remote work. Our org builds native and hybrid mobile apps.",
+    )
+    assertEquals(WorkMode.REMOTE_FULL, hybridTechRemote.workMode)
+    assertEquals(8, hybridTechRemote.points)
+  }
 }

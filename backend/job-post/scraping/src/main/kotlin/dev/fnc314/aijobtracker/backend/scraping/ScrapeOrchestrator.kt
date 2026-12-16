@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.backend.scraping
 import dev.fnc314.aijobtracker.backend.ranking.RankResult
 import dev.fnc314.aijobtracker.backend.ranking.RankScorer
 import dev.fnc314.aijobtracker.backend.ranking.ScoringWeights
+import dev.fnc314.aijobtracker.backend.ranking.WorkMode
 import dev.fnc314.aijobtracker.backend.skills.search.core.PortalSearchQuery
 import dev.fnc314.aijobtracker.records.conventions.PostingSimilarity
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
@@ -216,9 +217,12 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
     val channel = posting.source.channel.ifBlank {
       applicationChannelFromPortalSlug(posting.source.portal).wireKey
     }
-    val scoringText = listOf(posting.company.name, posting.role.title, posting.location.raw, posting.description)
-      .filter { it.isNotBlank() }
-      .joinToString(separator = "\n")
+    val scoringText = buildList {
+      if (posting.role.title.isNotBlank()) add("Title: ${posting.role.title}")
+      if (posting.company.name.isNotBlank()) add("Company: ${posting.company.name}")
+      if (posting.location.raw.isNotBlank()) add("Location: ${posting.location.raw}")
+      if (posting.description.isNotBlank()) add(posting.description)
+    }.joinToString(separator = "\n")
     val rankResult = RankScorer.evaluate(scoringText, weights)
     val evaluation = PostingEvaluationRecord(
       quickFitBand = resolveQuickFitBand(rankResult.overall),
@@ -253,9 +257,10 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
 
   private fun buildLocationRecord(rawLocation: String, rankResult: RankResult): PostingLocationRecord {
     val lower = rawLocation.lowercase()
+    val detectedWorkMode = rankResult.location?.workMode
     val workMode = when {
-      "remote" in lower -> "REMOTE"
-      "hybrid" in lower -> "HYBRID"
+      detectedWorkMode == WorkMode.REMOTE_FULL || "remote" in lower -> "REMOTE"
+      detectedWorkMode == WorkMode.HYBRID || "hybrid" in lower -> "HYBRID"
       lower.isNotBlank() && "unspecified" !in lower -> "ONSITE"
       else -> ""
     }

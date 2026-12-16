@@ -8,6 +8,8 @@ package dev.fnc314.aijobtracker.backend.ranking
  * @property maxScore Maximum score cap (e.g., Reddit capped at 75).
  * @property overrideScore Fixed score override (e.g., Capital One Mobile Engineer 4 → 95).
  *   Takes precedence over [maxScore] if both are set.
+ * @property rolePattern Optional lowercase role substring that must match for this rule to apply.
+ *   When `null`, the rule applies to all roles at the company.
  */
 public data class CalibrationRule(
   /** Maximum score cap (e.g., Reddit capped at 75). */
@@ -17,6 +19,8 @@ public data class CalibrationRule(
    * Takes precedence over [maxScore] if both are set.
    */
   public val overrideScore: Int? = null,
+  /** Optional lowercase role substring required for this calibration rule to match. */
+  public val rolePattern: String? = null,
 )
 
 /**
@@ -34,6 +38,6 @@ public val CALIBRATION_RULES: Map<String, CalibrationRule> = mapOf(
   "ulta-beauty" to CalibrationRule(maxScore = 75),
   "thomson-reuters" to CalibrationRule(maxScore = 75),
   "eight-sleep" to CalibrationRule(maxScore = 75),
-  // Capital One Mobile Engineer 4: explicit high-match override
-  "capital-one" to CalibrationRule(overrideScore = 95),
+  // Capital One Mobile Engineer 4: explicit high-match override scoped to Mobile Engineer 4
+  "capital-one" to CalibrationRule(overrideScore = 95, rolePattern = "mobile engineer 4"),
 )

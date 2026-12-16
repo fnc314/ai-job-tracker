@@ -486,9 +486,12 @@ private suspend fun handlePostingRank(
     }
 
     val p = entry.posting
-    val text = listOf(p.role.title, p.company.name, p.location.raw, p.description)
-      .filter { it.isNotBlank() }
-      .joinToString(separator = "\n")
+    val text = buildList {
+      if (p.role.title.isNotBlank()) add("Title: ${p.role.title}")
+      if (p.company.name.isNotBlank()) add("Company: ${p.company.name}")
+      if (p.location.raw.isNotBlank()) add("Location: ${p.location.raw}")
+      if (p.description.isNotBlank()) add(p.description)
+    }.joinToString(separator = "\n")
     val weights = runCatching { scoringConfigRepository.getScoringConfig().weights }
       .getOrDefault(dev.fnc314.aijobtracker.backend.ranking.ScoringWeights.DEFAULT)
     val rankResult = RankScorer.evaluate(text, weights)

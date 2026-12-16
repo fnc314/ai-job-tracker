@@ -90,7 +90,7 @@ internal class RankCommand : CliktCommand(name = "rank") {
     if (jsonOutput) {
       t.println(RankScorer.formatJson(result, trackerRecord = null))
     } else {
-      t.println(RankScorer.formatMarkdown(result, trackerRecord = null))
+      t.println(RankScorer.formatMarkdown(result, trackerRecord = null, weights = loaded.weights))
     }
   }
 }
