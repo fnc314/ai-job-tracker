@@ -1,6 +1,11 @@
 @file:Suppress("UnstableApiUsage")
 
 pluginManagement {
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
   plugins {
     id("dev.fnc314.gradle.plugins.settings.project-collections-gradle-settings-plugin") version "5.4.0"
     id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"

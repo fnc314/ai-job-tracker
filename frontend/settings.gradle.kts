@@ -1,6 +1,11 @@
 rootProject.name = "ai-job-tracker_frontend"
 
 pluginManagement {
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
   includeBuild("../gradle/tools/plugins-settings")
   includeBuild("../gradle/tools/plugins-projects")
   includeBuild("../gradle/tools/plugins-docs")
