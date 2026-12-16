@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/branding/brand_logo.svg" alt="AI Job Search & Application OS Logo" width="380">
+  <img src="assets/branding/brand_logo.svg" alt="AI Job Tracker Logo" width="380">
 </p>
 
-# AI Job Search & Personal Application OS
+# AI Job Tracker
 
 The job search platform that runs entirely on your machine._
 

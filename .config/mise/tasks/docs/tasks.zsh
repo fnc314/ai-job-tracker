@@ -4,4 +4,5 @@
 set -eu
 
 mkdir -p ./docs/mise
+rm -f ./docs/mise/*.md
 mise generate task-docs -m -o ./docs/mise

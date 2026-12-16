@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.gradletools.docs
 
+import dev.fnc314.aijobtracker.gradletools.docs.site.BuildDocsSiteTask
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.jetbrains.dokka.gradle.DokkaExtension
@@ -18,7 +19,7 @@ public class RootDocsConventionPlugin : DocsConventionPlugin() {
 
     extensions.configure(DokkaExtension::class.java) { dokka ->
       dokka.dokkaPublications.named("html") { publication ->
-        publication.moduleName.set("AI Job Search & Application OS Documentation")
+        publication.moduleName.set("AI Job Tracker Documentation")
         publication.outputDirectory.set(layout.projectDirectory.dir("dokka"))
       }
     }
@@ -35,6 +36,20 @@ public class RootDocsConventionPlugin : DocsConventionPlugin() {
     val dep = dependencies.create(docsPlugin.get()) as org.gradle.api.artifacts.ExternalModuleDependency
     dep.exclude(mapOf("group" to "org.jetbrains.dokka", "module" to "dokka-gradle-plugin"))
     dependencies.add("dokkaPlugin", dep)
+
+    tasks.register("buildDocsSite", BuildDocsSiteTask::class.java) { task ->
+      task.group = "documentation"
+      task.description = "Assembles the static documentation site for GitHub Pages into build/gh-pages."
+      val outputProp = providers.gradleProperty("siteOutput").orElse("build/gh-pages")
+      val domainProp = providers.gradleProperty("siteDomain").orElse("ai-job-tracker.fnc314.dev")
+      val navgraphProp = providers.gradleProperty("navgraphDir").orElse("build/docs/navgraph")
+
+      val rootDir = layout.projectDirectory
+      task.repoRoot.set(rootDir)
+      task.outputDir.set(outputProp.map { rootDir.dir(it) })
+      task.domain.set(domainProp)
+      task.navgraphDir.set(navgraphProp.map { rootDir.dir(it) })
+    }
   }
 }
 

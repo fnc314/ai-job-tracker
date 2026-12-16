@@ -95,7 +95,7 @@ jobs:
         shell: zsh {0}
 
       - name: Assemble Public Documentation Site
-        run: python3 scripts/build_docs_site.py --output build/gh-pages --domain ai-job-tracker.fnc314.dev
+        run: ./gradlew :buildDocsSite -PsiteOutput=build/gh-pages -PsiteDomain=ai-job-tracker.fnc314.dev
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
