@@ -1,0 +1,194 @@
+{
+  "skills": {
+    "adaptive": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "cfc0db7e9da48efb0b41abd7630afeb45d06eb27bdcdc1f017231634c72a00af",
+      "skillPath": "jetpack-compose/adaptive/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "android-cli": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "6bc31ebe38a48a8c37ab88cf920af244f9a36e1a7da71de99dd3f3d6c58cec92",
+      "skillPath": "devtools/android-cli/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "composio-cli": {
+      "commit": "5076f6673e5bf8b1f46dc5e934d1e3dd37250e10",
+      "computedHash": "49b4cfeaa4587e1aea056079fba5bfb5a3f2f02d32d72c52c6a285d1e897f905",
+      "skillPath": "skills/composio-cli/SKILL.md",
+      "source": "composio-community/opencode-skills",
+      "sourceType": "github"
+    },
+    "di-migration": {
+      "commit": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
+      "computedHash": "1450010d69be484fc9afeae766389cab584e50f6e452831e7b3020682f240af4",
+      "skillPath": "plugin/skills/di-migration/SKILL.md",
+      "source": "InsertKoinIO/koin-skills",
+      "sourceType": "github"
+    },
+    "firebase-auth-basics": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "0ec2e13f1492b5552c5db962c67f1b0d9b2c8f1c424d71ffa726ee26c751b683",
+      "skillPath": "skills/firebase-auth-basics/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firebase-firestore": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "930ab200c65154e594cd276aa6b76bc03b0d59473f9b2e96790fa8d1dedad998",
+      "skillPath": "skills/firebase-firestore/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "firecrawl": {
+      "commit": "5de741d7953e504b4ba130ba6634ce261d7ec2b2",
+      "computedHash": "968d601a4015b995d8b226b48b5fad9454073be83a15eb278ffb942904483a67",
+      "skillPath": "skills/firecrawl/SKILL.md",
+      "source": "firecrawl/cli",
+      "sourceType": "github"
+    },
+    "firecrawl-job-postings": {
+      "commit": "4ba15120554b09df64d9e8a9fe124d6c103846fe",
+      "computedHash": "0a2f46fe2ac1fd0cb8441b70a1e43d655fa34fda6462192c2ff98866acc75345",
+      "skillPath": "skills/workflows/firecrawl-job-postings/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "firecrawl-scrape": {
+      "commit": "5de741d7953e504b4ba130ba6634ce261d7ec2b2",
+      "computedHash": "50ef166f469a3c12fe7161e7f2d7630c6bf40069bb791ae971923510bf5660d9",
+      "skillPath": "skills/firecrawl-scrape/SKILL.md",
+      "source": "firecrawl/cli",
+      "sourceType": "github"
+    },
+    "firecrawl-search": {
+      "commit": "5de741d7953e504b4ba130ba6634ce261d7ec2b2",
+      "computedHash": "015939b74c9fd43b668940ad8d5fe724b62a7b53100f73169c7e15182fb6ae34",
+      "skillPath": "skills/firecrawl-search/SKILL.md",
+      "source": "firecrawl/cli",
+      "sourceType": "github"
+    },
+    "firestore-rules-creation": {
+      "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
+      "computedHash": "5b6d63d084b12516e84059620db56e1ccc0757c942e088927cc230fbe462d35c",
+      "skillPath": "skills/firestore-rules-creation/SKILL.md",
+      "source": "firebase/agent-skills",
+      "sourceType": "github"
+    },
+    "fresh-job-search": {
+      "commit": "4ba15120554b09df64d9e8a9fe124d6c103846fe",
+      "computedHash": "e0ff076c24a9385883ff19b2d081a0e6998a3730c393ca9e8071295e3bf20817",
+      "skillPath": "skills/alexandria/fresh-job-search/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "google-cloud-recipe-auth": {
+      "commit": "722828d251c816537bfad597f417720afba6160d",
+      "computedHash": "5b4c2b3d310e3d4ecadc2241adce63fefcb2ae0875501652e2a120ddfd45b1cc",
+      "skillPath": "skills/cloud/google-cloud-recipe-auth/SKILL.md",
+      "source": "google/skills",
+      "sourceType": "github"
+    },
+    "gradle-best-practices": {
+      "commit": "02d98d4ed55c422fd718aa909aa0c2fab3519c83",
+      "computedHash": "4d7858023d2adf43a1fb2f0c818447df2c37a2a9bbef64d3d84db117cb702e80",
+      "skillPath": "skills/gradle-best-practices/SKILL.md",
+      "source": "gradle/gradle-skills",
+      "sourceType": "github"
+    },
+    "gradle-wrapper-upgrade": {
+      "commit": "02d98d4ed55c422fd718aa909aa0c2fab3519c83",
+      "computedHash": "e1dd42ffc7bf959d1dace4054be7ff8c974c0ce1bd51919b929aa44a7a619480",
+      "skillPath": "skills/gradle-wrapper-upgrade/SKILL.md",
+      "source": "gradle/gradle-skills",
+      "sourceType": "github"
+    },
+    "koin": {
+      "commit": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
+      "computedHash": "9c31429f16958c4d60fdb9ee1b87220d493a293e06be29070633fadf3fb1a1a1",
+      "skillPath": "plugin/skills/koin/SKILL.md",
+      "source": "InsertKoinIO/koin-skills",
+      "sourceType": "github"
+    },
+    "koin-diagnose": {
+      "commit": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
+      "computedHash": "eaec15f13058f8a78228e052d7f2c3d2c972803d8c4a5378bc9385e176a90510",
+      "skillPath": "plugin/skills/koin-diagnose/SKILL.md",
+      "source": "InsertKoinIO/koin-skills",
+      "sourceType": "github"
+    },
+    "koin-setup": {
+      "commit": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
+      "computedHash": "2a4400d7e3d1d3ba13539c6ada4d0bda02c5607889410a5217b2edb760fb6c52",
+      "skillPath": "plugin/skills/koin-setup/SKILL.md",
+      "source": "InsertKoinIO/koin-skills",
+      "sourceType": "github"
+    },
+    "kotlin-native-swift-export-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "a52eaa5833dd50eacb8eeb33dc68ac298e0913874e66c7c37ab6d163b4f10cb9",
+      "skillPath": "skills/kotlin-native-swift-export-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-agp9-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
+      "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-cocoapods-spm-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "a901aa19b813f356e950deff998051c6c5216a19bdfd9267d8fb1a3283c79d4a",
+      "skillPath": "skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-immutable-collections-0-5-x-migration": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "fc7f89299011414be787c09cf6411fff8a0a02439990cd0f988955138544bf7d",
+      "skillPath": "skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-kotlin-toolchain": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "4a7a86b17bbc19c0e8d4a1e8060e465ae29cf2fda38e2876237e6fe37d1ba2fe",
+      "skillPath": "skills/kotlin-tooling-kotlin-toolchain/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "kotlin-tooling-native-build-performance": {
+      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
+      "computedHash": "1dda3f7c49311cef92e3a16df3d0592649c6ed72d0754c8dc7aa57fd0f8e77c1",
+      "skillPath": "skills/kotlin-tooling-native-build-performance/SKILL.md",
+      "source": "Kotlin/kotlin-agent-skills",
+      "sourceType": "github"
+    },
+    "navigation-3": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "c2685efcdeacd9ed342c3444b6e6f1165de1448c64449f83c926dda189b40e99",
+      "skillPath": "navigation/navigation-3/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    },
+    "offer-salary-benchmark": {
+      "commit": "4ba15120554b09df64d9e8a9fe124d6c103846fe",
+      "computedHash": "6b4a5cccdee27e79d2a1a54a3f08a524fb799505ee46f18860ed8239e777992c",
+      "skillPath": "skills/alexandria/offer-salary-benchmark/SKILL.md",
+      "source": "firecrawl/skills",
+      "sourceType": "github"
+    },
+    "r8-analyzer": {
+      "commit": "8e780adf75c24cefcd8d0f239c4b9cd0a4227724",
+      "computedHash": "eb942c0d84fc4022878f040dceb11be044d9ce8a8cf5d14bf5aebed867a3ac96",
+      "skillPath": "performance/r8-analyzer/SKILL.md",
+      "source": "android/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
