@@ -1,6 +1,6 @@
 # Implementation Plan: Add Explicit Junie Dark Theme
 
-**Status:** In Progress
+**Status:** Completed
 **Date:** 2026-12-17
 **Target:** repository-wide
 **Harness:** Junie
