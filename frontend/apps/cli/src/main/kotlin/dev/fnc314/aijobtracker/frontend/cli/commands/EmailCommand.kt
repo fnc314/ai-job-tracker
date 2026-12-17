@@ -6,6 +6,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
 import com.github.ajalt.mordant.rendering.TextColors.cyan
+import com.github.ajalt.mordant.rendering.TextColors.gray
 import com.github.ajalt.mordant.rendering.TextColors.green
 import com.github.ajalt.mordant.rendering.TextColors.red
 import com.github.ajalt.mordant.rendering.TextColors.yellow
@@ -340,6 +341,8 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   }
 }
 
+private const val PREVIEW_MAX = 60
+
 /**
  * CLI subcommand that classifies unread cached emails and stages review proposals.
  */
@@ -375,6 +378,7 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
     val applications = loadApplicationsMap(db)
     val (changes, unmatched) = classifyMessages(newMessages, applications)
     t.println("Classified: ${changes.size} staged change(s), ${unmatched.size} unmatched message(s)")
+    printPreview(t, changes, unmatched)
 
     if (dryRun) {
       t.println(green("✓ [dry-run] Proposal preview complete."))
@@ -382,6 +386,31 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
     }
 
     persistStagedProposal(db, newMessages, changes, unmatched, t)
+  }
+
+  private fun printPreview(
+    t: Terminal,
+    changes: List<StagedEmailChange>,
+    unmatched: List<UnmatchedEmail>,
+  ) {
+    for (c in changes) {
+      val who = c.applicationId ?: "lead:${c.leadCompany.orEmpty()}"
+      val email = c.sourceEmail
+      t.println(
+        "  ${cyan("+")} $who: ${c.statusFrom ?: "-"} → ${green(c.statusTo ?: "(no change)")} " +
+          "${gray("[${c.eventType}]")} " +
+          gray(
+            "\"${email.subject.orEmpty().take(PREVIEW_MAX)}\" from ${email.sender.orEmpty().take(PREVIEW_MAX)} " +
+              "on ${email.receivedAt.orEmpty()}",
+          ),
+      )
+    }
+    for (u in unmatched) {
+      t.println(
+        "  ${yellow("?")} ${u.sender.orEmpty().take(PREVIEW_MAX)} — \"${u.subject.orEmpty().take(PREVIEW_MAX)}\" " +
+          gray(u.receivedAt.orEmpty()),
+      )
+    }
   }
 
   private fun loadProcessedMessageIds(db: Firestore): Set<String> {
