@@ -1,12 +1,12 @@
 # Migration Plan: Consolidate Agent Directories
 
-**Status:** Completed  
-**Date:** 2026-11-09  
-**Target:** repository-wide (agent dot-directories, `.agents/` canonical structure)  
-**Harness:** <UNRECORDED>  
-**Model:** <UNRECORDED>  
-**Session:** session-261109-181449-c6ql  
-**Supersedes:** [`consolidate-agent-directories.md`](../../.junie/plans/consolidate-agent-directories.md) (session-specific draft in `.junie/plans/`)  
+**Status:** Completed
+**Date:** 2026-11-09
+**Target:** repository-wide (agent dot-directories, `.agents/` canonical structure)
+**Harness:** <UNRECORDED>
+**Model:** <UNRECORDED>
+**Session:** session-261109-181449-c6ql
+**Supersedes:** [`consolidate-agent-directories.md`](../../.junie/plans/consolidate-agent-directories.md) (session-specific draft in `.junie/plans/`)
 
 ---
 
@@ -45,8 +45,8 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 
 ### Plan Status Verification
 
-**`.agents/plans/README.md`** (repository-wide): 1 Draft, 1 Superseded, 1 Canonical, 28 Completed — statuses accurate  
-**`frontend/.agents/plans/README.md`** (frontend): 6 Draft/Proposed, 24 Completed — statuses accurate  
+**`.agents/plans/README.md`** (repository-wide): 1 Draft, 1 Superseded, 1 Canonical, 28 Completed — statuses accurate
+**`frontend/.agents/plans/README.md`** (frontend): 6 Draft/Proposed, 24 Completed — statuses accurate
 **`records/.agents/plans/README.md`** (records): Empty registry — appropriate for current state
 
 ### Key Design Decisions
@@ -57,7 +57,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 
 3. **`.agents/agents/` is canonical for shared agent definitions** — `gemini-research-expert.md` moves here as a shared resource any agent can use.
 
-4. **`.junie/plans/` files are removed entirely** — not replaced with pointers. `.junie/JUNIE.md` will contain explicit instructions to NEVER commit plans there and ONLY use `.agents/plans/`.
+4. **`.junie/plans/` files are removed entirely** — not replaced with pointers. `../../../.junie/AGENTS.md` will contain explicit instructions to NEVER commit plans there and ONLY use `.agents/plans/`.
 
 5. **Routing stubs preserve backward compatibility** — each old location in `.claude/skills/`, `.claude/commands/`, and `.claude/agents/` gets a short stub pointing to the new location.
 
@@ -130,7 +130,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 
 - Delete all 7 files in `.junie/plans/` (including the superseded `consolidate-agent-directories.md`)
 - Not replaced with pointers — removed entirely
-- Update `.junie/JUNIE.md` with explicit instructions:
+- Update `../../../.junie/AGENTS.md` with explicit instructions:
   - "NEVER commit plans in `.junie/`"
   - "ONLY use `.agents/plans/` following the invariants in `.agents/plans/README.md`"
   - Plans must use `YYYY-MM-DD/HHMMSS_plan-name.md` format
@@ -141,7 +141,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 **Agent pointer file updates (all 5 files):**
 
 - `.qwen/QWEN.md`: `.claude/commands/` → `.agents/commands/`, add plan management instructions
-- `.junie/JUNIE.md`: `.claude/commands/` → `.agents/commands/`, enhance plan management instructions
+- `../../../.junie/AGENTS.md`: `.claude/commands/` → `.agents/commands/`, enhance plan management instructions
 - `.gemini/GEMINI.md`: `.claude/commands/` → `.agents/commands/`, add plan management instructions
 - `.opencode/OPENCODE.md`: `.claude/commands/` → `.agents/commands/`, add plan management instructions
 - `.claude/CLAUDE.md`: `.claude/commands/` → `.agents/commands/`, `.claude/skills/` → `.agents/skills/`
@@ -227,7 +227,7 @@ The project has a shared `.agents/` directory with skills and plans, plus agent-
 
 ### Manual Verification
 
-- Confirm `.junie/JUNIE.md` contains explicit "NEVER commit plans" instructions
+- Confirm `../../../.junie/AGENTS.md` contains explicit "NEVER commit plans" instructions
 - Confirm all agent pointer files reference `.agents/commands/` and `.agents/skills/`
 - Confirm `.agents/plans/README.md` is updated with this plan's entry
 

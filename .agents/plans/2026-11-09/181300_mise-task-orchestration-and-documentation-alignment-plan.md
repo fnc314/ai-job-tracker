@@ -1,12 +1,12 @@
 # Implementation Plan: Mise Task Orchestration, Root Config Consolidation & Subsystem Documentation Alignment
 
-**Status:** Completed  
-**Date:** 2026-11-09  
-**Target:** repository-wide  
-**Harness:** <UNRECORDED>  
-**Model:** <UNRECORDED>  
-**Session:** <UNRECORDED>  
-**Depends On:** [`.agents/plans/2026-11-09/164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/2026-11-09/164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md)  
+**Status:** Completed
+**Date:** 2026-11-09
+**Target:** repository-wide
+**Harness:** <UNRECORDED>
+**Model:** <UNRECORDED>
+**Session:** <UNRECORDED>
+**Depends On:** [`.agents/plans/2026-11-09/164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md`](file:///Users/fnc314/Work/Search/waleedtarbosh-ai-job-search/.agents/plans/2026-11-09/164500_post_monorepo_quality_gates_and_cloud_run_deployment_plan.md)
 
 ---
 
@@ -32,7 +32,7 @@ Our verification confirms Junie successfully completed the markdown file moves:
 - **Skills Relocated**: `job-application-assistant/`, `job-scraper/`, `upskill/` moved from `.claude/skills/` to `.agents/skills/`.
 - **Commands Relocated**: All 13 workflow commands moved from `.claude/commands/` to `.agents/commands/`.
 - **Shared Agent Relocated**: `gemini-research-expert.md` moved to `.agents/agents/`.
-- **Agent Pointers Updated**: `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md`, `.gemini/GEMINI.md`, `.opencode/OPENCODE.md`, `.qwen/QWEN.md`, `.junie/JUNIE.md` updated with plan management rules and canonical paths.
+- **Agent Pointers Updated**: `CLAUDE.md`, `GEMINI.md`, `OPENCODE.md`, `.gemini/GEMINI.md`, `.opencode/OPENCODE.md`, `.qwen/QWEN.md`, `../../../.junie/AGENTS.md` updated with plan management rules and canonical paths.
 - **Orphan Plans Removed**: `.junie/plans/` cleared.
 
 ### Identified Gaps (Drift in Code, Tooling & Security)

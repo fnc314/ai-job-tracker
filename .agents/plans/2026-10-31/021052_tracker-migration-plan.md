@@ -1,13 +1,13 @@
 # Migration Plan: Tracker Migration — CSV → Firestore
 
-**Status:** Completed  
-**Date:** 2026-10-31  
-**Target:** tracker (CLI, schema, Firestore, Sheet/dashboard views)  
-**Harness:** <UNRECORDED>  
-**Model:** <UNRECORDED>  
-**Session:** <UNRECORDED>  
-**Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)  
-**Supersedes:** `job_search_tracker.schema.json` v1 (CSV contract), `scripts/export_tracker_json.py`  
+**Status:** Completed
+**Date:** 2026-10-31
+**Target:** tracker (CLI, schema, Firestore, Sheet/dashboard views)
+**Harness:** <UNRECORDED>
+**Model:** <UNRECORDED>
+**Session:** <UNRECORDED>
+**Schema Authority:** [`tracker.schema.json`](../../../tracker.schema.json)
+**Supersedes:** `job_search_tracker.schema.json` v1 (CSV contract), `scripts/export_tracker_json.py`
 
 ---
 
@@ -37,7 +37,7 @@
 | 8 | **complete** | `tracker.py backfill` fills `storage`, `sha256`, `size`, `contentType` in place; 61 of 89 artifacts uploaded to `gs://job-search-fnc314-dev-artifacts` (40 `localPath` + 21 Drive-mount files, 20.2 MB), 28 correctly skipped (24 `.gdoc` stubs, 4 `externalUrl`); a second run reuses all 61 and uploads none; `tests/test_tracker_cli.py` +6 path-resolution tests +1 emulator dry-run test |
 | 9a | **complete** | `deploy/launchd/dev.fnc314.tracker-collect.plist` installed as `gui/$UID/dev.fnc314.tracker-collect` (every 15 min, `RunAtLoad`, key path from disk); first run exited 0 with `due: 0`; `sync-due` now leaves requests pending when no inbox payload exists instead of claiming and completing them; `tests/test_tracker_modules.py` +1 emulator test |
 | 6 | **complete** | `/gmail-sync` split into fetch → `collect` → human review; `collect` stages one proposal and writes `meta/sync` (processed ids + Gmail label inventory) only; `proposals approve --only` supports selective review; TUI header shows the pending-review count; `tracker.py labels` exposes the last-seen inventory for `--label` validation; `tests/test_tracker_modules.py` +4 emulator tests, `tests/test_tracker_cli.py` +3 label tests, `tests/test_reader.py` +1 |
-| 10 | **complete** | `.agents/README.md` + `.agents/skills/job-tracker/SKILL.md` are the canonical instructions; each `.<agent>` directory holds one pointer file (`.claude/CLAUDE.md`, `.junie/JUNIE.md`, `.gemini/GEMINI.md`, `.opencode/OPENCODE.md`, `.qwen/QWEN.md`) instead of mirrored command/skill trees; `job_search_tracker.csv`, the retired CSV schema, and `export_tracker_json.py` moved to `archive/` with an `archive/README.md`; `tests/test_export_tracker.py` deleted; `.gitignore` and `tools/security_guards.py` now guard `archive/*.csv`; README/SETUP/documents/AGENTS scrubbed of CSV-era instructions |
+| 10 | **complete** | `.agents/README.md` + `.agents/skills/job-tracker/SKILL.md` are the canonical instructions; each `.<agent>` directory holds one pointer file (`.claude/CLAUDE.md`, `../../../.junie/AGENTS.md`, `.gemini/GEMINI.md`, `.opencode/OPENCODE.md`, `.qwen/QWEN.md`) instead of mirrored command/skill trees; `job_search_tracker.csv`, the retired CSV schema, and `export_tracker_json.py` moved to `archive/` with an `archive/README.md`; `tests/test_export_tracker.py` deleted; `.gitignore` and `tools/security_guards.py` now guard `archive/*.csv`; README/SETUP/documents/AGENTS scrubbed of CSV-era instructions |
 | 9b | **complete** | `scripts/gmail_fetch.py` + `scripts/gmail-fetch.sh` + `deploy/launchd/dev.fnc314.tracker-gmail-fetch.plist` installed as `gui/$UID/dev.fnc314.tracker-gmail-fetch` (every 12 h, `RunAtLoad`): fetch → `collect --trigger trigger:cron` → `sync-due`; fetches in pages of 50 because Composio rejects larger payloads; `collect` now marks every examined message processed so a scheduled run is idempotent; `tests/test_gmail_fetch.py` (13 tests) + 1 emulator idempotency test. Cloud Run/Scheduler was considered and rejected: it would add a credential surface for no benefit on an always-on laptop |
 | setup/mock | **complete** | `scripts/setup.py` provides a minimal interactive readiness/seed/mock flow; `--check` is read-only and does not require `TRACKER_ALLOW_WRITES`. `tools/mock_data.py` produces namespaced applications and a plain inbox-read JSON fixture; `tracker.py import --csv … --mock` imports them without the 84-row profile gate. `tracker.py mock-clear [--apply]` deletes only the `Mock` namespace — applications, events, artifacts, mock-only proposals in any state, and processed message IDs — preserving mixed proposals; no mock path calls Composio. |
 

@@ -1,6 +1,7 @@
 [env]
   GOOGLE_CLOUD_LOCATION = "global"
   WORKSPACE_ROOT = "{{config_root}}"
+  JUNIE_HOME = "{{config_root}}/.junie"
   _ = { file = ".env.local" }
   TRACKER_ALLOW_WRITES = "1"
   TRACKER_SOURCE = "store"
@@ -19,6 +20,9 @@
     dir = "./.agents/skills"
     prune = true
 
+[shell_alias]
+  junie = "mise exec -- junie"
+
 [tools]
   actionlint = "1.7.12"
   firebase = "16.0.0"
@@ -28,7 +32,7 @@
   java = "temurin-27.0.1.1+4"
   ktlint = "2.0.0"
   node = "26.15.1"
-"npm:firecrawl-cli" = "1.31.0"
+  "npm:firecrawl-cli" = "1.31.0"
   "npm:modern-web-guidance" = "1.0.5"
   "npm:skills" = "1.11.0"
   "pipx:pyflakes" = "4.1.0"

@@ -56,8 +56,8 @@
   // "auto-update": true,
 
   // Optional explicit guidelines file. If omitted, Junie uses its normal guidelines discovery.
-  // For this repository, `./JUNIE.md` means `.junie/JUNIE.md`.
-  // "guidelines-location": "./JUNIE.md",
+  // For this repository, `./AGENTS.md` means `.junie/AGENTS.md`.
+  // "guidelines-location": "./AGENTS.md",
 
   // Provider-to-key map for personal BYOK credentials. This example is intentionally a
   // placeholder: replace it locally, never commit real API keys in a shared project config.

@@ -1,5 +1,5 @@
 {
-  "guidelines-location": "./JUNIE.md",
+  "guidelines-location": "./AGENTS.md",
   "mcp-default-locations": false,
   "mcp-locations": [
     "../.agents/mcp"
