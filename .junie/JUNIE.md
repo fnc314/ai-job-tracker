@@ -21,11 +21,11 @@ above, so a change lands for every agent at once.
 
 ## Plan Management Rule (MANDATORY)
 
-All `/plan` artifacts—including drafts, proposals, architecture, design, implementation, and migration plans—**MUST** live only in the canonical plan directories defined by the applicable `.agents/plans/README.md` and use the matching `TEMPLATE.md`.
+All `/plan` artifacts—including drafts, proposals, architecture, design, implementation, and migration plans—**MUST** live only in the canonical plan directories defined by the applicable `.agents/plans/README.md` and use the matching `.agents/plans/TEMPLATE.md`.
 
 - Repository-wide or cross-subsystem plans live in `.agents/plans/`; subsystem plans live in that subsystem's `.agents/plans/` directory.
 - Use the `YYYY-MM-DD/HHMMSS_plan-name.md` hierarchy and lowercase kebab-case plan names.
-- Start from the applicable `TEMPLATE.md` and register every plan in the corresponding `README.md`, keeping status and scope synchronized.
+- Start from the applicable `.agents/plans/TEMPLATE.md` and register every plan in the corresponding `.agents/plans/README.md`, keeping status and scope synchronized.
 - **Never create or store plans or duplicate plan copies in any `.junie/plans/` directory.** `.junie/` is strictly for Junie configuration, not plan storage.
 
 This rule is non-negotiable. No exceptions.

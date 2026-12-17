@@ -1,0 +1,115 @@
+// Junie CLI configuration reference: https://junie.jetbrains.com/docs/junie-cli-configuration.html
+// This annotated JSONC file is not loaded directly: Junie expects `.junie/config.json` to be valid JSON.
+// Copy the entries you need, remove their leading `//`, and remove the trailing comma from the final entry.
+// Relative paths are resolved from the directory containing config.json (normally `.junie/`).
+// In the interactive CLI, project settings are loaded only for a trusted project; command-line options win.
+{
+  // --- Model and behavior ---------------------------------------------------
+
+  // Built-in model alias/ID or the name of a custom model profile. Use `junie --help` or `/model`
+  // to see the models available in your installed version; this list can change over time.
+  // "model": "sonnet",
+
+  // Default reasoning effort for the configured model. Built-in values are `none`, `minimal`,
+  // `low`, `medium`, `high`, `xhigh`, and `max`; support depends on the selected model.
+  // Requires a model to be selected in this or another loaded config.
+  // "effort": "high",
+
+  // Default provider: `openai`, `anthropic`, `google`, `xai`, `openrouter`, `copilot`, or
+  // `litellm`; alternatively, use the `name` of a configured proxy below.
+  // Omit to use Junie's normal provider or the provider for a selected custom model.
+  // "provider": "anthropic",
+
+  // Whether to start interactive sessions with Brave Mode enabled.
+  // "brave": false,
+
+  // Additional Junie feature-flag strings. The config reference does not publish a stable list
+  // of flag names; leave empty unless Junie documentation/support tells you which flag to use.
+  // "flags": [],
+
+  // --- Resource discovery --------------------------------------------------
+
+  // Additional folders to search. Set these to the directories that contain the relevant files.
+  // Paths may be absolute; relative paths are based on this config file.
+  // "mcp-locations": ["./mcp", "../shared/mcp"],
+  // "skill-locations": ["../.agents/skills"],
+  // "command-locations": ["../.agents/commands"],
+  // "agent-locations": ["../.agents/agents"],
+  // "model-locations": ["./models"],
+
+  // Keep searching Junie's usual per-user and per-project locations as well as the extra folders
+  // above. Set a value to false only when you intentionally want to disable that default search.
+  // These switches do not remove the explicitly listed extra locations.
+  // "mcp-default-locations": true,
+  // "skill-default-locations": true,
+  // "command-default-locations": true,
+  // "agent-default-locations": true,
+  // "model-default-locations": true,
+
+  // Replace Junie's default extensions directory (`~/.junie/extensions`) with this directory.
+  // Unlike the `*-locations` settings above, this is one replacement path, not an extra location.
+  // "extensions-default-location": "./extensions",
+
+  // --- General settings ----------------------------------------------------
+
+  // Whether Junie CLI should check for updates automatically.
+  // "auto-update": true,
+
+  // Optional explicit guidelines file. If omitted, Junie uses its normal guidelines discovery.
+  // For this repository, `./JUNIE.md` means `.junie/JUNIE.md`.
+  // "guidelines-location": "./JUNIE.md",
+
+  // Provider-to-key map for personal BYOK credentials. This example is intentionally a
+  // placeholder: replace it locally, never commit real API keys in a shared project config.
+  // "byok": {
+  //   "anthropic": "<your-Anthropic-API-key>",
+  //   "openai": "<your-OpenAI-API-key>"
+  // },
+
+  // --- Custom model proxies -----------------------------------------------
+
+  // Each proxy needs a unique `name` and an `api-url`. Supported `kind` values are `Ingrazzio`,
+  // `Bedrock`, `OpenAI`, `Google`, and `Anthropic`; it defaults to `Ingrazzio` when omitted.
+  // `headers` is an optional list of `Header-Name: Header-Value` strings. Keep credentials out
+  // of shared config. `available-models` is an optional allow-list of Junie model IDs.
+  // Select a proxy by setting `provider` to its `name` above.
+  // "proxies": [
+  //   {
+  //     "name": "company-gateway",
+  //     "kind": "OpenAI",
+  //     "api-url": "https://llm-gateway.example.com/v1",
+  //     "headers": ["Authorization: Bearer <personal-token>"],
+  //     "available-models": ["<Junie-model-id>"]
+  //   }
+  // ],
+
+  // Bedrock alternative: use this complete object instead of the OpenAI example above.
+  // Bedrock gateways usually need `available-models` restricted to models they actually serve.
+  // {
+  //   "name": "company-bedrock",
+  //   "kind": "Bedrock",
+  //   "api-url": "https://bedrock-gateway.example.com",
+  //   "available-models": ["<Junie-model-id>"],
+  //   "model-overrides": { "<Junie-model-id>": "<Bedrock-model-id>" }
+  // }
+
+  // --- Hooks ---------------------------------------------------------------
+
+  // Hooks run shell commands at lifecycle events. Available event names are `SessionStart`,
+  // `ModelResolve`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PermissionRequest`,
+  // `Stop`, `StopFailure`, and `SessionEnd`. A matcher is optional and event-specific;
+  // `UserPromptSubmit` and `Stop` do not support matchers.
+  // IMPORTANT: hooks in the default project config (`.junie/config.json`) are ignored for safety.
+  // Put personal hooks in `~/.junie/config.json`, or explicitly load a hook config with
+  // `--config-location`. See https://junie.jetbrains.com/docs/junie-cli-hooks.html.
+  // "hooks": {
+  //   "SessionStart": [
+  //     {
+  //       "matcher": "^startup$",
+  //       "hooks": [
+  //         { "type": "command", "command": "printf 'Junie session started\\n'" }
+  //       ]
+  //     }
+  //   ]
+  // }
+}

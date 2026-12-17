@@ -1,0 +1,11 @@
+{
+  "guidelines-location": "./JUNIE.md",
+  "mcp-default-locations": false,
+  "mcp-locations": [
+    "../.agents/mcp"
+  ],
+  "skill-default-locations": false,
+  "skill-locations": [
+    "../.agents/skills"
+  ]
+}
