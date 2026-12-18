@@ -66,7 +66,7 @@ In addition, several workflows have gaps in cache configuration:
 
 Upon plan approval:
 
-1. Delegate the workflow updates across `.github/workflows/*.yml` to **Junie CLI** (`junie`) with explicit instructions to switch `setup-gradle@v6` to Enhanced Caching, verify all 5 workflows with `mise run actionlint`, and report any remaining cache warnings.
+1. Delegate the workflow updates across `.github/workflows/*.yml` to **Junie CLI** (`junie`) with explicit instructions to switch `setup-gradle@v6` to Enhanced Caching, verify all 5 workflows with `mise run arbitre`, and report any remaining cache warnings.
 
 ---
 
@@ -74,8 +74,8 @@ Upon plan approval:
 
 ### Automated Tests
 
-1. Run `mise run actionlint` (`actionlint -color -debug -verbose`) to verify all 5 workflow files have 0 syntax/schema errors.
-2. Run `MISE_JOBS=1 mise run lint` to confirm `detekt`, `konsist`, and `actionlint` pass.
+1. Run `mise run arbitre` (`arbitre --profile correctness --color --debug --verbose`) to verify all 5 workflow files have 0 syntax/schema errors.
+2. Run `MISE_JOBS=1 mise run lint` to confirm `detekt`, `konsist`, and Arbitre pass.
 3. After pushing, inspect `gh run view` on `CI` and `mise docs all` to confirm:
    - `Basic Caching` warning is gone.
    - Enhanced Caching provider is active and saving/restoring cache entries without key-reservation errors.

@@ -67,7 +67,7 @@ This plan addresses 6 issues across the generated documentation site (`https://a
    - `build/gh-pages/changelog/index.html` uses `<details id="...">` / `<summary>`.
    - `build/gh-pages/navgraph/index.html` includes all 13 rendered `thumbs/*.png` images.
    - Zero occurrences of `AI Job Search & Application OS` remain in `build/gh-pages/`.
-3. Run `MISE_JOBS=1 mise run lint` (`detekt`, `konsist`, `actionlint`).
+3. Run `MISE_JOBS=1 mise run lint` (`detekt`, `konsist`, Arbitre).
 
 ---
 

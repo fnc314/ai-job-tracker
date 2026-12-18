@@ -1,8 +1,8 @@
 ## `dev:lint`
 
-- Depends: dev:detekt, dev:konsist, dev:actionlint
+- Depends: dev:detekt, dev:konsist, dev:arbitre
 
 - **Usage:** `dev:lint`
 - **Aliases:** `lint`
 
-Run unified static analysis, workflow, and architectural linting (Detekt + Konsist + actionlint)
+Run unified static analysis, workflow, and architectural linting (Detekt + Konsist + Arbitre)

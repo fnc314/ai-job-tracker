@@ -24,8 +24,8 @@
   junie = "mise exec -- junie"
 
 [tools]
-  actionlint = "1.7.12"
-  firebase = "16.0.0"
+arbitre = "3.0.0"
+  firebase = "16.0.1"
   fnox = "1.53.0"
   "github:afadesigns/zshellcheck" = "1.8.1"
   gradle = "9.9.4"
@@ -38,4 +38,4 @@
   "pipx:pyflakes" = "4.1.0"
   python = "3.15.3"
   usage = { version = "7.6.0", workflow = "publish-cli.yml" }
-  uv = "0.13.17"
+  uv = "0.14.0"

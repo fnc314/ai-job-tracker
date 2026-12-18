@@ -57,7 +57,7 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 
 - **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run detekt` before committing.
 - **Konsist**: Konsist architectural and standards tests under `tests/` enforce repo-wide explicit visibility, KDoc coverage for all non-`private` declarations, naming conventions, and layer boundaries. Both `tests/standards` and `tests/architecture` disable Gradle up-to-date/build-cache skipping (`outputs.upToDateWhen { false }`, `outputs.cacheIf { false }`), and `mise run konsist` runs with `--rerun-tasks --no-build-cache` so assessments are never skipped.
-- **actionlint**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run actionlint` (`actionlint -color -debug -verbose`, backed by `pipx:pyflakes` in `mise.toml`) and included in `mise run lint` / `mise run check`.
+- **Arbitre**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run arbitre` (`arbitre --profile correctness --color --debug --verbose`, with pyflakes/shellcheck integration) and included in `mise run lint` / `mise run check`.
 
 ## Release & Changelog Protocol (MANDATORY)
 

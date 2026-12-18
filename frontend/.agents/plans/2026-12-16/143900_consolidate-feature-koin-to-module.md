@@ -144,7 +144,7 @@ All 12 active features in `frontend/features/` are partitioned into 4 independen
    - `./gradlew :frontend:apps:core:compileCommonMainKotlinMetadata`
    - `./gradlew :frontend:apps:android:assembleDebug`
 2. **Static analysis & Konsist:**
-   - `MISE_JOBS=1 mise run lint` (`detekt`, no-skip `konsist` including the new Koin boundary rule, `actionlint`).
+   - `MISE_JOBS=1 mise run lint` (`detekt`, no-skip `konsist` including the new Koin boundary rule, Arbitre).
 3. **Zero Koin leakage check:**
    - `rg -n "org\.koin|dependencies\.(koin|di)" frontend/features/*/{domain,data,ui}/` returns **0** matches.
 

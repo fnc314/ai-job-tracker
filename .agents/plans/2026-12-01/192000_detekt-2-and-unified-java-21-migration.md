@@ -346,7 +346,7 @@ Audit of [gradle/init.d/root.init.gradle.kts](file:///Users/fnc314/Code/ai/ai-jo
 8. **Workflow lint:**
 
    ```bash
-   actionlint .github/workflows/*.yml
+   mise run arbitre
    ```
 
 9. **Post-push CI & release check:** Confirm `CI` and `mise docs all` GitHub Actions workflows install `temurin-21` cleanly on `ubuntu-latest` without `no metadata found` errors, and confirm the `version/5.2.0` release run (`Release Documentation & Backend`) succeeds in parallel (Docs/Pages + Cloud Run backend) with zero deprecation warnings.
