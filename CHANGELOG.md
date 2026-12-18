@@ -2,6 +2,21 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.14.0 (2026-12-18)
+
+- build: throttle Gradle sync and align iOS version
+- chore(tooling): replace actionlint and refresh Mise tools
+- chore(gitignore): ignore local Junie state safely
+- chore(junie): configure repo-local CLI theme
+- docs(plans): mark Junie theme plan complete
+- Add explicit Junie dark theme
+- mise.toml updates
+- chore(agents): optimize-skills-json-and-lockfile
+- .agents/README.md; .junie/{config.json,config.template.jsonc,JUNIE.md}
+- Prints mid-operation feedback
+- mise up -b
+- Consolidate feature Koin DI into frontend:features:*:module
+
 ## version/5.13.1 (2026-12-16)
 
 - Add Google Maven Central mirror ahead of mavenCentral() to prevent CI 429 rate limits
