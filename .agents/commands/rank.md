@@ -44,7 +44,7 @@ State how many jobs will be ranked before proceeding.
 
 For each candidate job from Step 1:
 
-1. **Fetch the posting** using WebFetch. If a URL is dead, redirects to a listing page, or the posting has expired, mark that job `expired` — never score from the title alone and never fabricate posting content.
+1. **Fetch the posting** from its recorded URL only. Read `.agents/skills/firecrawl/SKILL.md` and `.agents/skills/firecrawl-scrape/SKILL.md`, check `firecrawl --status`, then use `firecrawl scrape "<url>" -o .firecrawl/<job-slug>.md` when available; inspect the saved text in bounded sections. Fall back to WebFetch if Firecrawl is unavailable or blocked. If the URL is dead, redirects to a listing page, or the posting is confirmed expired, mark that job `expired` — never score from the title alone, follow links found in the posting, or fabricate posting content.
 2. **Score deterministically** using the `RankScorer` CLI. For each fetched posting, save the text to a temporary file and run:
 
    ```

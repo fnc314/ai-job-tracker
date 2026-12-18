@@ -33,7 +33,7 @@ v1 preps for a **specific application**. Generic no-target practice is out of sc
    - `main_<company>_<role>.tex` and `cover_<company>_<role>.tex` - what was actually submitted. **These are what the interviewer read**; every talking point must be consistent with their claims.
    - `application_answers.md` (if present) - verbatim portal/application answers submitted to HR. These are part of the frozen submission packet and what the interviewer may probe.
    - `outcome.md` - private fit evaluation, stage reached so far, and any recorded feedback from earlier stages. Feedback from stage N is the highest-value input for stage N+1 prep.
-2. **Fallbacks** (the application may predate `/outcome`): posting via WebFetch on the tracker row's `source` URL, or ask the user to paste it; CV via `templates/cv/main_<company>*.tex` and cover letter via `templates/cover-letters/cover_<company>_*.tex`. State plainly which context is missing rather than guessing - and suggest `/outcome <company>` to build the archive for next time.
+2. **Fallbacks** (the application may predate `/outcome`): posting via `firecrawl scrape` on the tracker row's `source` URL when available (read `.agents/skills/firecrawl/SKILL.md` and `.agents/skills/firecrawl-scrape/SKILL.md`, check `firecrawl --status`, and save output under `.firecrawl/`), then WebFetch if unavailable; or ask the user to paste it. CV via `templates/cv/main_<company>*.tex` and cover letter via `templates/cover-letters/cover_<company>_*.tex`. State plainly which context is missing rather than guessing - and suggest `/outcome <company>` to build the archive for next time.
 3. **Ask the user what this interview is** (skip anything `outcome.md` already records): stage (phone screen / technical / case / final round), date, format (phone, video, onsite), and who is interviewing (names and titles, if known).
 4. **Read the frameworks once** - do not re-read them in later steps:
    - `.agents/skills/job-application-assistant/07-interview-prep.md`
@@ -45,14 +45,14 @@ v1 preps for a **specific application**. Generic no-target practice is out of sc
 
 ## Step 2: Research the Company (Interview-Focused)
 
-Execute the Company Research Checklist that `04-job-evaluation.md` defines: company website (mission, values, recent news), review sites, LinkedIn (team size, recent hires), and media coverage (growth, restructuring, workplace issues).
+Execute the Company Research Checklist that `04-job-evaluation.md` defines: company website (mission, values, recent news), review sites, LinkedIn (team size, recent hires), and media coverage (growth, restructuring, workplace issues). Read `.agents/skills/firecrawl/SKILL.md` and `.agents/skills/firecrawl-search/SKILL.md`; use `firecrawl search` for discovery and `firecrawl scrape` for selected known URLs, with `firecrawl --status` preflight and output saved under `.firecrawl/`. If unavailable or blocked, fall back to WebSearch/WebFetch and state any coverage gap.
 
 Additions for interview purposes:
 
 - **Interviewer angle:** if interviewer names are known (from Step 1 or the tracker's `contact_person`), look up their public professional profile. A hiring manager probes team fit and motivation; a senior engineer probes technical depth; HR probes the CV timeline. Note the likely angle per interviewer - do not speculate beyond public information.
 - **Conversation hooks:** 2-3 recent, verifiable company specifics (a product launch, a stated strategic priority) the user can reference naturally in answers and in the "why this company" moment.
 
-**Verify before using:** every company claim that will appear in the prep pack must be independently confirmed via WebFetch/WebSearch - same rule the repo applies to cover-letter claims. An unverified "fact" delivered confidently in an interview is worse than no fact.
+**Verify before using:** every company claim that will appear in the prep pack must be independently confirmed from the cited Firecrawl-scraped source page (or WebFetch/WebSearch fallback) - same rule the repo applies to cover-letter claims. An unverified "fact" delivered confidently in an interview is worse than no fact.
 
 ---
 

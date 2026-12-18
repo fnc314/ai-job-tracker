@@ -90,6 +90,9 @@ gmail-sync/
 # Generated reports (personal output from /html-report)
 reports/
 
+# Firecrawl research output (fetched third-party content; never commit)
+.firecrawl/
+
 # Upskill reports (personal output)
 upskill/*.md
 

@@ -15,6 +15,7 @@ recommended_effort: low
 | Input | Action |
 | ------- | -------- |
 | (empty) | Show command menu |
+| `find jobs <query>` | `.agents/skills/firecrawl-job-postings/SKILL.md`; use `.agents/skills/fresh-job-search/SKILL.md` when recency and a pay-band comparison are requested |
 | `setup` | `.agents/commands/setup.md` |
 | `apply <url>` | `.agents/commands/apply.md` |
 | `interview` | `.agents/commands/interview.md` |
@@ -32,7 +33,7 @@ recommended_effort: low
 
 ## Context Loading
 
-Read `AGENTS.md` for candidate profile and shared workflow rules, then read and execute the requested mode file in `.agents/commands/`.
+Read `AGENTS.md` for candidate profile and shared workflow rules, then read and execute the requested mode file in `.agents/commands/`. For a current-job-search request that is not `/scrape`, load the routed Firecrawl job-search skill. `/scrape` always remains the canonical mise/Kotlin multi-portal pipeline; Firecrawl is for ad-hoc web research and retrieval, not a replacement for it.
 
 ## Artifact Placement
 
