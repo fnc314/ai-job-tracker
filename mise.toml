@@ -24,7 +24,7 @@
   junie = "mise exec -- junie"
 
 [tools]
-arbitre = "3.0.0"
+  arbitre = "3.0.0"
   firebase = "16.0.1"
   fnox = "1.53.0"
   "github:afadesigns/zshellcheck" = "1.8.1"
@@ -32,10 +32,10 @@ arbitre = "3.0.0"
   java = "temurin-27.0.1.1+4"
   ktlint = "2.0.0"
   node = "26.15.1"
-  "npm:firecrawl-cli" = "1.31.0"
+  "npm:firecrawl-cli" = "1.32.0"
   "npm:modern-web-guidance" = "1.0.5"
   "npm:skills" = "1.11.0"
   "pipx:pyflakes" = "4.1.0"
   python = "3.15.3"
-  usage = { version = "7.6.0", workflow = "publish-cli.yml" }
+  usage = { version = "7.6.1", workflow = "publish-cli.yml" }
   uv = "0.14.0"
