@@ -8,6 +8,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.core)
     implementation(projects.trackerConventions)
+    implementation(local.records.parser)
     implementation(local.records.proto)
     implementation(libs.protobuf.kotlin)
 

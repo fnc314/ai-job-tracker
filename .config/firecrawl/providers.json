@@ -1,0 +1,54 @@
+{
+  "teamId": "iX547VpDzh9",
+  "version": "2.0.0",
+  "creditBudget": {
+    "monthlyLimit": 1200,
+    "warnThreshold": 0.8
+  },
+  "pipelines": {
+    "scrape": {
+      "primary": ["hirebase", "theirstack", "harvestapi"],
+      "fallback": ["searchapi", "sumble"]
+    },
+    "rank": {
+      "signals": ["theirstack", "sumble", "data-legion"]
+    },
+    "companyMetadataEnrichment": {
+      "primary": ["companyenrich"],
+      "fallback": ["the-companies-api", "crustdata"],
+      "baseline": ["wikipedia"]
+    },
+    "interview": {
+      "intel": ["predictleads", "crustdata", "wikipedia"],
+      "newsSearch": ["searchapi"]
+    },
+    "outreach": {
+      "primary": ["apollo", "fullenrich"],
+      "fallback": ["hunter", "leadsforge"],
+      "verification": ["millionverifier", "scrubby"]
+    },
+    "utilities": {
+      "general": ["anyapi"]
+    }
+  },
+  "providers": {
+    "apollo": { "code": "F", "enabled": true },
+    "fullenrich": { "code": "A", "enabled": true },
+    "wikipedia": { "code": "CC", "enabled": true },
+    "hunter": { "code": "AV", "enabled": true },
+    "predictleads": { "code": "BK", "enabled": true },
+    "companyenrich": { "code": "AF", "enabled": true },
+    "harvestapi": { "code": "AT", "enabled": true },
+    "hirebase": { "code": "CD", "enabled": true },
+    "theirstack": { "code": "BU", "enabled": true },
+    "crustdata": { "code": "AG", "enabled": true },
+    "leadsforge": { "code": "AZ", "enabled": true },
+    "millionverifier": { "code": "BD", "enabled": true },
+    "scrubby": { "code": "BO", "enabled": true },
+    "sumble": { "code": "BS", "enabled": true },
+    "the-companies-api": { "code": "BT", "enabled": true },
+    "anyapi": { "code": "W", "enabled": true },
+    "data-legion": { "code": "H", "enabled": true },
+    "searchapi": { "code": "BP", "enabled": true }
+  }
+}
