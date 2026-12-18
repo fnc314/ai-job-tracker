@@ -7,8 +7,8 @@ pluginManagement {
     gradlePluginPortal()
   }
   plugins {
-    id("dev.fnc314.gradle.plugins.settings.project-collections-gradle-settings-plugin") version "5.4.0"
-    id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+    id("dev.fnc314.gradle.plugins.settings.project-collections-gradle-settings-plugin") version "5.5.0"
+    id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.2.0"
   }
   includeBuild("gradle/tools/plugins-projects")
   includeBuild("gradle/tools/plugins-docs")
@@ -17,7 +17,7 @@ pluginManagement {
 
 plugins {
   id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-  id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.1.3"
+  id("dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin") version "3.2.0"
   id("dev.fnc314.aijobtracker.gradletools.settings.repositories")
   id("dev.fnc314.aijobtracker.gradletools.settings.build-cache")
   id("dev.fnc314.aijobtracker.gradletools.settings.vulnerabilities")
