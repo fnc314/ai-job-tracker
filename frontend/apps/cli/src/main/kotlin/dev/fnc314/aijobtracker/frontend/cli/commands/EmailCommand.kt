@@ -182,7 +182,7 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
     val maxResults = max?.toIntOrNull()
       ?: if (effectiveLabels.isNotEmpty()) DEFAULT_MAX_RESULTS else DEFAULT_MAX_RESULTS * WHOLE_INBOX_MAX_MULTIPLIER
     val requestBody = buildFetchRequestBody(fullQuery, maxResults)
-    fetchAndStoreInbox(composioBin, requestBody, fullQuery, generatedDir, t)
+    fetchAndStoreInbox(composioBin, requestBody, maxResults, fullQuery, generatedDir, t)
   }
 
   private fun effectiveLabels(): List<String> =
@@ -217,38 +217,36 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
     "label:JOB"
   }
 
-  private fun buildFetchRequestBody(fullQuery: String, maxResults: Int): String = Json.encodeToString(
-    JsonObject(
-      mapOf(
-        "user_id" to JsonPrimitive("me"),
-        "query" to JsonPrimitive(fullQuery),
-        "max_results" to JsonPrimitive(maxResults),
-        "verbose" to JsonPrimitive(true),
-        "include_payload" to JsonPrimitive(true),
-      ),
+  private fun buildFetchRequestBody(fullQuery: String, maxResults: Int): JsonObject = JsonObject(
+    mapOf(
+      "user_id" to JsonPrimitive("me"),
+      "query" to JsonPrimitive(fullQuery),
+      "max_results" to JsonPrimitive(maxResults),
+      "verbose" to JsonPrimitive(true),
+      "include_payload" to JsonPrimitive(true),
     ),
   )
 
   private fun fetchAndStoreInbox(
     composioBin: String,
-    requestBody: String,
+    requestBody: JsonObject,
+    maxResults: Int,
     fullQuery: String,
     generatedDir: File,
     t: Terminal,
   ) {
-    val args = listOf(composioBin, "execute", "GMAIL_FETCH_EMAILS", "-d", requestBody)
     try {
-      val process = ProcessBuilder(args).redirectErrorStream(true).start()
-      val output = process.inputStream.bufferedReader().use { it.readText() }
-      val exitCode = process.waitFor()
-      if (exitCode != 0) {
-        t.println(yellow("Provider fetch messages output: $output"))
-        t.println(red("Failed to read inbox (exit code $exitCode)"))
-        return
+      val rawMessages = ComposioEmailPagination.fetchMessages(requestBody, maxResults) { pageRequest ->
+        val args = listOf(composioBin, "execute", "GMAIL_FETCH_EMAILS", "-d", Json.encodeToString(pageRequest))
+        val process = ProcessBuilder(args).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+          t.println(yellow("Provider fetch messages output: $output"))
+          throw IllegalStateException("Failed to read inbox (exit code $exitCode)")
+        }
+        Json.parseToJsonElement(extractJsonFromOutput(output))
       }
-
-      val parsed = Json.parseToJsonElement(extractJsonFromOutput(output))
-      val rawMessages = extractMessagesArray(parsed)
       val normalizedMessages = rawMessages.mapNotNull(::normalizeMessageElement)
       val payload = JsonObject(
         mapOf(
@@ -275,14 +273,10 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
       t.println(red("Error parsing inbox JSON: ${e.message}"))
     } catch (e: IllegalArgumentException) {
       t.println(red("Error reading inbox: ${e.message}"))
+    } catch (e: IllegalStateException) {
+      t.println(red("Error reading inbox: ${e.message}"))
     }
   }
-
-  private fun extractMessagesArray(parsed: JsonElement): JsonArray = when (parsed) {
-    is JsonObject -> parsed["messages"]?.jsonArray ?: parsed["data"]?.jsonObject?.get("messages")?.jsonArray
-    is JsonArray -> parsed
-    else -> null
-  } ?: JsonArray(emptyList())
 
   private fun normalizeMessageElement(elem: JsonElement): JsonObject? {
     val obj = elem.jsonObject
