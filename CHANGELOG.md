@@ -2,6 +2,14 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.15.0 (2026-12-18)
+
+- docs(agents): integrate Firecrawl research guidance
+- chore(junie): update workspace settings metadata
+- build: update Gradle settings plugins and toolchains
+- feat: add Firecrawl provider configuration
+- mise.toml
+
 ## version/5.14.0 (2026-12-18)
 
 - build: throttle Gradle sync and align iOS version
