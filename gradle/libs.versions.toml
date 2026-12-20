@@ -53,7 +53,7 @@
   kotlinx-coroutines = "1.11.0"
   kotlinx-datetime = "0.8.0"
   kotlinx-serialization = "1.13.0"
-  ksp = "2.3.15"
+  ksp = "2.3.16"
   ktlint = "2.0.0"
   ktor = "3.6.2"
   markdown-renderer = "0.46.0"
