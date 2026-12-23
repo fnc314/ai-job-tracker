@@ -5,7 +5,7 @@ import com.google.cloud.firestore.FirestoreException
 import com.google.firebase.FirebaseException
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingException
-import com.google.firebase.messaging.Message
+import com.google.firebase.messaging.MulticastMessage
 import com.google.firebase.messaging.Notification
 import dev.fnc314.aijobtracker.backend.BackendService
 import dev.fnc314.aijobtracker.records.TopLevelDestination
@@ -57,9 +57,8 @@ public object NotificationDispatchService {
     }
 
     return try {
-      @Suppress("DEPRECATION")
-      val message = Message.builder()
-        .setToken(token)
+      val message = MulticastMessage.builder()
+        .addAllTokens(listOf(token))
         .setNotification(
           Notification.builder()
             .setTitle(payload.title)
@@ -73,9 +72,11 @@ public object NotificationDispatchService {
         .putData("click_action", "FLUTTER_NOTIFICATION_CLICK")
         .build()
 
-      val response = FirebaseMessaging.getInstance().send(message)
-      println("Successfully sent FCM notification to installation ${installation.id}: $response")
-      true
+      val response = FirebaseMessaging.getInstance().sendEachForMulticast(message)
+      println(
+        "Successfully sent FCM notification to installation ${installation.id}: ${response.successCount} succeeded",
+      )
+      response.successCount > 0
     } catch (e: FirebaseMessagingException) {
       System.err.println("Failed to send FCM to installation ${installation.id} ($token): ${e.message}")
       false

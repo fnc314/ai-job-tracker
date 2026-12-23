@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -238,7 +236,7 @@ public fun Route.scrapingRoutes(
   scraperService: JobScraperService = JobScraperService.create(),
   cacheRepository: ScrapeCacheRepository = FirestoreScrapeCacheRepository(),
   scoringConfigRepository: ScoringConfigRepository = ScoringConfigRepository(),
-): Unit {
+) {
   scrapingRoutes(scraperService, cacheRepository, scoringConfigRepository, ScrapeJobRunner())
 }
 

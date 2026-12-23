@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.records.parser
 
 import dev.fnc314.aijobtracker.records.ApplicationChannel
@@ -166,7 +164,7 @@ public object SkillIdSerializer : KSerializer<SkillId> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Skill identifier to encode.
    */
-  public override fun serialize(encoder: Encoder, value: SkillId): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId) {
     encoder.encodeString(value.slug)
   }
 
@@ -201,7 +199,7 @@ public object SearchSkillIdSerializer : KSerializer<SkillId.Search> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Search skill identifier to encode.
    */
-  public override fun serialize(encoder: Encoder, value: SkillId.Search): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId.Search) {
     encoder.encodeString(value.slug)
   }
 
@@ -236,7 +234,7 @@ public object WorkflowSkillIdSerializer : KSerializer<SkillId.Workflow> {
    * @param encoder Target kotlinx.serialization encoder.
    * @param value Workflow skill identifier to encode.
    */
-  public override fun serialize(encoder: Encoder, value: SkillId.Workflow): Unit {
+  public override fun serialize(encoder: Encoder, value: SkillId.Workflow) {
     encoder.encodeString(value.slug)
   }
 

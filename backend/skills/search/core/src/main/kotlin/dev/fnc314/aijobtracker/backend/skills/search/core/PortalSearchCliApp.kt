@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.skills.search.core
 
 import com.github.ajalt.clikt.core.CliktCommand
@@ -49,7 +47,7 @@ public object PortalSearchCliApp {
    * @param descriptor Portal skill descriptor providing search/detail behavior.
    * @param args Command-line arguments forwarded from `main(args)`.
    */
-  public fun run(descriptor: PortalSkillDescriptor, args: Array<String>): Unit {
+  public fun run(descriptor: PortalSkillDescriptor, args: Array<String>) {
     val root = PortalRootCommand(descriptor)
     root.subcommands(
       SearchSubcommand(descriptor),

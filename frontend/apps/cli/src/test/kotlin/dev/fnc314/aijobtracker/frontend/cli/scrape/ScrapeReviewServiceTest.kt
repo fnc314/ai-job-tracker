@@ -251,7 +251,7 @@ class ScrapeReviewServiceTest {
     val jsonBeforeUpdate = jsonFile.readText()
 
     val closedItem = ScrapeReviewUpdateItem(id = "posting-uuid-1", action = "closed")
-    val closedResp = service.updatePostings(listOf(closedItem), jsonFile, htmlFile)
+    val closedResp = service.updatePostings(listOf(closedItem))
     assertTrue(closedResp.results.single().updated)
     assertTrue(closedResp.results.single().seenJobsUpdated)
     assertEquals(ScrapeReviewPosting.STATUS_CLOSED, closedResp.snapshot.postings.single().status)
@@ -267,7 +267,7 @@ class ScrapeReviewServiceTest {
       action = "applied",
       applicationId = "acme-corp--principal-android-engineer",
     )
-    val appliedResp = service.updatePostings(listOf(appliedItem), jsonFile, htmlFile)
+    val appliedResp = service.updatePostings(listOf(appliedItem))
     assertEquals(ScrapeReviewPosting.STATUS_APPLIED, appliedResp.snapshot.postings.single().status)
     assertEquals("acme-corp--principal-android-engineer", appliedResp.snapshot.postings.single().appliedToId)
     assertTrue(remote.updates.last().clearRejectionReason)

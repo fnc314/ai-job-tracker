@@ -1,5 +1,3 @@
-@file:Suppress("UnstableApiUsage")
-
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
 rootProject.name = "ai-job-tracker_gradle-tools_plugins-settings"

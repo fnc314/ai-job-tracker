@@ -1,5 +1,3 @@
-@file:Suppress("UnstableApiUsage")
-
 package dev.fnc314.aijobtracker.gradletools.settings
 
 import org.gradle.api.Plugin

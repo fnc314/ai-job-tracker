@@ -321,18 +321,9 @@ public class ScrapeReviewService internal constructor(
    * and returns the updated historical snapshot without replacing the current-run JSON report.
    *
    * @param items Mutations to apply.
-   * @param jsonFile Path to `reports/scrape-review.json`.
-   * @param htmlFile Path to `reports/scrape-review.html`.
-   * @param rewriteFiles Retained for compatibility; status updates do not rewrite the current-run report.
    * @return [ScrapeReviewUpdateResponse] containing per-item outcomes and the updated snapshot.
    */
-  @Suppress("UNUSED_PARAMETER")
-  public fun updatePostings(
-    items: List<ScrapeReviewUpdateItem>,
-    jsonFile: File = defaultJsonFile(projectRoot),
-    htmlFile: File = defaultHtmlFile(projectRoot),
-    rewriteFiles: Boolean = true,
-  ): ScrapeReviewUpdateResponse {
+  public fun updatePostings(items: List<ScrapeReviewUpdateItem>): ScrapeReviewUpdateResponse {
     val snapshot = buildSnapshot(syncMatched = false)
     val postings = snapshot.postings.toMutableList()
     val results = mutableListOf<ScrapeReviewUpdateResult>()

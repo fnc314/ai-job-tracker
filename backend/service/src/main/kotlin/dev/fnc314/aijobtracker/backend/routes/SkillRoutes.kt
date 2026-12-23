@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -31,7 +29,7 @@ import kotlinx.serialization.encodeToString
 public fun Route.skillRoutes(
   scraperService: JobScraperService = JobScraperService.create(),
   skillRegistry: SkillRegistry = SkillRegistry.create(scraperService),
-): Unit {
+) {
   get("/skills") {
     BackendRouteErrors.executeRoute(call) {
       call.respondText(

@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend
 
 import dev.fnc314.aijobtracker.backend.routes.applicationRoutes
@@ -35,7 +33,7 @@ private const val DEFAULT_PORT: Int = 8080
  *
  * @param args Command-line execution arguments and flag directives.
  */
-public fun main(args: Array<String>): Unit {
+public fun main(args: Array<String>) {
   if (handleCliInvocation(args)) {
     return
   }

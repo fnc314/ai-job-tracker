@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.routes
 
 import dev.fnc314.aijobtracker.backend.BackendRouteErrors
@@ -24,7 +22,7 @@ private val routeJson = Json {
 /**
  * Registers unversioned application tailoring and fit evaluation routes.
  */
-public fun Route.applicationRoutes(): Unit {
+public fun Route.applicationRoutes() {
   post("/applications/apply") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()

@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.ranking
 
 import kotlinx.serialization.Serializable
@@ -115,7 +113,7 @@ public data class LocationBonuses(
    *
    * @throws IllegalArgumentException if any bonus is negative.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(tier1 >= 0) { "bonuses.tier1 must be non-negative (got $tier1)" }
     require(tier2 >= 0) { "bonuses.tier2 must be non-negative (got $tier2)" }
     require(tier3 >= 0) { "bonuses.tier3 must be non-negative (got $tier3)" }
@@ -140,7 +138,7 @@ public data class LocationPenalties(
    *
    * @throws IllegalArgumentException if any penalty is positive.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(moderateConservative <= 0) {
       "penalties.moderateConservative must be <= 0 (got $moderateConservative)"
     }
@@ -171,7 +169,7 @@ public data class LocationBaseline(
    *
    * @throws IllegalArgumentException if any anchor metric is not positive.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(population > 0) { "baseline.population must be positive (got $population)" }
     require(landAreaSqMi > 0.0) { "baseline.landAreaSqMi must be positive (got $landAreaSqMi)" }
     require(colIndex > 0.0) { "baseline.colIndex must be positive (got $colIndex)" }
@@ -238,7 +236,7 @@ public data class LocationScoringConfig(
    *
    * @throws IllegalArgumentException if any field violates domain bounds.
    */
-  public fun validate(): Unit {
+  public fun validate() {
     require(maxPenalty in 0..MAX_PENALTY_CAP) {
       "location.maxPenalty must be in 0..$MAX_PENALTY_CAP (got $maxPenalty)"
     }

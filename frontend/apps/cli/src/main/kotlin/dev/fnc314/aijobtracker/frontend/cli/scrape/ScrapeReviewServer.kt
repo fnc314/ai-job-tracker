@@ -117,7 +117,7 @@ public class ScrapeReviewServer(
       return
     }
     val response = synchronized(mutationLock) {
-      service.updatePostings(items, jsonFile = jsonFile, htmlFile = htmlFile, rewriteFiles = true)
+      service.updatePostings(items)
     }
     sendJson(exchange, HTTP_OK, json.encodeToString(response))
   }

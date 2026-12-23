@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.firebase.cloud.StorageClient
@@ -35,7 +33,7 @@ private val artifactJson = Json {
 /**
  * Registers application artifact generation, status, signed-link, and content routes.
  */
-public fun Route.artifactRoutes(): Unit {
+public fun Route.artifactRoutes() {
   artifactRoutes { bucketName, blobPath ->
     loadArtifactContentFromStorage(bucketName, blobPath)
   }

@@ -221,10 +221,7 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
       )
     }
 
-    val response = service.updatePostings(
-      items = items,
-      rewriteFiles = false,
-    )
+    val response = service.updatePostings(items = items)
 
     if (jsonOut) {
       println(scrapeCommandJson.encodeToString(response.results))

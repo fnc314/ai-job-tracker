@@ -1,5 +1,3 @@
-@file:Suppress("NoUnitReturn")
-
 package dev.fnc314.aijobtracker.backend.routes
 
 import com.google.firebase.auth.FirebaseAuth
@@ -36,7 +34,7 @@ public data class AuthErrorResponse(public val status: String = "ERROR", public 
 /**
  * Registers authentication exchange and account sign-in/sign-up endpoints under `/api/auth/sign-in` and `/api/auth/sign-up`.
  */
-public fun Route.authRoutes(): Unit {
+public fun Route.authRoutes() {
   post("/api/auth/sign-in") {
     handleAuthExchange(call)
   }
