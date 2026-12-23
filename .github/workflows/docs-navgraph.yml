@@ -1,29 +1,19 @@
-name: Release Documentation & Backend
+name: Generate Navigation Graph Assets
 
 on:
-  push:
-    tags:
-      - 'version/*'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: 'pages'
-  cancel-in-progress: false
 
 jobs:
-  build:
+  navgraph:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Install Zsh
         run: |
@@ -44,33 +34,12 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-
-      - name: Cache Dokka external package lists
-        uses: actions/cache@v6
         with:
-          path: ~/.gradle/caches/dokka
-          key: dokka-packagelists-${{ runner.os }}-${{ hashFiles('gradle/tools/plugins-docs/src/main/kotlin/**/LeafDocsConventionPlugin.kt') }}
-          restore-keys: |
-            dokka-packagelists-${{ runner.os }}-
-
-      - name: Cache Robolectric Android SDK jars
-        uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: |
-            robolectric-${{ runner.os }}-
-
-      - name: Set up mise
-        uses: jdx/mise-action@v5
-        with:
-          install: false
-          cache: false
-          env: false
+          cache-disabled: false
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/version/') }}
 
       - name: Configure Environment and Android SDK
         run: |
-          # Export env vars from .env.ci
           if [ -f .env.ci ]; then
             cat .env.ci >> $GITHUB_ENV
           fi
@@ -86,14 +55,6 @@ jobs:
           echo -e "\ne9acab5b5fbb560a72cfaecce8946896ff6aab9d" > "${ANDROID_DIR}/licenses/mips-android-sysimage-license"
         shell: zsh {0}
 
-      - name: Generate Dokka API Documentation
-        run: mise run --skip-tools docs:generate
-        shell: zsh {0}
-
-      - name: Generate Mise Task Documentation
-        run: mise run --skip-tools docs:tasks
-        shell: zsh {0}
-
       - name: Generate Navigation Graph Assets
         run: |
           if [ ! -f frontend/apps/android/google-services.json ]; then
@@ -102,29 +63,9 @@ jobs:
           ./gradlew :exportNavGraphAssets --max-workers=2 "-Dorg.gradle.jvmargs=-Xmx3072M -XX:MaxMetaspaceSize=1024M -Dfile.encoding=UTF-8" "-Dkotlin.daemon.jvmargs=-Xmx2048M" "-Dorg.gradle.java.installations.fromEnv=JAVA_HOME,JAVA_HOME_21_X64"
         shell: zsh {0}
 
-      - name: Assemble Public Documentation Site
-        run: ./gradlew :buildDocsSite -PsiteOutput=build/gh-pages -PsiteDomain=ai-job-tracker.fnc314.dev
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Upload Navigation Graph artifact
+        uses: actions/upload-artifact@v6
         with:
-          path: build/gh-pages
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
-  deploy-backend:
-    name: Deploy Backend to Cloud Run
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/deploy-backend.yml
-    secrets: inherit
+          name: docs-navgraph
+          path: build/docs/navgraph
+          retention-days: 1

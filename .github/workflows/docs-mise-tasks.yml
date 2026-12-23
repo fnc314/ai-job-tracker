@@ -1,0 +1,39 @@
+name: Generate Mise Task Docs
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mise-tasks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsh
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+          env: false
+
+      - name: Generate Mise Task Documentation
+        run: mise run --skip-tools docs:tasks
+        shell: zsh {0}
+
+      - name: Upload Mise task docs artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: docs-mise-tasks
+          path: docs/mise
+          retention-days: 1
