@@ -145,7 +145,7 @@ internal object ApplicationEligibilityEvaluator {
         ApplicationLimitKind.UNRECOGNIZED,
         null,
         -> {
-          Unit
+          // No eligibility rule to evaluate for unspecified/unrecognized kinds.
         }
       }
     }

@@ -41,7 +41,7 @@ public class HunterHttpClient(private val apiKey: String) : HunterClient {
       .removePrefix("www.").split("/").first()
 
     val apiUrl = "https://api.hunter.io/v2/companies/find?domain=$cleanDomain&api_key=$apiKey"
-    val connection = URL(apiUrl).openConnection() as HttpURLConnection
+    val connection = java.net.URI.create(apiUrl).toURL().openConnection() as HttpURLConnection
     connection.requestMethod = "GET"
     connection.connectTimeout = CONNECT_TIMEOUT_MS
     connection.readTimeout = READ_TIMEOUT_MS

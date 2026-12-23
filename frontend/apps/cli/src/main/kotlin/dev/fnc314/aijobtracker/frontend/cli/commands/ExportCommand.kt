@@ -59,7 +59,7 @@ public class ExportCommand : CliktCommand(name = "export") {
           JsonObject(app.mapValues { (_, v) -> JsonPrimitive(v?.toString()) })
         }
         val payload = JsonObject(mapOf("applications" to kotlinx.serialization.json.JsonArray(jsonList)))
-        Json { prettyPrint = true }.encodeToString(payload) + "\n"
+        PRETTY_JSON.encodeToString(payload) + "\n"
       }
     }
 
@@ -71,5 +71,9 @@ public class ExportCommand : CliktCommand(name = "export") {
     } else {
       print(text)
     }
+  }
+
+  private companion object {
+    val PRETTY_JSON = Json { prettyPrint = true }
   }
 }

@@ -57,6 +57,7 @@ public object NotificationDispatchService {
     }
 
     return try {
+      @Suppress("DEPRECATION")
       val message = Message.builder()
         .setToken(token)
         .setNotification(

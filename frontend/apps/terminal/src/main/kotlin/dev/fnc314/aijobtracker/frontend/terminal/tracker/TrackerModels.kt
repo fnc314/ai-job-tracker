@@ -165,10 +165,6 @@ internal object TrackerStorageHelper {
           }
         }
       }
-
-      else -> {
-        v.toString()
-      }
     }
   }
 }
