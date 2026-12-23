@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.17.0 (2026-12-23)
+
+- feat: migrate document compilation to Typst engine with Company prominent_color
+
 ## version/5.16.0 (2026-12-23)
 
 - chore(agents): restructure AI superpowers, canonical .agents/ routing, and opt-in skills
