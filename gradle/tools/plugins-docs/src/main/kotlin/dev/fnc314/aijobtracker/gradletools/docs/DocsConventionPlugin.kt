@@ -3,6 +3,7 @@ package dev.fnc314.aijobtracker.gradletools.docs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.jetbrains.dokka.gradle.DokkaExtension
+import org.jetbrains.dokka.gradle.engine.plugins.DokkaHtmlPluginParameters
 
 /**
  * Base sealed class for all Documentation Convention Plugins in the 3-layer architecture.
@@ -53,6 +54,9 @@ private fun Project.configureSharedDokkaExecution() {
     dokka.dokkaCacheDirectory.set(sharedCacheDir)
     dokka.dokkaPublications.named("html") { publication ->
       publication.offlineMode.set(offlineModeEnabled)
+    }
+    dokka.pluginsConfiguration.named("html", DokkaHtmlPluginParameters::class.java) { html ->
+      html.homepageLink.set("https://ai-job-tracker.fnc314.dev/")
     }
 
     when (isolationMode) {
