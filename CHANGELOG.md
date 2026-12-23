@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/5.17.1 (2026-12-23)
+
+- Initial baseline release
+
 ## version/5.17.0 (2026-12-23)
 
 - feat: migrate document compilation to Typst engine with Company prominent_color
