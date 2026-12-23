@@ -1,9 +1,10 @@
-# CI for the framework itself: LaTeX smoke compiles, skill/command lint,
+# CI for the framework itself: Typst smoke compiles, skill/command lint,
 # CLI typechecks, and (upstream only) placeholder integrity.
 #
 # Fork-friendly by design: forks personalize CLAUDE.md, the skill files, and
-# cv/main_example.tex via /setup, so the placeholder-integrity job and the
-# exact page-count/content assertions run only on the upstream template repo.
+# templates/cv/typst/main_example.typ via /setup, so the placeholder-integrity
+# job and the exact page-count/content assertions run only on the upstream
+# template repo.
 # Compile success, lint correctness, and an extractable PDF text layer are
 # asserted everywhere.
 #
@@ -114,50 +115,39 @@ jobs:
         with:
           fail-on-severity: high
 
-  latex-smoke:
+  typst-smoke:
     name: Compile example CV and cover letter
     runs-on: ubuntu-latest
-    container: texlive/texlive:latest
     steps:
       - uses: actions/checkout@v7
+      - name: Install PDF inspection tools, fonts, and Zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils zsh fontconfig fonts-dejavu-core fonts-liberation
       - uses: jdx/mise-action@v5
-      - name: Install PDF inspection tools and Zsh
+      - name: Compile CV example (typst)
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends poppler-utils zsh
-      - name: Compile CV example (lualatex)
+          mise run artifacts:compile templates/cv/typst/main_example.typ templates/cv/typst/main_example.pdf
+          test -f templates/cv/typst/main_example.pdf
+        shell: zsh {0}
+      - name: Compile cover letter example (typst)
         run: |
-          cd cv
-          lualatex -interaction=nonstopmode -halt-on-error main_example.tex
-          test -f main_example.pdf
-          if grep -q '^!' main_example.log; then
-            echo '::error::lualatex reported errors compiling cv/main_example.tex'
-            grep -A3 '^!' main_example.log
-            exit 1
-          fi
-      - name: Compile cover letter example (xelatex)
-        run: |
-          cd templates/cover-letters
-          xelatex -interaction=nonstopmode -halt-on-error cover_example.tex
-          test -f cover_example.pdf
-          if grep -q '^!' cover_example.log; then
-            echo '::error::xelatex reported errors compiling templates/cover-letters/cover_example.tex'
-            grep -A3 '^!' cover_example.log
-            exit 1
-          fi
+          mise run artifacts:compile templates/cover-letters/typst/cover_example.typ templates/cover-letters/typst/cover_example.pdf
+          test -f templates/cover-letters/typst/cover_example.pdf
+        shell: zsh {0}
       - name: Verify extractable PDF text
         run: |
-          mise run verify-pdf cv/main_example.pdf --min-chars 100
-          mise run verify-pdf templates/cover-letters/cover_example.pdf --min-chars 100
+          mise run verify-pdf templates/cv/typst/main_example.pdf --min-chars 100
+          mise run verify-pdf templates/cover-letters/typst/cover_example.pdf --min-chars 100
         shell: zsh {0}
       - name: Assert stock PDF structure (upstream template only)
         if: github.repository == 'MadsLorentzen/ai-job-search'
         run: |
-          mise run verify-pdf cv/main_example.pdf \
+          mise run verify-pdf templates/cv/typst/main_example.pdf \
             --pages 2 \
             --contains '[your.email@example.com]' \
             --contains 'Professional Experience'
-          mise run verify-pdf templates/cover-letters/cover_example.pdf \
+          mise run verify-pdf templates/cover-letters/typst/cover_example.pdf \
             --pages 1 \
             --contains 'your.email@example.com' \
             --contains 'Dear [Hiring Manager / Team]'
@@ -195,8 +185,8 @@ jobs:
             fi
           }
           check CLAUDE.md '\[YOUR_NAME\]'
-          check cv/main_example.tex '\[YOUR_NAME\]'
-          check templates/cover-letters/cover_example.tex '\[YOUR NAME\]'
+          check templates/cv/typst/main_example.typ '\[YOUR_NAME\]'
+          check templates/cover-letters/typst/cover_example.typ '\[YOUR NAME\]'
           check config/01-candidate-profile.md '<!-- SETUP'
           check config/04-job-evaluation.md '\[YOUR_PRIMARY_SKILLS\]'
           exit $fail
