@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.0.1 (2026-12-23)
+
+- fix(docs): configure external documentation links and structure browser extension docs
+
 ## version/6.0.0 (2026-12-23)
 
 - feat(browser-extensions): add MV3 extension modules, convention plugin, and backend autofill API
