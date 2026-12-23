@@ -184,6 +184,8 @@ cover_*.log
 .agents/skills/job-application-assistant/04-job-evaluation.md
 .agents/skills/job-application-assistant/07-interview-prep.md
 .agents/skills/job-scraper/search-queries.md
+*.local.typ
+*.local.md
 .claude/skills/job-application-assistant/01-candidate-profile.md
 .claude/skills/job-application-assistant/02-behavioral-profile.md
 .claude/skills/job-application-assistant/04-job-evaluation.md
