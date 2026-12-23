@@ -67,69 +67,12 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
   1. Commit all feature/fix changes cleanly with a thorough commit message.
   2. Run `mise run release <X.Y.Z>`, which runs `scripts/generate_changelog.py --next-version <X.Y.Z>`, bumps `gradle/local.versions.toml` and `gradle.properties`, commits the release bump + `CHANGELOG.md`, creates annotated tag `version/X.Y.Z`, and pushes both branch and tag to `origin`.
 
-## Candidate Profile
+## Workload Effort & Cost Routing
 
-### Identity
+Route autonomous work and subagents to the most cost-efficient model tier for the workload:
 
-- **Name:** [YOUR_NAME]
-- **Location:** [CITY, COUNTRY]
-- **Languages:** [LANGUAGES]
-- **CV language:** [LANGUAGE]
-
-- **Status:** [EMPLOYMENT_STATUS]
-- **LinkedIn headline:** "[HEADLINE]"
-- **LinkedIn:** [URL]
-- **GitHub:** [URL]
-- **Email:** [EMAIL]
-
-### Education
-
-- **[DEGREE]** ([YEARS]) - [UNIVERSITY]
-  - [NOTES]
-
-### Professional Experience
-
-- **[TITLE]** ([DATES]) - **[COMPANY]** ([LOCATION])
-  - [BULLET_POINT]
-  - [BULLET_POINT]
-
-### Technical Skills
-
-- **Primary:** [SKILLS]
-- **Secondary:** [SKILLS]
-- **Domain:** [DOMAINS]
-- **Software:** [SOFTWARE]
-
-### Certifications
-
-- **[CERT_NAME]** - [ISSUER] - completed [DATE]
-
-### Publications
-
-- [PUBLICATION_DETAILS]
-
-### Awards
-
-- [AWARD_DETAILS]
-
-### Behavioral Profile
-
-- **[TRAIT]** - [DESCRIPTION]
-- **Strengths:** [STRENGTHS]
-- **Growth areas:** [WEAKNESSES]
-- **Thrives in:** [ENVIRONMENTS]
-
-### What Excites You
-
-- [INTEREST_1]
-- [INTEREST_2]
-
-### Target Sectors
-
-- [SECTOR_1]
-- [SECTOR_2]
-
-### Deal-breakers
-
-- [DEAL_BREAKER_1]
-- [DEAL_BREAKER_2]
+| Effort Tier | Commands (`.agents/commands/`) | Skills (`.agents/skills/`) |
+| :--- | :--- | :--- |
+| **High / Complex** | `apply.md`, `interview.md` | `job-application-assistant` |
+| **Medium / Standard** | `setup.md`, `add-portal.md`, `add-template.md`, `expand.md`, `rank.md`, `outcome.md`, `gmail-sync.md`, `notion-sync.md`, `html-report.md` | `upskill`, `job-search`, `job-scraper`, `job-tracker`, `composio-cli` |
+| **Low / Fast / High-Volume** | `scrape.md`, `reset.md` | `ashby-search`, `freehire-search`, `greenhouse-search`, `hn-hiring-search`, `icims-search`, `lever-search`, `linkedin-search`, `remoteok-search`, `smartrecruiters-search`, `taleo-search`, `workable-search`, `workday-search` |

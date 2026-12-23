@@ -207,3 +207,10 @@ local.properties
 /focus.properties
 .wrangler
 /.junie/
+
+# Generated agent skill symlink farms (canonical skills live in .agents/skills/)
+.junie/skills/
+.claude/skills/
+.continue/skills/
+.qwen/skills/
+/skills/

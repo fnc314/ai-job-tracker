@@ -9,7 +9,7 @@ Shared, portable agent instructions and resources live here, once:
 - `.agents/commands/` — the single implementation of the workflow commands
   (`/apply`, `/outcome`, `/gmail-sync`, …). Other agents read these files; they
   are not copied per agent.
-- `.agents/agents/` — shared agent definitions (e.g., `gemini-research-expert.md`).
+- `.agents/agents/` — shared agent definitions (e.g., `research-expert.md`).
 
 ## Scope and file placement
 

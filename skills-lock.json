@@ -21,13 +21,6 @@
       "source": "composio-community/opencode-skills",
       "sourceType": "github"
     },
-    "di-migration": {
-      "commit": "1366a31c1619af3b240e2e262d70f4c69dc99bc7",
-      "computedHash": "1450010d69be484fc9afeae766389cab584e50f6e452831e7b3020682f240af4",
-      "skillPath": "plugin/skills/di-migration/SKILL.md",
-      "source": "InsertKoinIO/koin-skills",
-      "sourceType": "github"
-    },
     "firebase-auth-basics": {
       "commit": "2b37ae267308d9d608b61ee04de775442c6e6560",
       "computedHash": "0ec2e13f1492b5552c5db962c67f1b0d9b2c8f1c424d71ffa726ee26c751b683",
@@ -124,41 +117,6 @@
       "computedHash": "2a4400d7e3d1d3ba13539c6ada4d0bda02c5607889410a5217b2edb760fb6c52",
       "skillPath": "plugin/skills/koin-setup/SKILL.md",
       "source": "InsertKoinIO/koin-skills",
-      "sourceType": "github"
-    },
-    "kotlin-native-swift-export-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "a52eaa5833dd50eacb8eeb33dc68ac298e0913874e66c7c37ab6d163b4f10cb9",
-      "skillPath": "skills/kotlin-native-swift-export-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-agp9-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "c5f205c9d223b1711e81e2dd3b56d02d24894507466582f987ded45ffd9a3d19",
-      "skillPath": "skills/kotlin-tooling-agp9-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-cocoapods-spm-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "a901aa19b813f356e950deff998051c6c5216a19bdfd9267d8fb1a3283c79d4a",
-      "skillPath": "skills/kotlin-tooling-cocoapods-spm-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-immutable-collections-0-5-x-migration": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "fc7f89299011414be787c09cf6411fff8a0a02439990cd0f988955138544bf7d",
-      "skillPath": "skills/kotlin-tooling-immutable-collections-0-5-x-migration/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
-      "sourceType": "github"
-    },
-    "kotlin-tooling-kotlin-toolchain": {
-      "commit": "698af2dc51df8052a29284f14e6494805c23989d",
-      "computedHash": "4a7a86b17bbc19c0e8d4a1e8060e465ae29cf2fda38e2876237e6fe37d1ba2fe",
-      "skillPath": "skills/kotlin-tooling-kotlin-toolchain/SKILL.md",
-      "source": "Kotlin/kotlin-agent-skills",
       "sourceType": "github"
     },
     "kotlin-tooling-native-build-performance": {

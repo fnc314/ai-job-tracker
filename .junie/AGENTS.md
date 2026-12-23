@@ -29,3 +29,11 @@ All `/plan` artifacts—including drafts, proposals, architecture, design, imple
 - **Never create or store plans or duplicate plan copies in any `.junie/plans/` directory.** `.junie/` is strictly for Junie configuration, not plan storage.
 
 This rule is non-negotiable. No exceptions.
+
+## Junie CLI Themes
+
+This repository sets `JUNIE_HOME` to its `.junie/` directory in `mise.toml`, so custom themes belong in `.junie/themes/`. The `Red` theme is available at `.junie/themes/Red.json` and appears as `Red` in `/themes`.
+
+Start a fresh CLI from the repository root with `junie` (aliased to `mise exec -- junie` in `mise.toml`), then run `/themes` and select `Red`. Junie loads themes only at startup; a CLI or IDE process already running, or launched outside the Mise environment, will not use this repository's `JUNIE_HOME` and will not discover `.junie/themes/Red.json`.
+
+To install the repository's explicit dark theme, copy `.junie/theme.template.json` to `.junie/themes/dark-explicit.json`, restart Junie CLI, and select `dark-explicit` in `/themes`.
