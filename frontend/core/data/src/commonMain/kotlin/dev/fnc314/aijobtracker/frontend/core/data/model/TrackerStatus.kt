@@ -227,50 +227,80 @@ public sealed interface TrackerStatus : WireContract {
     private val lookup: Map<String, Known> by lazy {
       Known.entries.toWireLookupMap { entry ->
         val legacy = when (entry) {
-          Known.LEAD -> listOf("status:lead", "lead")
+          Known.LEAD -> {
+            listOf("status:lead", "lead")
+          }
 
-          Known.DRAFTING -> listOf("status:drafting", "drafting", "draft")
+          Known.DRAFTING -> {
+            listOf("status:drafting", "drafting", "draft")
+          }
 
-          Known.DRAFTED -> listOf("status:drafted", "drafted")
+          Known.DRAFTED -> {
+            listOf("status:drafted", "drafted")
+          }
 
-          Known.RANKED -> listOf("status:ranked", "ranked")
+          Known.RANKED -> {
+            listOf("status:ranked", "ranked")
+          }
 
-          Known.SUBMITTED -> listOf("status:submitted", "submitted", "screening", "applied", "status:applied")
+          Known.SUBMITTED -> {
+            listOf("status:submitted", "submitted", "screening", "applied", "status:applied")
+          }
 
-          Known.INTERVIEW -> listOf(
-            "status:interview",
-            "interview",
-            "interviewing",
-            "onsite",
-            "recruiter_screened",
-            "recruiter-screened",
-            "status:recruiter-screened",
-          )
+          Known.INTERVIEW -> {
+            listOf(
+              "status:interview",
+              "interview",
+              "interviewing",
+              "onsite",
+              "recruiter_screened",
+              "recruiter-screened",
+              "status:recruiter-screened",
+            )
+          }
 
-          Known.OFFER_EXPECTED -> listOf(
-            "status:offer",
-            "offer",
-            "negotiating_pre_offer",
-            "negotiating-pre-offer",
-            "negotiating_post_offer",
-            "negotiating-post-offer",
-          )
+          Known.OFFER_EXPECTED -> {
+            listOf(
+              "status:offer",
+              "offer",
+              "negotiating_pre_offer",
+              "negotiating-pre-offer",
+              "negotiating_post_offer",
+              "negotiating-post-offer",
+            )
+          }
 
-          Known.HIRED -> listOf("status:hired", "hired")
+          Known.HIRED -> {
+            listOf("status:hired", "hired")
+          }
 
-          Known.REJECTED -> listOf("status:rejected", "rejected")
+          Known.REJECTED -> {
+            listOf("status:rejected", "rejected")
+          }
 
-          Known.NO_RESPONSE -> listOf("status:no-response", "no-response", "no_response")
+          Known.NO_RESPONSE -> {
+            listOf("status:no-response", "no-response", "no_response")
+          }
 
-          Known.OFFER_DECLINED -> listOf("status:offer-declined", "offer-declined", "offer_declined")
+          Known.OFFER_DECLINED -> {
+            listOf("status:offer-declined", "offer-declined", "offer_declined")
+          }
 
-          Known.APPLICATION_WITHDRAWN -> listOf("status:withdrawn", "withdrawn")
+          Known.APPLICATION_WITHDRAWN -> {
+            listOf("status:withdrawn", "withdrawn")
+          }
 
-          Known.PULLED -> listOf("status:pulled", "pulled")
+          Known.PULLED -> {
+            listOf("status:pulled", "pulled")
+          }
 
-          Known.NONE -> listOf("status:none", "all")
+          Known.NONE -> {
+            listOf("status:none", "all")
+          }
 
-          Known.UNSPECIFIED -> listOf("status:unspecified", "unspecified")
+          Known.UNSPECIFIED -> {
+            listOf("status:unspecified", "unspecified")
+          }
         }
         legacy + listOf(entry.name.lowercase().replace("_", "-"))
       }

@@ -60,20 +60,32 @@ public fun interface SortJobApplicationsUseCase : UseCase<SortJobApplicationsUse
      */
     public fun sort(): List<JobApplication> {
       val comparator = when (column) {
-        SortColumn.DATE_CREATED -> compareBy<JobApplication> { it.createdAt }
-          .thenBy { it.company }
+        SortColumn.DATE_CREATED -> {
+          compareBy<JobApplication> { it.createdAt }
+            .thenBy { it.company }
+        }
 
-        SortColumn.DATE_UPDATED -> compareBy<JobApplication> {
-          if (it.updatedAt != Instant.DISTANT_PAST) it.updatedAt else it.createdAt
-        }.thenBy { it.company }
+        SortColumn.DATE_UPDATED -> {
+          compareBy<JobApplication> {
+            if (it.updatedAt != Instant.DISTANT_PAST) it.updatedAt else it.createdAt
+          }.thenBy { it.company }
+        }
 
-        SortColumn.COMPANY -> compareBy { it.company.lowercase() }
+        SortColumn.COMPANY -> {
+          compareBy { it.company.lowercase() }
+        }
 
-        SortColumn.STATUS -> compareBy { it.status.displayName }
+        SortColumn.STATUS -> {
+          compareBy { it.status.displayName }
+        }
 
-        SortColumn.FIT -> compareBy { it.fitScore ?: 0 }
+        SortColumn.FIT -> {
+          compareBy { it.fitScore ?: 0 }
+        }
 
-        SortColumn.ROLE -> compareBy { it.role?.lowercase() ?: "" }
+        SortColumn.ROLE -> {
+          compareBy { it.role?.lowercase() ?: "" }
+        }
       }
 
       val sorted = applications.sortedWith(comparator)

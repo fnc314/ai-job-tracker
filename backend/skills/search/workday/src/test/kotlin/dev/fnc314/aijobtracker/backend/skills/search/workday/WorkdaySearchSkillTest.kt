@@ -15,10 +15,27 @@ import kotlin.test.assertTrue
 class WorkdaySearchSkillTest {
   @Test
   fun `search interleaves tenants fairly and detail decodes jobPostingInfo`() = runTest {
-    val engine = MockEngine { request ->
-      val url = request.url.toString()
-      when {
-        url.endsWith("/nvidia/NVIDIAExternalCareerSite/jobs") -> respond(
+    val engine = mockWorkdayEngine()
+
+    val descriptor = WorkdaySearchSkill.createDescriptor(SkillHttpClientFactory.create(engine = engine))
+    val resp = descriptor.searchProvider(
+      PortalSearchQuery(query = "Android", targets = listOf("nvidia", "paypal"), limit = 2),
+    )
+    assertEquals(2, resp.results.size)
+    // Round-robin interleaving takes 1st from nvidia then 1st from paypal
+    assertEquals("Nvidia", resp.results[0].company.name)
+    assertEquals("PayPal", resp.results[1].company.name)
+
+    val detail = descriptor.detailProvider?.invoke(resp.results[0].links.canonicalApply, null)
+    assertEquals("JR100", detail?.posting?.id)
+    assertTrue(detail?.posting?.description?.contains("Android & Compose") == true)
+  }
+
+  private fun mockWorkdayEngine(): MockEngine = MockEngine { request ->
+    val url = request.url.toString()
+    when {
+      url.endsWith("/nvidia/NVIDIAExternalCareerSite/jobs") -> {
+        respond(
           content = """
             {
               "jobPostings": [
@@ -30,8 +47,10 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
+      }
 
-        url.endsWith("/paypal/custom_careers/jobs") -> respond(
+      url.endsWith("/paypal/custom_careers/jobs") -> {
+        respond(
           content = """
             {
               "jobPostings": [
@@ -42,8 +61,10 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
+      }
 
-        "/wday/cxs/nvidia/NVIDIAExternalCareerSite/job/" in url -> respond(
+      "/wday/cxs/nvidia/NVIDIAExternalCareerSite/job/" in url -> {
+        respond(
           content = """
             {
               "jobPostingInfo": {
@@ -58,26 +79,15 @@ class WorkdaySearchSkillTest {
           status = HttpStatusCode.OK,
           headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
+      }
 
-        else -> respond(
+      else -> {
+        respond(
           """{"jobPostings": []}""",
           HttpStatusCode.OK,
-          headersOf(HttpHeaders.ContentType, "application/json"),
+          headers = headersOf(HttpHeaders.ContentType, "application/json"),
         )
       }
     }
-
-    val descriptor = WorkdaySearchSkill.createDescriptor(SkillHttpClientFactory.create(engine = engine))
-    val resp = descriptor.searchProvider(
-      PortalSearchQuery(query = "Android", targets = listOf("nvidia", "paypal"), limit = 2),
-    )
-    assertEquals(2, resp.results.size)
-    // Round-robin interleaving takes 1st from nvidia then 1st from paypal
-    assertEquals("Nvidia", resp.results[0].company.name)
-    assertEquals("PayPal", resp.results[1].company.name)
-
-    val detail = descriptor.detailProvider?.invoke(resp.results[0].links.canonicalApply, null)
-    assertEquals("JR100", detail?.posting?.id)
-    assertTrue(detail?.posting?.description?.contains("Android & Compose") == true)
   }
 }

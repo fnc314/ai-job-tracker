@@ -37,10 +37,14 @@ public object ApplicationPolicyParser {
     (map["notes"] as? String)?.let { builder.notes = it }
 
     when (val verifiedAt = map["verifiedAt"]) {
-      is String -> runCatching { TimestampConverter.isoToTimestamp(verifiedAt) }
-        .onSuccess { builder.verifiedAt = it }
+      is String -> {
+        runCatching { TimestampConverter.isoToTimestamp(verifiedAt) }
+          .onSuccess { builder.verifiedAt = it }
+      }
 
-      is Timestamp -> builder.verifiedAt = verifiedAt
+      is Timestamp -> {
+        builder.verifiedAt = verifiedAt
+      }
     }
 
     return builder.build()

@@ -419,18 +419,28 @@ internal fun SettingsContent(
               ) {
                 Text(
                   text = when (intervalMinutes) {
-                    15 -> stringResource(Res.string.settings_background_sync_interval_15m)
+                    15 -> {
+                      stringResource(Res.string.settings_background_sync_interval_15m)
+                    }
 
-                    30 -> stringResource(Res.string.settings_background_sync_interval_30m)
+                    30 -> {
+                      stringResource(Res.string.settings_background_sync_interval_30m)
+                    }
 
-                    60 -> stringResource(Res.string.settings_background_sync_interval_1h)
+                    60 -> {
+                      stringResource(Res.string.settings_background_sync_interval_1h)
+                    }
 
-                    120 -> stringResource(Res.string.settings_background_sync_interval_2h)
+                    120 -> {
+                      stringResource(Res.string.settings_background_sync_interval_2h)
+                    }
 
-                    else -> stringResource(
-                      Res.string.settings_background_sync_interval_minutes,
-                      intervalMinutes,
-                    )
+                    else -> {
+                      stringResource(
+                        Res.string.settings_background_sync_interval_minutes,
+                        intervalMinutes,
+                      )
+                    }
                   },
                   style = MaterialTheme.typography.labelLarge,
                 )

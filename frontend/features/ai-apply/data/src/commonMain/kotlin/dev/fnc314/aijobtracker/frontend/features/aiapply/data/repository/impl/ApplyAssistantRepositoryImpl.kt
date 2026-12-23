@@ -324,14 +324,20 @@ internal class ApplyAssistantRepositoryImpl(
   ): List<ApplyChatMessage> {
     val mapped = messages.map { msg ->
       when (msg.messageType) {
-        ApplyMessageType.ARTIFACTS_CARD -> msg.copy(
-          text = if (isSuccess) "Tailored artifacts ready" else msg.text,
-          artifactJob = jobState,
-        )
+        ApplyMessageType.ARTIFACTS_CARD -> {
+          msg.copy(
+            text = if (isSuccess) "Tailored artifacts ready" else msg.text,
+            artifactJob = jobState,
+          )
+        }
 
-        ApplyMessageType.EVALUATION_CARD -> msg.copy(evaluation = updatedEval)
+        ApplyMessageType.EVALUATION_CARD -> {
+          msg.copy(evaluation = updatedEval)
+        }
 
-        else -> msg
+        else -> {
+          msg
+        }
       }
     }
     val hasPrompt = mapped.any {

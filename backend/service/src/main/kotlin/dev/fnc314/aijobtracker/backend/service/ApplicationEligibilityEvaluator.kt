@@ -93,48 +93,60 @@ internal object ApplicationEligibilityEvaluator {
 
     for (rule in policy.rulesList.sortedBy { it.priority }) {
       when (rule.kind) {
-        ApplicationLimitKind.ROLLING_WINDOW -> evaluateRollingWindow(
-          rule,
-          submissionInstants,
-          now,
-          policy.enforcement,
-          quotaEvaluations,
-          activeRules,
-        )
+        ApplicationLimitKind.ROLLING_WINDOW -> {
+          evaluateRollingWindow(
+            rule,
+            submissionInstants,
+            now,
+            policy.enforcement,
+            quotaEvaluations,
+            activeRules,
+          )
+        }
 
-        ApplicationLimitKind.REJECTION_COOLDOWN -> evaluateRejectionCooldown(
-          rule,
-          qualifyingApplications,
-          now,
-          policy.enforcement,
-          activeRules,
-        )
+        ApplicationLimitKind.REJECTION_COOLDOWN -> {
+          evaluateRejectionCooldown(
+            rule,
+            qualifyingApplications,
+            now,
+            policy.enforcement,
+            activeRules,
+          )
+        }
 
-        ApplicationLimitKind.CONCURRENT_ACTIVE -> evaluateConcurrentActive(
-          rule,
-          qualifyingApplications,
-          policy.enforcement,
-          quotaEvaluations,
-          activeRules,
-        )
+        ApplicationLimitKind.CONCURRENT_ACTIVE -> {
+          evaluateConcurrentActive(
+            rule,
+            qualifyingApplications,
+            policy.enforcement,
+            quotaEvaluations,
+            activeRules,
+          )
+        }
 
-        ApplicationLimitKind.CALENDAR_PERIOD -> evaluateCalendarPeriod(
-          rule,
-          submissionInstants,
-          now,
-          policy.enforcement,
-          quotaEvaluations,
-          activeRules,
-        )
+        ApplicationLimitKind.CALENDAR_PERIOD -> {
+          evaluateCalendarPeriod(
+            rule,
+            submissionInstants,
+            now,
+            policy.enforcement,
+            quotaEvaluations,
+            activeRules,
+          )
+        }
 
-        ApplicationLimitKind.CUSTOM -> activeRules.add(
-          ActiveRule(rule, eligibleAt = null, isConcurrent = false, isHardBlock = false),
-        )
+        ApplicationLimitKind.CUSTOM -> {
+          activeRules.add(
+            ActiveRule(rule, eligibleAt = null, isConcurrent = false, isHardBlock = false),
+          )
+        }
 
         ApplicationLimitKind.APPLICATION_LIMIT_KIND_UNSPECIFIED,
         ApplicationLimitKind.UNRECOGNIZED,
         null,
-        -> Unit
+        -> {
+          Unit
+        }
       }
     }
   }

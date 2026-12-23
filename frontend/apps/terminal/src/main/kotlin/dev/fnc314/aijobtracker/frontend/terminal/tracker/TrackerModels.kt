@@ -148,19 +148,27 @@ internal object TrackerStorageHelper {
   /** Recursively converts a [JsonObject] into a standard Kotlin map of primitive, list, and map values. */
   internal fun jsonObjectToMap(obj: JsonObject): Map<String, Any?> = obj.mapValues { (_, v) ->
     when (v) {
-      is JsonPrimitive -> v.booleanOrNull ?: v.intOrNull ?: v.longOrNull ?: v.content
+      is JsonPrimitive -> {
+        v.booleanOrNull ?: v.intOrNull ?: v.longOrNull ?: v.content
+      }
 
-      is JsonObject -> jsonObjectToMap(v)
+      is JsonObject -> {
+        jsonObjectToMap(v)
+      }
 
-      is JsonArray -> v.map { el ->
-        when (el) {
-          is JsonPrimitive -> el.booleanOrNull ?: el.intOrNull ?: el.content
-          is JsonObject -> jsonObjectToMap(el)
-          else -> el.toString()
+      is JsonArray -> {
+        v.map { el ->
+          when (el) {
+            is JsonPrimitive -> el.booleanOrNull ?: el.intOrNull ?: el.content
+            is JsonObject -> jsonObjectToMap(el)
+            else -> el.toString()
+          }
         }
       }
 
-      else -> v.toString()
+      else -> {
+        v.toString()
+      }
     }
   }
 }

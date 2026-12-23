@@ -144,12 +144,16 @@ internal class NetworkScrapeDataSourceImpl(
       val snapshot = SCRAPE_JOB_JSON.parseToJsonElement(response.bodyAsText()).jsonObject
       snapshot.emitProgress(totalPortals, onProgress)
       when (snapshot.string("status")?.uppercase()) {
-        "SUCCESS", "COMPLETED" -> return snapshot.sessionId()
-          ?: error("Scrape job '$jobId' succeeded without a session identifier")
+        "SUCCESS", "COMPLETED" -> {
+          return snapshot.sessionId()
+            ?: error("Scrape job '$jobId' succeeded without a session identifier")
+        }
 
-        "FAILED" -> throw IllegalStateException(
-          snapshot.string("message") ?: snapshot.string("error") ?: "Scrape job '$jobId' failed",
-        )
+        "FAILED" -> {
+          throw IllegalStateException(
+            snapshot.string("message") ?: snapshot.string("error") ?: "Scrape job '$jobId' failed",
+          )
+        }
       }
     }
   }

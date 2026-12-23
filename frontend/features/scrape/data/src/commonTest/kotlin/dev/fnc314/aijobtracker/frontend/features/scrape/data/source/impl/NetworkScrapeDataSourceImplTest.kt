@@ -50,15 +50,19 @@ internal class NetworkScrapeDataSourceImplTest {
     val client = testClient { request ->
       requests += request
       when (request.url.encodedPath) {
-        "/scrape/sessions" -> respond(
-          """{"sessions":[{"sessionId":"session-1","createdAt":"2026-12-02T10:00:00Z","triggeredBy":"ACTOR_IMPORT","portals":{"requested":["ashby-search","lever-search"]},"counts":{"discovered":3}}]}""",
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
+        "/scrape/sessions" -> {
+          respond(
+            """{"sessions":[{"sessionId":"session-1","createdAt":"2026-12-02T10:00:00Z","triggeredBy":"ACTOR_IMPORT","portals":{"requested":["ashby-search","lever-search"]},"counts":{"discovered":3}}]}""",
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
 
-        else -> respond(
-          sessionDetailJson,
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
+        else -> {
+          respond(
+            sessionDetailJson,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
       }
     }
     val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
@@ -85,40 +89,7 @@ internal class NetworkScrapeDataSourceImplTest {
   @Test
   fun `given scrape config and posting when launching and triaging then expected API contracts are used`() = runTest {
     val requests = mutableListOf<HttpRequestData>()
-    val client = testClient { request ->
-      requests += request
-      when (request.method to request.url.encodedPath) {
-        HttpMethod.Post to "/jobs/scrape" -> respond(
-          """{"session":{"sessionId":"new-session"},"postings":[],"newPostingsCount":0,"duplicateCount":0}""",
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-
-        HttpMethod.Delete to "/scrape/sessions/session-1" -> respond("{}")
-
-        HttpMethod.Patch to "/scrape/postings/posting-1/status" -> respond("{}")
-
-        HttpMethod.Post to "/scrape/postings/posting-1/rank" -> respond(
-          """
-            {
-              "posting": {
-                "id": "job-1",
-                "uuid": "posting-1",
-                "role": {"title": "Senior Engineer"},
-                "company": {"name": "Example"},
-                "evaluation": {"fitRating": 91},
-                "source": {"portal": "ashby-search"},
-                "links": {"canonicalApply": "https://jobs.example.test/1"}
-              },
-              "deterministicScore": 91,
-              "verdict": "STRONG"
-            }
-          """.trimIndent(),
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
-
-        else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
-      }
-    }
+    val client = launchAndTriageClient(requests)
     val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
 
     assertEquals(
@@ -228,17 +199,23 @@ internal class NetworkScrapeDataSourceImplTest {
   fun `given failed async scrape when polling then launch throws the backend error`() = runTest {
     val client = testClient { request ->
       when (request.method to request.url.encodedPath) {
-        HttpMethod.Post to "/jobs/scrape" -> respond(
-          """{"jobId":"scrape-job-2","status":"IN_PROGRESS"}""",
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
+        HttpMethod.Post to "/jobs/scrape" -> {
+          respond(
+            """{"jobId":"scrape-job-2","status":"IN_PROGRESS"}""",
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
 
-        HttpMethod.Get to "/scrape/jobs/scrape-job-2" -> respond(
-          """{"jobId":"scrape-job-2","status":"FAILED","error":"Portal search failed"}""",
-          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-        )
+        HttpMethod.Get to "/scrape/jobs/scrape-job-2" -> {
+          respond(
+            """{"jobId":"scrape-job-2","status":"FAILED","error":"Portal search failed"}""",
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+          )
+        }
 
-        else -> error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+        else -> {
+          error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+        }
       }
     }
     val source = NetworkScrapeDataSourceImpl(client, "https://backend.example.test", "test-key")
@@ -272,5 +249,50 @@ internal class NetworkScrapeDataSourceImplTest {
         "postingStatuses":{"posting-high":"NEW","posting-mid":"REVIEWED","posting-low":"IGNORED"}
       }
     """.trimIndent()
+  }
+
+  private fun launchAndTriageClient(requests: MutableList<HttpRequestData>): HttpClient = testClient { request ->
+    requests += request
+    when (request.method to request.url.encodedPath) {
+      HttpMethod.Post to "/jobs/scrape" -> {
+        respond(
+          """{"session":{"sessionId":"new-session"},"postings":[],"newPostingsCount":0,"duplicateCount":0}""",
+          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+      }
+
+      HttpMethod.Delete to "/scrape/sessions/session-1" -> {
+        respond("{}")
+      }
+
+      HttpMethod.Patch to "/scrape/postings/posting-1/status" -> {
+        respond("{}")
+      }
+
+      HttpMethod.Post to "/scrape/postings/posting-1/rank" -> {
+        respond(
+          """
+            {
+              "posting": {
+                "id": "job-1",
+                "uuid": "posting-1",
+                "role": {"title": "Senior Engineer"},
+                "company": {"name": "Example"},
+                "evaluation": {"fitRating": 91},
+                "source": {"portal": "ashby-search"},
+                "links": {"canonicalApply": "https://jobs.example.test/1"}
+              },
+              "deterministicScore": 91,
+              "verdict": "STRONG"
+            }
+          """.trimIndent(),
+          headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        )
+      }
+
+      else -> {
+        error("Unexpected request: ${request.method} ${request.url.encodedPath}")
+      }
+    }
   }
 }

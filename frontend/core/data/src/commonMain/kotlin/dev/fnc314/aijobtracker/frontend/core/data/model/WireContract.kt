@@ -29,7 +29,7 @@ public interface WireContract {
  * and enum [Enum.name].
  */
 public fun <E> Iterable<E>.toWireLookupMap(): Map<String, E>
-    where E : Enum<E>, E : WireContract = buildMap {
+  where E : Enum<E>, E : WireContract = buildMap {
   for (entry in this@toWireLookupMap) {
     put(entry.wireKey.lowercase(), entry)
     put(entry.name.lowercase(), entry)

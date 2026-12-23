@@ -82,25 +82,37 @@ public class JobApplicationDetailViewModel(
    */
   public fun onIntent(intent: JobApplicationDetailUiIntent) {
     when (intent) {
-      is JobApplicationDetailUiIntent.Load -> handleLoad(intent.id)
+      is JobApplicationDetailUiIntent.Load -> {
+        handleLoad(intent.id)
+      }
 
-      JobApplicationDetailUiIntent.Refresh -> handleRefresh()
+      JobApplicationDetailUiIntent.Refresh -> {
+        handleRefresh()
+      }
 
-      is JobApplicationDetailUiIntent.UpdateStatus -> handleUpdateStatus(
-        intent.newStatus,
-        intent.date,
-        intent.note,
-      )
+      is JobApplicationDetailUiIntent.UpdateStatus -> {
+        handleUpdateStatus(
+          intent.newStatus,
+          intent.date,
+          intent.note,
+        )
+      }
 
-      is JobApplicationDetailUiIntent.RecordEvent -> handleRecordEvent(
-        intent.type,
-        intent.notes,
-        intent.scheduledAt,
-      )
+      is JobApplicationDetailUiIntent.RecordEvent -> {
+        handleRecordEvent(
+          intent.type,
+          intent.notes,
+          intent.scheduledAt,
+        )
+      }
 
-      is JobApplicationDetailUiIntent.OpenArtifact -> handleOpenArtifact(intent.artifactId)
+      is JobApplicationDetailUiIntent.OpenArtifact -> {
+        handleOpenArtifact(intent.artifactId)
+      }
 
-      is JobApplicationDetailUiIntent.ClickBack -> handleClickBack()
+      is JobApplicationDetailUiIntent.ClickBack -> {
+        handleClickBack()
+      }
     }
   }
 

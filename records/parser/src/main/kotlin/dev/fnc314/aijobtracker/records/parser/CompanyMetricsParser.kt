@@ -74,15 +74,21 @@ public object CompanyMetricsParser {
   }
 
   private fun parseLastCalculatedAt(raw: Any?): Timestamp? = when (raw) {
-    is String -> try {
-      TimestampConverter.isoToTimestamp(raw)
-    } catch (_: Exception) {
-      null
+    is String -> {
+      try {
+        TimestampConverter.isoToTimestamp(raw)
+      } catch (_: Exception) {
+        null
+      }
     }
 
-    is Timestamp -> raw
+    is Timestamp -> {
+      raw
+    }
 
-    else -> null
+    else -> {
+      null
+    }
   }
 
   /**
@@ -165,10 +171,14 @@ public object CompanyMetricsParser {
     }
     (map["isEligibleNow"] as? Boolean)?.let { builder.isEligibleNow = it }
     when (val soonest = map["soonestEligibleAt"]) {
-      is String -> runCatching { TimestampConverter.isoToTimestamp(soonest) }
-        .onSuccess { builder.soonestEligibleAt = it }
+      is String -> {
+        runCatching { TimestampConverter.isoToTimestamp(soonest) }
+          .onSuccess { builder.soonestEligibleAt = it }
+      }
 
-      is Timestamp -> builder.soonestEligibleAt = soonest
+      is Timestamp -> {
+        builder.soonestEligibleAt = soonest
+      }
     }
     (map["usedSlots"] as? Number)?.let { builder.usedSlots = it.toInt() }
     (map["maxSlots"] as? Number)?.let { builder.maxSlots = it.toInt() }
@@ -182,10 +192,14 @@ public object CompanyMetricsParser {
       builder.addAllTimestampMismatchIds(it)
     }
     when (val evaluatedAt = map["evaluatedAt"]) {
-      is String -> runCatching { TimestampConverter.isoToTimestamp(evaluatedAt) }
-        .onSuccess { builder.evaluatedAt = it }
+      is String -> {
+        runCatching { TimestampConverter.isoToTimestamp(evaluatedAt) }
+          .onSuccess { builder.evaluatedAt = it }
+      }
 
-      is Timestamp -> builder.evaluatedAt = evaluatedAt
+      is Timestamp -> {
+        builder.evaluatedAt = evaluatedAt
+      }
     }
     return builder.build()
   }

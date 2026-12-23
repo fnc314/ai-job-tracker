@@ -147,16 +147,20 @@ internal object ScrapeCurrentRunEligibility {
   ): String {
     posting.availability?.evidence?.takeIf(String::isNotBlank)?.let { return it }
     return when (availability) {
-      ScrapeAvailability.OPEN -> if (deadline != null) {
-        "Portal explicitly reported the posting as open with application deadline $deadline."
-      } else {
-        "Portal explicitly reported the posting as open."
+      ScrapeAvailability.OPEN -> {
+        if (deadline != null) {
+          "Portal explicitly reported the posting as open with application deadline $deadline."
+        } else {
+          "Portal explicitly reported the posting as open."
+        }
       }
 
-      ScrapeAvailability.UNVERIFIED -> if (deadline != null) {
-        "Portal returned application deadline $deadline but did not confirm active status."
-      } else {
-        "No current availability signal or application deadline was returned."
+      ScrapeAvailability.UNVERIFIED -> {
+        if (deadline != null) {
+          "Portal returned application deadline $deadline but did not confirm active status."
+        } else {
+          "No current availability signal or application deadline was returned."
+        }
       }
     }
   }

@@ -123,20 +123,26 @@ public fun Color.toRgbaChannels(): IntArray = intArrayOf(
  * @throw IllegalArgumentException if the array size is not 3 or 4.
  */
 public fun IntArray.toColor(): Color = when (size) {
-  3 -> Color(
-    red = this[0] / 255f,
-    green = this[1] / 255f,
-    blue = this[2] / 255f,
-  )
+  3 -> {
+    Color(
+      red = this[0] / 255f,
+      green = this[1] / 255f,
+      blue = this[2] / 255f,
+    )
+  }
 
-  4 -> Color(
-    red = this[0] / 255f,
-    green = this[1] / 255f,
-    blue = this[2] / 255f,
-    alpha = this[3] / 255f,
-  )
+  4 -> {
+    Color(
+      red = this[0] / 255f,
+      green = this[1] / 255f,
+      blue = this[2] / 255f,
+      alpha = this[3] / 255f,
+    )
+  }
 
-  else -> throw IllegalArgumentException("IntArray size must be 3 (RGB) or 4 (RGBA), got $size")
+  else -> {
+    throw IllegalArgumentException("IntArray size must be 3 (RGB) or 4 (RGBA), got $size")
+  }
 }
 
 /**

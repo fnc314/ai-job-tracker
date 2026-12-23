@@ -165,25 +165,33 @@ private fun androidx.compose.foundation.layout.FlowRowScope.PostingActionButton(
 ) {
   val colorScheme = MaterialTheme.colorScheme
   val colors = when (tier) {
-    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary -> ButtonDefaults.buttonColors(
-      containerColor = colorScheme.primary,
-      contentColor = colorScheme.onPrimary,
-    )
+    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Primary -> {
+      ButtonDefaults.buttonColors(
+        containerColor = colorScheme.primary,
+        contentColor = colorScheme.onPrimary,
+      )
+    }
 
-    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Secondary -> ButtonDefaults.buttonColors(
-      containerColor = colorScheme.secondaryContainer,
-      contentColor = colorScheme.onSecondaryContainer,
-    )
+    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Secondary -> {
+      ButtonDefaults.buttonColors(
+        containerColor = colorScheme.secondaryContainer,
+        contentColor = colorScheme.onSecondaryContainer,
+      )
+    }
 
-    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary -> ButtonDefaults.buttonColors(
-      containerColor = colorScheme.tertiaryContainer,
-      contentColor = colorScheme.onTertiaryContainer,
-    )
+    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Tertiary -> {
+      ButtonDefaults.buttonColors(
+        containerColor = colorScheme.tertiaryContainer,
+        contentColor = colorScheme.onTertiaryContainer,
+      )
+    }
 
-    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error -> ButtonDefaults.buttonColors(
-      containerColor = colorScheme.errorContainer,
-      contentColor = colorScheme.onErrorContainer,
-    )
+    dev.fnc314.aijobtracker.frontend.core.widgets.FitTier.Error -> {
+      ButtonDefaults.buttonColors(
+        containerColor = colorScheme.errorContainer,
+        contentColor = colorScheme.onErrorContainer,
+      )
+    }
   }
   Button(
     onClick = onClick,

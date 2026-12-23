@@ -80,18 +80,26 @@ public enum class TopLevelCardSurfaceVariant {
  */
 @Composable
 public fun TopLevelCardSurfaceVariant.border(): BorderStroke? = when (this) {
-  TopLevelCardSurfaceVariant.Surface -> BorderStroke(
-    width = MaterialTheme.componentSizes.hairline,
-    brush = SolidColor(
-      value = cardColors().contentColor,
-    ),
-  )
+  TopLevelCardSurfaceVariant.Surface -> {
+    BorderStroke(
+      width = MaterialTheme.componentSizes.hairline,
+      brush = SolidColor(
+        value = cardColors().contentColor,
+      ),
+    )
+  }
 
-  TopLevelCardSurfaceVariant.Elevated -> null
+  TopLevelCardSurfaceVariant.Elevated -> {
+    null
+  }
 
-  TopLevelCardSurfaceVariant.FilledTonal -> null
+  TopLevelCardSurfaceVariant.FilledTonal -> {
+    null
+  }
 
-  TopLevelCardSurfaceVariant.Highlighted -> null
+  TopLevelCardSurfaceVariant.Highlighted -> {
+    null
+  }
 }
 
 /**

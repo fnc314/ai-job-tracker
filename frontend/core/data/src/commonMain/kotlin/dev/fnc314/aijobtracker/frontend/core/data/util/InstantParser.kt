@@ -22,15 +22,23 @@ public object InstantParser {
    * @param default Value returned when [raw] is absent or cannot be parsed.
    */
   public fun parse(raw: Any?, default: Instant = Instant.DISTANT_PAST): Instant = when (raw) {
-    is Instant -> raw
-
-    is Number -> raw.toLong().let {
-      if (it < EPOCH_MILLIS_THRESHOLD) Instant.fromEpochSeconds(it) else Instant.fromEpochMilliseconds(it)
+    is Instant -> {
+      raw
     }
 
-    is String -> parseString(raw.trim(), default)
+    is Number -> {
+      raw.toLong().let {
+        if (it < EPOCH_MILLIS_THRESHOLD) Instant.fromEpochSeconds(it) else Instant.fromEpochMilliseconds(it)
+      }
+    }
 
-    else -> default
+    is String -> {
+      parseString(raw.trim(), default)
+    }
+
+    else -> {
+      default
+    }
   }
 
   private fun parseString(value: String, default: Instant): Instant {

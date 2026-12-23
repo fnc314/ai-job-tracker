@@ -163,15 +163,23 @@ internal object RoadmapApp {
   private fun renderFullScreenStatusBar(currentView: String, width: Int) {
     t.println()
     val hints = when (currentView) {
-      "list" -> dim("↑/↓ navigate • Enter inspect • + add • clear freeze • q quit • Tab complete ID")
+      "list" -> {
+        dim("↑/↓ navigate • Enter inspect • + add • clear freeze • q quit • Tab complete ID")
+      }
 
-      "detail" -> dim(
-        "e: show edit menu • s/c/p/k/m/t edit • o/g/a/n/l multiline • t: ↑/↓ ±1% Shift±10% Opt±5% • b back • q quit",
-      )
+      "detail" -> {
+        dim(
+          "e: show edit menu • s/c/p/k/m/t edit • o/g/a/n/l multiline • t: ↑/↓ ±1% Shift±10% Opt±5% • b back • q quit",
+        )
+      }
 
-      "add" -> dim("Fill fields • Esc cancel")
+      "add" -> {
+        dim("Fill fields • Esc cancel")
+      }
 
-      else -> dim("")
+      else -> {
+        dim("")
+      }
     }
     t.println("─".repeat(width.coerceAtMost(STATUS_BAR_MAX_WIDTH)))
     t.println(hints)

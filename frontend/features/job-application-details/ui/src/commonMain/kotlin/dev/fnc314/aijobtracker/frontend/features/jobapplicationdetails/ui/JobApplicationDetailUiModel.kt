@@ -103,14 +103,18 @@ public data class JobApplicationDetailUiModel(
   /** Formats the application submission date for UI presentation. */
   @Composable
   public fun submittedAt(): String = when (submittedAt) {
-    Instant.DISTANT_FUTURE -> stringResource(resource = Res.string.detail_not_applied)
+    Instant.DISTANT_FUTURE -> {
+      stringResource(resource = Res.string.detail_not_applied)
+    }
 
-    else -> stringResource(
-      Res.string.detail_applied_on,
-      submittedAt.toLocalDateTime(
-        timeZone = TimeZone.currentSystemDefault(),
-      ).date.let { "${it.year}-${it.month.number}-${it.day}" },
-    )
+    else -> {
+      stringResource(
+        Res.string.detail_applied_on,
+        submittedAt.toLocalDateTime(
+          timeZone = TimeZone.currentSystemDefault(),
+        ).date.let { "${it.year}-${it.month.number}-${it.day}" },
+      )
+    }
   }
 }
 

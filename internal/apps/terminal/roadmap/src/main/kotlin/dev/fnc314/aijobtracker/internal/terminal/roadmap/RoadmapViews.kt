@@ -133,23 +133,37 @@ internal object RoadmapListView {
     selectedIndex: Int,
     key: String,
   ): ListViewSelection = when (key) {
-    "up" -> ListViewSelection("stay", null, if (selectedIndex > 0) selectedIndex - 1 else 0)
+    "up" -> {
+      ListViewSelection("stay", null, if (selectedIndex > 0) selectedIndex - 1 else 0)
+    }
 
-    "down" -> ListViewSelection(
-      "stay",
-      null,
-      if (selectedIndex < items.size - 1) selectedIndex + 1 else selectedIndex,
-    )
+    "down" -> {
+      ListViewSelection(
+        "stay",
+        null,
+        if (selectedIndex < items.size - 1) selectedIndex + 1 else selectedIndex,
+      )
+    }
 
-    "enter" -> ListViewSelection("detail", items[selectedIndex], selectedIndex)
+    "enter" -> {
+      ListViewSelection("detail", items[selectedIndex], selectedIndex)
+    }
 
-    "q", "Q", "ctrl_c" -> ListViewSelection("exit", null, selectedIndex)
+    "q", "Q", "ctrl_c" -> {
+      ListViewSelection("exit", null, selectedIndex)
+    }
 
-    "+" -> ListViewSelection("add", null, selectedIndex)
+    "+" -> {
+      ListViewSelection("add", null, selectedIndex)
+    }
 
-    "c" -> handleClearPrefix(t, session, roadmapFile, items, selectedIndex)
+    "c" -> {
+      handleClearPrefix(t, session, roadmapFile, items, selectedIndex)
+    }
 
-    else -> handleTypedListInput(t, session, roadmapFile, items, selectedIndex, key)
+    else -> {
+      handleTypedListInput(t, session, roadmapFile, items, selectedIndex, key)
+    }
   }
 
   private fun handleClearPrefix(
