@@ -2,8 +2,13 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.1.0 (2026-12-23)
+
+- ci(workflows): modular release and parallel documentation workflows
+
 ## version/6.0.2 (2026-12-23)
 
+- fix(android): resolve Robolectric SDK jar via Gradle in offline mode
 - feat(docs): add Dokka homepage link back to main docs site
 
 ## version/6.0.1 (2026-12-23)
