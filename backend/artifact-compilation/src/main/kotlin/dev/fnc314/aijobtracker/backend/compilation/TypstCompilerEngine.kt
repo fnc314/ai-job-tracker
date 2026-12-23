@@ -9,11 +9,16 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Executes system `pdflatex` or `xelatex` commands in a sandboxed working directory.
+ * Executes the system `typst` CLI in a sandboxed working directory to compile Typst markup into PDF.
+ *
+ * @property compilerExecutable Path or command name for the Typst executable (defaults to `typst`).
+ * @property rootDir Optional Typst `--root` directory used to resolve `#import` template paths.
+ * @property timeoutSeconds Maximum time in seconds to wait for compilation before aborting.
  */
-public class LatexCompilerEngine(
-  private val compilerExecutable: String = "pdflatex",
-  private val timeoutSeconds: Long = 30,
+public class TypstCompilerEngine(
+  private val compilerExecutable: String = "typst",
+  private val rootDir: File? = null,
+  private val timeoutSeconds: Long = DEFAULT_TIMEOUT_SECONDS,
 ) : DocumentCompilerEngine {
 
   override fun invoke(sourceContent: String, targetFilename: String): Flow<CompilationResult> = flow {
@@ -21,21 +26,29 @@ public class LatexCompilerEngine(
   }.flowOn(Dispatchers.IO)
 
   private fun compileInSandbox(sourceContent: String, targetFilename: String): CompilationResult {
-    val tempDir = File.createTempFile("latex_build_", "").apply {
+    val tempDir = File.createTempFile("typst_build_", "").apply {
       delete()
       mkdirs()
     }
 
     return try {
-      val texFile = File(tempDir, "document.tex")
-      texFile.writeText(sourceContent)
+      val typFile = File(tempDir, "document.typ")
+      val pdfFile = File(tempDir, "document.pdf")
+      typFile.writeText(sourceContent)
 
-      val process = ProcessBuilder(
-        compilerExecutable,
-        "-interaction=nonstopmode",
-        "-halt-on-error",
-        texFile.name,
-      )
+      val command = buildList {
+        add(compilerExecutable)
+        add("compile")
+        val resolvedRoot = rootDir
+        if (resolvedRoot != null && resolvedRoot.exists()) {
+          add("--root")
+          add(resolvedRoot.absolutePath)
+        }
+        add(typFile.absolutePath)
+        add(pdfFile.absolutePath)
+      }
+
+      val process = ProcessBuilder(command)
         .directory(tempDir)
         .redirectErrorStream(true)
         .start()
@@ -51,7 +64,7 @@ public class LatexCompilerEngine(
           log = "Compilation timed out after $timeoutSeconds seconds.\n$logOutput",
         )
       } else {
-        buildExitResult(tempDir, targetFilename, process.exitValue(), logOutput)
+        buildExitResult(pdfFile, targetFilename, process.exitValue(), logOutput)
       }
     } catch (e: IOException) {
       CompilationResult(
@@ -67,31 +80,31 @@ public class LatexCompilerEngine(
         log = "Compilation interrupted for $compilerExecutable: ${e.message}",
       )
     } finally {
-      // Keep cleanup safe
       tempDir.deleteOnExit()
     }
   }
 
   private fun buildExitResult(
-    tempDir: File,
+    pdfFile: File,
     targetFilename: String,
     exitCode: Int,
     logOutput: String,
-  ): CompilationResult {
-    val pdfFile = File(tempDir, "document.pdf")
-    return if (exitCode == 0 && pdfFile.exists()) {
-      CompilationResult(
-        success = true,
-        artifactName = targetFilename,
-        artifactUrl = pdfFile.absolutePath,
-        log = logOutput,
-      )
-    } else {
-      CompilationResult(
-        success = false,
-        artifactName = targetFilename,
-        log = "Compilation failed with exit code $exitCode.\n$logOutput",
-      )
-    }
+  ): CompilationResult = if (exitCode == 0 && pdfFile.exists()) {
+    CompilationResult(
+      success = true,
+      artifactName = targetFilename,
+      artifactUrl = pdfFile.absolutePath,
+      log = logOutput,
+    )
+  } else {
+    CompilationResult(
+      success = false,
+      artifactName = targetFilename,
+      log = "Compilation failed with exit code $exitCode.\n$logOutput",
+    )
+  }
+
+  private companion object {
+    private const val DEFAULT_TIMEOUT_SECONDS: Long = 30L
   }
 }

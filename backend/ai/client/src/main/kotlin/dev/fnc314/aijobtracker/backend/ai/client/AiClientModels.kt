@@ -50,7 +50,7 @@ public data class AiRankingResponse(
 )
 
 /**
- * Input payload for tailoring CV and cover letter LaTeX sources.
+ * Input payload for tailoring CV and cover letter Typst sources.
  */
 @Serializable
 public data class DraftingRequest(
@@ -68,17 +68,19 @@ public data class DraftingRequest(
   public val strengths: List<String> = emptyList(),
   /** Evaluated skill gaps to frame or mitigate honestly. */
   public val gaps: List<String> = emptyList(),
+  /** Employer prominent brand color hex (e.g. `#1E3A8A`) passed into Typst templates. */
+  public val prominentColor: String = "#1E3A8A",
 )
 
 /**
- * Output payload containing tailored LaTeX document sources.
+ * Output payload containing tailored Typst document sources.
  */
 @Serializable
 public data class DraftingResponse(
-  /** Complete compilable LaTeX source for the tailored CV. */
-  public val cvTex: String,
-  /** Complete compilable LaTeX source for the tailored cover letter. */
-  public val coverLetterTex: String,
+  /** Complete compilable Typst source for the tailored CV. */
+  public val cvSource: String,
+  /** Complete compilable Typst source for the tailored cover letter. */
+  public val coverLetterSource: String,
   /** Identifier of the model or engine used to draft the sources. */
   public val modelUsed: String,
 )

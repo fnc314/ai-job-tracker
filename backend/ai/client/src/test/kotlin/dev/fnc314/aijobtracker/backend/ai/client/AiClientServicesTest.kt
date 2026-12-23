@@ -26,19 +26,21 @@ class AiClientServicesTest {
   }
 
   @Test
-  fun `artifact drafting service generates grounded tex sources`(): Unit = runBlocking {
+  fun `artifact drafting service generates grounded typst sources`(): Unit = runBlocking {
     val service = AiClientFactory.createArtifactDraftingService()
     val result = service(
       DraftingRequest(
         company = "Stripe",
         role = "Staff Android Engineer",
         postingText = "Build reliable mobile payment architecture using Kotlin and Jetpack Compose.",
+        prominentColor = "#635BFF",
       ),
     )
     assertTrue(result.isSuccess)
     val response = result.getOrThrow()
-    assertTrue(response.cvTex.contains("FRANCO N. COLAIZZI"))
-    assertTrue(response.coverLetterTex.contains("Stripe"))
-    assertTrue(response.coverLetterTex.contains("Staff Android Engineer"))
+    assertTrue(response.cvSource.contains("FRANCO N. COLAIZZI"))
+    assertTrue(response.cvSource.contains("#635BFF"))
+    assertTrue(response.coverLetterSource.contains("Stripe"))
+    assertTrue(response.coverLetterSource.contains("Staff Android Engineer"))
   }
 }

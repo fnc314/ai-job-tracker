@@ -307,11 +307,11 @@ After all edits are applied, the two files on disk are the final drafts.
 
 ### 5a. Compile
 
-Use `<CV_COMPILE>` and `<COVER_COMPILE>` resolved in Step 2 (the active template's declared compile command, or the stock defaults below if no custom template is active):
+Compile both Typst sources using `typst compile --root .` (or `mise run artifacts:compile`):
 
 ```bash
-cd job-applications/<Company>/<Role>/<YYYY-MM-DD> && lualatex -interaction=nonstopmode main_<company>_<role>.tex
-cd job-applications/<Company>/<Role>/<YYYY-MM-DD> && xelatex -interaction=nonstopmode cover_<company>_<role>.tex
+typst compile --root . job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<company>_<role>.typ job-applications/<YYYY-MM-DD>/<Company>/<Role>/main_<company>_<role>.pdf
+typst compile --root . job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<company>_<role>.typ job-applications/<YYYY-MM-DD>/<Company>/<Role>/cover_<company>_<role>.pdf
 ```
 
 - **Stock CV** uses **lualatex** — pdflatex fails on modern MiKTeX with fontawesome5 font-expansion errors. lualatex handles the same sources cleanly.

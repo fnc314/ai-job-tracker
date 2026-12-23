@@ -8,7 +8,7 @@ public fun interface ArtifactDraftingService {
    * Drafts tailored CV and cover letter LaTeX documents for a target role and posting.
    *
    * @param request Drafting request containing company, role, and job description text.
-   * @return [Result] wrapping generated [DraftingResponse] LaTeX sources.
+   * @return [Result] wrapping generated [DraftingResponse] Typst sources.
    */
   public suspend operator fun invoke(request: DraftingRequest): Result<DraftingResponse>
 }

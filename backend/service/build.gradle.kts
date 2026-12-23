@@ -15,6 +15,7 @@ dependencies {
   implementation(projects.skills.runtime)
   implementation(projects.skills.search.core)
   implementation(projects.artifactCompilation)
+  implementation(projects.companyMetadataEnrichment)
   implementation(projects.oauth)
   implementation(local.records.proto)
   implementation(local.records.parser)

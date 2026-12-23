@@ -284,7 +284,7 @@ internal class DefaultAiRankingService : AiRankingService {
 }
 
 /**
- * Default [ArtifactDraftingService] generating tailored LaTeX CV and cover letter drafts via Gemini
+ * Default [ArtifactDraftingService] generating tailored Typst CV and cover letter drafts via Gemini
  * with a grounded template fallback.
  */
 internal class DefaultArtifactDraftingService : ArtifactDraftingService {
@@ -303,26 +303,28 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
 
   private fun buildDraftingPrompt(request: DraftingRequest): String {
     val excerpt = request.postingText.take(MAX_POSTING_CHARS)
+    val brandHex = request.prominentColor.ifBlank { "#1E3A8A" }
     return """
-            Draft a tailored 2-page max LaTeX CV and 1-page max LaTeX cover letter for Franco N. Colaizzi targeting ${request.role} at ${request.company}.
+            Draft a tailored 2-page max Typst CV and 1-page max Typst cover letter for Franco N. Colaizzi targeting ${request.role} at ${request.company}.
             Strict grounding rules: use ONLY verified facts (CGI 08/2014-01/2026; PNC 3.5M+ MAU flagship Android Lead Architect, 70% Gradle build reduction, 80% onboarding reduction, 10M+ user auth migration, 98% mobile fraud avenues secured, Zelle admin portal; Samsung FIDO/Knox; PPG deployment streamlining; B.S. Math Pitt 2011; Freelance 01/2026-Present; blog "Taming the Elephant Herd" at blog.fnc314.dev).
-            Strict styling: Inconsolata headings, sans-serif body, color1=#2F5597, 0.5in margins, no page numbers, \uline links.
+            Strict styling: import `/templates/cv/typst/resume.typ` and `/templates/cover-letters/typst/letter.typ` and pass `prominent-color: rgb("$brandHex")` (WCAG AA contrast is enforced automatically by tokens.typ).
             Posting:
             $excerpt
 
-            Return strict JSON: {"cvTex": String, "coverLetterTex": String}
+            Return strict JSON: {"cvSource": String, "coverLetterSource": String}
     """.trimIndent()
   }
 
   private fun parseDraftingResponse(rawJson: String, request: DraftingRequest): DraftingResponse {
     val cleaned = rawJson.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
     val parsed = runCatching { jsonCodec.parseToJsonElement(cleaned).jsonObject }.getOrNull()
-    val cvTex = parsed?.get("cvTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
-    val coverTex = parsed?.get("coverLetterTex")?.jsonPrimitive?.contentOrNull?.takeIf { "\\begin{document}" in it }
-    return if (cvTex != null && coverTex != null) {
+    val cvSource = parsed?.get("cvSource")?.jsonPrimitive?.contentOrNull?.takeIf { "#show:" in it || "#resume" in it }
+    val coverSource = parsed?.get("coverLetterSource")?.jsonPrimitive?.contentOrNull
+      ?.takeIf { "#show:" in it || "#letter" in it }
+    return if (cvSource != null && coverSource != null) {
       DraftingResponse(
-        cvTex = cvTex,
-        coverLetterTex = coverTex,
+        cvSource = cvSource,
+        coverLetterSource = coverSource,
         modelUsed = DEFAULT_GEMINI_MODEL,
       )
     } else {
@@ -331,80 +333,79 @@ internal class DefaultArtifactDraftingService : ArtifactDraftingService {
   }
 
   private fun groundedFallbackDrafts(request: DraftingRequest): DraftingResponse {
-    val safeCompany = escapeLatex(request.company.ifBlank { "Hiring Team" })
-    val safeRole = escapeLatex(request.role.ifBlank { "Principal Android Software Engineer" })
+    val safeCompany = escapeTypst(request.company.ifBlank { "Hiring Team" })
+    val safeRole = escapeTypst(request.role.ifBlank { "Principal Android Software Engineer" })
+    val brandHex = request.prominentColor.ifBlank { "#1E3A8A" }
     return DraftingResponse(
-      cvTex = buildFallbackCvTex(safeCompany, safeRole),
-      coverLetterTex = buildFallbackCoverTex(safeCompany, safeRole),
+      cvSource = buildFallbackCvTypst(safeCompany, safeRole, brandHex),
+      coverLetterSource = buildFallbackCoverTypst(safeCompany, safeRole, brandHex),
       modelUsed = "profile-template-fallback",
     )
   }
 
-  private fun buildFallbackCvTex(safeCompany: String, safeRole: String): String = """
-        \documentclass[10pt,letterpaper]{article}
-        \usepackage[margin=0.5in]{geometry}
-        \usepackage[T1]{fontenc}
-        \usepackage{xcolor}
-        \usepackage[varqu,varl]{inconsolata}
-        \usepackage{tgheros}
-        \renewcommand{\familydefault}{\sfdefault}
-        \usepackage[hidelinks]{hyperref}
-        \usepackage[normalem]{ulem}
-        \definecolor{color1}{HTML}{2F5597}
-        \pagestyle{empty}
-        \begin{document}
-        {\ttfamily\Huge\color{color1} FRANCO N. COLAIZZI}\\
-        Pittsburgh, PA $\mid$ \href{mailto:fnc314@fnc314.dev}{\uline{fnc314@fnc314.dev}} $\mid$ \href{https://linkedin.com/in/fnc314}{\uline{linkedin.com/in/fnc314}} $\mid$ \href{https://github.com/fnc314}{\uline{github.com/fnc314}}
+  private fun buildFallbackCvTypst(
+    safeCompany: String,
+    safeRole: String,
+    brandHex: String,
+  ): String = """
+        #import "/templates/cv/typst/resume.typ": resume, role-entry
 
-        {\ttfamily\large\bfseries\color{color1} TARGET: $safeRole --- $safeCompany}
+        #show: resume.with(
+          name: "FRANCO N. COLAIZZI",
+          role: "$safeRole",
+          prominent-color: rgb("$brandHex"),
+          contact: (
+            "Pittsburgh, PA",
+            link("mailto:fnc314@fnc314.dev")[fnc314\@fnc314.dev],
+            link("https://linkedin.com/in/fnc314")[linkedin.com/in/fnc314],
+            link("https://github.com/fnc314")[github.com/fnc314],
+          ),
+          profile: [Principal Android Engineer and Mobile Architect with over a decade of experience leading large-scale banking and enterprise mobile platforms, tailored for $safeRole at $safeCompany.],
+        )
 
-        Principal Android Engineer and Mobile Architect with over a decade of experience leading large-scale banking and enterprise mobile platforms.
+        = Professional Experience
 
-        \begin{itemize}
-        \item \textbf{Android Mobile Project Tech Lead --- PNC Financial Services (01/2020--06/2025):} Lead Architect for flagship Android app (3.5M+ MAU); modularized codebase reducing Gradle build times by 70\% and automated onboarding reducing setup time by 80\%.
-        \item \textbf{Mobile Redesign Architect Lead --- PNC Financial Services (11/2023--06/2025):} Directed architectural transformations, design system governance, and automated module-generation workflows.
-        \item \textbf{Android Security \& Auth Tech Lead --- PNC Financial Services (08/2019--01/2020):} Migrated 10M+ active users with zero downtime and secured 98\% of mobile fraud avenues.
-        \item \textbf{Freelance Developer --- Independent (01/2026--Present):} Built cross-platform mobile software with Firebase/GCP and authored ``Taming the Elephant Herd'' at blog.fnc314.dev.
-        \end{itemize}
-        \end{document}
+        - *Android Mobile Project Tech Lead — PNC Financial Services (01/2020–06/2025):* Lead Architect for flagship Android app (3.5M+ MAU); modularized codebase reducing Gradle build times by 70% and automated onboarding reducing setup time by 80%.
+        - *Mobile Redesign Architect Lead — PNC Financial Services (11/2023–06/2025):* Directed architectural transformations, design system governance, and automated module-generation workflows.
+        - *Android Security & Auth Tech Lead — PNC Financial Services (08/2019–01/2020):* Migrated 10M+ active users with zero downtime and secured 98% of mobile fraud avenues.
+        - *Freelance Developer — Independent (01/2026–Present):* Built cross-platform mobile software with Firebase/GCP and authored "Taming the Elephant Herd" at blog.fnc314.dev.
   """.trimIndent()
 
-  private fun buildFallbackCoverTex(safeCompany: String, safeRole: String): String = """
-        \documentclass[11pt,letterpaper]{article}
-        \usepackage[margin=0.5in]{geometry}
-        \usepackage[T1]{fontenc}
-        \usepackage{xcolor}
-        \usepackage[varqu,varl]{inconsolata}
-        \usepackage{tgheros}
-        \renewcommand{\familydefault}{\sfdefault}
-        \usepackage[hidelinks]{hyperref}
-        \usepackage[normalem]{ulem}
-        \definecolor{color1}{HTML}{2F5597}
-        \pagestyle{empty}
-        \begin{document}
-        {\ttfamily\Large\color{color1} FRANCO N. COLAIZZI}\\
-        Pittsburgh, PA $\mid$ \href{mailto:fnc314@fnc314.dev}{\uline{fnc314@fnc314.dev}}
+  private fun buildFallbackCoverTypst(
+    safeCompany: String,
+    safeRole: String,
+    brandHex: String,
+  ): String = """
+        #import "/templates/cover-letters/typst/letter.typ": letter
 
-        \vspace{12pt}
+        #show: letter.with(
+          name: "FRANCO N. COLAIZZI",
+          role: "$safeRole",
+          prominent-color: rgb("$brandHex"),
+          contact: (
+            "Pittsburgh, PA",
+            link("mailto:fnc314@fnc314.dev")[fnc314\@fnc314.dev],
+          ),
+          recipient: "$safeCompany Hiring Team",
+        )
+
         Dear $safeCompany Hiring Team,
 
-        \vspace{8pt}
         I am writing to express strong interest in the $safeRole position at $safeCompany. Over 11 years leading native Android architecture and enterprise mobile transformations—most notably as Lead Architect for PNC's flagship Android application serving over 3.5M monthly active users—I have specialized in building modular, high-reliability mobile systems and high-leverage developer workflows.
 
-        \vspace{8pt}
-        At PNC, I led multi-module architectural migrations that cut Gradle build times by 70\%, engineered zero-downtime authentication migrations across 10M+ active users, and automated onboarding tooling that reduced developer ramp-up by 80\%. I would welcome the opportunity to bring this blend of hands-on Kotlin architecture and pragmatic platform leadership to $safeCompany.
+        At PNC, I led multi-module architectural migrations that cut Gradle build times by 70%, engineered zero-downtime authentication migrations across 10M+ active users, and automated onboarding tooling that reduced developer ramp-up by 80%. I would welcome the opportunity to bring this blend of hands-on Kotlin architecture and pragmatic platform leadership to $safeCompany.
 
-        \vspace{12pt}
-        Sincerely,\\
+        Sincerely, \
         Franco N. Colaizzi
-        \end{document}
   """.trimIndent()
 
-  private fun escapeLatex(value: String): String = value.replace("\\", "\\textbackslash{}")
-    .replace("&", "\\&")
-    .replace("%", "\\%")
-    .replace("$", "\\$")
+  private fun escapeTypst(value: String): String = value
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
     .replace("#", "\\#")
+    .replace("$", "\\$")
+    .replace("@", "\\@")
+
   private companion object {
     private const val PERCENT_MULTIPLIER = 100
   }

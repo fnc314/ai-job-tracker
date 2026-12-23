@@ -26,10 +26,10 @@ public fun Route.compilerRoutes(compilerService: DocumentCompilerService = Docum
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()
       val payload = Json.parseToJsonElement(body).jsonObject
-      val latexSource = payload["source"]?.jsonPrimitive?.content ?: ""
+      val typstSource = payload["source"]?.jsonPrimitive?.content ?: ""
       val outputFileName = payload["filename"]?.jsonPrimitive?.content ?: "document.pdf"
 
-      val result = compilerService.compileLatex(latexSource, outputFileName).first()
+      val result = compilerService.compileTypst(typstSource, outputFileName).first()
       call.respondText(
         Json.encodeToString(result),
         ContentType.Application.Json,

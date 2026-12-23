@@ -46,7 +46,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Cache Dokka external package lists
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.gradle/caches/dokka
           key: dokka-packagelists-${{ runner.os }}-${{ hashFiles('gradle/tools/plugins-docs/src/main/kotlin/**/LeafDocsConventionPlugin.kt') }}

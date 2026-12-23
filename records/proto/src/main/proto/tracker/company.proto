@@ -177,4 +177,5 @@ message Company {
   CompanyMetrics metrics = 15;
   Logo logo = 16;
   ApplicationPolicy application_policy = 17;
+  string prominent_color = 18;
 }

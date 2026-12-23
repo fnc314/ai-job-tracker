@@ -1565,6 +1565,14 @@
     },
     "applicationPolicy": {
       "$ref": "#/$defs/applicationPolicy"
+    },
+    "prominentColor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^#[0-9A-Fa-f]{6}$",
+      "description": "Employer primary brand color hex (e.g. #1E3A8A) used for Typst CV/cover letter generation."
     }
   }
 },

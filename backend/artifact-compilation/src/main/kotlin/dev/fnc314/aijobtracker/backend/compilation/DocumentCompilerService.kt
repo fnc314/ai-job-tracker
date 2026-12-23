@@ -1,21 +1,22 @@
 package dev.fnc314.aijobtracker.backend.compilation
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 
 /**
- * Service orchestrating remote document compilation and cloud artifact generation.
+ * Service orchestrating document compilation and PDF artifact generation via Typst.
+ *
+ * @param compilerEngine Optional [DocumentCompilerEngine] override (defaults to [TypstCompilerEngine]).
  */
 public class DocumentCompilerService(private val compilerEngine: DocumentCompilerEngine? = null) {
   /**
-   * Compiles LaTeX source text into a PDF artifact.
+   * Compiles Typst source text into a PDF artifact.
    *
-   * @param latexSource Raw LaTeX markup string.
-   * @param outputFileName Target artifact name.
+   * @param typstSource Raw Typst markup string.
+   * @param outputFileName Target artifact name (e.g. `main_resume.pdf`).
    * @return Flow containing the [CompilationResult].
    */
-  public fun compileLatex(latexSource: String, outputFileName: String): Flow<CompilationResult> {
-    val engine = compilerEngine ?: LatexCompilerEngine()
-    return engine(latexSource, outputFileName)
+  public fun compileTypst(typstSource: String, outputFileName: String): Flow<CompilationResult> {
+    val engine = compilerEngine ?: TypstCompilerEngine()
+    return engine(typstSource, outputFileName)
   }
 }

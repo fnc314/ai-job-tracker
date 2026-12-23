@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.backend.ai.client.ArtifactDraftingService
 import dev.fnc314.aijobtracker.backend.ai.client.DraftingRequest
 import dev.fnc314.aijobtracker.backend.ai.client.DraftingResponse
 import dev.fnc314.aijobtracker.backend.compilation.DocumentCompilerService
+import dev.fnc314.aijobtracker.backend.enrichment.BrandColorResolver
 import dev.fnc314.aijobtracker.records.parser.DocumentIdGenerator
 import dev.fnc314.aijobtracker.records.parser.StatusNormalizer
 import dev.fnc314.aijobtracker.records.parser.SubmissionImmutableException
@@ -121,12 +122,14 @@ internal object ArtifactJobRunner {
         )
       }
     }
+    val prominentColor = BrandColorResolver.resolve(params.company)
     val draftedResult = params.draftingService(
       DraftingRequest(
         applicationId = params.applicationId,
         company = params.company,
         role = params.role,
         postingText = params.postingText,
+        prominentColor = prominentColor,
       ),
     )
 
@@ -182,26 +185,26 @@ internal object ArtifactJobRunner {
     context: ArtifactPathContext,
     drafted: DraftingResponse,
   ): CompiledArtifactOutcome {
-    val cvTexFile = File(context.artifactDir, "${context.cvBaseName}.tex").apply { writeText(drafted.cvTex) }
-    val coverTexFile = File(
+    val cvTypFile = File(context.artifactDir, "${context.cvBaseName}.typ").apply { writeText(drafted.cvSource) }
+    val coverTypFile = File(
       context.artifactDir,
-      "${context.coverBaseName}.tex",
-    ).apply { writeText(drafted.coverLetterTex) }
+      "${context.coverBaseName}.typ",
+    ).apply { writeText(drafted.coverLetterSource) }
     val outcomeFile = File(context.artifactDir, "outcome.md").apply { writeText(context.outcomeContent) }
 
-    val cvDest = compileLatexTarget(
+    val cvDest = compileTypstTarget(
       params.compilerService,
-      drafted.cvTex,
+      drafted.cvSource,
       context.artifactDir,
       context.cvBaseName,
-      cvTexFile,
+      cvTypFile,
     )
-    val coverDest = compileLatexTarget(
+    val coverDest = compileTypstTarget(
       params.compilerService,
-      drafted.coverLetterTex,
+      drafted.coverLetterSource,
       context.artifactDir,
       context.coverBaseName,
-      coverTexFile,
+      coverTypFile,
     )
 
     val snapshot = ArtifactJobSnapshot(
@@ -216,24 +219,28 @@ internal object ArtifactJobRunner {
       outcomeUrl = outcomeFile.path,
       updatedAt = Instant.now().toString(),
     )
-    return CompiledArtifactOutcome(snapshot = snapshot, cvTex = drafted.cvTex, coverTex = drafted.coverLetterTex)
+    return CompiledArtifactOutcome(
+      snapshot = snapshot,
+      cvSource = drafted.cvSource,
+      coverSource = drafted.coverLetterSource,
+    )
   }
 
-  private suspend fun compileLatexTarget(
+  private suspend fun compileTypstTarget(
     compilerService: DocumentCompilerService,
-    latexSource: String,
+    typstSource: String,
     artifactDir: File,
     baseName: String,
-    fallbackTexFile: File,
+    fallbackTypFile: File,
   ): String {
-    val result = runCatching { compilerService.compileLatex(latexSource, "$baseName.pdf").first() }.getOrNull()
+    val result = runCatching { compilerService.compileTypst(typstSource, "$baseName.pdf").first() }.getOrNull()
     val artifactUrl = result?.artifactUrl
     if (result?.success == true && !artifactUrl.isNullOrBlank()) {
       val out = File(artifactDir, "$baseName.pdf")
       val _ = runCatching { File(artifactUrl).copyTo(out, overwrite = true) }
       return out.path
     }
-    return fallbackTexFile.path
+    return fallbackTypFile.path
   }
 
   private fun persistCompletedJob(
@@ -484,13 +491,13 @@ internal object ArtifactJobRunner {
     internal val outcomeContent: String,
   )
 
-  /** Combined outcome of LaTeX drafting and PDF compilation for an artifact job. */
+  /** Combined outcome of Typst drafting and PDF compilation for an artifact job. */
   private data class CompiledArtifactOutcome(
     /** Resulting job snapshot reflecting compilation success or failure. */
     internal val snapshot: ArtifactJobSnapshot,
-    /** Generated LaTeX source for the CV, if drafting succeeded. */
-    internal val cvTex: String = "",
-    /** Generated LaTeX source for the cover letter, if drafting succeeded. */
-    internal val coverTex: String = "",
+    /** Generated Typst source for the CV, if drafting succeeded. */
+    internal val cvSource: String = "",
+    /** Generated Typst source for the cover letter, if drafting succeeded. */
+    internal val coverSource: String = "",
   )
 }
