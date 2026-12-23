@@ -5,7 +5,7 @@ import java.io.Serializable
 /**
  * Type-safe skill identifier used by [SkillToolExtension] in Gradle build scripts.
  *
- * Mirrors [dev.fnc314.aijobtracker.records.parser.SkillId] inside the Gradle build-logic layer
+ * Mirrors `dev.fnc314.aijobtracker.records.parser.SkillId` inside the Gradle build-logic layer
  * so module build scripts never depend on raw unvalidated string identifiers or create a
  * circular included-build dependency on `records`.
  */

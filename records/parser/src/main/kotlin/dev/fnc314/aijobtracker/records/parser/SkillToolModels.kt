@@ -34,7 +34,7 @@ public data class PostingSourceRecord(
 public data class PostingCompanyRecord(
   /** Display name of the hiring company. */
   public val name: String,
-  /** Canonical normalized company slug from [DocumentIdGenerator.normalizeDirName]. */
+  /** Canonical normalized company slug. */
   public val slug: String = "",
   /** Company website supplied by the portal, when available. */
   public val website: String = "",
@@ -49,7 +49,7 @@ public data class PostingCompanyRecord(
 public data class PostingRoleRecord(
   /** Posting title as published by the portal. */
   public val title: String,
-  /** Canonical normalized role slug from [DocumentIdGenerator.normalizeDirName]. */
+  /** Canonical normalized role slug. */
   public val slug: String = "",
 )
 
