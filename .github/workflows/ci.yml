@@ -64,8 +64,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zsh
       - uses: jdx/mise-action@v5
-      - run: mise run secrets:decrypt --passphrase "${{ secrets.SECRETS_PASSPHRASE || '' }}" || true
-        shell: zsh {0}
       - run: mise run security-guards
         shell: zsh {0}
 
