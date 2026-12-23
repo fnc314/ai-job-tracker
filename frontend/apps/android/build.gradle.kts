@@ -16,7 +16,14 @@ navgraph {
   renderBackend.set(com.github.skydoves.navgraph.gradle.RenderBackend.ROBOLECTRIC)
 }
 
+val robolectricDeps: Configuration =
+  configurations.create("robolectricDeps") {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+  }
+
 dependencies {
+  robolectricDeps("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
   implementation(projects.apps.core)
   implementation(projects.core.data)
   implementation(projects.core.designSystem)
@@ -108,9 +115,20 @@ androidComponents {
   }
 }
 
+val robolectricDepsDir = layout.buildDirectory.dir("robolectric-deps")
+val syncRobolectricDeps =
+  tasks.register<Sync>("syncRobolectricDeps") {
+    from(robolectricDeps)
+    into(robolectricDepsDir)
+  }
+
 // Robolectric's ASM bytecode instrumentor does not support JDK 27 runtime classfiles (major 71).
-// Run Android unit tests (including navgraph preview rendering) on the configured JVM target (JDK 21).
+// Run Android unit tests (including navgraph preview rendering) on the configured JVM target (JDK 21),
+// and resolve Robolectric's android-all-instrumented jar through Gradle rather than MavenArtifactFetcher.
 tasks.withType<Test>().configureEach {
+  dependsOn(syncRobolectricDeps)
+  systemProperty("robolectric.offline", "true")
+  systemProperty("robolectric.dependency.dir", robolectricDepsDir.get().asFile.absolutePath)
   javaLauncher.set(
     javaToolchains.launcherFor {
       languageVersion.set(
