@@ -2,6 +2,16 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.0.0 (2026-12-23)
+
+- feat(browser-extensions): add MV3 extension modules, convention plugin, and backend autofill API
+- chore: untrack .junie/settings.json
+- feat(onboarding): onboarding scaffolding, agent handoff, and Typst README alignment
+- chore: untrack personal profile files and add anonymized example scaffolds
+- refactor: remove @Suppress annotations and fix integration points
+- fix: resolve Kotlin compiler warnings across backend and frontend
+- ci: remove obsolete secrets:decrypt step from security-guards job
+
 ## version/5.18.0 (2026-12-23)
 
 - feat(release): support patch/minor/major bumps, interactive selector, and iOS MARKETING_VERSION
