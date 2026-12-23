@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "AI Job Tracker",
+  "version": "{{VERSION}}",
+  "description": "Detect job postings, trigger tailored Typst /apply runs, and autofill ATS forms with human-in-the-loop review.",
+  {{BROWSER_SPECIFIC}}
+  "host_permissions": [
+    "http://localhost:8080/*",
+    "http://127.0.0.1:8080/*"
+  ],
+  "action": {
+    "default_title": "Open AI Job Tracker"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.greenhouse.io/*",
+        "https://*.lever.co/*",
+        "https://*.ashbyhq.com/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.workable.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

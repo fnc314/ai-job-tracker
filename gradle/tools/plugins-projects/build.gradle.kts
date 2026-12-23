@@ -229,6 +229,15 @@ gradlePlugin {
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.SkillToolConventionPlugin"
       displayName = "Skill Tool Convention"
     }
+    create("browser-extension") {
+      id =
+        tools.plugins.projects.browser.extension
+          .map { it.pluginId }
+          .get()
+      description = "Applies cross-browser MV3 extension manifest generation, packaging, and storefront publish tasks"
+      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.functional.BrowserExtensionConventionPlugin"
+      displayName = "Browser Extension Convention"
+    }
     create("project-coordinates") {
       id =
         tools.plugins.projects.coordinates

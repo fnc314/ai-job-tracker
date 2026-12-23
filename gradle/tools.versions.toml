@@ -36,6 +36,7 @@
   projects-detekt-aggregate = { id = "dev.fnc314.aijobtracker.gradletools.projects.detekt.aggregate" }
   projects-backend-service = { id = "dev.fnc314.aijobtracker.gradletools.projects.backend-service" }
   projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
+  projects-browser-extension = { id = "dev.fnc314.aijobtracker.gradletools.projects.browser-extension" }
   projects-coordinates = { id = "dev.fnc314.aijobtracker.gradletools.projects.coordinates" }
 
   # Project dependency convention plugins

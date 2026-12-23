@@ -78,5 +78,12 @@ projectCollections {
   "features" toDepthOf 2
 }
 
+include(
+  ":apps:browser-extensions:core",
+  ":apps:browser-extensions:chromium",
+  ":apps:browser-extensions:firefox",
+  ":apps:browser-extensions:safari",
+)
+
 includeBuild("../records")
 includeBuild("../backend")
