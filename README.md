@@ -21,7 +21,20 @@ Navigating today's tech job search can feel disheartening, opaque, and dehumaniz
 
 **This framework was forged to take back control.**
 
-It is an autonomous career cockpit that transforms your personal AI CLI into an empathetic, tireless, and hyper-competent Chief of Staff. It eliminates repetitive friction: discovering listings across aggregators and direct portals, computing deterministic match scores against your verified profile, drafting tailored LaTeX CVs and cover letters, running multi-agent critique audits, generating STAR interview cheat-sheets, and automatically capturing application milestones with zero manual bookkeeping.
+It is an autonomous career cockpit that transforms your personal AI CLI into an empathetic, tireless, and hyper-competent Chief of Staff. It eliminates repetitive friction: discovering listings across aggregators and direct portals, computing deterministic match scores against your verified profile, drafting tailored Typst CVs and cover letters, running multi-agent critique audits, generating STAR interview cheat-sheets, and automatically capturing application milestones with zero manual bookkeeping.
+
+---
+
+## Quick Start (2 Steps)
+
+1. **Validate environment & scaffold local gitignored profile files:**
+
+   ```bash
+   mise run setup            # validates env + copies *.example.md → gitignored local profiles
+   mise run setup --onboard  # optional: auto-launches your AI CLI into /setup
+   ```
+
+2. **Personalize your profile:** Run `/setup` in your AI CLI (Claude Code, Gemini / Antigravity, OpenCode, or Codex) to populate your gitignored `01-candidate-profile.md` and `02-behavioral-profile.md` from your CV, LinkedIn export, or an interactive interview. Re-running `/setup` later incrementally evolves your profile with a dated timeline.
 
 Simultaneously, this repository doubles as an **enterprise flagship portfolio** — demonstrating modern architecture, Kotlin Multiplatform mastery, event-sourced domain design, deterministic scoring pipelines, and rigorous engineering quality gates across CLI, terminal, web, desktop, and mobile surfaces.
 
@@ -37,7 +50,7 @@ flowchart TD
         direction TB
         Setup["/setup\nProfile Grounding"] --> Scrape["/scrape\nAggregator & Portal Ingestion"]
         Scrape --> Rank["/rank\nDeterministic Scoring"]
-        Rank --> Apply["/apply &lt;url&gt;\nTailored LaTeX CV + Cover Letter"]
+        Rank --> Apply["/apply &lt;url&gt;\nTailored Typst CV + Cover Letter"]
         Apply --> Review["Reviewer Agent Audit\nPDF text & ATS inspection"]
         Review --> Track["Append-Only Event Emission\n(EventChainBuilder)"]
         Track --> Interview["/interview\nSTAR Coaching & Company Intel"]

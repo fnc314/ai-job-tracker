@@ -1,6 +1,6 @@
 # Custom Templates
 
-This folder holds user-registered templates (LaTeX, Typst, or any other toolchain with a declared compile command), managed by the `/add-template` command. The framework works out of the box with its stock templates (moderncv for CVs, `cover.cls` for cover letters) — this folder only gets content when you register your own.
+This folder holds the stock Typst templates (`templates/typst/tokens.typ`, `templates/cv/typst/resume.typ`, `templates/cover-letters/typst/letter.typ`), legacy LaTeX reference templates, and user-registered templates managed by `/add-template`.
 
 ## Layout
 

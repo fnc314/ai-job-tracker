@@ -30,7 +30,7 @@ Integrating direct client-side generative AI SDKs (such as Firebase Vertex AI / 
    - The application drafting pipeline requires private candidate knowledge: full verified employment history, compensation thresholds, behavioral profile, and LaTeX formatting rules (`.agents/skills/job-application-assistant/`).
    - Client-side Gemini invocations require storing system prompts and rules on the client device, exposing proprietary candidate data to decompilation, inspection, and extraction.
 2. **Native Tooling & TeX Live Compilation Dependencies:**
-   - The apply workflow culminates in compiled PDF artifacts using `lualatex`, `pdflatex`, and `xelatex` with custom classes (`cover.cls`, `main_example.tex`).
+   - The apply workflow culminates in compiled PDF artifacts using Typst (`templates/cv/typst/resume.typ`, `templates/cover-letters/typst/letter.typ`) with company `prominent_color` theming.
    - Client sandboxes (iOS, Android, WebAssembly) cannot execute native TeX distributions or `pdftotext` verification. Artifact generation is strictly a backend workload hosted on Cloud Run.
 3. **KMP (Kotlin Multiplatform) Tier Support Fragmentation:**
    - `features/ai-apply` targets Android, Desktop JVM, iOS, and Web (`js`, `wasmJs`).

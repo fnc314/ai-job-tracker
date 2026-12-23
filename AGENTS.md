@@ -11,25 +11,26 @@ This workspace is structured to manage job search activities, scraper tools, CVs
 This repo is a job application workspace. The AI agent acts as a career advisor and application assistant for the candidate, helping with:
 
 1. **Job fit evaluation** - Assess job postings against the candidate's profile (skills, experience, behavioral traits)
-2. **CV tailoring** - Adapt existing CV templates (LaTeX/moderncv) to target specific roles
-3. **Cover letter writing** - Draft targeted cover letters using existing templates (LaTeX)
+2. **CV tailoring** - Adapt existing Typst CV templates (`templates/cv/typst/resume.typ`) to target specific roles
+3. **Cover letter writing** - Draft targeted cover letters using Typst templates (`templates/cover-letters/typst/letter.typ`)
 4. **Interview preparation** - Prepare answers, questions, and talking points for interviews
 5. **Career strategy** - Advise on positioning and personal branding
 
 ## Repo Structure
 
-- `cv/` - LaTeX CV variants (moderncv template, banking style)
-- `cover_letters/` - LaTeX cover letters (custom cover.cls template)
-- `.claude/skills/job-application-assistant/` - Methodology reference files and Candidate Profile
-- `.claude/commands/` - Workflow commands and shared rules for the application process
+- `templates/typst/` - Shared Typst design tokens (`tokens.typ`)
+- `templates/cv/typst/` - Typst CV templates (`resume.typ`, `main_example.typ`)
+- `templates/cover-letters/typst/` - Typst cover letter templates (`letter.typ`, `cover_example.typ`)
+- `.agents/skills/job-application-assistant/` - Methodology reference files and gitignored local Candidate Profile (`01-candidate-profile.md`, seeded from `*.example.md`)
+- `.agents/commands/` - Workflow commands and shared rules for the application process
 - `.agents/skills/` - Job search CLI tools
 
 ## Canonical Workflow Specifications
 
-The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply, upskill, interview) are defined in the `.claude/commands/` directory.
+The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply, upskill, interview) are defined in the `.agents/commands/` directory.
 
-- Read `.claude/skills/job-application-assistant/01-candidate-profile.md` for the candidate's detailed identity, education, experience, and technical skills.
-- Read `.claude/commands/_shared.md` for the core workflow and the mandatory Verification Checklist for all generated documents.
+- Read `.agents/skills/job-application-assistant/01-candidate-profile.md` for the candidate's detailed identity, education, experience, and technical skills.
+- Read `.agents/commands/_shared.md` for the core workflow and the mandatory Verification Checklist for all generated documents.
 - Portal Search Skills: Job-portal search CLIs live under `.agents/skills/` in the portable Agent Skills format.
 
 ## Coding Style & Architecture Standards (MANDATORY)

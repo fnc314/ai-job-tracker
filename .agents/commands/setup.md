@@ -384,11 +384,15 @@ Add role-specific profile statement templates based on their background.
 
 Create STAR examples from their actual experience (at least 3-4 examples). Path A leaves STAR stubs under "## STAR Candidates (Complete Manually)" rather than full examples; if any stubs are present, mention them in Step 4 so the user knows to flesh them out.
 
-### 7. Update `templates/cv/main_example.tex`
+### 7. Update `templates/cv/typst/main_example.typ` (or `*.local.typ`)
 
-Replace placeholder personal data with their actual name, contact info, and add their education and most recent experience entries.
+Keep tracked `templates/cv/typst/main_example.typ` clean and anonymized. Write personalized candidate details into gitignored `01-candidate-profile.md` / `02-behavioral-profile.md` (seeded from `*.example.md`) and any `*.local.typ` overlays so `git status` remains clean.
 
-### 8. Generate `.agents/skills/job-scraper/search-queries.md`
+### 8. Maintain `## Profile Evolution Timeline`
+
+When `/setup` is re-run on existing gitignored profile files (`01-candidate-profile.md`, `02-behavioral-profile.md`), merge new findings non-destructively and append a dated entry to a `## Profile Evolution Timeline` section at the bottom of the updated file (e.g., `- **YYYY-MM-DD:** Added <skill/role/insight>`). Never modify the tracked `*.example.md` scaffolds.
+
+### 9. Generate `.agents/skills/job-scraper/search-queries.md`
 
 Replace all placeholder tokens in the search queries file with the user's actual information from Section 9 (or the equivalent follow-up questions in Path A's Step A7):
 
@@ -416,7 +420,7 @@ Present a summary:
 > - `.agents/skills/job-application-assistant/04-job-evaluation.md` - Personalized evaluation framework
 > - `.agents/skills/job-application-assistant/05-cv-templates.md` - CV templates with your profile statements
 > - `.agents/skills/job-application-assistant/07-interview-prep.md` - STAR examples from your experience
-> - `templates/cv/main_example.tex` - Your LaTeX CV template
+> - `templates/cv/typst/resume.typ` - Your Typst CV template (with personalized data in gitignored local files)
 > - `.agents/skills/job-scraper/search-queries.md` - Job search queries for `/scrape`
 >
 > **Try it out:**
