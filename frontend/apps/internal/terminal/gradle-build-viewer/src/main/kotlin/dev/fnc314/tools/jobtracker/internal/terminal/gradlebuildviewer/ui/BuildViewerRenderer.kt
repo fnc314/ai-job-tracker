@@ -209,6 +209,7 @@ internal object BuildViewerRenderer {
       )
     val props =
       project.properties.entries
+        .sortedBy { it.key.lowercase() }
         .take((maxRows - header.size).coerceAtLeast(1))
         .map { (k, v) ->
           val maxVal = (maxChars - k.length - PROP_PAD).coerceAtLeast(MIN_PROP_VALUE)
