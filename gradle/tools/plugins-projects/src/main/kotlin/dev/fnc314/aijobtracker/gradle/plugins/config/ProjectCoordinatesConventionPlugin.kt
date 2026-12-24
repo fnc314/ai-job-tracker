@@ -33,7 +33,6 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
         else -> "dev.fnc314.aijobtracker.backend"
       }
       "ai-job-tracker_records" -> "dev.fnc314.aijobtracker.records"
-      "ai-job-tracker_internal" -> "dev.fnc314.aijobtracker.internal"
       else ->
         if (subprojectPath.isEmpty()) "dev.fnc314.aijobtracker" else "dev.fnc314.aijobtracker.$subprojectPath"
     }

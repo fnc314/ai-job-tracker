@@ -93,8 +93,12 @@
   frontend-features-settings-module = { group = "dev.fnc314.aijobtracker.features.settings.module", name = "module", version.ref = "version" }
   frontend-features-sign-in-module = { group = "dev.fnc314.aijobtracker.features.sign-in.module", name = "module", version.ref = "version" }
   frontend-features-tracker-edits-module = { group = "dev.fnc314.aijobtracker.features.tracker-edits.module", name = "module", version.ref = "version" }
-  internal-apps-terminal-roadmap = { group = "dev.fnc314.aijobtracker.internal", name = "apps-terminal-roadmap", version.ref = "version" }
-  internal-apps-terminal-gradle-build-viewer = { group = "dev.fnc314.aijobtracker.internal", name = "apps-terminal-gradle-build-viewer", version.ref = "version" }
+  frontend-apps-internal-terminal-roadmap = { group = "dev.fnc314.aijobtracker.apps.internal.terminal.roadmap", name = "roadmap", version.ref = "version" }
+  frontend-apps-internal-terminal-gradle-build-viewer = { group = "dev.fnc314.aijobtracker.apps.internal.terminal.gradle-build-viewer", name = "gradle-build-viewer", version.ref = "version" }
+  frontend-browser-extensions-core = { group = "dev.fnc314.aijobtracker.browser-extensions.core", name = "core", version.ref = "version" }
+  frontend-browser-extensions-chromium = { group = "dev.fnc314.aijobtracker.browser-extensions.chromium", name = "chromium", version.ref = "version" }
+  frontend-browser-extensions-firefox = { group = "dev.fnc314.aijobtracker.browser-extensions.firefox", name = "firefox", version.ref = "version" }
+  frontend-browser-extensions-safari = { group = "dev.fnc314.aijobtracker.browser-extensions.safari", name = "safari", version.ref = "version" }
 
 [bundles]
   records = [
@@ -255,12 +259,14 @@
     "frontend-features-tracker-edits-module",
     "frontend-features-scrape-module",
     "frontend-features-scrape-result-module",
+    "frontend-apps-internal-terminal-roadmap",
+    "frontend-apps-internal-terminal-gradle-build-viewer",
+    "frontend-browser-extensions-core",
+    "frontend-browser-extensions-chromium",
+    "frontend-browser-extensions-firefox",
+    "frontend-browser-extensions-safari",
   ]
   tools = [
     "tools-plugins-projects",
     "tools-plugins-settings",
-  ]
-  internal = [
-    "internal-apps-terminal-roadmap",
-    "internal-apps-terminal-gradle-build-viewer",
   ]

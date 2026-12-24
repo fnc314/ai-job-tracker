@@ -7,14 +7,14 @@
 
 set -euo pipefail
 
-TUI_BIN="${MISE_PROJECT_ROOT}/internal/apps/terminal/roadmap/build/install/apps-terminal-roadmap/bin/apps-terminal-roadmap"
+AIJT_ROADMAP_TUI_BIN="${MISE_PROJECT_ROOT}/frontend/apps/internal/terminal/roadmap/build/install/roadmap/bin/roadmap"
 
-if [[ ! -f "${TUI_BIN}" ]]; then
-  "${MISE_PROJECT_ROOT}/gradlew" :internal:apps:terminal-roadmap:installDist
+if [[ ! -f "${AIJT_ROADMAP_TUI_BIN}" ]]; then
+  "${MISE_PROJECT_ROOT}/gradlew" -p "${MISE_PROJECT_ROOT}/frontend" :apps:internal:terminal:roadmap:installDist
 fi
 
 ARGS=()
 [[ -n "${usage_subcommand:-}" ]] && ARGS+=("$usage_subcommand")
 [[ -n "${usage_item_id:-}" ]] && ARGS+=("$usage_item_id")
-export APPS_TERMINAL_ROADMAP_OPTS="--enable-native-access=ALL-UNNAMED"
-"${TUI_BIN}" "${ARGS[@]}"
+export ROADMAP_OPTS="--enable-native-access=ALL-UNNAMED"
+"${AIJT_ROADMAP_TUI_BIN}" "${ARGS[@]}"

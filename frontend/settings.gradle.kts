@@ -74,15 +74,14 @@ versionCatalogsBuilder {
 projectCollections {
   flattenMiddleProjects = false
   registerProjectCollection(topLevelDir = "apps")
+  registerProjectCollection(topLevelDir = "browser-extensions")
   registerProjectCollection(topLevelDir = "core")
   "features" toDepthOf 2
 }
 
 include(
-  ":apps:browser-extensions:core",
-  ":apps:browser-extensions:chromium",
-  ":apps:browser-extensions:firefox",
-  ":apps:browser-extensions:safari",
+  ":apps:internal:terminal:roadmap",
+  ":apps:internal:terminal:gradle-build-viewer",
 )
 
 includeBuild("../records")

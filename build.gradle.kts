@@ -20,10 +20,6 @@ dependencies {
   // Frontend Subsystem
   dokka(local.bundles.frontend)
   buildReport(local.bundles.frontend)
-
-  // Internal Subsystem
-  dokka(local.bundles.internal)
-  buildReport(local.bundles.internal)
 }
 
 tasks.register("buildAll") {

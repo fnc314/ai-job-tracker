@@ -9,7 +9,7 @@ TARGET="${usage_target:?target is required}"
 
 case "${TARGET}" in
   chromium|firefox|safari)
-    "${ROOT}/gradlew" -p "${ROOT}/frontend" ":apps:browser-extensions:${TARGET}:publishBrowserExtension"
+    "${ROOT}/gradlew" -p "${ROOT}/frontend" ":browser-extensions:${TARGET}:publishBrowserExtension"
     ;;
   *)
     echo "Unknown storefront target: ${TARGET} (expected: chromium, firefox, safari)" >&2

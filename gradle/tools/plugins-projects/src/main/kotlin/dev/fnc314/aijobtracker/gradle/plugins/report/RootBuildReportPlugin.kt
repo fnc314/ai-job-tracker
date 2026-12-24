@@ -63,7 +63,7 @@ public class RootBuildReportPlugin : Plugin<Project> {
 
     val viewerBin =
       target.layout.projectDirectory.file(
-        "internal/apps/terminal/gradle-build-viewer/build/install/apps-terminal-gradle-build-viewer/bin/apps-terminal-gradle-build-viewer",
+        "frontend/apps/internal/terminal/gradle-build-viewer/build/install/gradle-build-viewer/bin/gradle-build-viewer",
       )
 
     target.tasks.register("viewBuild", ViewBuildTask::class.java) { task ->
@@ -71,7 +71,7 @@ public class RootBuildReportPlugin : Plugin<Project> {
       task.description = "Collects build reports, starts a local HTTP server, and launches the interactive gradle-build-viewer TUI."
       task.dependsOn(collectTask)
       runCatching {
-        task.dependsOn(target.gradle.includedBuild("internal").task(":apps-terminal-gradle-build-viewer:installDist"))
+        task.dependsOn(target.gradle.includedBuild("frontend").task(":apps:internal:terminal:gradle-build-viewer:installDist"))
       }
       task.reportFile.set(collectTask.flatMap { it.outputFile })
       task.viewerExecutable.set(viewerBin)

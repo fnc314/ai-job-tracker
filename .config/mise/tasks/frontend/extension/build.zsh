@@ -9,13 +9,13 @@ TARGET="${usage_target:-all}"
 
 case "${TARGET}" in
   chromium|firefox|safari)
-    "${ROOT}/gradlew" -p "${ROOT}/frontend" ":apps:browser-extensions:${TARGET}:packageBrowserExtension"
+    "${ROOT}/gradlew" -p "${ROOT}/frontend" ":browser-extensions:${TARGET}:packageBrowserExtension"
     ;;
   all)
     "${ROOT}/gradlew" -p "${ROOT}/frontend" \
-      :apps:browser-extensions:chromium:packageBrowserExtension \
-      :apps:browser-extensions:firefox:packageBrowserExtension \
-      :apps:browser-extensions:safari:packageBrowserExtension
+      :browser-extensions:chromium:packageBrowserExtension \
+      :browser-extensions:firefox:packageBrowserExtension \
+      :browser-extensions:safari:packageBrowserExtension
     ;;
   *)
     echo "Unknown browser extension target: ${TARGET} (expected: chromium, firefox, safari, all)" >&2
