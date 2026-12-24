@@ -38,8 +38,8 @@
   projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
   projects-browser-extension = { id = "dev.fnc314.aijobtracker.gradletools.projects.browser-extension" }
   projects-coordinates = { id = "dev.fnc314.aijobtracker.gradletools.projects.coordinates" }
-  projects-build-report = { id = "dev.fnc314.aijobtracker.gradletools.projects.build-report" }
-  projects-build-report-root = { id = "dev.fnc314.aijobtracker.gradletools.projects.build-report-root" }
+  projects-build-report = { id = "dev.fnc314.gradle.plugins.build-viewer.project" }
+  projects-build-report-root = { id = "dev.fnc314.gradle.plugins.build-viewer.root" }
 
   # Project dependency convention plugins
   projects-dependencies-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.dependencies.compose" }

@@ -1,7 +1,6 @@
 package dev.fnc314.aijobtracker.gradle.plugins.config
 
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
-import dev.fnc314.aijobtracker.gradle.plugins.report.ProjectBuildReportPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -10,7 +9,7 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
  * Concern convention plugin that dynamically determines a project's canonical Maven `group`
  * (`dev.fnc314.ai-job-tracker[.<subsystem>][.<parent-path-segments>]`) without repeating the
  * artifact name, sets its `version` from `gradle/local.versions.toml`, and applies
- * [ProjectBuildReportPlugin].
+ * `dev.fnc314.gradle.plugins.build-viewer.project`.
  */
 public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventionPlugin {
 
@@ -42,7 +41,7 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
       }
     }
 
-    pluginManager.apply(ProjectBuildReportPlugin::class.java)
+    pluginManager.apply("dev.fnc314.gradle.plugins.build-viewer.project")
   }
 
   private companion object {

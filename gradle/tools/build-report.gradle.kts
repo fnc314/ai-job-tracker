@@ -50,10 +50,16 @@ fun buildToolProjectJson(target: Project): String {
   val safeProps = setOf("name", "group", "version", "path", "description", "defaultTasks", "status")
   val sensitive = listOf("token", "secret", "password", "key", "auth", "credential", "signing")
   val buildName = target.gradle.rootProject.name
-  val fullPath = if (target.path == ":") ":$buildName" else ":$buildName${target.path}"
+  val localPath = target.path
+  val fullPath = if (localPath == ":") ":$buildName" else ":$buildName$localPath"
+  var rootGradle = target.gradle
+  while (rootGradle.parent != null) {
+    rootGradle = rootGradle.parent!!
+  }
+  val workspaceRootDir = rootGradle.rootProject.projectDir
   val projectDirRel =
     runCatching {
-      target.projectDir.relativeTo(target.gradle.rootProject.projectDir).path.ifEmpty { "." }
+      target.projectDir.relativeTo(workspaceRootDir).path.replace(File.separatorChar, '/').ifEmpty { "." }
     }.getOrDefault(target.projectDir.name)
 
   val plugins = target.plugins.map { it::class.java.name }.distinct().sorted()
@@ -102,6 +108,7 @@ fun buildToolProjectJson(target: Project): String {
     append("{\n")
     append("  \"buildName\": ${jsonEscape(buildName)},\n")
     append("  \"path\": ${jsonEscape(fullPath)},\n")
+    append("  \"localPath\": ${jsonEscape(localPath)},\n")
     append("  \"name\": ${jsonEscape(target.name)},\n")
     append("  \"group\": ${jsonEscape(target.group.toString())},\n")
     append("  \"version\": ${jsonEscape(target.version.toString())},\n")

@@ -163,7 +163,7 @@ internal object BuildViewerRenderer {
     val lines =
       when (tab) {
         InspectorTab.OVERVIEW -> {
-          overviewLines(project, maxRows, maxChars)
+          overviewLines(index, project, maxRows, maxChars)
         }
 
         InspectorTab.DEPENDENCIES -> {
@@ -193,6 +193,7 @@ internal object BuildViewerRenderer {
   }
 
   private fun overviewLines(
+    index: BuildReportIndex,
     project: ProjectBuildReport,
     maxRows: Int,
     maxChars: Int,
@@ -200,10 +201,13 @@ internal object BuildViewerRenderer {
     val summary =
       "${project.plugins.size} plugins · ${project.extensions.size} ext · " +
         "${project.dependencies.size} deps · ${project.tasks.size} tasks"
+    val includedDir = index.includedBuildOf(project)?.dir
+    val buildDesc = if (includedDir != null) "${project.buildName} ($includedDir)" else project.buildName
     val header =
       listOf(
-        bold("Group: ") + project.group,
-        bold("Version: ") + project.version + bold("   Dir: ") + project.projectDir,
+        bold("Group: ") + project.group + bold("   Version: ") + project.version,
+        bold("Path: ") + project.qualifiedId + bold("   Local: ") + project.localPath,
+        bold("Build: ") + buildDesc + bold("   Dir: ") + index.relativeDirOf(project),
         bold("Counts: ") + summary,
         "",
       )

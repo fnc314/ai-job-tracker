@@ -16,6 +16,7 @@ public class GradleBuildViewerCommand : CliktCommand(name = "gradle-build-viewer
   private val url: String? by option("--url", help = "Loopback HTTP URL serving workspace-report.json")
   private val filePath: String? by option("--file", help = "Local path to workspace-report.json")
   private val projectFilter: String by option("--project", help = "Initial project filter").default("")
+  private val rootScope: String by option("--root", help = "Workspace-relative root directory to scope viewer").default("")
   private val summary: Boolean by option("--summary", help = "Print non-interactive summary and exit").flag()
 
   override fun run() {
@@ -27,7 +28,7 @@ public class GradleBuildViewerCommand : CliktCommand(name = "gradle-build-viewer
           !filePath.isNullOrBlank() -> client.loadFromFile(File(requireNotNull(filePath)))
           else -> client.loadFromFile(File("build/reports/build-info/workspace-report.json"))
         }
-      BuildReportIndex(report)
+      BuildReportIndex(report, rootScope = rootScope)
     }
 
     val index = loader()

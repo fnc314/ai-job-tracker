@@ -1,13 +1,56 @@
-package dev.fnc314.aijobtracker.gradle.plugins.report
+package dev.fnc314.gradle.plugins.buildviewer.project
 
+import dev.fnc314.gradle.plugins.buildviewer.model.ProjectBuildReport
+import dev.fnc314.gradle.plugins.buildviewer.model.ReportedDependency
+import dev.fnc314.gradle.plugins.buildviewer.model.ReportedExtension
+import dev.fnc314.gradle.plugins.buildviewer.model.ReportedTask
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.ProjectDependency
 import org.gradle.api.attributes.Attribute
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
 /**
- * Convention plugin allowing any Gradle project to self-report its coordinates,
+ * Gradle task that writes a self-reported JSON snapshot of a single project's
+ * coordinates, properties, applied plugins, extensions, dependencies, and tasks.
+ */
+@DisableCachingByDefault(because = "Captures live project configuration metadata as JSON")
+public abstract class ReportProjectBuildInfoTask : DefaultTask() {
+  /**
+   * Serialized JSON payload representing the project's evaluated Gradle model.
+   */
+  @get:Input
+  public abstract val reportJson: Property<String>
+
+  /**
+   * Destination JSON file (defaults to `build/reports/build-info/project-report.json`).
+   */
+  @get:OutputFile
+  public abstract val outputFile: RegularFileProperty
+
+  /**
+   * Writes [reportJson] to [outputFile].
+   */
+  @TaskAction
+  public fun writeReport() {
+    val target = outputFile.get().asFile
+    target.parentFile?.mkdirs()
+    target.writeText(reportJson.get())
+  }
+}
+
+/**
+ * Consumer-agnostic convention plugin allowing any Gradle project to self-report its
+ * coordinates, official composite path, local path, workspace-relative directory,
  * properties, plugins, extensions, outgoing dependencies, and registered tasks
  * into a JSON artifact exposed via the `buildReportElements` outgoing configuration.
  */
@@ -18,7 +61,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
         task.group = "reporting"
         task.description = "Self-reports this project's Gradle properties, plugins, extensions, dependencies, and tasks as JSON."
         task.outputFile.set(target.layout.buildDirectory.file("reports/build-info/project-report.json"))
-        task.reportJson.set(target.provider { buildProjectJson(target) })
+        task.reportJson.set(target.provider { JSON.encodeToString(buildProjectReport(target)) })
       }
 
     val reportElements =
@@ -33,12 +76,14 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
     }
   }
 
-  private fun buildProjectJson(project: Project): String {
+  private fun buildProjectReport(project: Project): ProjectBuildReport {
     val buildName = project.gradle.rootProject.name
-    val fullPath = if (project.path == ":") ":$buildName" else ":$buildName${project.path}"
+    val localPath = project.path
+    val fullPath = if (localPath == ":") ":$buildName" else ":$buildName$localPath"
+    val workspaceRootDir = resolveWorkspaceRootDir(project)
     val projectDirRel =
       runCatching {
-        project.projectDir.relativeTo(project.gradle.rootProject.projectDir).path.ifEmpty { "." }
+        project.projectDir.relativeTo(workspaceRootDir).path.replace(File.separatorChar, '/').ifEmpty { "." }
       }.getOrDefault(project.projectDir.name)
 
     val plugins =
@@ -49,8 +94,8 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
 
     val extensions =
       project.extensions.extensionsSchema.elements
-        .map { it.name to it.publicType.simpleName }
-        .sortedBy { it.first }
+        .map { ReportedExtension(name = it.name, type = it.publicType.simpleName) }
+        .sortedBy { it.name }
 
     val dependencies =
       project.configurations
@@ -97,47 +142,32 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
           val text = if (k == "path") fullPath else v?.toString()?.take(160) ?: return@mapNotNull null
           if (text.contains('\n')) return@mapNotNull null
           k to text
-        }.sortedBy { it.first }
+        }.sortedBy { it.first.lowercase() }
         .take(40)
+        .toMap()
 
-    return buildString {
-      append("{\n")
-      append("  \"buildName\": ${jsonString(buildName)},\n")
-      append("  \"path\": ${jsonString(fullPath)},\n")
-      append("  \"name\": ${jsonString(project.name)},\n")
-      append("  \"group\": ${jsonString(project.group.toString())},\n")
-      append("  \"version\": ${jsonString(project.version.toString())},\n")
-      append("  \"projectDir\": ${jsonString(projectDirRel.replace(File.separatorChar, '/'))},\n")
-      append("  \"plugins\": [${plugins.joinToString(", ") { jsonString(it) }}],\n")
-      append("  \"extensions\": [")
-      append(
-        extensions.joinToString(", ") { (n, t) ->
-          "{\"name\": ${jsonString(n)}, \"type\": ${jsonString(t)}}"
-        },
-      )
-      append("],\n")
-      append("  \"dependencies\": [")
-      append(
-        dependencies.joinToString(", ") { d ->
-          "{\"configuration\": ${jsonString(d.configuration)}, \"kind\": ${jsonString(d.kind)}, " +
-            "\"group\": ${jsonString(d.group)}, \"name\": ${jsonString(d.name)}, " +
-            "\"version\": ${jsonString(d.version)}, \"target\": ${jsonString(d.target)}}"
-        },
-      )
-      append("],\n")
-      append("  \"tasks\": [")
-      append(
-        tasks.joinToString(", ") { t ->
-          "{\"name\": ${jsonString(t.name)}, \"group\": ${jsonString(t.group)}, " +
-            "\"description\": ${jsonString(t.description)}, \"type\": ${jsonString(t.type)}}"
-        },
-      )
-      append("],\n")
-      append("  \"properties\": {")
-      append(properties.joinToString(", ") { (k, v) -> "${jsonString(k)}: ${jsonString(v)}" })
-      append("}\n")
-      append("}\n")
+    return ProjectBuildReport(
+      buildName = buildName,
+      path = fullPath,
+      localPath = localPath,
+      name = project.name,
+      group = project.group.toString(),
+      version = project.version.toString(),
+      projectDir = projectDirRel,
+      plugins = plugins,
+      extensions = extensions,
+      dependencies = dependencies,
+      tasks = tasks,
+      properties = properties,
+    )
+  }
+
+  private fun resolveWorkspaceRootDir(project: Project): File {
+    var current = project.gradle
+    while (current.parent != null) {
+      current = current.parent!!
     }
+    return current.rootProject.projectDir
   }
 
   private fun isSafePropertyKey(key: String): Boolean {
@@ -146,22 +176,6 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
     if (sensitive.any { lower.contains(it) }) return false
     return key in SAFE_PROPERTIES || key.startsWith("org.gradle.") || key.startsWith("kotlin.") || key.startsWith("android.")
   }
-
-  private data class ReportedDependency(
-    val configuration: String,
-    val kind: String,
-    val group: String,
-    val name: String,
-    val version: String,
-    val target: String,
-  )
-
-  private data class ReportedTask(
-    val name: String,
-    val group: String,
-    val description: String,
-    val type: String,
-  )
 
   /**
    * Shared constants for build-report outgoing/resolvable configurations.
@@ -191,25 +205,6 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
         "status",
       )
 
-    internal fun jsonString(raw: String): String {
-      val escaped =
-        buildString(raw.length + 2) {
-          append('"')
-          for (ch in raw) {
-            when (ch) {
-              '"' -> append("\\\"")
-              '\\' -> append("\\\\")
-              '\b' -> append("\\b")
-              '\u000C' -> append("\\f")
-              '\n' -> append("\\n")
-              '\r' -> append("\\r")
-              '\t' -> append("\\t")
-              else -> if (ch.code < 0x20) append("\\u%04x".format(ch.code)) else append(ch)
-            }
-          }
-          append('"')
-        }
-      return escaped
-    }
+    private val JSON: Json = Json { prettyPrint = true }
   }
 }

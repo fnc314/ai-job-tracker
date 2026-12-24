@@ -49,6 +49,7 @@ kotlin {
 
 dependencies {
   gradleApi()
+  implementation("dev.fnc314.gradle.plugins.build-viewer:plugin-project:0.1.0")
   implementation(libs.android.gradle.plugin)
   implementation(libs.bundles.serialization)
   implementation(libs.compose.gradle.plugin)
@@ -248,25 +249,6 @@ gradlePlugin {
       description = "Dynamically determines project group from project path and version from local.versions.toml"
       implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.config.ProjectCoordinatesConventionPlugin"
       displayName = "Project Coordinates Convention"
-    }
-    create("build-report") {
-      id =
-        tools.plugins.projects.build.report
-          .asProvider()
-          .map { it.pluginId }
-          .get()
-      description = "Self-reports project Gradle properties, plugins, extensions, dependencies, and tasks as JSON"
-      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.report.ProjectBuildReportPlugin"
-      displayName = "Project Build Report"
-    }
-    create("build-report-root") {
-      id =
-        tools.plugins.projects.build.report.root
-          .map { it.pluginId }
-          .get()
-      description = "Collects project build reports across included builds, serves them over loopback HTTP, and launches gradle-build-viewer"
-      implementationClass = "dev.fnc314.aijobtracker.gradle.plugins.report.RootBuildReportPlugin"
-      displayName = "Root Build Report"
     }
   }
 }

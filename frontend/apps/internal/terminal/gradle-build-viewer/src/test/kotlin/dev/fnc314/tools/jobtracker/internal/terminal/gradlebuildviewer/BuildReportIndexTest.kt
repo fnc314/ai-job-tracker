@@ -41,7 +41,7 @@ internal class BuildReportIndexTest {
         ),
       )
 
-    val index = BuildReportIndex(WorkspaceBuildReport("ai-job-tracker", 2, listOf(core, app)))
+    val index = BuildReportIndex(WorkspaceBuildReport("ai-job-tracker", 2, projects = listOf(core, app)))
     val incoming = index.incomingDependenciesOf(core)
     assertEquals(1, incoming.size)
     assertEquals(":frontend:apps:android", incoming.first().fromQualifiedId)

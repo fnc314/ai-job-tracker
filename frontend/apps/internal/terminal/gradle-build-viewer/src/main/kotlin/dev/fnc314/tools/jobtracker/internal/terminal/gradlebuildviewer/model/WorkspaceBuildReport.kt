@@ -3,16 +3,32 @@ package dev.fnc314.tools.jobtracker.internal.terminal.gradlebuildviewer.model
 import kotlinx.serialization.Serializable
 
 /**
+ * Official metadata for a Gradle `includeBuild(...)` participant.
+ *
+ * @property name Official Gradle build name.
+ * @property dir Physical directory path relative to the workspace root.
+ * @property officialPath Official root-invocable Gradle path prefix.
+ */
+@Serializable
+public data class IncludedBuildInfo(
+  public val name: String,
+  public val dir: String,
+  public val officialPath: String,
+)
+
+/**
  * Aggregated workspace build report served by `:serveBuildReport` / `:collectBuildReports`.
  *
  * @property workspaceName Root Gradle workspace name.
  * @property projectCount Number of self-reported projects included in [projects].
+ * @property includedBuilds Official included builds discovered from `settings.gradle.kts`.
  * @property projects List of individual project reports across included builds.
  */
 @Serializable
 public data class WorkspaceBuildReport(
   public val workspaceName: String,
   public val projectCount: Int = 0,
+  public val includedBuilds: List<IncludedBuildInfo> = emptyList(),
   public val projects: List<ProjectBuildReport> = emptyList(),
 )
 
@@ -35,6 +51,7 @@ public data class WorkspaceBuildReport(
 public data class ProjectBuildReport(
   public val buildName: String,
   public val path: String,
+  public val localPath: String = path,
   public val name: String,
   public val group: String = "",
   public val version: String = "",
@@ -115,22 +132,66 @@ public data class IncomingDependency(public val fromQualifiedId: String, public 
  * and pre-computing reverse (incoming) dependency directions.
  *
  * @property report Underlying [WorkspaceBuildReport].
+ * @property rootScope Optional workspace-relative root directory to narrow visible projects.
  */
-public class BuildReportIndex(public val report: WorkspaceBuildReport) {
+public class BuildReportIndex(
+  public val report: WorkspaceBuildReport,
+  public val rootScope: String = "",
+) {
+  /**
+   * Normalized workspace-relative root scope (`""` means repository root).
+   */
+  public val normalizedRoot: String = rootScope.trim().trim('/').let { if (it == ".") "" else it }
+
+  private val includedBuildsByName: Map<String, IncludedBuildInfo> =
+    report.includedBuilds.associateBy { it.name }
+
+  private val scopedProjects: List<ProjectBuildReport> =
+    if (normalizedRoot.isEmpty()) {
+      report.projects
+    } else {
+      report.projects.filter { project ->
+        val dir = project.projectDir.trim('/')
+        dir == normalizedRoot || dir.startsWith("$normalizedRoot/")
+      }
+    }
+
   /**
    * Projects grouped by [ProjectBuildReport.buildName], sorted alphabetically.
    */
   public val projectsByBuild: Map<String, List<ProjectBuildReport>> =
-    report.projects
+    scopedProjects
       .groupBy { it.buildName }
       .toSortedMap()
       .mapValues { (_, list) -> list.sortedBy { it.path } }
 
   /**
-   * Flat ordered list of all projects across all included builds.
+   * Flat ordered list of all projects across all included builds within [normalizedRoot].
    */
   public val allProjects: List<ProjectBuildReport> =
     projectsByBuild.values.flatten()
+
+  /**
+   * Returns [project]'s directory relative to [normalizedRoot] (or workspace root if unscoped).
+   *
+   * @param project Target project.
+   * @return Relative directory path.
+   */
+  public fun relativeDirOf(project: ProjectBuildReport): String {
+    val dir = project.projectDir.trim('/')
+    if (normalizedRoot.isEmpty()) return dir.ifEmpty { "." }
+    if (dir == normalizedRoot) return "."
+    return dir.removePrefix("$normalizedRoot/").ifEmpty { "." }
+  }
+
+  /**
+   * Returns the official [IncludedBuildInfo] for [project]'s build, if available.
+   *
+   * @param project Target project.
+   * @return Matching [IncludedBuildInfo] or `null`.
+   */
+  public fun includedBuildOf(project: ProjectBuildReport): IncludedBuildInfo? =
+    includedBuildsByName[project.buildName]
 
   private val incomingByTarget: Map<String, List<IncomingDependency>> =
     buildMap<String, MutableList<IncomingDependency>> {

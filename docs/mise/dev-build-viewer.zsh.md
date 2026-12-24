@@ -16,3 +16,4 @@ Collect Gradle build reports across included builds and launch the interactive g
 - **`--offline`** — Skip Gradle collection and open the cached workspace-report.json directly
 - **`--summary`** — Print a non-interactive workspace summary and exit
 - **`--project <path>`** — Initial project filter query
+- **`--root <dir>`** — Build-viewer root directory (default: current directory or repo root; also AIJT_BUILD_VIEWER_ROOT)
