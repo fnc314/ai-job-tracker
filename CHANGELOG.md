@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.1.1 (2026-12-23)
+
+- chore(release): bump AGENTS.md framework_version during mise run release
+
 ## version/6.1.0 (2026-12-23)
 
 - ci(workflows): modular release and parallel documentation workflows
