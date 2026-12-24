@@ -18,7 +18,7 @@ versionCatalogsBuilder {
   catalog("vulnerabilities")
 }
 
-rootProject.name = "ai-job-tracker_tests"
+rootProject.name = "tests"
 
 include(":common")
 include(":architecture")

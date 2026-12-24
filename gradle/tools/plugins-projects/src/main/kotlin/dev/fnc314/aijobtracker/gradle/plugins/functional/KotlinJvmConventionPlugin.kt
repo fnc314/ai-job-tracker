@@ -43,7 +43,7 @@ public class KotlinJvmConventionPlugin :
 
     extensions.configure(KotlinJvmProjectExtension::class.java) { kotlin ->
       kotlin.jvmToolchain(jvmToolchainVersion.toInt())
-      if (name != "proto" && rootProject.name != "ai-job-tracker_tests") {
+      if (name != "proto" && rootProject.name != "tests") {
         kotlin.explicitApi()
       }
       kotlin.compilerOptions {
@@ -62,7 +62,7 @@ public class KotlinJvmConventionPlugin :
     plugins.apply(DetektConventionPlugin::class.java)
     plugins.apply(ProjectCoordinatesConventionPlugin::class.java)
 
-    if (rootProject.name != "ai-job-tracker_tests") {
+    if (rootProject.name != "tests") {
       plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
     }
   }

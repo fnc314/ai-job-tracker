@@ -24,7 +24,7 @@ versionCatalogsBuilder {
   catalog("vulnerabilities")
 }
 
-rootProject.name = "ai-job-tracker_backend"
+rootProject.name = "backend"
 
 include(":service")
 include(":job-post:ranking")

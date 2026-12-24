@@ -24,7 +24,7 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
   }
 
   override fun Project.configurePlugin() {
-    val subsystem = rootProject.name.removePrefix("ai-job-tracker_")
+    val subsystem = rootProject.name
     val segments = path.split(':').filter { it.isNotEmpty() }
     val parentSegments = segments.dropLast(1)
 

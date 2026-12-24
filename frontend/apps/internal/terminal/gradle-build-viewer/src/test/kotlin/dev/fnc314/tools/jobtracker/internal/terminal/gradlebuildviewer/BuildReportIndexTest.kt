@@ -19,7 +19,7 @@ internal class BuildReportIndexTest {
   internal fun computesIncomingDependenciesAndFiltersProjects() {
     val core =
       ProjectBuildReport(
-        buildName = "ai-job-tracker_frontend",
+        buildName = "frontend",
         path = ":core:data",
         name = "data",
         group = "dev.fnc314.aijobtracker.core.data",
@@ -27,7 +27,7 @@ internal class BuildReportIndexTest {
       )
     val app =
       ProjectBuildReport(
-        buildName = "ai-job-tracker_frontend",
+        buildName = "frontend",
         path = ":apps:android",
         name = "android",
         group = "dev.fnc314.aijobtracker.apps.android",
@@ -44,7 +44,7 @@ internal class BuildReportIndexTest {
     val index = BuildReportIndex(WorkspaceBuildReport("ai-job-tracker", 2, listOf(core, app)))
     val incoming = index.incomingDependenciesOf(core)
     assertEquals(1, incoming.size)
-    assertEquals("ai-job-tracker_frontend:apps:android", incoming.first().fromQualifiedId)
+    assertEquals("frontend:apps:android", incoming.first().fromQualifiedId)
     assertEquals(1, index.filterProjects("android").size)
   }
 

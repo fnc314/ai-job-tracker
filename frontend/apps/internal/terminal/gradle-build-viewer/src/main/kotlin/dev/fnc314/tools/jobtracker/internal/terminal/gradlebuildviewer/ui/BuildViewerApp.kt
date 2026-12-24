@@ -117,6 +117,7 @@ public class BuildViewerApp(
           'B' -> 'j'
           'C' -> 'l'
           'D' -> 'h'
+          'Z' -> BACKTAB_CHAR
           else -> '\u0000'
         }
       }
@@ -177,6 +178,11 @@ public class BuildViewerApp(
 
       '\t' -> {
         state.activeTab = InspectorTab.entries[(state.activeTab.ordinal + 1) % InspectorTab.entries.size]
+      }
+
+      BACKTAB_CHAR -> {
+        val count = InspectorTab.entries.size
+        state.activeTab = InspectorTab.entries[(state.activeTab.ordinal - 1 + count) % count]
       }
 
       'r' -> {
@@ -243,6 +249,7 @@ public class BuildViewerApp(
 
   private companion object {
     private const val ESC_CHAR: Int = 27
+    private const val BACKTAB_CHAR: Char = '\u0019'
     private const val DEFAULT_WIDTH: Int = 100
     private const val DEFAULT_HEIGHT: Int = 28
   }

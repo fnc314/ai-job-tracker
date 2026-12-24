@@ -21,7 +21,7 @@ versionCatalogsBuilder {
   catalog("vulnerabilities")
 }
 
-rootProject.name = "ai-job-tracker_records"
+rootProject.name = "records"
 
 include(":conventions")
 include(":proto")

@@ -19,7 +19,7 @@ public data class WorkspaceBuildReport(
 /**
  * Self-reported Gradle metadata for a single project.
  *
- * @property buildName Included build root name (e.g. `ai-job-tracker_frontend`).
+ * @property buildName Included build root name (e.g. `frontend`).
  * @property path Gradle project path within its build (e.g. `:apps:android`).
  * @property name Project name.
  * @property group Project Maven group.
@@ -178,7 +178,7 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport) {
     val root = MutableTreeNode(id = "", label = "", parentId = null)
 
     for (project in filtered) {
-      val buildLabel = project.buildName.removePrefix("ai-job-tracker_")
+      val buildLabel = project.buildName
       val buildNode = root.child(id = buildLabel, label = buildLabel, parentId = null)
       val segments = project.path.split(':').filter { it.isNotEmpty() }
       var current = buildNode

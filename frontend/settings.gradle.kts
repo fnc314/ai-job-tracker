@@ -1,4 +1,4 @@
-rootProject.name = "ai-job-tracker_frontend"
+rootProject.name = "frontend"
 
 pluginManagement {
   repositories {
