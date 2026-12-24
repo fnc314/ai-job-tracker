@@ -46,10 +46,15 @@ public data class ProjectBuildReport(
   public val properties: Map<String, String> = emptyMap(),
 ) {
   /**
-   * Canonical identifier combining [buildName] and [path].
+   * Canonical composite Gradle path combining [buildName] and [path] (e.g. `:frontend:apps:android`).
    */
   public val qualifiedId: String
-    get() = "$buildName$path"
+    get() =
+      when {
+        path == ":$buildName" || path.startsWith(":$buildName:") -> path
+        path == ":" -> ":$buildName"
+        else -> ":$buildName$path"
+      }
 }
 
 /**
@@ -132,7 +137,12 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport) {
       for (project in allProjects) {
         for (dep in project.dependencies) {
           if (dep.kind == "project") {
-            val targetKey = "${project.buildName}${dep.target}"
+            val targetKey =
+              if (dep.target == ":${project.buildName}" || dep.target.startsWith(":${project.buildName}:")) {
+                dep.target
+              } else {
+                ":${project.buildName}${dep.target}"
+              }
             getOrPut(targetKey) { mutableListOf() }
               .add(IncomingDependency(project.qualifiedId, dep.configuration))
           }
@@ -180,7 +190,8 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport) {
     for (project in filtered) {
       val buildLabel = project.buildName
       val buildNode = root.child(id = buildLabel, label = buildLabel, parentId = null)
-      val segments = project.path.split(':').filter { it.isNotEmpty() }
+      val relativePath = project.qualifiedId.removePrefix(":$buildLabel")
+      val segments = relativePath.split(':').filter { it.isNotEmpty() }
       var current = buildNode
       for ((idx, segment) in segments.withIndex()) {
         val nextId = "${current.id}:$segment"

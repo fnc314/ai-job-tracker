@@ -35,6 +35,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
 
   private fun buildProjectJson(project: Project): String {
     val buildName = project.gradle.rootProject.name
+    val fullPath = if (project.path == ":") ":$buildName" else ":$buildName${project.path}"
     val projectDirRel =
       runCatching {
         project.projectDir.relativeTo(project.gradle.rootProject.projectDir).path.ifEmpty { "." }
@@ -93,7 +94,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
       project.properties
         .filterKeys { key -> isSafePropertyKey(key) }
         .mapNotNull { (k, v) ->
-          val text = v?.toString()?.take(160) ?: return@mapNotNull null
+          val text = if (k == "path") fullPath else v?.toString()?.take(160) ?: return@mapNotNull null
           if (text.contains('\n')) return@mapNotNull null
           k to text
         }.sortedBy { it.first }
@@ -102,7 +103,7 @@ public class ProjectBuildReportPlugin : Plugin<Project> {
     return buildString {
       append("{\n")
       append("  \"buildName\": ${jsonString(buildName)},\n")
-      append("  \"path\": ${jsonString(project.path)},\n")
+      append("  \"path\": ${jsonString(fullPath)},\n")
       append("  \"name\": ${jsonString(project.name)},\n")
       append("  \"group\": ${jsonString(project.group.toString())},\n")
       append("  \"version\": ${jsonString(project.version.toString())},\n")
