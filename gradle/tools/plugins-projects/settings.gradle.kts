@@ -1,6 +1,6 @@
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
-rootProject.name = "ai-job-tracker_gradle-tools_plugins-projects"
+rootProject.name = "plugins-projects"
 
 pluginManagement {
   repositories {

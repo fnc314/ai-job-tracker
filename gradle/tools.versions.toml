@@ -3,9 +3,9 @@
   gradle-plugin-publish = "2.1.1"
 
 [libraries]
-  tools-plugins-settings = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
-  tools-plugins-projects = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-projects", version.ref = "version" }
-  tools-plugins-docs = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
+  tools-plugins-settings = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-settings", version.ref = "version" }
+  tools-plugins-projects = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-projects", version.ref = "version" }
+  tools-plugins-docs = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-docs", version.ref = "version" }
 
 [bundles]
   plugins = [

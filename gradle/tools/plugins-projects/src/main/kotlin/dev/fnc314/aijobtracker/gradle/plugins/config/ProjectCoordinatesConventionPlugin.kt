@@ -7,13 +7,15 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
 
 /**
- * Concern convention plugin that dynamically determines a project's `group` from its root
- * project and Gradle `path`, and sets its `version` from `gradle/local.versions.toml`.
+ * Concern convention plugin that dynamically determines a project's canonical Maven `group`
+ * (`dev.fnc314.ai-job-tracker[.<subsystem>][.<parent-path-segments>]`) without repeating the
+ * artifact name, sets its `version` from `gradle/local.versions.toml`, and applies
+ * [ProjectBuildReportPlugin].
  */
 public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventionPlugin {
 
   /**
-   * Applies project coordinate conventions (`group` and `version`) to the target [Project].
+   * Applies canonical project coordinate conventions (`group` and `version`) to the target [Project].
    *
    * @param target The Gradle [Project] being configured.
    */
@@ -22,20 +24,16 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
   }
 
   override fun Project.configurePlugin() {
-    val subprojectPath = path.removePrefix(":").replace(":", ".")
-    group = when (rootProject.name) {
-      "ai-job-tracker_frontend" ->
-        if (subprojectPath.isEmpty()) "dev.fnc314.aijobtracker.frontend" else "dev.fnc314.aijobtracker.$subprojectPath"
-      "ai-job-tracker_backend" -> when {
-        path.startsWith(":job-post:") -> "dev.fnc314.aijobtracker.backend.job-post"
-        path.startsWith(":skills:search:") -> "dev.fnc314.aijobtracker.backend.skills.search"
-        path.startsWith(":skills:") -> "dev.fnc314.aijobtracker.backend.skills"
-        else -> "dev.fnc314.aijobtracker.backend"
+    val subsystem = rootProject.name.removePrefix("ai-job-tracker_")
+    val segments = path.split(':').filter { it.isNotEmpty() }
+    val parentSegments = segments.dropLast(1)
+
+    group =
+      if (segments.isEmpty()) {
+        ROOT_GROUP
+      } else {
+        (listOf(ROOT_GROUP, subsystem) + parentSegments).joinToString(".")
       }
-      "ai-job-tracker_records" -> "dev.fnc314.aijobtracker.records"
-      else ->
-        if (subprojectPath.isEmpty()) "dev.fnc314.aijobtracker" else "dev.fnc314.aijobtracker.$subprojectPath"
-    }
 
     val catalogs = extensions.findByType(VersionCatalogsExtension::class.java)
     catalogs?.find("local")?.ifPresent { localCatalog ->
@@ -45,5 +43,9 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
     }
 
     pluginManager.apply(ProjectBuildReportPlugin::class.java)
+  }
+
+  private companion object {
+    private const val ROOT_GROUP: String = "dev.fnc314.ai-job-tracker"
   }
 }

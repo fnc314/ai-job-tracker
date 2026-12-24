@@ -2,14 +2,10 @@ package dev.fnc314.tools.jobtracker.internal.terminal.gradlebuildviewer.ui
 
 import com.github.ajalt.mordant.rendering.TextColors.brightBlue
 import com.github.ajalt.mordant.rendering.TextColors.cyan
-import com.github.ajalt.mordant.rendering.TextColors.gray
-import com.github.ajalt.mordant.rendering.TextColors.green
-import com.github.ajalt.mordant.rendering.TextColors.magenta
-import com.github.ajalt.mordant.rendering.TextColors.yellow
 import com.github.ajalt.mordant.rendering.TextStyles.bold
 import com.github.ajalt.mordant.terminal.Terminal
 import dev.fnc314.tools.jobtracker.internal.terminal.gradlebuildviewer.model.BuildReportIndex
-import dev.fnc314.tools.jobtracker.internal.terminal.gradlebuildviewer.model.ProjectBuildReport
+import dev.fnc314.tools.jobtracker.internal.terminal.gradlebuildviewer.model.TreeRow
 
 /**
  * Available analytical inspector tabs in the right-hand pane.
@@ -41,14 +37,16 @@ private class ViewerState(
   var filter: String = "",
   var selectedIdx: Int = 0,
   var activeTab: InspectorTab = InspectorTab.OVERVIEW,
+  val expandedIds: MutableSet<String> = mutableSetOf(),
   var running: Boolean = true,
 )
 
 /**
  * Interactive Vim-like terminal viewer for a [BuildReportIndex].
  *
- * Supports `j`/`k` navigation, `1`-`6` tab switching, `/` search filtering,
- * `r` live HTTP reload, and `q` to quit.
+ * Renders a full-screen Mordant split-pane layout (`Panel` + `table`) inside the
+ * terminal alternate screen buffer with `↑/↓`/`j/k` navigation, `←/→`/`1`-`6` tabs,
+ * `/` search filtering, `r` live HTTP reload, and `q`/`Esc` to quit.
  */
 public class BuildViewerApp(
   private val terminal: Terminal = Terminal(),
@@ -70,7 +68,7 @@ public class BuildViewerApp(
   }
 
   /**
-   * Launches the interactive Vim-like terminal loop.
+   * Launches the interactive Vim-like terminal loop in the alternate screen buffer.
    *
    * @param initialIndex Initial [BuildReportIndex].
    * @param initialFilter Optional initial project filter.
@@ -78,26 +76,59 @@ public class BuildViewerApp(
   public fun runInteractive(initialIndex: BuildReportIndex, initialFilter: String = "") {
     val state = ViewerState(index = initialIndex, filter = initialFilter)
     val sttySaved = runStty("-g")
-    runStty("raw -echo")
+    runStty("-icanon -echo min 1 time 0")
+    writeRaw("\u001B[?1049h\u001B[?25l")
     try {
       while (state.running) {
-        val visible = state.index.filterProjects(state.filter)
-        state.selectedIdx = if (visible.isNotEmpty()) state.selectedIdx.coerceIn(0, visible.lastIndex) else 0
-        renderScreen(state.index, visible, state.selectedIdx, state.activeTab, state.filter)
-        val ch = System.`in`.read()
-        if (ch == -1) break
-        handleKey(ch.toChar(), state, visible.lastIndex, sttySaved)
+        val rows = state.index.buildVisibleTree(state.filter, state.expandedIds)
+        state.selectedIdx = if (rows.isNotEmpty()) state.selectedIdx.coerceIn(0, rows.lastIndex) else 0
+        renderFrame(state.index, rows, state.selectedIdx, state.activeTab, state.filter)
+        val key = readKey() ?: break
+        handleKey(key, state, rows, sttySaved)
       }
     } finally {
+      writeRaw("\u001B[?25h\u001B[?1049l\u001B[0m")
       runStty(sttySaved ?: "sane")
-      terminal.print("\u001B[0m\n")
     }
+  }
+
+  private fun renderFrame(
+    index: BuildReportIndex,
+    rows: List<TreeRow>,
+    selectedIdx: Int,
+    activeTab: InspectorTab,
+    filter: String,
+  ) {
+    val width = terminal.size.width.coerceAtLeast(DEFAULT_WIDTH)
+    val height = terminal.size.height.coerceAtLeast(DEFAULT_HEIGHT)
+    val widget = BuildViewerRenderer.buildLayout(index, rows, selectedIdx, activeTab, filter, width, height)
+    val rendered = terminal.render(widget)
+    writeRaw("\u001B[H$rendered\u001B[J")
+  }
+
+  private fun readKey(): Char? {
+    val first = System.`in`.read()
+    if (first == -1) return null
+    if (first == ESC_CHAR) {
+      val second = System.`in`.read()
+      if (second == '['.code) {
+        return when (System.`in`.read().toChar()) {
+          'A' -> 'k'
+          'B' -> 'j'
+          'C' -> 'l'
+          'D' -> 'h'
+          else -> '\u0000'
+        }
+      }
+      return 'q'
+    }
+    return first.toChar()
   }
 
   private fun handleKey(
     key: Char,
     state: ViewerState,
-    lastIndex: Int,
+    rows: List<TreeRow>,
     sttySaved: String?,
   ) {
     val tabByDigit =
@@ -113,6 +144,8 @@ public class BuildViewerApp(
       state.activeTab = it
       return
     }
+    val lastIndex = rows.lastIndex
+    val currentRow = rows.getOrNull(state.selectedIdx)
     when (key) {
       'q', 'Q' -> {
         state.running = false
@@ -124,6 +157,14 @@ public class BuildViewerApp(
 
       'k' -> {
         if (lastIndex >= 0) state.selectedIdx = (state.selectedIdx - 1).coerceAtLeast(0)
+      }
+
+      'l', '\r', '\n' -> {
+        expandNode(currentRow, state, lastIndex)
+      }
+
+      'h' -> {
+        collapseNode(currentRow, rows, state)
       }
 
       'g' -> {
@@ -143,132 +184,51 @@ public class BuildViewerApp(
       }
 
       '/' -> {
-        runStty(sttySaved ?: "sane")
-        terminal.print("\nFilter projects (blank to clear): ")
-        state.filter = readlnOrNull().orEmpty().trim()
-        state.selectedIdx = 0
-        runStty("raw -echo")
+        promptFilter(state, sttySaved)
       }
     }
   }
 
-  private fun renderScreen(
-    index: BuildReportIndex,
-    visible: List<ProjectBuildReport>,
-    selectedIdx: Int,
-    activeTab: InspectorTab,
-    filter: String,
+  private fun promptFilter(state: ViewerState, sttySaved: String?) {
+    writeRaw("\u001B[?25h")
+    runStty(sttySaved ?: "sane")
+    writeRaw("\nFilter projects (blank to clear): ")
+    state.filter = readlnOrNull().orEmpty().trim()
+    state.selectedIdx = 0
+    runStty("-icanon -echo min 1 time 0")
+    writeRaw("\u001B[?25l")
+  }
+
+  private fun expandNode(
+    row: TreeRow?,
+    state: ViewerState,
+    lastIndex: Int,
   ) {
-    terminal.print("\u001B[2J\u001B[H")
-    val header =
-      bold(brightBlue("Gradle Build Viewer — ${index.report.workspaceName}")) +
-        gray("  (${index.projectsByBuild.size} builds, ${visible.size}/${index.allProjects.size} projects)")
-    terminal.println(header)
-    val tabsLine =
-      InspectorTab.entries.joinToString("  ") { tab ->
-        if (tab == activeTab) bold(cyan("[${tab.label}]")) else gray(tab.label)
-      }
-    terminal.println(tabsLine)
-    if (filter.isNotEmpty()) {
-      terminal.println(yellow("Filter: /$filter"))
-    }
-    terminal.println(gray("-".repeat(HEADER_RULE_WIDTH)))
-
-    val selected = visible.getOrNull(selectedIdx)
-    val windowStart = (selectedIdx - TREE_WINDOW_HALF).coerceAtLeast(0)
-    val windowEnd = (windowStart + TREE_WINDOW_SIZE).coerceAtMost(visible.size)
-    terminal.println(bold("Projects (j/k navigate, / filter, 1-6 tabs, r reload, q quit):"))
-    for (i in windowStart until windowEnd) {
-      val p = visible[i]
-      val prefix = if (i == selectedIdx) bold(green("▶ ")) else "  "
-      val line = "${p.buildName}${p.path} (${p.version})"
-      terminal.println(prefix + if (i == selectedIdx) bold(line) else line)
-    }
-
-    terminal.println(gray("-".repeat(HEADER_RULE_WIDTH)))
-    if (selected != null) {
-      renderInspector(index, selected, activeTab)
-    } else {
-      terminal.println(yellow("No projects match filter '$filter'."))
+    if (row == null || !row.hasChildren) return
+    if (!row.isExpanded) {
+      state.expandedIds += row.id
+    } else if (state.selectedIdx < lastIndex) {
+      state.selectedIdx += 1
     }
   }
 
-  private fun renderInspector(
-    index: BuildReportIndex,
-    project: ProjectBuildReport,
-    tab: InspectorTab,
+  private fun collapseNode(
+    row: TreeRow?,
+    rows: List<TreeRow>,
+    state: ViewerState,
   ) {
-    terminal.println(bold(magenta("${project.qualifiedId} — ${tab.label}")))
-    when (tab) {
-      InspectorTab.OVERVIEW -> {
-        renderOverview(project)
-      }
-
-      InspectorTab.DEPENDENCIES -> {
-        renderDependencies(index, project)
-      }
-
-      InspectorTab.PLUGINS -> {
-        project.plugins.take(MAX_PREVIEW_ROWS).forEach { terminal.println("  • $it") }
-      }
-
-      InspectorTab.EXTENSIONS -> {
-        project.extensions.take(MAX_PREVIEW_ROWS).forEach { ext ->
-          terminal.println("  • ${cyan(ext.name)}: ${ext.type}")
-        }
-      }
-
-      InspectorTab.TASKS -> {
-        renderTasks(project)
-      }
-
-      InspectorTab.GRAPH -> {
-        renderGraph(index, project)
-      }
+    if (row == null) return
+    if (row.hasChildren && row.isExpanded) {
+      state.expandedIds -= row.id
+    } else if (row.parentId != null) {
+      val parentIdx = rows.indexOfFirst { it.id == row.parentId }
+      if (parentIdx >= 0) state.selectedIdx = parentIdx
     }
   }
 
-  private fun renderOverview(project: ProjectBuildReport) {
-    terminal.println("  Group: ${project.group}  |  Version: ${project.version}  |  Dir: ${project.projectDir}")
-    val counts =
-      "  Counts: ${project.plugins.size} plugins, ${project.extensions.size} extensions, " +
-        "${project.dependencies.size} deps, ${project.tasks.size} tasks"
-    terminal.println(counts)
-    project.properties.entries.take(MAX_PREVIEW_ROWS).forEach { (k, v) ->
-      terminal.println("  ${cyan(k)} = $v")
-    }
-  }
-
-  private fun renderDependencies(index: BuildReportIndex, project: ProjectBuildReport) {
-    val incoming = index.incomingDependenciesOf(project)
-    terminal.println(bold("  Incoming (← ${incoming.size}):"))
-    incoming.take(MAX_INCOMING_ROWS).forEach { edge ->
-      terminal.println("    ← ${green(edge.fromQualifiedId)} [${edge.configuration}]")
-    }
-    terminal.println(bold("  Outgoing (→ ${project.dependencies.size}):"))
-    project.dependencies.take(MAX_PREVIEW_ROWS).forEach { dep ->
-      val ver = if (dep.version.isNotEmpty()) ":${dep.version}" else ""
-      terminal.println("    → [${dep.configuration}] (${dep.kind}) ${dep.target}$ver")
-    }
-  }
-
-  private fun renderTasks(project: ProjectBuildReport) {
-    project.tasks.take(MAX_PREVIEW_ROWS).forEach { task ->
-      val grp = if (task.group.isNotEmpty()) "[${task.group}] " else ""
-      terminal.println("  • $grp${green(task.name)} — ${task.description.ifEmpty { task.type }}")
-    }
-  }
-
-  private fun renderGraph(index: BuildReportIndex, project: ProjectBuildReport) {
-    val projectDeps = project.dependencies.filter { it.kind == "project" }
-    val incoming = index.incomingDependenciesOf(project)
-    terminal.println("  ${bold(project.qualifiedId)}")
-    projectDeps.take(MAX_GRAPH_ROWS).forEach { dep ->
-      terminal.println("    ├─→ ${cyan(dep.target)} (${dep.configuration})")
-    }
-    incoming.take(MAX_GRAPH_ROWS).forEach { edge ->
-      terminal.println("    └─← ${green(edge.fromQualifiedId)} (${edge.configuration})")
-    }
+  private fun writeRaw(seq: String) {
+    System.out.print(seq)
+    System.out.flush()
   }
 
   private fun runStty(args: String): String? = runCatching {
@@ -282,11 +242,8 @@ public class BuildViewerApp(
   }.getOrNull()
 
   private companion object {
-    private const val HEADER_RULE_WIDTH: Int = 88
-    private const val TREE_WINDOW_SIZE: Int = 10
-    private const val TREE_WINDOW_HALF: Int = 4
-    private const val MAX_PREVIEW_ROWS: Int = 18
-    private const val MAX_INCOMING_ROWS: Int = 8
-    private const val MAX_GRAPH_ROWS: Int = 10
+    private const val ESC_CHAR: Int = 27
+    private const val DEFAULT_WIDTH: Int = 100
+    private const val DEFAULT_HEIGHT: Int = 28
   }
 }

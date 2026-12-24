@@ -2,103 +2,103 @@
   version = "6.1.1"
 
 [libraries]
-  records-conventions = { group = "dev.fnc314.aijobtracker.records", name = "conventions", version.ref = "version" }
-  records-parser = { group = "dev.fnc314.aijobtracker.records", name = "parser", version.ref = "version" }
-  records-proto = { group = "dev.fnc314.aijobtracker.records", name = "proto", version.ref = "version" }
-  tools-plugins-projects = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-projects", version.ref = "version" }
-  tools-plugins-settings = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-settings", version.ref = "version" }
-  tools-plugins-docs = { group = "dev.fnc314.aijobtracker.tools", name = "ai-job-tracker_gradle-tools_plugins-docs", version.ref = "version" }
-  backend-ai-client = { group = "dev.fnc314.aijobtracker.backend", name = "client", version.ref = "version" }
-  backend-service = { group = "dev.fnc314.aijobtracker.backend", name = "service", version.ref = "version" }
-  backend-job-post-ranking = { group = "dev.fnc314.aijobtracker.backend.job-post", name = "ranking", version.ref = "version" }
-  backend-tracker-conventions = { group = "dev.fnc314.aijobtracker.backend", name = "tracker-conventions", version.ref = "version" }
-  backend-email-classification = { group = "dev.fnc314.aijobtracker.backend", name = "email-classification", version.ref = "version" }
-  backend-company-metadata-enrichment = { group = "dev.fnc314.aijobtracker.backend", name = "company-metadata-enrichment", version.ref = "version" }
-  backend-event-chain = { group = "dev.fnc314.aijobtracker.backend", name = "event-chain", version.ref = "version" }
-  backend-job-post-scraping = { group = "dev.fnc314.aijobtracker.backend.job-post", name = "scraping", version.ref = "version" }
-  backend-artifact-compilation = { group = "dev.fnc314.aijobtracker.backend", name = "artifact-compilation", version.ref = "version" }
-  backend-skills-runtime = { group = "dev.fnc314.aijobtracker.backend.skills", name = "runtime", version.ref = "version" }
-  backend-skills-search-core = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "core", version.ref = "version" }
-  backend-skills-search-ashby = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "ashby", version.ref = "version" }
-  backend-skills-search-freehire = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "freehire", version.ref = "version" }
-  backend-skills-search-greenhouse = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "greenhouse", version.ref = "version" }
-  backend-skills-search-hn-hiring = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "hn-hiring", version.ref = "version" }
-  backend-skills-search-icims = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "icims", version.ref = "version" }
-  backend-skills-search-lever = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "lever", version.ref = "version" }
-  backend-skills-search-linkedin = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "linkedin", version.ref = "version" }
-  backend-skills-search-remoteok = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "remoteok", version.ref = "version" }
-  backend-skills-search-smartrecruiters = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "smartrecruiters", version.ref = "version" }
-  backend-skills-search-taleo = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "taleo", version.ref = "version" }
-  backend-skills-search-workable = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "workable", version.ref = "version" }
-  backend-skills-search-workday = { group = "dev.fnc314.aijobtracker.backend.skills.search", name = "workday", version.ref = "version" }
-  frontend-apps-core = { group = "dev.fnc314.aijobtracker.apps.core", name = "core", version.ref = "version" }
-  frontend-apps-cli = { group = "dev.fnc314.aijobtracker.apps.cli", name = "cli", version.ref = "version" }
-  frontend-apps-terminal = { group = "dev.fnc314.aijobtracker.apps.terminal", name = "terminal", version.ref = "version" }
-  frontend-apps-desktop = { group = "dev.fnc314.aijobtracker.apps.desktop", name = "desktop", version.ref = "version" }
-  frontend-apps-android = { group = "dev.fnc314.aijobtracker.apps.android", name = "android", version.ref = "version" }
-  frontend-apps-web = { group = "dev.fnc314.aijobtracker.apps.web", name = "web", version.ref = "version" }
-  frontend-core-documents = { group = "dev.fnc314.aijobtracker.core.documents", name = "documents", version.ref = "version" }
-  frontend-core-auth = { group = "dev.fnc314.aijobtracker.core.auth", name = "auth", version.ref = "version" }
-  frontend-core-data = { group = "dev.fnc314.aijobtracker.core.data", name = "data", version.ref = "version" }
-  frontend-core-design-system = { group = "dev.fnc314.aijobtracker.core.design-system", name = "design-system", version.ref = "version" }
-  frontend-core-logging = { group = "dev.fnc314.aijobtracker.core.logging", name = "logging", version.ref = "version" }
-  frontend-core-navigation = { group = "dev.fnc314.aijobtracker.core.navigation", name = "navigation", version.ref = "version" }
-  frontend-core-network = { group = "dev.fnc314.aijobtracker.core.network", name = "network", version.ref = "version" }
-  frontend-core-widgets = { group = "dev.fnc314.aijobtracker.core.widgets", name = "widgets", version.ref = "version" }
-  frontend-features-add-job-application-data = { group = "dev.fnc314.aijobtracker.features.add-job-application.data", name = "data", version.ref = "version" }
-  frontend-features-add-job-application-domain = { group = "dev.fnc314.aijobtracker.features.add-job-application.domain", name = "domain", version.ref = "version" }
-  frontend-features-add-job-application-ui = { group = "dev.fnc314.aijobtracker.features.add-job-application.ui", name = "ui", version.ref = "version" }
-  frontend-features-ai-apply-data = { group = "dev.fnc314.aijobtracker.features.ai-apply.data", name = "data", version.ref = "version" }
-  frontend-features-ai-apply-domain = { group = "dev.fnc314.aijobtracker.features.ai-apply.domain", name = "domain", version.ref = "version" }
-  frontend-features-ai-apply-ui = { group = "dev.fnc314.aijobtracker.features.ai-apply.ui", name = "ui", version.ref = "version" }
-  frontend-features-scrape-data = { group = "dev.fnc314.aijobtracker.features.scrape.data", name = "data", version.ref = "version" }
-  frontend-features-scrape-domain = { group = "dev.fnc314.aijobtracker.features.scrape.domain", name = "domain", version.ref = "version" }
-  frontend-features-scrape-ui = { group = "dev.fnc314.aijobtracker.features.scrape.ui", name = "ui", version.ref = "version" }
-  frontend-features-scrape-result-data = { group = "dev.fnc314.aijobtracker.features.scrape-result.data", name = "data", version.ref = "version" }
-  frontend-features-scrape-result-domain = { group = "dev.fnc314.aijobtracker.features.scrape-result.domain", name = "domain", version.ref = "version" }
-  frontend-features-scrape-result-ui = { group = "dev.fnc314.aijobtracker.features.scrape-result.ui", name = "ui", version.ref = "version" }
-  frontend-features-documents-viewer-data = { group = "dev.fnc314.aijobtracker.features.documents-viewer.data", name = "data", version.ref = "version" }
-  frontend-features-documents-viewer-domain = { group = "dev.fnc314.aijobtracker.features.documents-viewer.domain", name = "domain", version.ref = "version" }
-  frontend-features-documents-viewer-ui = { group = "dev.fnc314.aijobtracker.features.documents-viewer.ui", name = "ui", version.ref = "version" }
-  frontend-features-companies-list-data = { group = "dev.fnc314.aijobtracker.features.companies-list.data", name = "data", version.ref = "version" }
-  frontend-features-companies-list-domain = { group = "dev.fnc314.aijobtracker.features.companies-list.domain", name = "domain", version.ref = "version" }
-  frontend-features-companies-list-ui = { group = "dev.fnc314.aijobtracker.features.companies-list.ui", name = "ui", version.ref = "version" }
-  frontend-features-company-details-data = { group = "dev.fnc314.aijobtracker.features.company-details.data", name = "data", version.ref = "version" }
-  frontend-features-company-details-domain = { group = "dev.fnc314.aijobtracker.features.company-details.domain", name = "domain", version.ref = "version" }
-  frontend-features-company-details-ui = { group = "dev.fnc314.aijobtracker.features.company-details.ui", name = "ui", version.ref = "version" }
-  frontend-features-job-application-details-data = { group = "dev.fnc314.aijobtracker.features.job-application-details.data", name = "data", version.ref = "version" }
-  frontend-features-job-application-details-domain = { group = "dev.fnc314.aijobtracker.features.job-application-details.domain", name = "domain", version.ref = "version" }
-  frontend-features-job-application-details-ui = { group = "dev.fnc314.aijobtracker.features.job-application-details.ui", name = "ui", version.ref = "version" }
-  frontend-features-job-applications-list-data = { group = "dev.fnc314.aijobtracker.features.job-applications-list.data", name = "data", version.ref = "version" }
-  frontend-features-job-applications-list-domain = { group = "dev.fnc314.aijobtracker.features.job-applications-list.domain", name = "domain", version.ref = "version" }
-  frontend-features-job-applications-list-ui = { group = "dev.fnc314.aijobtracker.features.job-applications-list.ui", name = "ui", version.ref = "version" }
-  frontend-features-settings-data = { group = "dev.fnc314.aijobtracker.features.settings.data", name = "data", version.ref = "version" }
-  frontend-features-settings-domain = { group = "dev.fnc314.aijobtracker.features.settings.domain", name = "domain", version.ref = "version" }
-  frontend-features-settings-ui = { group = "dev.fnc314.aijobtracker.features.settings.ui", name = "ui", version.ref = "version" }
-  frontend-features-sign-in-data = { group = "dev.fnc314.aijobtracker.features.sign-in.data", name = "data", version.ref = "version" }
-  frontend-features-sign-in-domain = { group = "dev.fnc314.aijobtracker.features.sign-in.domain", name = "domain", version.ref = "version" }
-  frontend-features-sign-in-ui = { group = "dev.fnc314.aijobtracker.features.sign-in.ui", name = "ui", version.ref = "version" }
-  frontend-features-tracker-edits-data = { group = "dev.fnc314.aijobtracker.features.tracker-edits.data", name = "data", version.ref = "version" }
-  frontend-features-tracker-edits-domain = { group = "dev.fnc314.aijobtracker.features.tracker-edits.domain", name = "domain", version.ref = "version" }
-  frontend-features-tracker-edits-ui = { group = "dev.fnc314.aijobtracker.features.tracker-edits.ui", name = "ui", version.ref = "version" }
-  frontend-features-add-job-application-module = { group = "dev.fnc314.aijobtracker.features.add-job-application.module", name = "module", version.ref = "version" }
-  frontend-features-ai-apply-module = { group = "dev.fnc314.aijobtracker.features.ai-apply.module", name = "module", version.ref = "version" }
-  frontend-features-scrape-module = { group = "dev.fnc314.aijobtracker.features.scrape.module", name = "module", version.ref = "version" }
-  frontend-features-scrape-result-module = { group = "dev.fnc314.aijobtracker.features.scrape-result.module", name = "module", version.ref = "version" }
-  frontend-features-documents-viewer-module = { group = "dev.fnc314.aijobtracker.features.documents-viewer.module", name = "module", version.ref = "version" }
-  frontend-features-companies-list-module = { group = "dev.fnc314.aijobtracker.features.companies-list.module", name = "module", version.ref = "version" }
-  frontend-features-company-details-module = { group = "dev.fnc314.aijobtracker.features.company-details.module", name = "module", version.ref = "version" }
-  frontend-features-job-application-details-module = { group = "dev.fnc314.aijobtracker.features.job-application-details.module", name = "module", version.ref = "version" }
-  frontend-features-job-applications-list-module = { group = "dev.fnc314.aijobtracker.features.job-applications-list.module", name = "module", version.ref = "version" }
-  frontend-features-settings-module = { group = "dev.fnc314.aijobtracker.features.settings.module", name = "module", version.ref = "version" }
-  frontend-features-sign-in-module = { group = "dev.fnc314.aijobtracker.features.sign-in.module", name = "module", version.ref = "version" }
-  frontend-features-tracker-edits-module = { group = "dev.fnc314.aijobtracker.features.tracker-edits.module", name = "module", version.ref = "version" }
-  frontend-apps-internal-terminal-roadmap = { group = "dev.fnc314.aijobtracker.apps.internal.terminal.roadmap", name = "roadmap", version.ref = "version" }
-  frontend-apps-internal-terminal-gradle-build-viewer = { group = "dev.fnc314.aijobtracker.apps.internal.terminal.gradle-build-viewer", name = "gradle-build-viewer", version.ref = "version" }
-  frontend-browser-extensions-core = { group = "dev.fnc314.aijobtracker.browser-extensions.core", name = "core", version.ref = "version" }
-  frontend-browser-extensions-chromium = { group = "dev.fnc314.aijobtracker.browser-extensions.chromium", name = "chromium", version.ref = "version" }
-  frontend-browser-extensions-firefox = { group = "dev.fnc314.aijobtracker.browser-extensions.firefox", name = "firefox", version.ref = "version" }
-  frontend-browser-extensions-safari = { group = "dev.fnc314.aijobtracker.browser-extensions.safari", name = "safari", version.ref = "version" }
+  records-conventions = { group = "dev.fnc314.ai-job-tracker.records", name = "conventions", version.ref = "version" }
+  records-parser = { group = "dev.fnc314.ai-job-tracker.records", name = "parser", version.ref = "version" }
+  records-proto = { group = "dev.fnc314.ai-job-tracker.records", name = "proto", version.ref = "version" }
+  tools-plugins-projects = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-projects", version.ref = "version" }
+  tools-plugins-settings = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-settings", version.ref = "version" }
+  tools-plugins-docs = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-docs", version.ref = "version" }
+  backend-ai-client = { group = "dev.fnc314.ai-job-tracker.backend.ai", name = "client", version.ref = "version" }
+  backend-service = { group = "dev.fnc314.ai-job-tracker.backend", name = "service", version.ref = "version" }
+  backend-job-post-ranking = { group = "dev.fnc314.ai-job-tracker.backend.job-post", name = "ranking", version.ref = "version" }
+  backend-tracker-conventions = { group = "dev.fnc314.ai-job-tracker.backend", name = "tracker-conventions", version.ref = "version" }
+  backend-email-classification = { group = "dev.fnc314.ai-job-tracker.backend", name = "email-classification", version.ref = "version" }
+  backend-company-metadata-enrichment = { group = "dev.fnc314.ai-job-tracker.backend", name = "company-metadata-enrichment", version.ref = "version" }
+  backend-event-chain = { group = "dev.fnc314.ai-job-tracker.backend", name = "event-chain", version.ref = "version" }
+  backend-job-post-scraping = { group = "dev.fnc314.ai-job-tracker.backend.job-post", name = "scraping", version.ref = "version" }
+  backend-artifact-compilation = { group = "dev.fnc314.ai-job-tracker.backend", name = "artifact-compilation", version.ref = "version" }
+  backend-skills-runtime = { group = "dev.fnc314.ai-job-tracker.backend.skills", name = "runtime", version.ref = "version" }
+  backend-skills-search-core = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "core", version.ref = "version" }
+  backend-skills-search-ashby = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "ashby", version.ref = "version" }
+  backend-skills-search-freehire = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "freehire", version.ref = "version" }
+  backend-skills-search-greenhouse = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "greenhouse", version.ref = "version" }
+  backend-skills-search-hn-hiring = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "hn-hiring", version.ref = "version" }
+  backend-skills-search-icims = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "icims", version.ref = "version" }
+  backend-skills-search-lever = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "lever", version.ref = "version" }
+  backend-skills-search-linkedin = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "linkedin", version.ref = "version" }
+  backend-skills-search-remoteok = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "remoteok", version.ref = "version" }
+  backend-skills-search-smartrecruiters = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "smartrecruiters", version.ref = "version" }
+  backend-skills-search-taleo = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "taleo", version.ref = "version" }
+  backend-skills-search-workable = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "workable", version.ref = "version" }
+  backend-skills-search-workday = { group = "dev.fnc314.ai-job-tracker.backend.skills.search", name = "workday", version.ref = "version" }
+  frontend-apps-core = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "core", version.ref = "version" }
+  frontend-apps-cli = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "cli", version.ref = "version" }
+  frontend-apps-terminal = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "terminal", version.ref = "version" }
+  frontend-apps-desktop = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "desktop", version.ref = "version" }
+  frontend-apps-android = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "android", version.ref = "version" }
+  frontend-apps-web = { group = "dev.fnc314.ai-job-tracker.frontend.apps", name = "web", version.ref = "version" }
+  frontend-core-documents = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "documents", version.ref = "version" }
+  frontend-core-auth = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "auth", version.ref = "version" }
+  frontend-core-data = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "data", version.ref = "version" }
+  frontend-core-design-system = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "design-system", version.ref = "version" }
+  frontend-core-logging = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "logging", version.ref = "version" }
+  frontend-core-navigation = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "navigation", version.ref = "version" }
+  frontend-core-network = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "network", version.ref = "version" }
+  frontend-core-widgets = { group = "dev.fnc314.ai-job-tracker.frontend.core", name = "widgets", version.ref = "version" }
+  frontend-features-add-job-application-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.add-job-application", name = "data", version.ref = "version" }
+  frontend-features-add-job-application-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.add-job-application", name = "domain", version.ref = "version" }
+  frontend-features-add-job-application-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.add-job-application", name = "ui", version.ref = "version" }
+  frontend-features-ai-apply-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.ai-apply", name = "data", version.ref = "version" }
+  frontend-features-ai-apply-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.ai-apply", name = "domain", version.ref = "version" }
+  frontend-features-ai-apply-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.ai-apply", name = "ui", version.ref = "version" }
+  frontend-features-scrape-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape", name = "data", version.ref = "version" }
+  frontend-features-scrape-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape", name = "domain", version.ref = "version" }
+  frontend-features-scrape-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape", name = "ui", version.ref = "version" }
+  frontend-features-scrape-result-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape-result", name = "data", version.ref = "version" }
+  frontend-features-scrape-result-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape-result", name = "domain", version.ref = "version" }
+  frontend-features-scrape-result-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape-result", name = "ui", version.ref = "version" }
+  frontend-features-documents-viewer-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.documents-viewer", name = "data", version.ref = "version" }
+  frontend-features-documents-viewer-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.documents-viewer", name = "domain", version.ref = "version" }
+  frontend-features-documents-viewer-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.documents-viewer", name = "ui", version.ref = "version" }
+  frontend-features-companies-list-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.companies-list", name = "data", version.ref = "version" }
+  frontend-features-companies-list-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.companies-list", name = "domain", version.ref = "version" }
+  frontend-features-companies-list-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.companies-list", name = "ui", version.ref = "version" }
+  frontend-features-company-details-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.company-details", name = "data", version.ref = "version" }
+  frontend-features-company-details-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.company-details", name = "domain", version.ref = "version" }
+  frontend-features-company-details-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.company-details", name = "ui", version.ref = "version" }
+  frontend-features-job-application-details-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-application-details", name = "data", version.ref = "version" }
+  frontend-features-job-application-details-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-application-details", name = "domain", version.ref = "version" }
+  frontend-features-job-application-details-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-application-details", name = "ui", version.ref = "version" }
+  frontend-features-job-applications-list-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-applications-list", name = "data", version.ref = "version" }
+  frontend-features-job-applications-list-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-applications-list", name = "domain", version.ref = "version" }
+  frontend-features-job-applications-list-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-applications-list", name = "ui", version.ref = "version" }
+  frontend-features-settings-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.settings", name = "data", version.ref = "version" }
+  frontend-features-settings-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.settings", name = "domain", version.ref = "version" }
+  frontend-features-settings-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.settings", name = "ui", version.ref = "version" }
+  frontend-features-sign-in-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.sign-in", name = "data", version.ref = "version" }
+  frontend-features-sign-in-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.sign-in", name = "domain", version.ref = "version" }
+  frontend-features-sign-in-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.sign-in", name = "ui", version.ref = "version" }
+  frontend-features-tracker-edits-data = { group = "dev.fnc314.ai-job-tracker.frontend.features.tracker-edits", name = "data", version.ref = "version" }
+  frontend-features-tracker-edits-domain = { group = "dev.fnc314.ai-job-tracker.frontend.features.tracker-edits", name = "domain", version.ref = "version" }
+  frontend-features-tracker-edits-ui = { group = "dev.fnc314.ai-job-tracker.frontend.features.tracker-edits", name = "ui", version.ref = "version" }
+  frontend-features-add-job-application-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.add-job-application", name = "module", version.ref = "version" }
+  frontend-features-ai-apply-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.ai-apply", name = "module", version.ref = "version" }
+  frontend-features-scrape-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape", name = "module", version.ref = "version" }
+  frontend-features-scrape-result-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.scrape-result", name = "module", version.ref = "version" }
+  frontend-features-documents-viewer-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.documents-viewer", name = "module", version.ref = "version" }
+  frontend-features-companies-list-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.companies-list", name = "module", version.ref = "version" }
+  frontend-features-company-details-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.company-details", name = "module", version.ref = "version" }
+  frontend-features-job-application-details-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-application-details", name = "module", version.ref = "version" }
+  frontend-features-job-applications-list-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.job-applications-list", name = "module", version.ref = "version" }
+  frontend-features-settings-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.settings", name = "module", version.ref = "version" }
+  frontend-features-sign-in-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.sign-in", name = "module", version.ref = "version" }
+  frontend-features-tracker-edits-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.tracker-edits", name = "module", version.ref = "version" }
+  frontend-apps-internal-terminal-roadmap = { group = "dev.fnc314.ai-job-tracker.frontend.apps.internal.terminal", name = "roadmap", version.ref = "version" }
+  frontend-apps-internal-terminal-gradle-build-viewer = { group = "dev.fnc314.ai-job-tracker.frontend.apps.internal.terminal", name = "gradle-build-viewer", version.ref = "version" }
+  frontend-browser-extensions-core = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "core", version.ref = "version" }
+  frontend-browser-extensions-chromium = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "chromium", version.ref = "version" }
+  frontend-browser-extensions-firefox = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "firefox", version.ref = "version" }
+  frontend-browser-extensions-safari = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "safari", version.ref = "version" }
 
 [bundles]
   records = [
@@ -191,14 +191,26 @@
     "frontend-features-tracker-edits-module",
     "frontend-features-scrape-module",
     "frontend-features-scrape-result-module",
+    "frontend-apps-internal-terminal-roadmap",
+    "frontend-apps-internal-terminal-gradle-build-viewer",
+    "frontend-browser-extensions-core",
+    "frontend-browser-extensions-chromium",
+    "frontend-browser-extensions-firefox",
+    "frontend-browser-extensions-safari",
   ]
   frontend-apps = [
     "frontend-apps-core",
     "frontend-apps-cli",
     "frontend-apps-terminal",
+    "frontend-apps-internal-terminal-roadmap",
+    "frontend-apps-internal-terminal-gradle-build-viewer",
     "frontend-apps-desktop",
     "frontend-apps-android",
     "frontend-apps-web",
+  ]
+  frontend-apps-internal = [
+    "frontend-apps-internal-terminal-roadmap",
+    "frontend-apps-internal-terminal-gradle-build-viewer",
   ]
   frontend-core = [
     "frontend-core-documents",
@@ -259,8 +271,8 @@
     "frontend-features-tracker-edits-module",
     "frontend-features-scrape-module",
     "frontend-features-scrape-result-module",
-    "frontend-apps-internal-terminal-roadmap",
-    "frontend-apps-internal-terminal-gradle-build-viewer",
+  ]
+  frontend-browser-extensions = [
     "frontend-browser-extensions-core",
     "frontend-browser-extensions-chromium",
     "frontend-browser-extensions-firefox",

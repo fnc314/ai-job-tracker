@@ -7,7 +7,7 @@ plugins {
   `java-gradle-plugin`
 }
 
-group = "dev.fnc314.aijobtracker.tools"
+group = "dev.fnc314.ai-job-tracker.gradle.tools"
 version = local.versions.version.get()
 
 kotlin {

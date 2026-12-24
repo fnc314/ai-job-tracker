@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.gradle.plugins.functional
 
+import dev.fnc314.aijobtracker.gradle.plugins.config.ProjectCoordinatesConventionPlugin
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -56,6 +57,8 @@ public class BrowserExtensionConventionPlugin : Plugin<Project> {
    */
   override fun apply(target: Project) {
     target.pluginManager.apply("base")
+    target.pluginManager.apply(ProjectCoordinatesConventionPlugin::class.java)
+    target.pluginManager.apply("dev.fnc314.aijobtracker.gradletools.docs.leaf")
 
     val extension = target.extensions.create("browserExtension", BrowserExtensionDsl::class.java)
     extension.targetName.convention(target.name)

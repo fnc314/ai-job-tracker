@@ -164,4 +164,100 @@ public class BuildReportIndex(public val report: WorkspaceBuildReport) {
         project.group.contains(trimmed, ignoreCase = true)
     }
   }
+
+  /**
+   * Builds a flattened list of visible [TreeRow] items for a Finder/IntelliJ-style collapsible tree.
+   *
+   * @param query Optional substring filter; when non-blank, matching branches auto-expand.
+   * @param expandedIds Set of currently expanded folder node IDs.
+   * @return Ordered list of visible [TreeRow] entries.
+   */
+  public fun buildVisibleTree(query: String, expandedIds: Set<String>): List<TreeRow> {
+    val filtered = filterProjects(query)
+    val autoExpand = query.isNotBlank()
+    val root = MutableTreeNode(id = "", label = "", parentId = null)
+
+    for (project in filtered) {
+      val buildLabel = project.buildName.removePrefix("ai-job-tracker_")
+      val buildNode = root.child(id = buildLabel, label = buildLabel, parentId = null)
+      val segments = project.path.split(':').filter { it.isNotEmpty() }
+      var current = buildNode
+      for ((idx, segment) in segments.withIndex()) {
+        val nextId = "${current.id}:$segment"
+        val next = current.child(id = nextId, label = segment, parentId = current.id)
+        if (idx == segments.lastIndex) {
+          next.project = project
+        }
+        current = next
+      }
+      if (segments.isEmpty()) {
+        buildNode.project = project
+      }
+    }
+
+    val rows = mutableListOf<TreeRow>()
+    fun walk(node: MutableTreeNode, depth: Int) {
+      val hasChildren = node.children.isNotEmpty()
+      val isExpanded = hasChildren && (autoExpand || node.id in expandedIds)
+      rows +=
+        TreeRow(
+          id = node.id,
+          parentId = node.parentId,
+          label = node.label,
+          depth = depth,
+          hasChildren = hasChildren,
+          isExpanded = isExpanded,
+          project = node.project,
+          descendantProjectCount = node.countProjects(),
+        )
+      if (isExpanded) {
+        for (child in node.children.values.sortedBy { it.label }) {
+          walk(child, depth + 1)
+        }
+      }
+    }
+    for (buildNode in root.children.values.sortedBy { it.label }) {
+      walk(buildNode, 0)
+    }
+    return rows
+  }
+}
+
+/**
+ * A single visible row in the collapsible Finder/IntelliJ-style project tree.
+ *
+ * @property id Unique hierarchical node ID.
+ * @property parentId Parent node ID, or `null` for top-level included builds.
+ * @property label Short display name for this path segment.
+ * @property depth Indentation depth (`0` for included builds).
+ * @property hasChildren Whether this node has nested child segments.
+ * @property isExpanded Whether children are currently visible.
+ * @property project Associated [ProjectBuildReport] if this node is a Gradle project.
+ * @property descendantProjectCount Total number of Gradle projects under this node.
+ */
+public data class TreeRow(
+  public val id: String,
+  public val parentId: String?,
+  public val label: String,
+  public val depth: Int,
+  public val hasChildren: Boolean,
+  public val isExpanded: Boolean,
+  public val project: ProjectBuildReport?,
+  public val descendantProjectCount: Int,
+)
+
+private class MutableTreeNode(
+  val id: String,
+  val label: String,
+  val parentId: String?,
+  var project: ProjectBuildReport? = null,
+  val children: MutableMap<String, MutableTreeNode> = linkedMapOf(),
+) {
+  fun child(
+    id: String,
+    label: String,
+    parentId: String?,
+  ): MutableTreeNode = children.getOrPut(id) { MutableTreeNode(id, label, parentId) }
+
+  fun countProjects(): Int = (if (project != null) 1 else 0) + children.values.sumOf { it.countProjects() }
 }
