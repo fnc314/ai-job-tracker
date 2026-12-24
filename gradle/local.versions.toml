@@ -99,6 +99,9 @@
   frontend-browser-extensions-chromium = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "chromium", version.ref = "version" }
   frontend-browser-extensions-firefox = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "firefox", version.ref = "version" }
   frontend-browser-extensions-safari = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "safari", version.ref = "version" }
+  tests-common = { group = "dev.fnc314.ai-job-tracker.tests", name = "common", version.ref = "version" }
+  tests-architecture = { group = "dev.fnc314.ai-job-tracker.tests", name = "architecture", version.ref = "version" }
+  tests-standards = { group = "dev.fnc314.ai-job-tracker.tests", name = "standards", version.ref = "version" }
 
 [bundles]
   records = [
@@ -281,4 +284,9 @@
   tools = [
     "tools-plugins-projects",
     "tools-plugins-settings",
+  ]
+  tests = [
+    "tests-common",
+    "tests-architecture",
+    "tests-standards",
   ]

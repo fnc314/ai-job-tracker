@@ -60,9 +60,9 @@ public class KotlinJvmConventionPlugin :
 
     plugins.apply(TestingConventionPlugin::class.java)
     plugins.apply(DetektConventionPlugin::class.java)
+    plugins.apply(ProjectCoordinatesConventionPlugin::class.java)
 
     if (rootProject.name != "ai-job-tracker_tests") {
-      plugins.apply(ProjectCoordinatesConventionPlugin::class.java)
       plugins.apply(CatalogTypes.ToolsPlugins.DOCS_LEAF(this).get().pluginId)
     }
   }

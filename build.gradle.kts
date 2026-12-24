@@ -12,6 +12,8 @@ dependencies {
 
   // Tools & Project Plugins
   dokka(local.bundles.tools)
+  buildReport(local.bundles.tools)
+  buildReport(local.tools.plugins.docs)
 
   // Backend Subsystem
   dokka(local.bundles.backend)
@@ -20,6 +22,9 @@ dependencies {
   // Frontend Subsystem
   dokka(local.bundles.frontend)
   buildReport(local.bundles.frontend)
+
+  // Tests Subsystem
+  buildReport(local.bundles.tests)
 }
 
 tasks.register("buildAll") {

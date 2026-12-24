@@ -12,6 +12,8 @@ plugins {
 group = "dev.fnc314.ai-job-tracker.gradle.tools"
 version = local.versions.version.get()
 
+apply(from = "../build-report.gradle.kts")
+
 kotlin {
   @OptIn(ExperimentalAbiValidation::class)
   abiValidation {
