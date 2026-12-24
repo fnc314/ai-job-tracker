@@ -1,5 +1,6 @@
 plugins {
   alias(tools.plugins.docs.root)
+  alias(tools.plugins.projects.build.report.root)
 }
 
 // Root build file for ai-job-tracker composite monorepo
@@ -7,18 +8,22 @@ plugins {
 dependencies {
   // Records Subsystem
   dokka(local.bundles.records)
+  buildReport(local.bundles.records)
 
   // Tools & Project Plugins
   dokka(local.bundles.tools)
 
   // Backend Subsystem
   dokka(local.bundles.backend)
+  buildReport(local.bundles.backend)
 
   // Frontend Subsystem
   dokka(local.bundles.frontend)
+  buildReport(local.bundles.frontend)
 
   // Internal Subsystem
   dokka(local.bundles.internal)
+  buildReport(local.bundles.internal)
 }
 
 tasks.register("buildAll") {

@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.gradle.plugins.config
 
 import dev.fnc314.aijobtracker.gradle.plugins.BaseConventionPlugin
+import dev.fnc314.aijobtracker.gradle.plugins.report.ProjectBuildReportPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalogsExtension
@@ -43,5 +44,7 @@ public class ProjectCoordinatesConventionPlugin : Plugin<Project>, BaseConventio
         version = localVersion.requiredVersion
       }
     }
+
+    pluginManager.apply(ProjectBuildReportPlugin::class.java)
   }
 }

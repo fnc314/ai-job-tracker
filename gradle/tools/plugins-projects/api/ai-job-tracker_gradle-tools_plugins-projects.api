@@ -28,6 +28,14 @@ public final class dev/fnc314/aijobtracker/gradle/plugins/config/DataSourceDepen
 	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
 }
 
+public final class dev/fnc314/aijobtracker/gradle/plugins/config/DetektAggregateConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+	public fun configurePlugin (Lorg/gradle/api/Project;)V
+	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
+}
+
 public final class dev/fnc314/aijobtracker/gradle/plugins/config/DetektConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
 	public fun <init> ()V
 	public synthetic fun apply (Ljava/lang/Object;)V
@@ -45,6 +53,14 @@ public final class dev/fnc314/aijobtracker/gradle/plugins/config/KoinDependencie
 }
 
 public final class dev/fnc314/aijobtracker/gradle/plugins/config/NavigationDependenciesConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+	public fun configurePlugin (Lorg/gradle/api/Project;)V
+	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/config/ProjectCoordinatesConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
 	public fun <init> ()V
 	public synthetic fun apply (Ljava/lang/Object;)V
 	public fun apply (Lorg/gradle/api/Project;)V
@@ -82,6 +98,23 @@ public final class dev/fnc314/aijobtracker/gradle/plugins/functional/AndroidKmpL
 	public fun apply (Lorg/gradle/api/Project;)V
 	public fun configurePlugin (Lorg/gradle/api/Project;)V
 	public fun fromCatalog (Lorg/gradle/api/Project;Ldev/fnc314/aijobtracker/gradle/catalog/CatalogTypes;)Ljava/lang/Object;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/functional/BrowserExtensionConventionPlugin : org/gradle/api/Plugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/functional/BrowserExtensionDsl {
+	public fun <init> ()V
+	public abstract fun getArchiveExtension ()Lorg/gradle/api/provider/Property;
+	public abstract fun getBrowserSpecificManifestBlock ()Lorg/gradle/api/provider/Property;
+	public abstract fun getExtensionVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getManifestTemplate ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getRequiredPublishEnvVars ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getStorefrontName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTargetName ()Lorg/gradle/api/provider/Property;
 }
 
 public final class dev/fnc314/aijobtracker/gradle/plugins/functional/ComposeConventionPlugin : dev/fnc314/aijobtracker/gradle/plugins/BaseConventionPlugin, org/gradle/api/Plugin {
@@ -165,5 +198,60 @@ public final class dev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId
 	public fun getSlug ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
 	public static fun values ()[Ldev/fnc314/aijobtracker/gradle/plugins/functional/SkillToolId$Workflow;
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/report/CollectBuildReportsTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun collectReports ()V
+	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getProjectReportFiles ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getWorkspaceName ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/report/ProjectBuildReportPlugin : org/gradle/api/Plugin {
+	public static final field BUILD_REPORT_ATTRIBUTE_VALUE Ljava/lang/String;
+	public static final field BUILD_REPORT_CONFIGURATION Ljava/lang/String;
+	public static final field BUILD_REPORT_ELEMENTS_CONFIGURATION Ljava/lang/String;
+	public static final field Companion Ldev/fnc314/aijobtracker/gradle/plugins/report/ProjectBuildReportPlugin$Companion;
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/report/ProjectBuildReportPlugin$Companion {
+	public final fun getBUILD_REPORT_ATTRIBUTE ()Lorg/gradle/api/attributes/Attribute;
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/report/ReportProjectBuildInfoTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getReportJson ()Lorg/gradle/api/provider/Property;
+	public final fun writeReport ()V
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/report/RootBuildReportPlugin : org/gradle/api/Plugin {
+	public static final field Companion Ldev/fnc314/aijobtracker/gradle/plugins/report/RootBuildReportPlugin$Companion;
+	public static final field DEFAULT_PORT I
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class dev/fnc314/aijobtracker/gradle/plugins/report/RootBuildReportPlugin$Companion {
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/report/ServeBuildReportTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getPort ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReportFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun serve ()V
+}
+
+public abstract class dev/fnc314/aijobtracker/gradle/plugins/report/ViewBuildTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getPort ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReportFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getViewerExecutable ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun launchViewer ()V
 }
 

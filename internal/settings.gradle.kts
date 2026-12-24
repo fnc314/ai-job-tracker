@@ -22,3 +22,6 @@ rootProject.name = "ai-job-tracker_internal"
 
 include(":apps-terminal-roadmap")
 project(":apps-terminal-roadmap").projectDir = file("apps/terminal/roadmap")
+
+include(":apps-terminal-gradle-build-viewer")
+project(":apps-terminal-gradle-build-viewer").projectDir = file("apps/terminal/gradle-build-viewer")

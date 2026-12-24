@@ -94,6 +94,7 @@
   frontend-features-sign-in-module = { group = "dev.fnc314.aijobtracker.features.sign-in.module", name = "module", version.ref = "version" }
   frontend-features-tracker-edits-module = { group = "dev.fnc314.aijobtracker.features.tracker-edits.module", name = "module", version.ref = "version" }
   internal-apps-terminal-roadmap = { group = "dev.fnc314.aijobtracker.internal", name = "apps-terminal-roadmap", version.ref = "version" }
+  internal-apps-terminal-gradle-build-viewer = { group = "dev.fnc314.aijobtracker.internal", name = "apps-terminal-gradle-build-viewer", version.ref = "version" }
 
 [bundles]
   records = [
@@ -261,4 +262,5 @@
   ]
   internal = [
     "internal-apps-terminal-roadmap",
+    "internal-apps-terminal-gradle-build-viewer",
   ]
