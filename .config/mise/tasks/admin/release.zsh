@@ -12,6 +12,7 @@
 set -euo pipefail
 
 TOML_FILE="gradle/local.versions.toml"
+TOOLS_TOML_FILE="gradle/tools.versions.toml"
 PROPERTIES_FILE="gradle.properties"
 IOS_XCCONFIG_FILE="frontend/apps/ios/Configuration/Config.xcconfig"
 AGENTS_FILE="AGENTS.md"
@@ -131,10 +132,10 @@ if [[ "$(git tag --list "$TAG_NAME")" == "$TAG_NAME" ]]; then
     exit 1
 fi
 
-# Ensure working tree is clean, or only gradle/local.versions.toml, gradle.properties, Config.xcconfig, AGENTS.md, and CHANGELOG.md are dirty
-UNCOMMITTED=$(git status --porcelain | awk -v toml="$TOML_FILE" -v properties="$PROPERTIES_FILE" -v ios="$IOS_XCCONFIG_FILE" -v agents="$AGENTS_FILE" -v changelog="$CHANGELOG_FILE" 'substr($0, 4) != toml && substr($0, 4) != properties && substr($0, 4) != ios && substr($0, 4) != agents && substr($0, 4) != changelog')
+# Ensure working tree is clean, or only release version files and CHANGELOG.md are dirty
+UNCOMMITTED=$(git status --porcelain | awk -v toml="$TOML_FILE" -v tools="$TOOLS_TOML_FILE" -v properties="$PROPERTIES_FILE" -v ios="$IOS_XCCONFIG_FILE" -v agents="$AGENTS_FILE" -v changelog="$CHANGELOG_FILE" 'substr($0, 4) != toml && substr($0, 4) != tools && substr($0, 4) != properties && substr($0, 4) != ios && substr($0, 4) != agents && substr($0, 4) != changelog')
 if [[ -n "$UNCOMMITTED" ]]; then
-    print -r -- "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $PROPERTIES_FILE, $IOS_XCCONFIG_FILE, $AGENTS_FILE, and $CHANGELOG_FILE:" >&2
+    print -r -- "⚠️ Warning: Working tree has uncommitted changes outside of $TOML_FILE, $TOOLS_TOML_FILE, $PROPERTIES_FILE, $IOS_XCCONFIG_FILE, $AGENTS_FILE, and $CHANGELOG_FILE:" >&2
     git status -s >&2
     print -r -- "Please commit or stash your changes before tagging a release." >&2
     exit 1
@@ -147,6 +148,11 @@ if [[ -f "$TOML_FILE" ]]; then
 else
     print -r -- "❌ Error: $TOML_FILE not found." >&2
     exit 1
+fi
+
+if [[ -f "$TOOLS_TOML_FILE" ]]; then
+    print -r -- "📝 Updating $TOOLS_TOML_FILE to version = \"$VERSION\"..."
+    perl -pi -e "s/^[[:space:]]*version[[:space:]]*=[[:space:]]*\"[^\"]+\"/  version = \"$VERSION\"/" "$TOOLS_TOML_FILE"
 fi
 
 if [[ -f "$PROPERTIES_FILE" ]]; then
@@ -173,6 +179,9 @@ print -r -- "📝 Generating $CHANGELOG_FILE for version/$VERSION..."
 python3 scripts/generate_changelog.py --next-version "$VERSION" --output "$CHANGELOG_FILE"
 
 STAGE_FILES=("$TOML_FILE" "$PROPERTIES_FILE" "$CHANGELOG_FILE")
+if [[ -f "$TOOLS_TOML_FILE" ]]; then
+    STAGE_FILES+=("$TOOLS_TOML_FILE")
+fi
 if [[ -f "$IOS_XCCONFIG_FILE" ]]; then
     STAGE_FILES+=("$IOS_XCCONFIG_FILE")
 fi
