@@ -30,7 +30,7 @@
   fnox = "1.54.0"
   "github:afadesigns/zshellcheck" = "1.8.1"
   gradle = "9.9.4"
-  java = "temurin-27.0.1.1+4"
+  java = "zulu-27.30.201.0" # TEMPORARY: bypassed Adoptium outage (was temurin-27.0.1.1+4)
   ktlint = "2.0.0"
   node = "26.15.1"
   "npm:skills" = "1.12.2"
