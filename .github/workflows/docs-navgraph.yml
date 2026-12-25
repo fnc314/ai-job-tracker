@@ -29,7 +29,7 @@ jobs:
       - name: Set up JDK 27
         uses: actions/setup-java@v6
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: '27'
 
       - name: Setup Gradle
