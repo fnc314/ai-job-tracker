@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-#MISE description="Collect Gradle build reports across included builds and launch the interactive gradle-build-viewer TUI"
+#MISE description="Collect Gradle build reports across included builds and launch the interactive build-viewer TUI"
 #USAGE flag "-p --port <port>" help="Loopback HTTP server port (forwarded as -PbuildReportPort=<port>)"
 #USAGE flag "--serve-only" help="Start the local loopback HTTP server (:serveBuildReport) without launching the TUI"
 #USAGE flag "-r --refresh" help="Force fresh report collection across all projects (--rerun-tasks)"

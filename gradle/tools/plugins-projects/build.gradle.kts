@@ -6,7 +6,6 @@ import java.time.Instant
 plugins {
   alias(libs.plugins.kotlinJvm)
   alias(tools.plugins.docs.leaf)
-  alias(tools.plugins.projects.build.report)
   `java-gradle-plugin`
 }
 

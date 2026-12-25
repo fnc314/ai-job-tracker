@@ -1,6 +1,6 @@
 ## `dev:build-viewer`
 
-Collect Gradle build reports across included builds and launch the interactive gradle-build-viewer TUI
+Collect Gradle build reports across included builds and launch the interactive build-viewer TUI
 
 - **Usage:** `dev:build-viewer [FLAGS] [gradle_args]…`
 

@@ -12,8 +12,6 @@ dependencies {
 
   // Tools & Project Plugins
   dokka(local.bundles.tools)
-  buildReport(local.bundles.tools)
-  buildReport(local.tools.plugins.docs)
 
   // Backend Subsystem
   dokka(local.bundles.backend)
