@@ -1,6 +1,5 @@
 pluginManagement {
   includeBuild("../gradle/tools/plugins-settings")
-  includeBuild("../gradle/tools/build-viewer")
   includeBuild("../gradle/tools/plugins-projects")
   includeBuild("../gradle/tools/plugins-docs")
 }

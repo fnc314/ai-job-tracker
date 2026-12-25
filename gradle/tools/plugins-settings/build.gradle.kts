@@ -5,13 +5,12 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 plugins {
   alias(libs.plugins.kotlinJvm)
   alias(tools.plugins.docs.leaf)
+  alias(tools.plugins.projects.build.report)
   `java-gradle-plugin`
 }
 
 group = "dev.fnc314.ai-job-tracker.gradle.tools"
 version = local.versions.version.get()
-
-apply(from = "../build-report.gradle.kts")
 
 kotlin {
   @OptIn(ExperimentalAbiValidation::class)

@@ -6,13 +6,12 @@ import java.time.Instant
 plugins {
   alias(libs.plugins.kotlinJvm)
   alias(tools.plugins.docs.leaf)
+  alias(tools.plugins.projects.build.report)
   `java-gradle-plugin`
 }
 
 group = "dev.fnc314.ai-job-tracker.gradle.tools"
 version = local.versions.version.get()
-
-apply(from = "../build-report.gradle.kts")
 
 kotlin {
   @OptIn(ExperimentalAbiValidation::class)
@@ -49,7 +48,7 @@ kotlin {
 
 dependencies {
   gradleApi()
-  implementation("dev.fnc314.gradle.plugins.build-viewer:plugin-project:0.1.0")
+  implementation(tools.gradle.build.viewer)
   implementation(libs.android.gradle.plugin)
   implementation(libs.bundles.serialization)
   implementation(libs.compose.gradle.plugin)

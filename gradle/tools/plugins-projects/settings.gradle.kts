@@ -2,8 +2,6 @@ import org.gradle.api.initialization.resolve.RepositoriesMode
 
 rootProject.name = "plugins-projects"
 
-includeBuild("../build-viewer")
-
 pluginManagement {
   repositories {
     google()

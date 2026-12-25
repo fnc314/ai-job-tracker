@@ -90,27 +90,17 @@ if [[ "$SERVE_ONLY" == true ]]; then
   exec ./gradlew :serveBuildReport --console=plain "${GRADLE_ARGS[@]}"
 fi
 
-AIJT_BUILD_REPORT_JSON="build/reports/build-info/workspace-report.json"
-AIJT_BUILD_VIEWER_BIN="frontend/apps/internal/terminal/gradle-build-viewer/build/install/gradle-build-viewer/bin/gradle-build-viewer"
-
-if [[ "$OFFLINE" == false ]]; then
-  if [[ -n "$AIJT_BUILD_VIEWER_ROOT_REL" ]]; then
-    GRADLE_ARGS+=("-PbuildReportRoot=${AIJT_BUILD_VIEWER_ROOT_REL}")
-  fi
-  ./gradlew :collectBuildReports :frontend:apps:internal:terminal:gradle-build-viewer:installDist --quiet "${GRADLE_ARGS[@]}"
-elif [[ ! -x "$AIJT_BUILD_VIEWER_BIN" ]]; then
-  ./gradlew -p frontend :apps:internal:terminal:gradle-build-viewer:installDist --quiet
+if [[ "$OFFLINE" == true ]]; then
+  GRADLE_ARGS+=("--offline")
 fi
-
-VIEWER_ARGS=("--file" "$AIJT_BUILD_REPORT_JSON")
 if [[ -n "$AIJT_BUILD_VIEWER_ROOT_REL" ]]; then
-  VIEWER_ARGS+=("--root" "$AIJT_BUILD_VIEWER_ROOT_REL")
+  GRADLE_ARGS+=("-PbuildReportRoot=${AIJT_BUILD_VIEWER_ROOT_REL}")
 fi
 if [[ "$SUMMARY" == true ]]; then
-  VIEWER_ARGS+=("--summary")
+  GRADLE_ARGS+=("-PbuildReportSummary=true")
 fi
 if [[ -n "$PROJECT_FILTER" ]]; then
-  VIEWER_ARGS+=("--project" "$PROJECT_FILTER")
+  GRADLE_ARGS+=("-PbuildReportProject=${PROJECT_FILTER}")
 fi
 
-exec "$AIJT_BUILD_VIEWER_BIN" "${VIEWER_ARGS[@]}"
+exec ./gradlew :viewBuildReport --console=plain "${GRADLE_ARGS[@]}"

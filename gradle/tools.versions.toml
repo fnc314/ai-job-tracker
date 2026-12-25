@@ -1,8 +1,10 @@
 [versions]
   version = "6.2.0"
+  build-viewer = "2.0.0"
   gradle-plugin-publish = "2.1.1"
 
 [libraries]
+  gradle-build-viewer = { group = "dev.fnc314.gradle.plugins", name = "gradle-build-viewer", version.ref = "build-viewer" }
   tools-plugins-settings = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-settings", version.ref = "version" }
   tools-plugins-projects = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-projects", version.ref = "version" }
   tools-plugins-docs = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-docs", version.ref = "version" }
@@ -38,8 +40,8 @@
   projects-skill-tool = { id = "dev.fnc314.aijobtracker.gradletools.projects.skill-tool" }
   projects-browser-extension = { id = "dev.fnc314.aijobtracker.gradletools.projects.browser-extension" }
   projects-coordinates = { id = "dev.fnc314.aijobtracker.gradletools.projects.coordinates" }
-  projects-build-report = { id = "dev.fnc314.gradle.plugins.build-viewer.project" }
-  projects-build-report-root = { id = "dev.fnc314.gradle.plugins.build-viewer.root" }
+  projects-build-report = { id = "dev.fnc314.gradle.plugins.build-viewer.project", version.ref = "build-viewer" }
+  projects-build-report-root = { id = "dev.fnc314.gradle.plugins.build-viewer.root", version.ref = "build-viewer" }
 
   # Project dependency convention plugins
   projects-dependencies-compose = { id = "dev.fnc314.aijobtracker.gradletools.projects.dependencies.compose" }

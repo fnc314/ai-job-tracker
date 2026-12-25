@@ -7,7 +7,6 @@ pluginManagement {
     gradlePluginPortal()
   }
   includeBuild("../gradle/tools/plugins-settings")
-  includeBuild("../gradle/tools/build-viewer")
   includeBuild("../gradle/tools/plugins-projects")
   includeBuild("../gradle/tools/plugins-docs")
   plugins {
@@ -82,7 +81,6 @@ projectCollections {
 
 include(
   ":apps:internal:terminal:roadmap",
-  ":apps:internal:terminal:gradle-build-viewer",
 )
 
 includeBuild("../records")

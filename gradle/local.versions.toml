@@ -94,7 +94,6 @@
   frontend-features-sign-in-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.sign-in", name = "module", version.ref = "version" }
   frontend-features-tracker-edits-module = { group = "dev.fnc314.ai-job-tracker.frontend.features.tracker-edits", name = "module", version.ref = "version" }
   frontend-apps-internal-terminal-roadmap = { group = "dev.fnc314.ai-job-tracker.frontend.apps.internal.terminal", name = "roadmap", version.ref = "version" }
-  frontend-apps-internal-terminal-gradle-build-viewer = { group = "dev.fnc314.ai-job-tracker.frontend.apps.internal.terminal", name = "gradle-build-viewer", version.ref = "version" }
   frontend-browser-extensions-core = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "core", version.ref = "version" }
   frontend-browser-extensions-chromium = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "chromium", version.ref = "version" }
   frontend-browser-extensions-firefox = { group = "dev.fnc314.ai-job-tracker.frontend.browser-extensions", name = "firefox", version.ref = "version" }
@@ -195,7 +194,6 @@
     "frontend-features-scrape-module",
     "frontend-features-scrape-result-module",
     "frontend-apps-internal-terminal-roadmap",
-    "frontend-apps-internal-terminal-gradle-build-viewer",
     "frontend-browser-extensions-core",
     "frontend-browser-extensions-chromium",
     "frontend-browser-extensions-firefox",
@@ -206,14 +204,12 @@
     "frontend-apps-cli",
     "frontend-apps-terminal",
     "frontend-apps-internal-terminal-roadmap",
-    "frontend-apps-internal-terminal-gradle-build-viewer",
     "frontend-apps-desktop",
     "frontend-apps-android",
     "frontend-apps-web",
   ]
   frontend-apps-internal = [
     "frontend-apps-internal-terminal-roadmap",
-    "frontend-apps-internal-terminal-gradle-build-viewer",
   ]
   frontend-core = [
     "frontend-core-documents",
