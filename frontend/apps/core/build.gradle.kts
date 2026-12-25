@@ -68,3 +68,19 @@ dependencies {
   androidMainImplementation(libs.kmp.inspector)
   androidMainImplementation(libs.koin.androidx.workmanager)
 }
+
+val multiViewportNavGraphDir = layout.buildDirectory.dir("navgraph")
+
+tasks.register<Test>("renderMultiViewportNavGraph") {
+  group = "documentation"
+  description = "Renders multi-viewport Light/Dark Compose screenshots and previews-manifest.json via Compose JVM"
+  val jvmTestCompilation = kotlin.jvm().compilations.getByName("test")
+  dependsOn("jvmTestClasses")
+  testClassesDirs = jvmTestCompilation.output.classesDirs
+  classpath = jvmTestCompilation.output.allOutputs + jvmTestCompilation.runtimeDependencyFiles
+  outputs.dir(multiViewportNavGraphDir)
+  systemProperty("navgraph.render.outputDir", multiViewportNavGraphDir.get().asFile.absolutePath)
+  filter {
+    includeTestsMatching("dev.fnc314.aijobtracker.frontend.app.core.previews.MultiViewportNavGraphScreenshotGeneratorTest")
+  }
+}

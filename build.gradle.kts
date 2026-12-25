@@ -41,9 +41,13 @@ tasks.register("buildAll") {
 
 tasks.register<Sync>("exportNavGraphAssets") {
   group = "documentation"
-  description = "Generates Android navigation graph JSON and rendered Compose preview thumbnails into build/docs/navgraph"
-  dependsOn(gradle.includedBuild("frontend").task(":apps:android:generateNavGraph"))
+  description = "Generates navigation graph JSON and multi-viewport Light/Dark Compose preview thumbnails into build/docs/navgraph"
+  dependsOn(
+    gradle.includedBuild("frontend").task(":apps:android:generateNavGraph"),
+    gradle.includedBuild("frontend").task(":apps:core:renderMultiViewportNavGraph"),
+  )
   from(layout.projectDirectory.dir("frontend/apps/android/build/navgraph"))
+  from(layout.projectDirectory.dir("frontend/apps/core/build/navgraph"))
   into(layout.buildDirectory.dir("docs/navgraph"))
 }
 

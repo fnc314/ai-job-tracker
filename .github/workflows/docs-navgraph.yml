@@ -55,7 +55,7 @@ jobs:
           echo -e "\ne9acab5b5fbb560a72cfaecce8946896ff6aab9d" > "${ANDROID_DIR}/licenses/mips-android-sysimage-license"
         shell: zsh {0}
 
-      - name: Generate Navigation Graph Assets
+      - name: Generate Multi-Viewport Navigation Graph Assets
         run: |
           if [ ! -f frontend/apps/android/google-services.json ]; then
             cp frontend/apps/android/google-services.json.example frontend/apps/android/google-services.json

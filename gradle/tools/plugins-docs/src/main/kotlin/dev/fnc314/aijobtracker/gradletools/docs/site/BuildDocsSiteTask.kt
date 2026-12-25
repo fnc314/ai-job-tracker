@@ -377,11 +377,20 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
       jsonFile.copyTo(File(navDest, "nav-graph-inferred.json"), overwrite = true)
     }
 
+    val manifestSrc = File(sourceDir, "previews-manifest.json")
+    val hasManifest = manifestSrc.exists()
+    if (hasManifest) {
+      manifestSrc.copyTo(File(navDest, "previews-manifest.json"), overwrite = true)
+    }
+
     val thumbsSrc = File(sourceDir, "thumbs")
     val thumbsDest = File(navDest, "thumbs").apply { mkdirs() }
     if (thumbsSrc.exists()) {
-      thumbsSrc.listFiles { f -> f.isFile && f.extension == "png" }?.forEach { png ->
-        png.copyTo(File(thumbsDest, png.name), overwrite = true)
+      thumbsSrc.walkTopDown().filter { it.isFile && it.extension == "png" }.forEach { png ->
+        val rel = png.relativeTo(thumbsSrc)
+        val target = File(thumbsDest, rel.path)
+        target.parentFile?.mkdirs()
+        png.copyTo(target, overwrite = true)
       }
     }
 
@@ -422,20 +431,51 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
         val route = extractJsonString(nodeJson, "route").orEmpty()
         val isRoot = route.contains("JobApplicationList")
         val previewName = extractFirstPreviewName(nodeJson) ?: route.replace("Key", "Preview")
-        val thumbName = "${route}_$previewName.png"
-        val thumbFile = File(thumbsDest, thumbName)
+        val legacyThumbName = "${route}_$previewName.png"
+        val legacyThumbFile = File(thumbsDest, legacyThumbName)
+        val multiThumbDefault = File(thumbsDest, "compact/light/$route.png")
         val badgeHtml = if (isRoot) "<span class=\"badge\">ROOT</span>" else ""
         val escapedRoute = SiteMarkdownRenderer.escapeHtml(route)
-        val escapedThumb = SiteMarkdownRenderer.escapeHtml(thumbName)
+        val initialSrc =
+          when {
+            multiThumbDefault.exists() -> "thumbs/compact/light/$escapedRoute.png"
+            legacyThumbFile.exists() -> "thumbs/${SiteMarkdownRenderer.escapeHtml(legacyThumbName)}"
+            else -> ""
+          }
+        val legacyAttr =
+          if (legacyThumbFile.exists()) {
+            "thumbs/${SiteMarkdownRenderer.escapeHtml(legacyThumbName)}"
+          } else {
+            ""
+          }
         val imgHtml =
-          if (thumbFile.exists()) {
-            "<a href=\"thumbs/$escapedThumb\" target=\"_blank\" rel=\"noopener\">" +
-              "<img src=\"thumbs/$escapedThumb\" alt=\"$escapedRoute\" loading=\"lazy\" /></a>"
+          if (initialSrc.isNotEmpty()) {
+            """
+            <div class="navgraph-viewport-stage">
+              <div class="navgraph-viewport-frame" data-route="$escapedRoute" data-legacy-src="$legacyAttr">
+                <a class="navgraph-thumb-link" href="$initialSrc" target="_blank" rel="noopener">
+                  <img class="navgraph-thumb-img" src="$initialSrc" alt="$escapedRoute" loading="lazy" />
+                </a>
+                <div class="navgraph-resize-handle navgraph-resize-x" data-resize="x" aria-hidden="true" title="Drag horizontally to resize width"></div>
+                <div class="navgraph-resize-handle navgraph-resize-y" data-resize="y" aria-hidden="true" title="Drag vertically to resize height"></div>
+                <div class="navgraph-resize-handle navgraph-resize-xy" data-resize="xy" aria-hidden="true" title="Drag corner to resize width and height"></div>
+              </div>
+            </div>
+            """.trimIndent()
           } else {
             "<p><em>No preview rendered</em></p>"
           }
         "<div class=\"navgraph-card\"><div>$badgeHtml<h3>$escapedRoute</h3></div>$imgHtml</div>"
       }
+
+    val manifestLinkHtml =
+      if (hasManifest) {
+        " <a href=\"previews-manifest.json\">Download previews-manifest.json</a>"
+      } else {
+        ""
+      }
+
+    val viewerScript = buildNavgraphViewerScript(hasMultiViewport = hasManifest)
 
     val bodyHtml =
       """
@@ -443,16 +483,48 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
       <div class="navgraph-meta">
         <span class="badge">${nodes.size} Destinations</span>
         <span class="badge">${edges.size} Navigation Edges</span>
-        <a href="nav-graph-inferred.json">Download nav-graph-inferred.json</a>
+        <a href="nav-graph-inferred.json">Download nav-graph-inferred.json</a>$manifestLinkHtml
       </div>
       <h2>Flowchart Topology</h2>
       <pre class="mermaid">
       ${SiteMarkdownRenderer.escapeHtml(mmdLines.joinToString("\n"))}
       </pre>
       <h2>Rendered Compose Screens</h2>
-      <div class="navgraph-grid">
+      <div class="navgraph-controls" role="region" aria-label="Viewport preview controls">
+        <label class="navgraph-control-group">
+          <span>Viewport</span>
+          <select id="navgraph-viewport-select" aria-label="Viewport size preset">
+            <option value="compact" selected>Compact (412 &times; 915)</option>
+            <option value="medium">Medium (700 &times; 840)</option>
+            <option value="expanded">Expanded (1280 &times; 800)</option>
+            <option value="desktop">Desktop / Web (1440 &times; 900)</option>
+            <option value="freeform">Freeform (Drag to Resize)</option>
+          </select>
+        </label>
+        <label class="navgraph-control-group">
+          <span>Theme</span>
+          <select id="navgraph-theme-select" aria-label="Preview color theme">
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <div class="navgraph-dim-inputs" aria-label="Viewport dimensions in dp">
+          <label class="navgraph-control-group">
+            <span>W (dp)</span>
+            <input id="navgraph-width-input" type="number" inputmode="numeric" min="320" max="1600" step="10" value="412" aria-label="Viewport width in dp" />
+          </label>
+          <span class="navgraph-dim-sep" aria-hidden="true">&times;</span>
+          <label class="navgraph-control-group">
+            <span>H (dp)</span>
+            <input id="navgraph-height-input" type="number" inputmode="numeric" min="480" max="1200" step="10" value="915" aria-label="Viewport height in dp" />
+          </label>
+        </div>
+        <span id="navgraph-active-tier" class="badge" aria-live="polite">Compact • Light</span>
+      </div>
+      <div id="navgraph-grid" class="navgraph-grid" data-mode="compact">
       $cardsHtml
       </div>
+      $viewerScript
       """.trimIndent()
 
     val wrapped =
@@ -465,6 +537,147 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
       )
     File(navDest, "index.html").writeText(wrapped)
   }
+
+  private fun buildNavgraphViewerScript(hasMultiViewport: Boolean): String =
+    """
+    <script>
+      (function () {
+        const PRESETS = {
+          compact:  { label: 'Compact',       w: 412,  h: 915 },
+          medium:   { label: 'Medium',        w: 700,  h: 840 },
+          expanded: { label: 'Expanded',      w: 1280, h: 800 },
+          desktop:  { label: 'Desktop / Web', w: 1440, h: 900 }
+        };
+        const HAS_MULTI = $hasMultiViewport;
+        const MIN_W = 320, MAX_W = 1600, MIN_H = 480, MAX_H = 1200;
+        const DISPLAY_SCALE = 0.63;
+
+        const grid = document.getElementById('navgraph-grid');
+        const viewportSelect = document.getElementById('navgraph-viewport-select');
+        const themeSelect = document.getElementById('navgraph-theme-select');
+        const widthInput = document.getElementById('navgraph-width-input');
+        const heightInput = document.getElementById('navgraph-height-input');
+        const tierBadge = document.getElementById('navgraph-active-tier');
+        if (!grid || !viewportSelect || !themeSelect || !widthInput || !heightInput) return;
+
+        let mode = 'compact';
+        let currentW = PRESETS.compact.w;
+        let currentH = PRESETS.compact.h;
+        let currentTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        themeSelect.value = currentTheme;
+
+        function clamp(val, min, max) {
+          return Math.max(min, Math.min(max, Math.round(val)));
+        }
+
+        function resolveTier(widthDp) {
+          if (widthDp < 600) return 'compact';
+          if (widthDp < 840) return 'medium';
+          if (widthDp < 1280) return 'expanded';
+          return 'desktop';
+        }
+
+        function updateView() {
+          const tier = mode === 'freeform' ? resolveTier(currentW) : mode;
+          grid.dataset.mode = mode;
+          const renderW = Math.round(currentW * DISPLAY_SCALE);
+          const renderH = Math.round(currentH * DISPLAY_SCALE);
+          grid.style.setProperty('--vp-render-w', renderW + 'px');
+          grid.style.setProperty('--vp-render-h', renderH + 'px');
+
+          widthInput.value = String(currentW);
+          heightInput.value = String(currentH);
+
+          const tierLabel = PRESETS[tier] ? PRESETS[tier].label : tier;
+          const themeLabel = currentTheme === 'dark' ? 'Dark' : 'Light';
+          if (tierBadge) {
+            tierBadge.textContent = (mode === 'freeform' ? 'Freeform → ' : '') + tierLabel + ' • ' + themeLabel + ' (' + currentW + '×' + currentH + ' dp)';
+          }
+
+          const frames = grid.querySelectorAll('.navgraph-viewport-frame');
+          frames.forEach(function (frame) {
+            const route = frame.dataset.route;
+            const legacySrc = frame.dataset.legacySrc;
+            const img = frame.querySelector('img.navgraph-thumb-img');
+            const link = frame.querySelector('a.navgraph-thumb-link');
+            if (!img || !route) return;
+            const nextSrc = HAS_MULTI ? ('thumbs/' + tier + '/' + currentTheme + '/' + route + '.png') : legacySrc;
+            if (nextSrc && img.getAttribute('src') !== nextSrc) {
+              img.setAttribute('src', nextSrc);
+              if (link) link.setAttribute('href', nextSrc);
+            }
+          });
+        }
+
+        viewportSelect.addEventListener('change', function () {
+          mode = viewportSelect.value;
+          if (mode === 'freeform') {
+            currentW = PRESETS.medium.w;
+            currentH = PRESETS.medium.h;
+          } else if (PRESETS[mode]) {
+            currentW = PRESETS[mode].w;
+            currentH = PRESETS[mode].h;
+          }
+          updateView();
+        });
+
+        themeSelect.addEventListener('change', function () {
+          currentTheme = themeSelect.value;
+          updateView();
+        });
+
+        function onDimensionInput() {
+          const w = parseInt(widthInput.value, 10);
+          const h = parseInt(heightInput.value, 10);
+          if (!Number.isNaN(w)) currentW = clamp(w, MIN_W, MAX_W);
+          if (!Number.isNaN(h)) currentH = clamp(h, MIN_H, MAX_H);
+          mode = 'freeform';
+          viewportSelect.value = 'freeform';
+          updateView();
+        }
+
+        widthInput.addEventListener('change', onDimensionInput);
+        heightInput.addEventListener('change', onDimensionInput);
+
+        grid.addEventListener('pointerdown', function (e) {
+          const handle = e.target.closest('.navgraph-resize-handle');
+          if (!handle || mode !== 'freeform') return;
+          e.preventDefault();
+          const axis = handle.dataset.resize;
+          const startX = e.clientX;
+          const startY = e.clientY;
+          const startW = currentW;
+          const startH = currentH;
+          handle.setPointerCapture(e.pointerId);
+          grid.classList.add('is-dragging');
+
+          function onMove(ev) {
+            if (axis === 'x' || axis === 'xy') {
+              currentW = clamp(startW + (ev.clientX - startX) / DISPLAY_SCALE, MIN_W, MAX_W);
+            }
+            if (axis === 'y' || axis === 'xy') {
+              currentH = clamp(startH + (ev.clientY - startY) / DISPLAY_SCALE, MIN_H, MAX_H);
+            }
+            updateView();
+          }
+
+          function onUp(ev) {
+            handle.releasePointerCapture(ev.pointerId);
+            grid.classList.remove('is-dragging');
+            handle.removeEventListener('pointermove', onMove);
+            handle.removeEventListener('pointerup', onUp);
+            handle.removeEventListener('pointercancel', onUp);
+          }
+
+          handle.addEventListener('pointermove', onMove);
+          handle.addEventListener('pointerup', onUp);
+          handle.addEventListener('pointercancel', onUp);
+        });
+
+        updateView();
+      })();
+    </script>
+    """.trimIndent()
 
   private fun writeDomainFiles(
     out: File,
@@ -801,11 +1014,64 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
           gap: 0.75rem;
           margin: 1rem 0 1.5rem;
         }
+        .navgraph-controls {
+          position: sticky;
+          top: 4.25rem;
+          z-index: 20;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.85rem 1.25rem;
+          padding: 0.85rem 1rem;
+          margin: 1rem 0 1.5rem;
+          background-color: var(--md-sys-color-surface-container-high);
+          border: 1px solid var(--md-sys-color-outline-variant);
+          border-radius: var(--md-sys-shape-corner-medium);
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+        .navgraph-control-group {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          font-size: 0.875rem;
+          font-weight: 500;
+          color: var(--md-sys-color-on-surface-variant);
+        }
+        .navgraph-control-group select,
+        .navgraph-control-group input[type="number"] {
+          font: inherit;
+          color: var(--md-sys-color-on-surface);
+          background-color: var(--md-sys-color-surface);
+          border: 1px solid var(--md-sys-color-outline);
+          border-radius: var(--md-sys-shape-corner-small);
+          padding: 0.35rem 0.55rem;
+        }
+        .navgraph-control-group input[type="number"] {
+          width: 5.25rem;
+          font-variant-numeric: tabular-nums;
+        }
+        .navgraph-dim-inputs {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+        }
+        .navgraph-dim-sep {
+          color: var(--md-sys-color-on-surface-variant);
+          font-weight: 600;
+        }
         .navgraph-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
           gap: 1.5rem;
           margin-top: 1.5rem;
+        }
+        .navgraph-grid[data-mode="medium"] {
+          grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        }
+        .navgraph-grid[data-mode="expanded"],
+        .navgraph-grid[data-mode="desktop"],
+        .navgraph-grid[data-mode="freeform"] {
+          grid-template-columns: 1fr;
         }
         .navgraph-card {
           background-color: var(--md-sys-color-surface-container);
@@ -815,14 +1081,80 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
           display: flex;
           flex-direction: column;
           gap: 0.75rem;
+          overflow-x: auto;
         }
         .navgraph-card h3 { margin: 0; font-size: 1.05rem; word-break: break-word; }
-        .navgraph-card img {
-          width: 100%;
-          height: auto;
+        .navgraph-viewport-stage {
+          display: flex;
+          justify-content: center;
+          align-items: flex-start;
+          padding: 0.5rem;
+          overflow: auto;
+        }
+        .navgraph-viewport-frame {
+          position: relative;
+          width: var(--vp-render-w, 260px);
+          height: var(--vp-render-h, 577px);
+          max-width: 100%;
           border-radius: var(--md-sys-shape-corner-small);
-          border: 1px solid var(--md-sys-color-outline-variant);
+          border: 2px solid var(--md-sys-color-outline);
           background-color: var(--md-sys-color-surface-container-lowest);
+          overflow: hidden;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+          transition: width 120ms ease, height 120ms ease;
+        }
+        .navgraph-grid.is-dragging .navgraph-viewport-frame {
+          transition: none;
+          user-select: none;
+        }
+        .navgraph-viewport-frame a.navgraph-thumb-link {
+          display: block;
+          width: 100%;
+          height: 100%;
+        }
+        .navgraph-card img.navgraph-thumb-img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+          border: 0;
+          border-radius: 0;
+          background-color: var(--md-sys-color-surface-container-lowest);
+        }
+        .navgraph-resize-handle {
+          display: none;
+          position: absolute;
+          z-index: 5;
+          touch-action: none;
+        }
+        .navgraph-grid[data-mode="freeform"] .navgraph-resize-handle {
+          display: block;
+        }
+        .navgraph-resize-x {
+          top: 0;
+          right: 0;
+          width: 12px;
+          height: calc(100% - 16px);
+          cursor: ew-resize;
+          background: linear-gradient(to left, rgba(103, 80, 164, 0.25), transparent);
+        }
+        .navgraph-resize-y {
+          left: 0;
+          bottom: 0;
+          height: 12px;
+          width: calc(100% - 16px);
+          cursor: ns-resize;
+          background: linear-gradient(to top, rgba(103, 80, 164, 0.25), transparent);
+        }
+        .navgraph-resize-xy {
+          right: 0;
+          bottom: 0;
+          width: 18px;
+          height: 18px;
+          cursor: nwse-resize;
+          background: var(--md-sys-color-primary);
+          border-top-left-radius: 6px;
+          opacity: 0.85;
         }
         footer.app-footer {
           text-align: center;
