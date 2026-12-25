@@ -2,8 +2,24 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.2.0 (2026-12-24)
+
+- chore(ci): revert docs-navgraph JDK 27 back to temurin after CI validation
+- chore(ci): temporarily use zulu for JDK 27 in docs-navgraph during Adoptium outage
+- feat(docs): navgraph multi-size screenshot generation and interactive viewport viewer
+- feat(frontend): multi-size compose previews, PDF paper container, and details screen fixes
+- build(viewer): extract ejectable gradle/tools/build-viewer plugins and add scoped invocation root
+- feat(build-viewer): sort overview properties alphabetically (case-insensitive)
+- build(report): report full composite build-tree paths in build-viewer
+- build: drop legacy ai-job-tracker_ rootProject prefix and add Shift+Tab in build-viewer
+- build(report): include tests and gradle/tools builds in build-viewer
+- refactor(gradle): align canonical GAV coordinates and upgrade gradle-build-viewer TUI
+- refactor(frontend): relocate internal apps and browser-extensions into frontend
+- feat(gradle): add self-reporting build plugins, loopback HTTP server, and gradle-build-viewer TUI
+
 ## version/6.1.1 (2026-12-23)
 
+- chore(release): align gradle/tools.versions.toml version with repo release
 - chore(release): bump AGENTS.md framework_version during mise run release
 
 ## version/6.1.0 (2026-12-23)
