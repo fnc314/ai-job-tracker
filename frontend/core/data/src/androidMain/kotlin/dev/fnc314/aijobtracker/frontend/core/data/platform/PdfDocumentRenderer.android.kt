@@ -1,6 +1,8 @@
 package dev.fnc314.aijobtracker.frontend.core.data.platform
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Log
@@ -59,6 +61,7 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
       val width = if (targetWidth > 0) targetWidth else page.width
       val height = if (targetHeight > 0) targetHeight else page.height
       val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+      Canvas(bitmap).drawColor(Color.WHITE)
       page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
       page.close()
       bitmap.asImageBitmap()

@@ -154,17 +154,32 @@ internal fun ArtifactsList(
           navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
         },
         onOpenExternal = {
-          if (isCloudArtifact) {
-            onArtifactClick(artifact)
-          } else {
-            val target = artifact.localPath
-              ?: artifact.externalUrl
-              ?: ""
-            if (target.isNotEmpty()) {
-              if (isPdf) {
-                fileOpener.openPdf(target)
-              } else {
-                fileOpener.openFile(target)
+          val httpUrl = artifact.externalUrl?.takeIf {
+            it.startsWith("http://") || it.startsWith("https://")
+          }
+          when {
+            httpUrl != null -> {
+              fileOpener.openUrl(httpUrl)
+            }
+
+            isCloudArtifact && (isPdf || isMd) -> {
+              navigator.navigate(DocumentViewerRoute(applicationId, artifact.id))
+            }
+
+            isCloudArtifact -> {
+              onArtifactClick(artifact)
+            }
+
+            else -> {
+              val target = artifact.localPath
+                ?: artifact.externalUrl
+                ?: ""
+              if (target.isNotEmpty()) {
+                if (isPdf) {
+                  fileOpener.openPdf(target)
+                } else {
+                  fileOpener.openFile(target)
+                }
               }
             }
           }

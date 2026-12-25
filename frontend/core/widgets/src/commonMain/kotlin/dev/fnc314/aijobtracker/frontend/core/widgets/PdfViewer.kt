@@ -1,5 +1,6 @@
 package dev.fnc314.aijobtracker.frontend.core.widgets
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
@@ -23,11 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PdfDocumentRenderer
+import dev.fnc314.aijobtracker.frontend.core.designsystem.spacing
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -120,15 +122,29 @@ public fun PdfViewer(documentBytes: ByteArray, modifier: Modifier = Modifier) {
               Box(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .padding(vertical = 8.dp, horizontal = 16.dp),
+                  .padding(
+                    vertical = MaterialTheme.spacing.small,
+                    horizontal = MaterialTheme.spacing.medium,
+                  ),
                 contentAlignment = Alignment.Center,
               ) {
-                Image(
-                  bitmap = pageBitmaps[index],
-                  contentDescription = "Page ${index + 1} of ${pageBitmaps.size}",
-                  contentScale = ContentScale.FillWidth,
+                Surface(
+                  color = Color.White,
+                  shape = MaterialTheme.shapes.small,
+                  shadowElevation = MaterialTheme.spacing.extraSmall,
+                  border = BorderStroke(
+                    width = MaterialTheme.spacing.hairline,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                  ),
                   modifier = Modifier.fillMaxWidth(),
-                )
+                ) {
+                  Image(
+                    bitmap = pageBitmaps[index],
+                    contentDescription = "Page ${index + 1} of ${pageBitmaps.size}",
+                    contentScale = ContentScale.FillWidth,
+                    modifier = Modifier.fillMaxWidth(),
+                  )
+                }
               }
             }
           }

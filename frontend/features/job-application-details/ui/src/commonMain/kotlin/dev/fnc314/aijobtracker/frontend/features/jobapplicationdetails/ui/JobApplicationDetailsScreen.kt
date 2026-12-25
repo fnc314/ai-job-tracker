@@ -176,8 +176,9 @@ public fun JobApplicationDetailsScreen(
   }
 }
 
+/** Stateless content layout for [JobApplicationDetailsScreen], supporting adaptive 1- and 2-column viewports. */
 @Composable
-private fun JobApplicationDetailContent(
+internal fun JobApplicationDetailContent(
   state: JobApplicationDetailUiState.Content,
   onIntent: (JobApplicationDetailUiIntent) -> Unit,
   onShowEvents: () -> Unit,

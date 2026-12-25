@@ -1,7 +1,5 @@
 package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui.component
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import dev.fnc314.aijobtracker.frontend.core.data.model.EventActor
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerEvent
 import dev.fnc314.aijobtracker.frontend.core.data.model.TrackerStatus
@@ -40,8 +37,8 @@ public fun JobApplicationDetailsSummaryMenu(
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  // Find the latest status-changing event
-  val lastStatusEvent: TrackerEvent? = model.timelineEvents.lastOrNull { event ->
+  // Find the latest status-changing event (timelineEvents is sorted newest-first)
+  val lastStatusEvent: TrackerEvent? = model.timelineEvents.firstOrNull { event ->
     event.statusTo != null && event.statusTo != TrackerStatus.Known.UNSPECIFIED
   }
 
@@ -73,7 +70,7 @@ public fun JobApplicationDetailsSummaryMenu(
         Surface(
           shape = CircleShape,
           color = MaterialTheme.colorScheme.primaryContainer,
-          modifier = Modifier.size(12.dp),
+          modifier = Modifier.size(MaterialTheme.spacing.small),
         ) {}
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
         Text(

@@ -102,18 +102,22 @@ public data class JobApplicationDetailUiModel(
 
   /** Formats the application submission date for UI presentation. */
   @Composable
-  public fun submittedAt(): String = when (submittedAt) {
-    Instant.DISTANT_FUTURE -> {
-      stringResource(resource = Res.string.detail_not_applied)
+  public fun submittedAt(): String {
+    val effectiveDate = submittedAt.takeUnless { it == Instant.DISTANT_FUTURE } ?: submissionConfirmedAt
+    if (effectiveDate != null) {
+      val date = effectiveDate.toLocalDateTime(timeZone = TimeZone.UTC).date
+      val month = date.month.number.toString().padStart(2, '0')
+      val day = date.day.toString().padStart(2, '0')
+      return stringResource(Res.string.detail_applied_on, "${date.year}-$month-$day")
     }
-
-    else -> {
-      stringResource(
-        Res.string.detail_applied_on,
-        submittedAt.toLocalDateTime(
-          timeZone = TimeZone.currentSystemDefault(),
-        ).date.let { "${it.year}-${it.month.number}-${it.day}" },
-      )
+    val isPreSubmission = status == TrackerStatus.Known.UNSPECIFIED ||
+      status == TrackerStatus.Known.RANKED ||
+      status == TrackerStatus.Known.DRAFTING ||
+      status == TrackerStatus.Known.DRAFTED
+    return if (isPreSubmission) {
+      stringResource(resource = Res.string.detail_not_applied)
+    } else {
+      statusDisplayText
     }
   }
 }
