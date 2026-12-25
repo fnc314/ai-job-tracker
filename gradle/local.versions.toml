@@ -1,5 +1,5 @@
 [versions]
-  version = "6.2.0"
+  version = "6.3.0"
 
 [libraries]
   records-conventions = { group = "dev.fnc314.ai-job-tracker.records", name = "conventions", version.ref = "version" }

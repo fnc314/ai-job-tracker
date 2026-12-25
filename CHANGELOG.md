@@ -2,8 +2,14 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.3.0 (2026-12-25)
+
+- build(viewer): finalize 2.0.0 plugin migration and clean up remnants
+- build(viewer): migrate to dev.fnc314.gradle.plugins:gradle-build-viewer:2.0.0
+
 ## version/6.2.0 (2026-12-24)
 
+- chore(jdk): temporarily migrate to Zulu JDK 27 to bypass Adoptium outage
 - chore(ci): revert docs-navgraph JDK 27 back to temurin after CI validation
 - chore(ci): temporarily use zulu for JDK 27 in docs-navgraph during Adoptium outage
 - feat(docs): navgraph multi-size screenshot generation and interactive viewport viewer
