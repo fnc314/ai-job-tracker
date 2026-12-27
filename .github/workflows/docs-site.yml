@@ -50,19 +50,19 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/version/') }}
 
       - name: Download Dokka artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: docs-dokka
           path: dokka
 
       - name: Download Mise task docs artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: docs-mise-tasks
           path: docs/mise
 
       - name: Download Navigation Graph artifact
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: docs-navgraph
           path: build/docs/navgraph
