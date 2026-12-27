@@ -71,7 +71,7 @@
   protobuf = "4.37.1"
   protobuf-gradle-plugin = "0.10.1"
   slf4j = "2.0.20"
-  version-catalogs-builder = "3.2.0"
+  version-catalogs-builder = "4.0.0"
 
 [libraries]
   android-gradle-plugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
@@ -194,7 +194,7 @@
   protobuf-kotlin = { group = "com.google.protobuf", name = "protobuf-kotlin", version.ref = "protobuf" }
   protobuf-protoc = { group = "com.google.protobuf", name = "protoc", version.ref = "protobuf" }
   slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
-  version-catalogs-builder-gradle-plugin = { group = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", name = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin.gradle.plugin", version.ref = "version-catalogs-builder" }
+  version-catalogs-builder-gradle-plugin = { group = "dev.fnc314.gradle.plugins.version-catalogs-builder.settings", name = "dev.fnc314.gradle.plugins.version-catalogs-builder.settings.gradle.plugin", version.ref = "version-catalogs-builder" }
   wrappers-browser = { group = "org.jetbrains.kotlin-wrappers", name = "kotlin-browser", version.ref = "kotlin-wrappers" }
 
 [bundles]
@@ -337,4 +337,4 @@
   ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
   navgraph = { id = "com.github.skydoves.navgraph", version.ref = "navgraph" }
   protobuf = { id = "com.google.protobuf", version.ref = "protobuf-gradle-plugin" }
-  version-catalogs-builder = { id = "dev.fnc314.gradle.plugins.settings.version-catalogs-builder-gradle-settings-plugin", version.ref = "version-catalogs-builder" }
+  version-catalogs-builder = { id = "dev.fnc314.gradle.plugins.version-catalogs-builder.settings", version.ref = "version-catalogs-builder" }

@@ -1,6 +1,6 @@
 [versions]
   version = "6.3.1"
-  build-viewer = "2.0.0"
+  build-viewer = "3.1.1"
   gradle-plugin-publish = "2.1.1"
 
 [libraries]
