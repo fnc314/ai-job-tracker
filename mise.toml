@@ -25,9 +25,9 @@
   skills = "scripts/skills-safe.zsh"
 
 [tools]
-  arbitre = "3.1.0"
+  arbitre = "3.2.0"
   firebase = "16.0.1"
-  fnox = "1.54.0"
+  fnox = "1.55.0"
   "github:afadesigns/zshellcheck" = "1.8.1"
   gradle = "9.9.4"
   java = "temurin-27.0.1.1+4"
@@ -36,6 +36,6 @@
   "npm:skills" = "1.12.2"
   "pipx:pyflakes" = "4.1.0"
   python = "3.15.3"
-  typst = "0.13.0"
+  typst = "0.15.1"
   usage = { version = "7.7.0", workflow = "publish-cli.yml" }
   uv = "0.14.0"
