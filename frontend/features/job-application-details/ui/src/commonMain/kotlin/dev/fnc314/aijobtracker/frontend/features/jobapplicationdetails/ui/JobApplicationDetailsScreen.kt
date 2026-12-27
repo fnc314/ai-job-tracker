@@ -3,8 +3,10 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -71,11 +73,9 @@ import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.gene
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_company_profile_title
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_company_website
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_error_prefix
-import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_fit_rating_label
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_label_gaps
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_last_updated
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_app_url
-import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_channel
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_compensation
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_job_url
 import dev.fnc314.aijobtracker.frontend.features_job_application_details_ui.generated.resources.detail_prefix_location
@@ -308,11 +308,13 @@ internal fun ApplicationSummarySection(
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
     ) {
       Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
       ) {
-        model.role?.let { role ->
+        val role = model.role
+        if (role != null) {
           Text(
             text = role,
             modifier = Modifier.weight(1.0F),
@@ -321,8 +323,21 @@ internal fun ApplicationSummarySection(
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+        } else {
+          Spacer(modifier = Modifier.weight(1.0F))
         }
-        StatusBadge(status = model.status, textAlign = TextAlign.End)
+        Column(
+          modifier = Modifier
+            .fillMaxHeight()
+            .padding(start = MaterialTheme.spacing.small),
+          horizontalAlignment = Alignment.End,
+          verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+          StatusBadge(status = model.status, textAlign = TextAlign.End)
+          model.fitScore?.let { fitScore ->
+            FitBadge(score = fitScore)
+          }
+        }
       }
       Text(
         text = model.companyName,
@@ -330,10 +345,11 @@ internal fun ApplicationSummarySection(
       )
 
       Row(
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        SelectionContainer {
+        SelectionContainer(modifier = Modifier.weight(1.0F)) {
           Text(
             text = stringResource(Res.string.detail_tracker_id_label, model.id),
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -347,22 +363,15 @@ internal fun ApplicationSummarySection(
           contentDescription = stringResource(Res.string.detail_action_copy_id_cd),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier
+            .padding(start = MaterialTheme.spacing.small)
             .size(MaterialTheme.iconSizes.small)
             .copyableOnClick(model.id),
         )
       }
 
-      Row(
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
-      ) {
-        model.formattedLocation?.let { location ->
-          Text(
-            text = stringResource(Res.string.detail_prefix_location, location),
-            style = MaterialTheme.typography.bodyMedium,
-          )
-        }
+      model.formattedLocation?.let { location ->
         Text(
-          text = stringResource(Res.string.detail_prefix_channel, model.channelDisplayText),
+          text = stringResource(Res.string.detail_prefix_location, location),
           style = MaterialTheme.typography.bodyMedium,
         )
       }
@@ -372,20 +381,6 @@ internal fun ApplicationSummarySection(
           text = stringResource(Res.string.detail_prefix_compensation, compensation),
           style = MaterialTheme.typography.bodyMedium,
         )
-      }
-
-      val fitScore = model.fitScore
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
-      ) {
-        Text(
-          text = stringResource(Res.string.detail_fit_rating_label, model.fitScoreDisplayText),
-          style = MaterialTheme.typography.bodyMedium,
-        )
-        if (fitScore != null) {
-          FitBadge(score = fitScore)
-        }
       }
 
       if (model.fitGaps.isNotEmpty()) {
@@ -412,25 +407,22 @@ internal fun ApplicationSummarySection(
         )
       }
 
-      AppText(
-        text = model.submittedAt(),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-
-      AppText(
-        text = stringResource(Res.string.detail_last_updated, model.lastUpdatedDisplay()),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-
-      OutlinedButton(
-        onClick = onShowEvents,
+      Row(
         modifier = Modifier
           .fillMaxWidth()
           .padding(top = MaterialTheme.spacing.small),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        Text(text = stringResource(Res.string.detail_action_show_events))
+        AppText(
+          text = stringResource(Res.string.detail_last_updated, model.lastUpdatedDisplay()),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        OutlinedButton(onClick = onShowEvents) {
+          Text(text = stringResource(Res.string.detail_action_show_events))
+        }
       }
     }
   }
