@@ -2,6 +2,11 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.3.2 (2026-12-27)
+
+- chore: update GitHub Actions workflows and Gradle plugins to latest versions
+- alphabetize mise.toml
+
 ## version/6.3.1 (2026-12-26)
 
 - chore(deps): bump kotlin-wrappers, node, and mise tools
