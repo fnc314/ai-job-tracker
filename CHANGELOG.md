@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.3.3 (2026-12-27)
+
+- chore(deps): update markdown-renderer to 0.47.0
+
 ## version/6.3.2 (2026-12-27)
 
 - chore: update GitHub Actions workflows and Gradle plugins to latest versions
