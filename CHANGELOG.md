@@ -2,6 +2,12 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.3.1 (2026-12-26)
+
+- chore(deps): bump kotlin-wrappers, node, and mise tools
+- Revert "chore(jdk): temporarily migrate to Zulu JDK 27 to bypass Adoptium outage"
+- fix(ui): refine application details main card layout
+
 ## version/6.3.0 (2026-12-25)
 
 - build(viewer): finalize 2.0.0 plugin migration and clean up remnants
