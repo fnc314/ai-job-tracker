@@ -19,6 +19,33 @@ public enum class UiMode {
 }
 
 /**
+ * Selectable application icon variants across all supported platforms.
+ */
+@Serializable
+public enum class AppIconVariant {
+  /** Default charcoal monogram on warm ivory background. */
+  ORIGINAL,
+
+  /** Red monogram on solid black background. */
+  RED_ON_BLACK,
+
+  /** Warm ivory monogram on solid charcoal background. */
+  INVERTED_ORIGINAL,
+
+  /** Inverted red monogram variant. */
+  INVERTED_RED,
+
+  /** Rainbow field background with solid monogram letters. */
+  PRIDE_RAINBOW_FIELD,
+
+  /** Solid charcoal background with rainbow-gradient monogram letters. */
+  PRIDE_RAINBOW_LETTERS,
+
+  /** Monotone tintable monogram variant. */
+  MONOTONE_TINTABLE,
+}
+
+/**
  * User application preferences governing visual themes, column visibility, and rendering options.
  *
  * @property showDate Whether to display submission and activity dates in list rows.
@@ -53,6 +80,7 @@ public data class AppSettings(
   public val swipeRightToApprove: Boolean = true,
   public val backgroundSyncEnabled: Boolean = true,
   public val backgroundSyncIntervalMinutes: Int = defaultBackgroundSyncIntervalMinutes(),
+  public val appIconVariant: AppIconVariant = AppIconVariant.ORIGINAL,
 ) {
   /**
    * Resolves whether the active theme should be dark given the host platform's current dark state.

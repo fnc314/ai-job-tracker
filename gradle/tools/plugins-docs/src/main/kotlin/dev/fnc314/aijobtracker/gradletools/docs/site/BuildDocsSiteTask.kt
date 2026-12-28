@@ -127,7 +127,17 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
       cssSrc.copyTo(File(cssDest, "material3-tokens.css"), overwrite = true)
     }
 
-    for (assetName in listOf("favicon.svg", "favicon.ico", "apple-touch-icon.png")) {
+    for (assetName in listOf(
+      "favicon.svg",
+      "favicon.ico",
+      "favicon-16x16.png",
+      "favicon-32x32.png",
+      "apple-touch-icon.png",
+      "android-chrome-192x192.png",
+      "android-chrome-512x512.png",
+      "android-chrome-maskable-512x512.png",
+      "site.webmanifest",
+    )) {
       val primary = File(root, "docs/site/$assetName")
       val fallback = File(root, "frontend/apps/web/src/webMain/resources/$assetName")
       val src = if (primary.exists()) primary else fallback

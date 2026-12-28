@@ -35,8 +35,7 @@ internal actual class PlatformSignInHandler {
 
   /** Invokes sign-out on the browser JS auth bridge. */
   internal actual suspend fun signOut(): Result<Unit> = runCatching {
-    signOutPromise().await()
-    Unit
+    signOutPromise().await().let { }
   }
 }
 

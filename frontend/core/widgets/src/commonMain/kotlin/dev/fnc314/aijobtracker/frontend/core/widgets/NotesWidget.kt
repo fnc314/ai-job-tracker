@@ -143,19 +143,15 @@ public fun NotesWidget(
     onNotesChanged(filled)
   }
 
-  val ensureTrailingEmpty: () -> NoteItem = {
+  val ensureTrailingEmpty: () -> Unit = {
     if (items.isEmpty() || items.last().text.isNotEmpty()) {
-      val emptyItem = NoteItem(text = "")
-      items.add(emptyItem)
-      emptyItem
-    } else {
-      items.last()
+      items.add(NoteItem(text = ""))
     }
   }
 
   val addNewNoteAndFocus: () -> Unit = {
-    val target = ensureTrailingEmpty()
-    focusNewItemId = target.id
+    ensureTrailingEmpty()
+    focusNewItemId = items.last().id
   }
 
   val commitDrafting: (Int) -> Unit = { index ->

@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.settings.ui
 
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
 import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.repository.SettingsRepository
@@ -267,5 +268,21 @@ internal class SettingsViewModelTest {
     testDispatcher.scheduler.advanceUntilIdle()
 
     assertEquals(ScoringWeights.DEFAULT, persistedFlow.value)
+  }
+
+  @Test
+  public fun `change app icon updates persisted settings and ui model`(): Unit = runTest {
+    val repo = FakeSettingsRepository()
+    val viewModel = createViewModel(repo = repo)
+
+    viewModel.onIntent(SettingsUiIntent.ChangeAppIcon(AppIconVariant.PRIDE_RAINBOW_LETTERS))
+    testDispatcher.scheduler.advanceUntilIdle()
+
+    assertEquals(AppIconVariant.PRIDE_RAINBOW_LETTERS, repo.settings.value.appIconVariant)
+    val state = viewModel.uiState.first {
+      it is SettingsUiState.Content &&
+        it.model.appIconVariant == AppIconVariant.PRIDE_RAINBOW_LETTERS
+    }
+    assertIs<SettingsUiState.Content>(state)
   }
 }

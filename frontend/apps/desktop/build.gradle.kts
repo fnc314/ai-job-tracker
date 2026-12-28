@@ -10,6 +10,7 @@ plugins {
 dependencies {
   implementation(projects.apps.core)
   implementation(projects.core.data)
+  implementation(projects.features.settings.ui)
 
   implementation(libs.compose.desktop)
   implementation(libs.kotlinx.coroutinesSwing)
@@ -26,6 +27,16 @@ compose.desktop {
       targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
       packageName = "dev.fnc314.aijobtracker"
       packageVersion = local.versions.version.get()
+
+      macOS {
+        iconFile.set(project.file("src/jvmMain/resources/icons/icon.icns"))
+      }
+      windows {
+        iconFile.set(project.file("src/jvmMain/resources/icons/icon.ico"))
+      }
+      linux {
+        iconFile.set(project.file("src/jvmMain/resources/icons/icon.png"))
+      }
     }
   }
 }

@@ -14,4 +14,7 @@ public expect object PlatformCapabilities {
 
   /** Whether this platform supports push notification registration and device management. */
   public val supportsPushNotifications: Boolean
+
+  /** Whether this platform supports switching the application icon from Settings. */
+  public val supportsAppIconSwitching: Boolean
 }

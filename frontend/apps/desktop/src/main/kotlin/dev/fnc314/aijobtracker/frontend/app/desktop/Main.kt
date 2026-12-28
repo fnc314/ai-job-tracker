@@ -5,8 +5,10 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import dev.fnc314.aijobtracker.frontend.app.core.App
 import dev.fnc314.aijobtracker.frontend.app.core.di.initApp
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTrigger
+import dev.fnc314.aijobtracker.frontend.features.settings.ui.AppIconSwitcher
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
 
@@ -19,6 +21,8 @@ import java.awt.event.WindowFocusListener
 public fun main() {
   val koin = initApp()
   val syncScheduler = koin.get<BackgroundSyncScheduler>()
+  val settingsRepository = koin.get<AppSettingsRepository>()
+  AppIconSwitcher.applyIcon(settingsRepository.settings.value.appIconVariant)
   application {
     Window(
       onCloseRequest = {

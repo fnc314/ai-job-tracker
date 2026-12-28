@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
 import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformCapabilities
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
 
 /**
@@ -38,6 +39,9 @@ public sealed interface SettingsUiIntent {
 
   /** Sets the primary Material 3 seed palette color hex code. */
   public data class ChangeSeedColor(public val hex: String) : SettingsUiIntent
+
+  /** Changes the active application launcher/window/tab icon ([AppIconVariant]). */
+  public data class ChangeAppIcon(public val variant: AppIconVariant) : SettingsUiIntent
 
   /** Requests user sign out. */
   public data object ClickSignOut : SettingsUiIntent
@@ -192,6 +196,8 @@ public data class SettingsUiModel(
   public val seedColorHex: String,
   public val isSystemDark: Boolean,
   public val randomSeedSuggestions: List<String>,
+  public val appIconVariant: AppIconVariant = AppIconVariant.ORIGINAL,
+  public val supportsAppIconSwitching: Boolean = PlatformCapabilities.supportsAppIconSwitching,
   public val kmpInspectorEnabled: Boolean,
   public val backgroundSyncEnabled: Boolean,
   public val backgroundSyncIntervalMinutes: Int,

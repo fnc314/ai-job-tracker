@@ -1,44 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <defs>
-    <style>
-      :root {
-        --bg-color: #2F5597;
-        --glider-main: #FFFFFF;
-        --glider-shade: #CBD5E1;
-        --glider-keel: #94A3B8;
-        --arc-color: #38BDF8;
-        --spark-color: #F59E0B;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg-color: #1E293B;
-          --glider-main: #F8FAFC;
-          --glider-shade: #94A3B8;
-          --glider-keel: #64748B;
-          --arc-color: #60A5FA;
-          --spark-color: #FBBF24;
-        }
-      }
-    </style>
-  </defs>
-
-  <!-- Background Base -->
-  <rect width="64" height="64" rx="14" fill="var(--bg-color)" />
-
-  <!-- Target Arc -->
-  <path d="M 16 43 A 20 20 0 1 1 49 27" 
-        fill="none" 
-        stroke="var(--arc-color)" 
-        stroke-opacity="0.45" 
-        stroke-width="1.8" 
-        stroke-linecap="round" />
-
-  <!-- Delta Glider -->
-  <polygon points="39,21 26,42 30,39" fill="var(--glider-keel)" />
-  <polygon points="39,21 17,34 30,39" fill="var(--glider-main)" />
-  <polygon points="39,21 30,39 43,35" fill="var(--glider-shade)" />
-
-  <!-- AI Diamond Spark -->
-  <path d="M 46 12 C 46 14.5 47.5 16 50 16 C 47.5 16 46 17.5 46 20 C 46 17.5 44.5 16 42 16 C 44.5 16 46 14.5 46 12 Z" 
-        fill="var(--spark-color)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <style>
+    .bg { fill: #FAF7F2; }
+    .fg { fill: #1A1A1A; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1A1A1A; }
+      .fg { fill: #FAF7F2; }
+    }
+  </style>
+  <rect class="bg" width="1024" height="1024" rx="180"/>
+  <g class="fg">
+  <!-- T Top Crossbar -->
+  <path d="M294 218 H730 V248 C706 248 696 266 694 294 H670 C668 258 656 248 626 248 H558 C538 248 532 254 532 272 V492 H492 V272 C492 254 486 248 466 248 H398 C368 248 356 258 354 294 H330 C328 266 318 248 294 248 Z"/>
+  <!-- A Left Diagonal Leg & Serif -->
+  <path d="M496 248 L352 628 C342 652 328 662 302 664 V686 H408 V664 C384 662 374 652 382 628 L420 526 H496 V492 H433 L512 282 Z"/>
+  <!-- A Right Diagonal Leg & Serif -->
+  <path d="M528 248 L672 628 C682 652 696 662 722 664 V686 H606 V664 C630 662 640 652 632 628 L594 526 H496 V492 H581 L512 282 Z"/>
+  <!-- J Vertical Stem & Hook Curve (with subtle over/under gap against A crossbar) -->
+  <path d="M492 544 H532 V656 C532 746 476 798 398 798 C348 798 312 770 312 732 C312 706 330 688 352 688 C372 688 386 702 386 722 C386 738 374 750 358 752 C368 764 382 770 400 770 C454 770 492 728 492 656 Z"/>
+  <!-- Extended Vertical T Stem & Foot Serif below J curve -->
+  <path d="M532 722 L492 758 V820 C492 842 480 852 456 854 V876 H568 V854 C544 852 532 842 532 820 Z"/>
+  </g>
 </svg>

@@ -22,13 +22,92 @@
         <activity
             android:exported="true"
             android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivity"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityOriginal"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityRedOnBlack"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_red_on_black"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityInvertedOriginal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_inverted_original"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityInvertedRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_inverted_red"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityPrideRainbowField"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_pride_rainbow_field"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityPrideRainbowLetters"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_pride_rainbow_letters"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityMonotoneTintable"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_monotone_tintable"
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <service
             android:name="dev.fnc314.aijobtracker.frontend.app.android.JobTrackerFirebaseMessagingService"

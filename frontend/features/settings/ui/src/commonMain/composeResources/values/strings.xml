@@ -90,4 +90,15 @@
   <string name="settings_scoring_action_save">Save Weights</string>
   <string name="settings_scoring_saving">Saving…</string>
   <string name="settings_scoring_saved_banner">Saved scoring weights to Firestore (schema v15).</string>
+  <string name="settings_app_icon_title">App Icon</string>
+  <string name="settings_app_icon_subtitle">Choose how AI Job Tracker appears on your homescreen, dock, or browser tab.</string>
+  <string name="settings_app_icon_preview_label">Homescreen Preview</string>
+  <string name="settings_app_icon_app_name">AI Job Tracker</string>
+  <string name="settings_app_icon_original">Original</string>
+  <string name="settings_app_icon_red_on_black">Red on Black</string>
+  <string name="settings_app_icon_inverted_original">Inverted</string>
+  <string name="settings_app_icon_inverted_red">Inverted Red</string>
+  <string name="settings_app_icon_pride_rainbow_field">Pride Field</string>
+  <string name="settings_app_icon_pride_rainbow_letters">Pride Letters</string>
+  <string name="settings_app_icon_monotone_tintable">Monotone</string>
 </resources>

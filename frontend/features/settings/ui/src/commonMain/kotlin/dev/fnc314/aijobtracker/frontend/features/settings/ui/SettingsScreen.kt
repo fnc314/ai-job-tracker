@@ -206,6 +206,13 @@ internal fun SettingsContent(
       verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.medium),
     ) {
       // Section 1: Appearance & Theme
+      if (model.supportsAppIconSwitching) {
+        AppIconSettingsCard(
+          selectedVariant = model.appIconVariant,
+          onSelectVariant = { variant -> onIntent(SettingsUiIntent.ChangeAppIcon(variant)) },
+        )
+      }
+
       OutlinedCard(
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth(),

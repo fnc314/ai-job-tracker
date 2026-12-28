@@ -1,64 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2F5597" />
-      <stop offset="100%" stop-color="#1B365D" />
-    </linearGradient>
-
-    <linearGradient id="rightWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E2E8F0" />
-      <stop offset="100%" stop-color="#CBD5E1" />
-    </linearGradient>
-
-    <linearGradient id="keelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#94A3B8" />
-      <stop offset="100%" stop-color="#64748B" />
-    </linearGradient>
-
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FCD34D" />
-      <stop offset="50%" stop-color="#F59E0B" />
-      <stop offset="100%" stop-color="#D97706" />
-    </linearGradient>
-
-    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="24" stdDeviation="32" flood-color="#0F172A" flood-opacity="0.35" />
-    </filter>
-  </defs>
-
-  <!-- Full bleed background for iOS / Android Legacy -->
-  <rect width="1024" height="1024" fill="url(#bgGrad)" />
-
-  <!-- Orbital Compass / Radar Tracking Arc -->
-  <path d="M 240 680 A 320 320 0 1 1 780 440" 
-        fill="none" 
-        stroke="#38BDF8" 
-        stroke-opacity="0.4" 
-        stroke-width="10" 
-        stroke-dasharray="32 20" 
-        stroke-linecap="round" />
-        
-  <path d="M 300 620 A 220 220 0 0 1 680 440" 
-        fill="none" 
-        stroke="#FFFFFF" 
-        stroke-opacity="0.15" 
-        stroke-width="6" 
-        stroke-linecap="round" />
-
-  <!-- The Delta Glider Motif -->
-  <g filter="url(#softShadow)">
-    <polygon points="624,344 416,664 472,624" fill="url(#keelGrad)" />
-    <polygon points="624,344 272,544 472,624" fill="#FFFFFF" />
-    <polygon points="624,344 472,624 688,560" fill="url(#rightWingGrad)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="ai-job-tracker 01-original">
+  <rect width="1024" height="1024" fill="#FAF7F2"/>
+  <g fill="#1A1A1A">
+  <!-- T Top Crossbar -->
+  <path d="M294 218 H730 V248 C706 248 696 266 694 294 H670 C668 258 656 248 626 248 H558 C538 248 532 254 532 272 V492 H492 V272 C492 254 486 248 466 248 H398 C368 248 356 258 354 294 H330 C328 266 318 248 294 248 Z"/>
+  <!-- A Left Diagonal Leg & Serif -->
+  <path d="M496 248 L352 628 C342 652 328 662 302 664 V686 H408 V664 C384 662 374 652 382 628 L420 526 H496 V492 H433 L512 282 Z"/>
+  <!-- A Right Diagonal Leg & Serif -->
+  <path d="M528 248 L672 628 C682 652 696 662 722 664 V686 H606 V664 C630 662 640 652 632 628 L594 526 H496 V492 H581 L512 282 Z"/>
+  <!-- J Vertical Stem & Hook Curve (with subtle over/under gap against A crossbar) -->
+  <path d="M492 544 H532 V656 C532 746 476 798 398 798 C348 798 312 770 312 732 C312 706 330 688 352 688 C372 688 386 702 386 722 C386 738 374 750 358 752 C368 764 382 770 400 770 C454 770 492 728 492 656 Z"/>
+  <!-- Extended Vertical T Stem & Foot Serif below J curve -->
+  <path d="M532 722 L492 758 V820 C492 842 480 852 456 854 V876 H568 V854 C544 852 532 842 532 820 Z"/>
   </g>
-
-  <!-- 4-Point AI Spark -->
-  <path d="M 736 192 
-           C 736 232 752 256 792 256 
-           C 752 256 736 280 736 320 
-           C 736 280 720 256 680 256 
-           C 720 256 736 232 736 192 Z" 
-        fill="url(#sparkGrad)" />
-
-  <circle cx="792" cy="336" r="8" fill="#FCD34D" opacity="0.8" />
 </svg>

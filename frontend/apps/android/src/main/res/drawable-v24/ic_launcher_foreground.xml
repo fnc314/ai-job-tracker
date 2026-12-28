@@ -1,39 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-
-    <!-- Orbital Compass Arc (Safe radius r=33dp centered at 51,57) -->
-    <path
-        android:strokeColor="#38BDF8"
-        android:strokeAlpha="0.45"
-        android:strokeWidth="1.2"
-        android:strokeLineCap="round"
-        android:pathData="M 26,71 A 33,33 0 1,1 82,46" />
-
-    <!-- Delta Glider Underside Keel -->
-    <path
-        android:fillColor="#94A3B8"
-        android:pathData="M 66,36 L 44,70 L 50,65 Z" />
-
-    <!-- Delta Glider Left Wing (Top illuminated facet) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M 66,36 L 29,57 L 50,65 Z" />
-
-    <!-- Delta Glider Right Wing (Shaded facet) -->
-    <path
-        android:fillColor="#CBD5E1"
-        android:pathData="M 66,36 L 50,65 L 72,59 Z" />
-
-    <!-- 4-Point AI Spark (Golden diamond star at apex 78, 27) -->
-    <path
-        android:fillColor="#F59E0B"
-        android:pathData="M 78,20 C 78,24 80,27 84,27 C 80,27 78,30 78,34 C 78,30 76,27 72,27 C 76,27 78,24 78,20 Z" />
-
-    <!-- Trailing micro particle -->
-    <path
-        android:fillColor="#FCD34D"
-        android:pathData="M 83.5,35.5 A 1,1 0 1,1 83.5,37.5 A 1,1 0 1,1 83.5,35.5 Z" />
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <!-- T Top Crossbar -->
+        <path
+            android:fillColor="#FAF7F2"
+            android:pathData="M294 218 H730 V248 C706 248 696 266 694 294 H670 C668 258 656 248 626 248 H558 C538 248 532 254 532 272 V492 H492 V272 C492 254 486 248 466 248 H398 C368 248 356 258 354 294 H330 C328 266 318 248 294 248 Z" />
+        <!-- A Left Diagonal Leg & Serif -->
+        <path
+            android:fillColor="#FAF7F2"
+            android:pathData="M496 248 L352 628 C342 652 328 662 302 664 V686 H408 V664 C384 662 374 652 382 628 L420 526 H496 V492 H433 L512 282 Z" />
+        <!-- A Right Diagonal Leg & Serif -->
+        <path
+            android:fillColor="#FAF7F2"
+            android:pathData="M528 248 L672 628 C682 652 696 662 722 664 V686 H606 V664 C630 662 640 652 632 628 L594 526 H496 V492 H581 L512 282 Z" />
+        <!-- J Vertical Stem & Hook Curve -->
+        <path
+            android:fillColor="#FAF7F2"
+            android:pathData="M492 544 H532 V656 C532 746 476 798 398 798 C348 798 312 770 312 732 C312 706 330 688 352 688 C372 688 386 702 386 722 C386 738 374 750 358 752 C368 764 382 770 400 770 C454 770 492 728 492 656 Z" />
+        <!-- Extended Vertical T Stem & Foot Serif -->
+        <path
+            android:fillColor="#FAF7F2"
+            android:pathData="M532 722 L492 758 V820 C492 842 480 852 456 854 V876 H568 V854 C544 852 532 842 532 820 Z" />
+    </group>
 </vector>

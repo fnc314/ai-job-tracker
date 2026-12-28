@@ -116,6 +116,7 @@ public class SettingsViewModel(
               seedColorHex = settings.seedColorHex,
               isSystemDark = settings.uiMode == UiMode.DARK,
               randomSeedSuggestions = seedSuggestions,
+              appIconVariant = settings.appIconVariant,
               kmpInspectorEnabled = settings.enableKmpInspector,
               backgroundSyncEnabled = settings.backgroundSyncEnabled,
               backgroundSyncIntervalMinutes = settings.backgroundSyncIntervalMinutes,
@@ -163,6 +164,11 @@ public class SettingsViewModel(
 
       is SettingsUiIntent.ChangeSeedColor -> {
         handleChangeSeedColor(intent.hex)
+      }
+
+      is SettingsUiIntent.ChangeAppIcon -> {
+        updateSettings { it.copy(appIconVariant = intent.variant) }
+        AppIconSwitcher.applyIcon(intent.variant)
       }
 
       is SettingsUiIntent.ToggleKmpInspector -> {

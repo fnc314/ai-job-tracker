@@ -71,7 +71,7 @@
   protobuf = "4.37.1"
   protobuf-gradle-plugin = "0.10.1"
   slf4j = "2.0.20"
-  version-catalogs-builder = "4.0.0"
+  version-catalogs-builder = "4.0.1"
 
 [libraries]
   android-gradle-plugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
