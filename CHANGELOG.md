@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.4.1 (2026-12-28)
+
+- fix: resolve pre-existing detekt, konsist, and mise detekt task issues
+
 ## version/6.4.0 (2026-12-28)
 
 - feat(frontend): add app-icon switcher in settings across all build targets and distribute brand assets
