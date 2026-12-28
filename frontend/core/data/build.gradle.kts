@@ -62,3 +62,10 @@ dependencies {
   add("kspJs", libs.androidx.room3.compiler)
   add("kspWasmJs", libs.androidx.room3.compiler)
 }
+
+dokka {
+  dokkaSourceSets.matching { it.name.startsWith("ios") }.configureEach {
+    suppress.set(true)
+    classpath.setFrom(emptyList<Any>())
+  }
+}
