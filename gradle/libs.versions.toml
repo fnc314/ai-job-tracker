@@ -41,7 +41,7 @@
   jetlime = "4.3.0"
   junit = "4.13.2"
   jvm-target = "21"
-  jvm-toolchain = "27"
+  jvm-toolchain = "26"
   kermit = "2.2.1"
   kmp-inspector = "1.0.4"
   koin = "4.2.2"
@@ -71,7 +71,7 @@
   protobuf = "4.37.1"
   protobuf-gradle-plugin = "0.10.1"
   slf4j = "2.0.20"
-  version-catalogs-builder = "4.0.1"
+  version-catalogs-builder = "4.1.0"
 
 [libraries]
   android-gradle-plugin = { group = "com.android.tools.build", name = "gradle-api", version.ref = "agp" }
