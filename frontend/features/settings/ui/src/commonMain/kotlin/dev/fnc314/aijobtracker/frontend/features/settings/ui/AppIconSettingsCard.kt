@@ -7,8 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -51,6 +51,18 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val ICONS_PER_ROW: Int = 4
+
+private val ORDERED_APP_ICON_VARIANTS: List<AppIconVariant> = listOf(
+  AppIconVariant.ORIGINAL,
+  AppIconVariant.INVERTED_ORIGINAL,
+  AppIconVariant.RED_ON_BLACK,
+  AppIconVariant.INVERTED_RED,
+  AppIconVariant.PRIDE_RAINBOW_LETTERS,
+  AppIconVariant.PRIDE_RAINBOW_FIELD,
+  AppIconVariant.MONOTONE_TINTABLE,
+)
+
 /**
  * Settings card allowing users to preview and switch the application icon across all targets.
  *
@@ -58,7 +70,6 @@ import org.jetbrains.compose.resources.stringResource
  * @param onSelectVariant Callback invoked when the user selects a new [AppIconVariant].
  * @param modifier Composable layout modifier.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 public fun AppIconSettingsCard(
   selectedVariant: AppIconVariant,
@@ -90,60 +101,70 @@ public fun AppIconSettingsCard(
 
       HomescreenPreviewBox(selectedVariant = selectedVariant)
 
-      FlowRow(
+      Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
       ) {
-        AppIconVariant.entries.forEach { variant ->
-          val isSelected = variant == selectedVariant
-          val label = stringResource(variant.labelRes())
-          Column(
-            modifier = Modifier
-              .clip(MaterialTheme.shapes.small)
-              .clickable(role = Role.RadioButton) { onSelectVariant(variant) }
-              .padding(MaterialTheme.spacing.extraSmall),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+        ORDERED_APP_ICON_VARIANTS.chunked(ICONS_PER_ROW).forEach { rowVariants ->
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
           ) {
-            Box(
-              modifier = Modifier
-                .size(MaterialTheme.iconSizes.large)
-                .clip(MaterialTheme.shapes.medium)
-                .then(
-                  if (isSelected) {
-                    Modifier.border(
-                      width = MaterialTheme.spacing.compact,
-                      color = MaterialTheme.colorScheme.primary,
-                      shape = MaterialTheme.shapes.medium,
-                    )
+            rowVariants.forEach { variant ->
+              val isSelected = variant == selectedVariant
+              val label = stringResource(variant.labelRes())
+              Column(
+                modifier = Modifier
+                  .weight(1f)
+                  .clip(MaterialTheme.shapes.small)
+                  .clickable(role = Role.RadioButton) { onSelectVariant(variant) }
+                  .padding(MaterialTheme.spacing.extraSmall),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+              ) {
+                Box(
+                  modifier = Modifier
+                    .size(MaterialTheme.iconSizes.large)
+                    .clip(MaterialTheme.shapes.medium)
+                    .then(
+                      if (isSelected) {
+                        Modifier.border(
+                          width = MaterialTheme.spacing.compact,
+                          color = MaterialTheme.colorScheme.primary,
+                          shape = MaterialTheme.shapes.medium,
+                        )
+                      } else {
+                        Modifier.border(
+                          width = MaterialTheme.componentSizes.hairline,
+                          color = MaterialTheme.colorScheme.outlineVariant,
+                          shape = MaterialTheme.shapes.medium,
+                        )
+                      },
+                    ),
+                ) {
+                  Image(
+                    painter = painterResource(variant.drawableRes()),
+                    contentDescription = label,
+                    modifier = Modifier.matchParentSize(),
+                  )
+                }
+                Text(
+                  text = label,
+                  style = MaterialTheme.typography.labelSmall,
+                  color = if (isSelected) {
+                    MaterialTheme.colorScheme.primary
                   } else {
-                    Modifier.border(
-                      width = MaterialTheme.componentSizes.hairline,
-                      color = MaterialTheme.colorScheme.outlineVariant,
-                      shape = MaterialTheme.shapes.medium,
-                    )
+                    MaterialTheme.colorScheme.onSurfaceVariant
                   },
-                ),
-            ) {
-              Image(
-                painter = painterResource(variant.drawableRes()),
-                contentDescription = label,
-                modifier = Modifier.matchParentSize(),
-              )
+                  maxLines = 2,
+                  overflow = TextOverflow.Ellipsis,
+                  textAlign = TextAlign.Center,
+                )
+              }
             }
-            Text(
-              text = label,
-              style = MaterialTheme.typography.labelSmall,
-              color = if (isSelected) {
-                MaterialTheme.colorScheme.primary
-              } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-              },
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              textAlign = TextAlign.Center,
-            )
+            repeat(ICONS_PER_ROW - rowVariants.size) {
+              Spacer(modifier = Modifier.weight(1f))
+            }
           }
         }
       }

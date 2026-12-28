@@ -5,7 +5,6 @@ import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncSchedulePolicy
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTrigger
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
-import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.w3c.dom.events.Event
+import kotlin.js.ExperimentalWasmJsInterop
 
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun isDocumentVisible(): Boolean = js("document.visibilityState === 'visible'")

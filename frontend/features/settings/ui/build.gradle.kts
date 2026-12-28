@@ -7,15 +7,37 @@ plugins {
     alias(tools.plugins.projects.dependencies.serialization)
 }
 
+val generateBuildVersion = tasks.register("generateBuildVersion") {
+    val versionValue = local.versions.version
+    val outputDir = layout.buildDirectory.dir("generated/source/buildVersion/commonMain/kotlin")
+    inputs.property("version", versionValue)
+    outputs.dir(outputDir)
+    doLast {
+        val file = outputDir.get().file("dev/fnc314/aijobtracker/frontend/features/settings/ui/BuildVersion.kt").asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package dev.fnc314.aijobtracker.frontend.features.settings.ui
+
+            /** Canonical repository semantic version (`X.Y.Z`). */
+            internal const val REPO_VERSION: String = "${versionValue.get()}"
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
 kotlin {
     sourceSets {
-        commonMain.dependencies {
-            implementation(projects.core.navigation)
-            implementation(projects.core.widgets)
-            implementation(projects.features.settings.domain)
-            implementation(projects.features.signIn.domain)
-            implementation(libs.bundles.androidx.lifecycle.compose)
-            implementation(libs.kotlinx.coroutines.core)
+        commonMain {
+            kotlin.srcDir(generateBuildVersion)
+            dependencies {
+                implementation(projects.core.navigation)
+                implementation(projects.core.widgets)
+                implementation(projects.features.settings.domain)
+                implementation(projects.features.signIn.domain)
+                implementation(libs.bundles.androidx.lifecycle.compose)
+                implementation(libs.kotlinx.coroutines.core)
+            }
         }
         commonTest.dependencies {
             implementation(projects.core.auth)

@@ -41,6 +41,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,8 +67,12 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.toColor
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toColorOrNull
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toHexString
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toRgbaChannels
+import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.Res
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_about_build_id
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_about_platform
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_about_version
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_action_sign_out
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_15m
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_background_sync_interval_1h
@@ -98,6 +103,7 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_register_button
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_registered_status
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_registering_status
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_about
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_account
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_appearance
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_notifications
@@ -157,6 +163,44 @@ public fun SettingsScreen(
   onIntent: (SettingsUiIntent) -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val titleSummarySlot = LocalTopBarTitleSummarySlot.current
+  val buildInfo = remember { AppBuildInfo.current() }
+  DisposableEffect(titleSummarySlot, buildInfo) {
+    titleSummarySlot.summary.value = { _ ->
+      Column(
+        modifier = Modifier.padding(MaterialTheme.spacing.medium),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+      ) {
+        Text(
+          text = stringResource(Res.string.settings_section_about),
+          style = MaterialTheme.typography.titleSmall,
+          color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+          text = stringResource(Res.string.settings_about_version, buildInfo.versionName),
+          style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+          text = stringResource(
+            Res.string.settings_about_build_id,
+            buildInfo.buildIdLabel,
+            buildInfo.buildIdValue,
+          ),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = stringResource(Res.string.settings_about_platform, buildInfo.platformName),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      }
+    }
+    onDispose {
+      titleSummarySlot.summary.value = null
+    }
+  }
+
   when (uiState) {
     is SettingsUiState.Loading -> {
       LoadingWidget(modifier = modifier)
