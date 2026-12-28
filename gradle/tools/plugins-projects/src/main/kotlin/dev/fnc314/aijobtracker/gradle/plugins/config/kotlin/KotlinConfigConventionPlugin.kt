@@ -1,12 +1,12 @@
 package dev.fnc314.aijobtracker.gradle.plugins.config.kotlin
 
+import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
+import dev.fnc314.aijobtracker.gradle.plugins.configureKotlinMultiplatformExtension
+import dev.fnc314.aijobtracker.gradle.plugins.hasKotlinPlugin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.jetbrains.compose.DependencyCompatibilityExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import dev.fnc314.aijobtracker.gradle.catalog.CatalogTypes
-import dev.fnc314.aijobtracker.gradle.plugins.configureKotlinMultiplatformExtension
-import dev.fnc314.aijobtracker.gradle.plugins.hasKotlinPlugin
 
 private val KOTLIN_OPT_INS = setOf(
     "kotlin.time.ExperimentalTime",
@@ -53,7 +53,7 @@ internal sealed interface KotlinConfigConventionPlugin : Plugin<Project> {
         override val furtherConfig: context(Project) KotlinMultiplatformExtension.() -> Unit
             get() = {
                 val project = contextOf<Project>()
-                project.logger.lifecycle("Configuring Compose dependencies for project ${project.name}...")
+                project.logger.lifecycle("Configuring Compose dependencies for project ${project.path}...")
                 project.pluginManager.apply(CatalogTypes.LibsPlugins.COMPOSE_MULTIPLATFORM(project).get().pluginId)
                 project.pluginManager.apply(CatalogTypes.LibsPlugins.COMPOSE_COMPILER(project).get().pluginId)
                 project.extensions.configure(org.jetbrains.compose.ComposeExtension::class.java) { compose ->
