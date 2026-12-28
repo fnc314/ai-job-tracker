@@ -2,7 +2,7 @@ import dev.fnc314.aijobtracker.gradletools.docs.branding.GenerateBrandIconsTask
 
 plugins {
   alias(tools.plugins.docs.root)
-  alias(tools.plugins.projects.build.report.root)
+  alias(libs.plugins.build.viewer.root)
 }
 
 // Root build file for ai-job-tracker composite monorepo
@@ -13,7 +13,7 @@ dependencies {
   buildReport(local.bundles.records)
 
   // Tools & Project Plugins
-  dokka(local.bundles.tools)
+  dokka(tools.bundles.plugins)
 
   // Backend Subsystem
   dokka(local.bundles.backend)

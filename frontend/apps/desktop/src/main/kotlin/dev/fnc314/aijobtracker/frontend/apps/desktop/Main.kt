@@ -1,4 +1,4 @@
-package dev.fnc314.aijobtracker.frontend.app.desktop
+package dev.fnc314.aijobtracker.frontend.apps.desktop
 
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.window.Window

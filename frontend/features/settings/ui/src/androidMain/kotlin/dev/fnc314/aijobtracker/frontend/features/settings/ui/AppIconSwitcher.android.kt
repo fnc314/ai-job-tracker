@@ -9,7 +9,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
  * Android implementation of [AppIconSwitcher] toggling launcher `<activity-alias>` components.
  */
 public actual object AppIconSwitcher {
-  private const val ALIAS_PACKAGE = "dev.fnc314.aijobtracker.frontend.app.android"
+  private const val ALIAS_PACKAGE = "dev.fnc314.aijobtracker.frontend.apps.android"
 
   private fun aliasClassName(variant: AppIconVariant): String = when (variant) {
     AppIconVariant.ORIGINAL -> "$ALIAS_PACKAGE.MainActivityOriginal"

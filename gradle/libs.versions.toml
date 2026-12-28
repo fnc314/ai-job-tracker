@@ -18,6 +18,7 @@
   androidx-test-ext = "1.3.0"
   androidx-test-runner = "1.7.0"
   androidx-work = "2.12.0"
+  build-viewer = "3.3.0"
   clikt = "5.2.1"
   coil = "3.7.0"
   compose-bom = "2026.12.00"
@@ -38,6 +39,7 @@
   firebase-messaging = "26.0.3"
   google-id = "1.2.1"
   google-play-services = "4.6.0"
+  gradle-plugin-publish = "2.1.1"
   jetlime = "4.3.0"
   junit = "4.13.2"
   jvm-target = "21"
@@ -131,6 +133,7 @@
   firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebase-messaging" }
   firebase-remote-config = { group = "com.google.firebase", name = "firebase-config-ktx" }
   google-id = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "google-id" }
+  gradle-build-viewer = { group = "dev.fnc314.gradle.plugins", name = "gradle-build-viewer", version.ref = "build-viewer" }
   jetlime = { group = "io.github.pushpalroy", name = "jetlime", version.ref = "jetlime" }
   junit = { group = "junit", name = "junit", version.ref = "junit" }
   kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
@@ -325,6 +328,8 @@
   android-library = { id = "com.android.library", version.ref = "agp" }
   androidApplication = { id = "com.android.application", version.ref = "agp" }
   androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+  build-viewer-project = { id = "dev.fnc314.gradle.plugins.build-viewer.project" }
+  build-viewer-root = { id = "dev.fnc314.gradle.plugins.build-viewer.root" }
   composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
   composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
   detekt = { id = "dev.detekt", version.ref = "detekt" }

@@ -9,7 +9,7 @@
       "client_info": {
         "mobilesdk_app_id": "1:123456789000:android:abcdef0123456789",
         "android_client_info": {
-          "package_name": "dev.fnc314.aijobtracker"
+          "package_name": "dev.fnc314.aijobtracker.frontend.apps.android"
         }
       },
       "oauth_client": [],

@@ -47,7 +47,7 @@ kotlin {
 
 dependencies {
   gradleApi()
-  implementation(tools.gradle.build.viewer)
+  implementation(libs.gradle.build.viewer)
   implementation(libs.android.gradle.plugin)
   implementation(libs.bundles.serialization)
   implementation(libs.compose.gradle.plugin)

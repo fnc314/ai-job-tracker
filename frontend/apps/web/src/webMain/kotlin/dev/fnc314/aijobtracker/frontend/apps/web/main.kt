@@ -1,4 +1,4 @@
-package dev.fnc314.aijobtracker.frontend
+package dev.fnc314.aijobtracker.frontend.apps.web
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport

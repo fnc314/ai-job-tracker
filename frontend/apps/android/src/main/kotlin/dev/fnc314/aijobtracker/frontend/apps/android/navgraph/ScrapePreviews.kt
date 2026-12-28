@@ -1,4 +1,4 @@
-package dev.fnc314.aijobtracker.frontend.app.android.navgraph
+package dev.fnc314.aijobtracker.frontend.apps.android.navgraph
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize

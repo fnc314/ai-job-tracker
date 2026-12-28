@@ -12,7 +12,7 @@ else
 	./gradlew :frontend:apps:android:installDebug
 fi
 
-component="dev.fnc314.aijobtracker/dev.fnc314.aijobtracker.frontend.app.android.MainActivity"
+component="dev.fnc314.aijobtracker.frontend.apps.android/dev.fnc314.aijobtracker.frontend.apps.android.MainActivity"
 if [[ -n "${ANDROID_SERIAL:-}" ]]; then
 	adb -s "${ANDROID_SERIAL}" shell am start -n "${component}"
 else

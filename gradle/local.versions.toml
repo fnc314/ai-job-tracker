@@ -5,9 +5,6 @@
   records-conventions = { group = "dev.fnc314.ai-job-tracker.records", name = "conventions", version.ref = "version" }
   records-parser = { group = "dev.fnc314.ai-job-tracker.records", name = "parser", version.ref = "version" }
   records-proto = { group = "dev.fnc314.ai-job-tracker.records", name = "proto", version.ref = "version" }
-  tools-plugins-projects = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-projects", version.ref = "version" }
-  tools-plugins-settings = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-settings", version.ref = "version" }
-  tools-plugins-docs = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-docs", version.ref = "version" }
   backend-ai-client = { group = "dev.fnc314.ai-job-tracker.backend.ai", name = "client", version.ref = "version" }
   backend-service = { group = "dev.fnc314.ai-job-tracker.backend", name = "service", version.ref = "version" }
   backend-job-post-ranking = { group = "dev.fnc314.ai-job-tracker.backend.job-post", name = "ranking", version.ref = "version" }
@@ -276,10 +273,6 @@
     "frontend-browser-extensions-chromium",
     "frontend-browser-extensions-firefox",
     "frontend-browser-extensions-safari",
-  ]
-  tools = [
-    "tools-plugins-projects",
-    "tools-plugins-settings",
   ]
   tests = [
     "tests-common",

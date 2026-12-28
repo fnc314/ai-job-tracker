@@ -1,4 +1,5 @@
 {
+  "id": "dev.fnc314.aijobtracker.frontend.apps.web",
   "name": "AI Job Tracker",
   "short_name": "AJT",
   "description": "Autonomous AI job application framework & multiplatform career cockpit",

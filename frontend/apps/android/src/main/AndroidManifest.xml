@@ -7,7 +7,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name="dev.fnc314.aijobtracker.frontend.app.android.JobTrackerApplication"
+        android:name="dev.fnc314.aijobtracker.frontend.apps.android.JobTrackerApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -21,16 +21,16 @@
 
         <activity
             android:exported="true"
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivity"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityOriginal"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityOriginal"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -38,11 +38,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityRedOnBlack"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityRedOnBlack"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_red_on_black"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -50,11 +50,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityInvertedOriginal"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityInvertedOriginal"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_inverted_original"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -62,11 +62,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityInvertedRed"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityInvertedRed"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_inverted_red"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -74,11 +74,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityPrideRainbowField"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityPrideRainbowField"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_pride_rainbow_field"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -86,11 +86,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityPrideRainbowLetters"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityPrideRainbowLetters"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_pride_rainbow_letters"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -98,11 +98,11 @@
         </activity-alias>
 
         <activity-alias
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.MainActivityMonotoneTintable"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.MainActivityMonotoneTintable"
             android:enabled="false"
             android:exported="true"
             android:icon="@drawable/ic_launcher_monotone_tintable"
-            android:targetActivity="dev.fnc314.aijobtracker.frontend.app.android.MainActivity">
+            android:targetActivity="dev.fnc314.aijobtracker.frontend.apps.android.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -110,7 +110,7 @@
         </activity-alias>
 
         <service
-            android:name="dev.fnc314.aijobtracker.frontend.app.android.JobTrackerFirebaseMessagingService"
+            android:name="dev.fnc314.aijobtracker.frontend.apps.android.JobTrackerFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

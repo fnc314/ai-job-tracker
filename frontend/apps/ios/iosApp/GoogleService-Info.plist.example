@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>dev.fnc314.aijobtracker</string>
+	<string>dev.fnc314.aijobtracker.frontend.apps.ios</string>
 	<key>PROJECT_ID</key>
 	<string>example-firebase-project</string>
 	<key>STORAGE_BUCKET</key>

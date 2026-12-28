@@ -20,8 +20,8 @@ public class AndroidApplicationConventionPlugin :
   private fun Project.configureDefaultConfig(androidExt: ApplicationExtension) {
     androidExt.apply {
       defaultConfig {
-        namespace = "dev.fnc314.aijobtracker.app.android"
-        applicationId = "dev.fnc314.aijobtracker"
+        namespace = "dev.fnc314.aijobtracker.apps.android"
+        applicationId = "dev.fnc314.aijobtracker.frontend.apps.android"
         versionCode = 1
         versionName = "1.0.0"
         buildToolsVersion =

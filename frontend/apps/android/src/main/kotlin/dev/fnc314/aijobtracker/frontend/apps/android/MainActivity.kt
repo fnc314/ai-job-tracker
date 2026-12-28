@@ -1,4 +1,4 @@
-package dev.fnc314.aijobtracker.frontend.app.android
+package dev.fnc314.aijobtracker.frontend.apps.android
 
 import android.content.Intent
 import android.os.Bundle
