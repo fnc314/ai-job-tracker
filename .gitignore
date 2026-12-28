@@ -30,6 +30,12 @@ job_scraper/aggregates.json
 *.jpeg
 *.png
 !templates/cover-letters/OpenFonts/fonts/**
+!docs/site/*.png
+!frontend/apps/web/src/webMain/resources/*.png
+!frontend/apps/desktop/src/jvmMain/resources/icons/*.png
+!frontend/apps/android/src/main/res/**/*.png
+!frontend/apps/ios/iosApp/Assets.xcassets/**/*.png
+!frontend/features/settings/ui/src/commonMain/composeResources/drawable/*.png
 
 # OS files
 .DS_Store
