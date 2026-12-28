@@ -89,8 +89,10 @@ public class PackageAndDirectoryArchitectureTest : BaseArchitectureTest() {
     frontendScope
       .files
       .filterNot { it.path.contains("/build/") || it.path.contains("/bin/") }
-      .assertTrue {
-        it.packagee?.name?.startsWith("dev.fnc314.aijobtracker.frontend") == true
+      .assertTrue { file ->
+        val pkg = file.packagee?.name ?: return@assertTrue false
+        pkg.startsWith("dev.fnc314.aijobtracker.frontend") ||
+          (file.path.contains("/frontend/apps/internal/") && pkg.startsWith("dev.fnc314.aijobtracker.internal"))
       }
   }
 

@@ -176,35 +176,45 @@ public object ExtensionAutofillMapper {
     )
   }
 
-  private fun mapSingleField(
-    field: ExtensionFormField,
-    profile: ExtensionCandidateProfile,
-  ): ExtensionAutofillEntry {
+  private fun mapSingleField(field: ExtensionFormField, profile: ExtensionCandidateProfile): ExtensionAutofillEntry {
     val haystack = listOf(field.autocomplete, field.name, field.label, field.placeholder)
       .joinToString(" ")
       .lowercase()
 
-    val (value, source) = when {
-      field.type.equals("file", ignoreCase = true) -> "" to "file:attach-pdf"
-      haystack.contains("given-name") || haystack.contains("first name") || haystack.contains("first_name") ->
-        profile.firstName to "semantic:firstName"
-      haystack.contains("family-name") || haystack.contains("last name") || haystack.contains("last_name") ->
-        profile.lastName to "semantic:lastName"
-      haystack.contains("full name") || haystack.contains("full_name") || field.autocomplete.equals("name", true) ->
-        profile.fullName.ifBlank { "${profile.firstName} ${profile.lastName}".trim() } to "semantic:fullName"
-      field.type.equals("email", true) || haystack.contains("email") ->
-        profile.email to "semantic:email"
-      field.type.equals("tel", true) || haystack.contains("phone") ->
-        profile.phone to "semantic:phone"
-      haystack.contains("linkedin") ->
-        profile.linkedInUrl to "semantic:linkedIn"
-      haystack.contains("github") ->
-        profile.githubUrl to "semantic:github"
-      haystack.contains("portfolio") || haystack.contains("website") ->
-        profile.portfolioUrl to "semantic:portfolio"
-      haystack.contains("location") || haystack.contains("city") ->
-        profile.location to "semantic:location"
-      else -> "" to "unmapped"
+    val (value, source) = if (field.type.equals("file", ignoreCase = true)) {
+      "" to "file:attach-pdf"
+    } else {
+      val rules = listOf(
+        listOf("given-name", "first name", "first_name") to (profile.firstName to "semantic:firstName"),
+        listOf("family-name", "last name", "last_name") to (profile.lastName to "semantic:lastName"),
+        listOf("full name", "full_name") to (
+          profile.fullName.ifBlank { "${profile.firstName} ${profile.lastName}".trim() } to "semantic:fullName"
+          ),
+        listOf("email") to (profile.email to "semantic:email"),
+        listOf("phone") to (profile.phone to "semantic:phone"),
+        listOf("linkedin") to (profile.linkedInUrl to "semantic:linkedIn"),
+        listOf("github") to (profile.githubUrl to "semantic:github"),
+        listOf("portfolio", "website") to (profile.portfolioUrl to "semantic:portfolio"),
+        listOf("location", "city") to (profile.location to "semantic:location"),
+      )
+      when {
+        field.autocomplete.equals("name", true) -> {
+          profile.fullName.ifBlank { "${profile.firstName} ${profile.lastName}".trim() } to "semantic:fullName"
+        }
+
+        field.type.equals("email", true) -> {
+          profile.email to "semantic:email"
+        }
+
+        field.type.equals("tel", true) -> {
+          profile.phone to "semantic:phone"
+        }
+
+        else -> {
+          rules.firstOrNull { (tokens, _) -> tokens.any(haystack::contains) }?.second
+            ?: ("" to "unmapped")
+        }
+      }
     }
 
     val needsReview = source == "unmapped"

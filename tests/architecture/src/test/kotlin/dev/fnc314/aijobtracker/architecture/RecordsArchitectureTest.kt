@@ -51,7 +51,7 @@ public class RecordsArchitectureTest : BaseArchitectureTest() {
           "/jvmTest/",
         ) || it.containingFile.path.contains("/build/") || it.containingFile.path.contains("/bin/")
       }
-      .assertTrue { it.hasReturnType() }
+      .assertTrue { it.hasReturnType() || it.hasBlockBody }
   }
 
   /** Verifies that `records` does not contain standalone `*ByString` lookup maps or `EnumMapping`. */

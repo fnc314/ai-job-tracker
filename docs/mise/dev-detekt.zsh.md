@@ -1,6 +1,6 @@
 ## `dev:detekt`
 
-Run Detekt static analysis across records, backend, internal, tests, and frontend
+Run Detekt static analysis across records, backend, tests, and frontend
 
 - **Usage:** `dev:detekt [-f --fix] [target]`
 - **Aliases:** `detekt`
@@ -9,7 +9,7 @@ Run Detekt static analysis across records, backend, internal, tests, and fronten
 
 - **`[target]`** — Subsystem to check
 
-  **Choices:** `all`, `records`, `backend`, `internal`, `tests`, `frontend`
+  **Choices:** `all`, `records`, `backend`, `tests`, `frontend`
 
   **Default:** `all`
 

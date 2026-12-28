@@ -138,6 +138,6 @@ public class BrowserExtensionConventionPlugin : Plugin<Project> {
   }
 
   private companion object {
-    const val TASK_GROUP: String = "browser-extensions"
+    private const val TASK_GROUP: String = "browser-extensions"
   }
 }

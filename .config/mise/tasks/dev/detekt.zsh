@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
-#MISE description="Run Detekt static analysis across records, backend, internal, tests, and frontend"
+#MISE description="Run Detekt static analysis across records, backend, tests, and frontend"
 #MISE alias="detekt"
 #USAGE arg "[target]" help="Subsystem to check" default="all" {
-#USAGE   choices "all" "records" "backend" "internal" "tests" "frontend"
+#USAGE   choices "all" "records" "backend" "tests" "frontend"
 #USAGE }
 #USAGE flag "-f --fix" help="Auto-correct supported formatting and style violations" default="false"
 set -eu
@@ -13,13 +13,13 @@ target="${usage_target:-all}"
 TASKS=()
 case "${target}" in
   all)
-    TASKS=(:records:detekt :backend:detekt :internal:detekt :tests:detekt :frontend:detekt)
+    TASKS=(:records:detekt :backend:detekt :tests:detekt :frontend:detekt)
     ;;
-  records|backend|internal|tests|frontend)
+  records|backend|tests|frontend)
     TASKS=(":${target}:detekt")
     ;;
   *)
-    print -r -- "Unknown detekt target: '${target}'. Expected one of: all, records, backend, internal, tests, frontend." >&2
+    print -r -- "Unknown detekt target: '${target}'. Expected one of: all, records, backend, tests, frontend." >&2
     exit 1
     ;;
 esac

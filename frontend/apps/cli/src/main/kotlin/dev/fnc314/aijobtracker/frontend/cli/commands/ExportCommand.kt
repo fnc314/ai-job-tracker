@@ -74,6 +74,6 @@ public class ExportCommand : CliktCommand(name = "export") {
   }
 
   private companion object {
-    val PRETTY_JSON = Json { prettyPrint = true }
+    private val PRETTY_JSON = Json { prettyPrint = true }
   }
 }

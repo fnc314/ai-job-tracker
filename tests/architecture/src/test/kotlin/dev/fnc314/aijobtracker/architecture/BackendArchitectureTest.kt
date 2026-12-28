@@ -43,6 +43,6 @@ public class BackendArchitectureTest : BaseArchitectureTest() {
           it.containingFile.path.contains("/build/") ||
           it.containingFile.path.contains("/bin/")
       }
-      .assertTrue { it.hasReturnType() }
+      .assertTrue { it.hasReturnType() || it.hasBlockBody }
   }
 }

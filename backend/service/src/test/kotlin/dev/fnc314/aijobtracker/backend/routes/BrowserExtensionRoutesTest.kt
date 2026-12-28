@@ -9,12 +9,12 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 public class BrowserExtensionRoutesTest {
   private val json = Json { ignoreUnknownKeys = true }
@@ -30,7 +30,12 @@ public class BrowserExtensionRoutesTest {
       githubUrl = "https://github.com/janedoe",
     )
     val fields = listOf(
-      ExtensionFormField(fieldId = "first_name", name = "first_name", label = "First Name", autocomplete = "given-name"),
+      ExtensionFormField(
+        fieldId = "first_name",
+        name = "first_name",
+        label = "First Name",
+        autocomplete = "given-name",
+      ),
       ExtensionFormField(fieldId = "email", name = "email", label = "Email", type = "email"),
       ExtensionFormField(fieldId = "linkedin", label = "LinkedIn Profile"),
       ExtensionFormField(fieldId = "resume", label = "Resume/CV", type = "file"),
