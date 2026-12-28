@@ -110,7 +110,7 @@ gcloud firestore databases create --project YOUR_PROJECT_ID --location=nam5 --ty
 
 Finally copy `.env.example` to `.env.local` and fill it in `TRACKER_SA_KEY` (default `~/.config/ai-job-tracker/sa.json`), `TRACKER_ALLOW_WRITES=1`, `GOOGLE_API_KEY`, and `TRACKER_SHEET_ID`. `.env.local` is gitignored and mode `600`; mise loads it automatically via `[env] _.file`.
 
-> `firebase.json` and `.firebaserc` pin the maintenance project `job-search-fnc314-dev`. For your own fork, change `.firebaserc` to your project id before deploying rules or indexes.
+> `firebase.json` and `.firebaserc` pin the maintenance project `dev-fnc314-ai-job-tracker`. For your own fork, change `.firebaserc` to your project id before deploying rules or indexes.
 
 ### Firebase CLI and Java (emulator and security rules)
 
