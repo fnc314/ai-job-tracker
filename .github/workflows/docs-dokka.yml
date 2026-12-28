@@ -34,14 +34,6 @@ jobs:
           cache-disabled: false
           cache-read-only: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/version/') }}
 
-      - name: Cache Dokka external package lists
-        uses: actions/cache@v6
-        with:
-          path: ~/.gradle/caches/dokka
-          key: dokka-packagelists-${{ runner.os }}-${{ hashFiles('gradle/tools/plugins-docs/src/main/kotlin/**/LeafDocsConventionPlugin.kt') }}
-          restore-keys: |
-            dokka-packagelists-${{ runner.os }}-
-
       - name: Set up mise
         uses: jdx/mise-action@v5
         with:

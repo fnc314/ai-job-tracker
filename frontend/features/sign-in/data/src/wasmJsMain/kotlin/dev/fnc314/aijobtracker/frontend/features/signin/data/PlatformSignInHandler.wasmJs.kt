@@ -42,8 +42,7 @@ internal actual class PlatformSignInHandler {
 
   /** Invokes sign-out on the browser WasmJS auth bridge. */
   internal actual suspend fun signOut(): Result<Unit> = runCatching {
-    signOutPromise().await<JsAny?>()
-    Unit
+    signOutPromise().await<JsAny?>().let { }
   }
 }
 

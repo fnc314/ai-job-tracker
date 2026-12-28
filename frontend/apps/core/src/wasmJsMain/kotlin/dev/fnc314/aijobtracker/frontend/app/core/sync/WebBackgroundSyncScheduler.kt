@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncSchedulePolicy
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncTrigger
 import dev.fnc314.aijobtracker.frontend.core.logging.AppLogger
+import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.browser.document
 import kotlinx.browser.window
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,7 @@ public class WebBackgroundSyncScheduler(private val coordinator: BackgroundSyncC
     triggerImmediateSync(SyncTrigger.APP_FOREGROUND)
   }
 
+  @OptIn(ExperimentalWasmJsInterop::class)
   override fun schedulePeriodicSync(policy: SyncSchedulePolicy) {
     cancelAll()
     attachListeners()

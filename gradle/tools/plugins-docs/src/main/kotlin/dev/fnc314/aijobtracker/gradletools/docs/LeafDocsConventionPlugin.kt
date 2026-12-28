@@ -30,6 +30,7 @@ public class LeafDocsConventionPlugin : DocsConventionPlugin() {
       val modName = name
       dokka.dokkaPublications.named("html") { publication ->
         publication.moduleName.set(modName)
+        publication.suppressInheritedMembers.set(true)
       }
 
       // Configure source set analysis, source links, and scoped external documentation links
