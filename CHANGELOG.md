@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.7.2 (2026-12-28)
+
+- Initial baseline release
+
 ## version/6.7.1 (2026-12-28)
 
 - chore: migrate project to JDK 26 and update Gradle plugins
