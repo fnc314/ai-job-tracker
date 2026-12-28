@@ -2,9 +2,13 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.8.0 (2026-12-28)
+
+- chore: fix repo health issues, align docs and .agents, prune stale configs
+
 ## version/6.7.2 (2026-12-28)
 
-- Initial baseline release
+- chore(release): bump version to 6.7.2
 
 ## version/6.7.1 (2026-12-28)
 
