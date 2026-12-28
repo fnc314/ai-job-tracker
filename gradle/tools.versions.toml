@@ -1,5 +1,5 @@
 [versions]
-  version = "6.7.0"
+  version = "6.7.1"
   build-viewer = "3.3.0"
   gradle-plugin-publish = "2.1.1"
 
