@@ -2,6 +2,11 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.7.0 (2026-12-28)
+
+- fix(docs): scope git tag version detection to HEAD in BuildDocsSiteTask
+- fix(docs): suppress Room KLIB inherited KDoc warnings in core:data iOS Dokka
+
 ## version/6.6.1 (2026-12-28)
 
 - chore(firebase): align .firebaserc project to dev-fnc314-ai-job-tracker

@@ -1,5 +1,5 @@
 ---
-framework_version: 6.6.1
+framework_version: 6.7.0
 ---
 
 # Agent Guidelines: AI Job Search
