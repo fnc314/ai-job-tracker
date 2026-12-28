@@ -1,3 +1,5 @@
+import dev.fnc314.aijobtracker.gradletools.docs.branding.GenerateBrandIconsTask
+
 plugins {
   alias(tools.plugins.docs.root)
   alias(tools.plugins.projects.build.report.root)
@@ -76,6 +78,15 @@ packageLockToYarnLockTasks.values.forEach { lockTaskName ->
     description = "Delegates $lockTaskName to KMP included builds"
     dependsOn(kmpIncludedBuilds.map { it.task(":$lockTaskName") })
   }
+}
+
+tasks.register<GenerateBrandIconsTask>("generateBrandIcons") {
+  group = "branding"
+  description = "Generates all platform app icon SVGs, PNGs, .ico, and .icns from brand_icon_master.svg and Style Dictionary tokens"
+  masterSvg.set(layout.projectDirectory.file("assets/branding/brand_icon_master.svg"))
+  tokensJson.set(layout.projectDirectory.file("design-tokens/build/brand-icons.json"))
+  repoRootDir.set(layout.projectDirectory)
+  webIconsDir.set(layout.projectDirectory.dir("frontend/apps/web/src/webMain/resources/icons"))
 }
 
 packageLockToYarnLockTasks.forEach { (packageLockTaskName, yarnLockTaskName) ->

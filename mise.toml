@@ -34,8 +34,10 @@
   ktlint = "2.0.0"
   node = "26.15.1"
   "npm:skills" = "1.12.2"
+  "npm:style-dictionary" = "5.8.1"
   "pipx:pyflakes" = "4.1.0"
   python = "3.15.3"
+  resvg = "0.51.0"
   typst = "0.15.1"
   usage = { version = "7.7.0", workflow = "publish-cli.yml" }
   uv = "0.14.0"

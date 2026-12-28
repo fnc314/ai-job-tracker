@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="{{ariaLabel}}">
+{{defs}}{{bgRect}}  <g fill="{{fg}}">
+  <!-- T Top Crossbar -->
+  <path d="M294 218 H730 V248 C706 248 696 266 694 294 H670 C668 258 656 248 626 248 H558 C538 248 532 254 532 272 V492 H492 V272 C492 254 486 248 466 248 H398 C368 248 356 258 354 294 H330 C328 266 318 248 294 248 Z"/>
+  <!-- A Left Diagonal Leg & Serif -->
+  <path d="M496 248 L352 628 C342 652 328 662 302 664 V686 H408 V664 C384 662 374 652 382 628 L420 526 H496 V492 H433 L512 282 Z"/>
+  <!-- A Right Diagonal Leg & Serif -->
+  <path d="M528 248 L672 628 C682 652 696 662 722 664 V686 H606 V664 C630 662 640 652 632 628 L594 526 H496 V492 H581 L512 282 Z"/>
+  <!-- J Vertical Stem & Hook Curve (with subtle over/under gap against A crossbar) -->
+  <path d="M492 544 H532 V668 C532 758 476 812 398 812 C348 812 312 786 312 750 C312 726 330 712 352 712 C372 712 386 724 386 742 C386 756 374 768 358 770 C368 780 382 786 400 786 C454 786 492 742 492 668 Z"/>
+  <!-- Extended Vertical T Stem & Foot Serif below J curve -->
+  <path d="M532 722 L492 758 V820 C492 842 480 852 456 854 V876 H568 V854 C544 852 532 842 532 820 Z"/>
+  </g>
+</svg>

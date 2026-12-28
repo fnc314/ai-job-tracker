@@ -1,0 +1,77 @@
+{
+  "brand": {
+    "color": {
+      "cream": { "$type": "color", "$value": "#FAF7F2" },
+      "ink": { "$type": "color", "$value": "#1A1A1A" },
+      "black": { "$type": "color", "$value": "#000000" },
+      "crimson": { "$type": "color", "$value": "#E63946" },
+      "slate": { "$type": "color", "$value": "#64748B" }
+    },
+    "gradient": {
+      "pride": {
+        "$type": "gradient",
+        "$value": {
+          "angle": "135deg",
+          "x1": "0%",
+          "y1": "0%",
+          "x2": "100%",
+          "y2": "100%",
+          "stops": [
+            { "position": "0%", "color": "#E40303" },
+            { "position": "20%", "color": "#FF8C00" },
+            { "position": "40%", "color": "#FFED00" },
+            { "position": "60%", "color": "#008026" },
+            { "position": "80%", "color": "#24408E" },
+            { "position": "100%", "color": "#732982" }
+          ]
+        }
+      }
+    },
+    "icon": {
+      "variants": {
+        "original": {
+          "id": { "$type": "other", "$value": "original" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 01-original" },
+          "background": { "$type": "color", "$value": "{brand.color.cream}" },
+          "foreground": { "$type": "color", "$value": "{brand.color.ink}" }
+        },
+        "red_on_black": {
+          "id": { "$type": "other", "$value": "red_on_black" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 02-red-on-black" },
+          "background": { "$type": "color", "$value": "{brand.color.black}" },
+          "foreground": { "$type": "color", "$value": "{brand.color.crimson}" }
+        },
+        "inverted_original": {
+          "id": { "$type": "other", "$value": "inverted_original" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 03-inverted-original" },
+          "background": { "$type": "color", "$value": "{brand.color.ink}" },
+          "foreground": { "$type": "color", "$value": "{brand.color.cream}" }
+        },
+        "inverted_red": {
+          "id": { "$type": "other", "$value": "inverted_red" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 04-inverted-red" },
+          "background": { "$type": "color", "$value": "{brand.color.crimson}" },
+          "foreground": { "$type": "color", "$value": "{brand.color.black}" }
+        },
+        "pride_rainbow_field": {
+          "id": { "$type": "other", "$value": "pride_rainbow_field" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 05-pride-rainbow" },
+          "background": { "$type": "gradient", "$value": "{brand.gradient.pride}" },
+          "foreground": { "$type": "color", "$value": "{brand.color.ink}" }
+        },
+        "monotone_tintable": {
+          "id": { "$type": "other", "$value": "monotone_tintable" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 06-monotone-tintable" },
+          "background": { "$type": "other", "$value": "transparent" },
+          "foreground": { "$type": "color", "$value": "{brand.color.slate}" }
+        },
+        "pride_rainbow_letters": {
+          "id": { "$type": "other", "$value": "pride_rainbow_letters" },
+          "ariaLabel": { "$type": "other", "$value": "ai-job-tracker 07-pride-rainbow-letters" },
+          "background": { "$type": "color", "$value": "{brand.color.ink}" },
+          "foreground": { "$type": "gradient", "$value": "{brand.gradient.pride}" }
+        }
+      }
+    }
+  }
+}
