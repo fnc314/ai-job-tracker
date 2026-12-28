@@ -22,7 +22,7 @@ the contract in `tracker.schema.json`.
 
 1. **Firestore is the record.** `job_search_tracker.csv` is a frozen pre-migration
    snapshot in `archive/`. Never read it as the source and never write it.
-2. **Every write goes through `mise run tracker` or `mise run align`.** No hand-edited documents,
+2. **Every write goes through `mise run tracker:default` (or `mise run tracker:<subcommand>`) or `mise run tracker:align`.** No hand-edited documents,
    no direct Firestore writes from a workflow, no direct script executions, no CSV cells. Writes are opt-in:
    the CLI refuses unless `TRACKER_ALLOW_WRITES=1`.
 3. **History is append-only.** A status change is a new event. A correction is

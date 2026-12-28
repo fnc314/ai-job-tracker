@@ -4,7 +4,7 @@
 
 # AI Job Tracker
 
-The job search platform that runs entirely on your machine._
+The job search platform that runs entirely on your machine.
 
 [![CI](https://github.com/fnc314/ai-job-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/fnc314/ai-job-tracker/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/Kotlin-purple.svg?logo=kotlin)](https://kotlinlang.org)
@@ -30,8 +30,8 @@ It is an autonomous career cockpit that transforms your personal AI CLI into an 
 1. **Validate environment & scaffold local gitignored profile files:**
 
    ```bash
-   mise run setup            # validates env + copies *.example.md → gitignored local profiles
-   mise run setup --onboard  # optional: auto-launches your AI CLI into /setup
+   mise run admin:setup            # validates env + copies *.example.md → gitignored local profiles
+   mise run admin:setup --onboard  # optional: auto-launches your AI CLI into /setup
    ```
 
 2. **Personalize your profile:** Run `/setup` in your AI CLI (Claude Code, Gemini / Antigravity, OpenCode, or Codex) to populate your gitignored `01-candidate-profile.md` and `02-behavioral-profile.md` from your CV, LinkedIn export, or an interactive interview. Re-running `/setup` later incrementally evolves your profile with a dated timeline.
@@ -83,31 +83,31 @@ The repository adheres to strict modern engineering standards: isolated modular 
 Instead of an unwieldy mega-project with coupled build logic, the repository is partitioned into isolated, self-contained Gradle included builds united by a shared Version Catalog ([`gradle/libs.versions.toml`](gradle/libs.versions.toml)):
 
 ```
-ai-job-search/
+ai-job-tracker/
 ├── backend/                  # Pure headless backend services & deterministic business engines
 │   ├── service/              # Core Ktor microservice & Firestore sync operations
-│   ├── job-post-ranking/     # Standalone deterministic match scoring engine
+│   ├── job-post/             # Job post ingestion & scoring (`ranking/`, `scraping/`)
+│   ├── artifact-compilation/ # Typst & artifact compilation services
 │   ├── tracker-conventions/  # Canonical slugification, URL sanitization & ID generation
 │   ├── email-classification/ # Email intent & proposal categorization engine
 │   ├── company-metadata-enrichment/ # Company enrichment & sector resolution
-│   └── event-chain/          # Cryptographic event hashing & chain verification
+│   ├── event-chain/          # Cryptographic event hashing & chain verification
+│   └── oauth/                # OAuth token & credential management
 │
 ├── frontend/                 # Kotlin Multiplatform Compose client applications & UI suite
 │   ├── apps/
-│   │   ├── cli/              # Headless developer & automation Clikt CLI (`mise run tracker`)
-│   │   ├── terminal/         # Rich terminal interactive dashboard (Mordant TUI, `mise run tui`)
+│   │   ├── cli/              # Headless developer & automation Clikt CLI (`mise run tracker:default`)
+│   │   ├── terminal/         # Rich terminal interactive dashboard (Mordant TUI, `mise run ui:terminal:run`)
 │   │   ├── desktop/          # Native Desktop GUI application (JVM)
 │   │   ├── android/          # Native Android Material 3 application
-│   │   └── web/              # Compose for Web (Wasm & JavaScript)
+│   │   ├── web/              # Compose for Web (Wasm & JavaScript)
+│   │   └── internal/         # Internal developer apps (e.g. `terminal/roadmap`)
 │   ├── core/                 # Shared design system, UI widgets, network, & offline data layers
 │   └── features/             # Modular, MVI feature packages (applications, companies, settings, edits)
 │
 ├── records/                  # System-wide domain types and wire protocols
 │   ├── proto/                # Protocol Buffer definitions (`tracker/v1/application.proto`)
 │   └── parser/               # Timeline projectors, cache engines & proto converters
-│
-├── internal/                 # Internal developer and maintainer applications
-│   └── apps/terminal/roadmap/# Interactive Roadmap management TUI (`mise run roadmap:edit`)
 │
 ├── tests/                    # Monorepo-wide Konsist architectural enforcement test suites
 │   └── src/test/kotlin/...   # Zero tool leakage, KDoc enforcement, explicit visibility
@@ -139,10 +139,10 @@ Manage and inspect your search across whatever medium suits your flow:
 | **Desktop GUI**     | Compose Multiplatform (JVM) | `mise run frontend:desktop:run`     | Full responsive windowed desktop application, split-pane detail views, offline caching.         |
 | **Mobile App**      | Android (Compose M3)        | `mise run frontend:android:install` | Native Material 3 app, offline-first Room-backed database, dynamic theming.                     |
 | **Web App**         | Compose Web (Wasm / JS)     | `mise run frontend:web:wasm:dev`    | Modern browser-based dashboard running Kotlin compiled directly to WebAssembly.                 |
-| **Interactive TUI** | Mordant Terminal UI         | `mise run tui`                      | Fast, keyboard-driven console experience; live filtering, review queue, and quick PDF launcher. |
-| **Headless CLI**    | Clikt Kotlin CLI            | `mise run tracker <command>`        | Scriptable terminal operations for listing, inspecting, updating, and scoring.                  |
+| **Interactive TUI** | Mordant Terminal UI         | `mise run ui:terminal:run`          | Fast, keyboard-driven console experience; live filtering, review queue, and quick PDF launcher. |
+| **Headless CLI**    | Clikt Kotlin CLI            | `mise run tracker:default <command>`| Scriptable terminal operations for listing, inspecting, updating, and scoring.                  |
 | **Roadmap TUI**     | Internal Manager            | `mise run roadmap:edit`             | Developer TUI to review milestones, inspect complexity, and update development items.           |
-| **Web Dashboard**   | Lightweight HTML/SVG Server | `mise run dashboard`                | Zero-dependency local visualizer (`http://127.0.0.1:8000`) for pipeline statistics.             |
+| **Web Dashboard**   | Lightweight HTML/SVG Server | `mise run ui:web:report` / `mise run scrape:serve` | Local HTML report generator and loopback review server for pipeline statistics.             |
 
 ---
 
@@ -153,7 +153,7 @@ All agent workflows are self-contained and portable across Claude Code, Gemini, 
 - **/setup** — Interactive interview initializing your verified candidate profile, target roles, salary floors, and deal-breakers.
 - **/scrape** — Multi-source discovery across LinkedIn, FreeHire, and regional portals with automatic deduplication.
 - **/rank** — Pure deterministic scoring evaluating job postings against skills, domain match, and compensation.
-- **/apply `<url>`** — End-to-end drafter-reviewer pipeline generating tailored LaTeX documents with strict verification.
+- **/apply `<url>`** — End-to-end drafter-reviewer pipeline generating tailored Typst documents with strict verification.
 - **/interview** — Stage-specific coaching (technical deep dives, company research, and STAR behavioral prep).
 - **/outcome** — Funnel milestone recorder that safely writes append-only lifecycle events into Firestore.
 
@@ -166,12 +166,12 @@ The repository uses [`mise`](https://mise.jdx.dev/) for unified command orchestr
 ### Search & Pipeline Management
 
 ```bash
-mise run scrape                     # Scrape active postings across configured search portals
+mise run search:scrape              # Scrape active postings across configured search portals
 mise run search:rank                # Compute deterministic match scores across new postings
-mise run tracker list --open        # List all currently active applications
-mise run tracker get <id>           # Inspect detailed history and events for an application
-mise run tracker score <id>         # Recalculate deterministic fit score for an application
-mise run align                      # Realign IDs, reproject notes, and refresh outcome summaries
+mise run tracker:list --open        # List all currently active applications
+mise run tracker:get <id>           # Inspect detailed history and events for an application
+mise run tracker:score <id>         # Recalculate deterministic fit score for an application
+mise run tracker:align              # Realign IDs, reproject notes, and refresh outcome summaries
 ```
 
 ### Email Integration & Proposals
@@ -201,19 +201,19 @@ mise run dev:guards                 # Verify supply-chain permissions and naming
 
 1. **AI Assistant CLI**: [Claude Code](https://claude.ai/code), [Gemini CLI / Antigravity](https://github.com/google-gemini), [OpenCode](https://opencode.dev), or Codex.
 2. **Task Runner**: [mise](https://mise.jdx.dev/) (`brew install mise` or `curl https://mise.run | sh`).
-3. **Runtimes**: JDK 27 (managed by `mise`), Python 3.10+.
-4. **Document Compilers**: `lualatex` or `pdflatex` (for CV) and `xelatex` (for Cover Letter) via BasicTeX (`brew install --cask basictex` — recommended lightweight option), MacTeX, TeX Live, or MiKTeX; `pdftotext` (`brew install poppler`).
+3. **Runtimes**: JDK 26 (managed by `mise`), Python 3.10+.
+4. **Document Compilers**: `typst` (managed by `mise`) for CVs and cover letters, plus `pdftotext` (`brew install poppler`). (`lualatex`/`xelatex` via BasicTeX or TeX Live are only needed for optional legacy LaTeX templates.)
 
 ### Setup
 
 ```bash
 # 1. Clone repository and install toolchains
 git clone https://github.com/fnc314/ai-job-tracker.git
-cd ai-job-search
+cd ai-job-tracker
 mise install
 
 # 2. Run environment validation & dependency check
-mise run setup --check
+mise run admin:setup --check
 
 # 3. Launch your AI environment
 antigravity # or claude, opencode

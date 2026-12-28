@@ -30,14 +30,14 @@ This repo is a job application workspace. The AI agent acts as a career advisor 
 The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply, upskill, interview) are defined in the `.agents/commands/` directory.
 
 - Read `.agents/skills/job-application-assistant/01-candidate-profile.md` for the candidate's detailed identity, education, experience, and technical skills.
-- Read `.agents/commands/_shared.md` for the core workflow and the mandatory Verification Checklist for all generated documents.
+- Read `.agents/commands/` and `.agents/skills/job-application-assistant/` for workflow steps and verification checklists for all generated documents.
 - Portal Search Skills: Job-portal search CLIs live under `.agents/skills/` in the portable Agent Skills format.
 
 ## Coding Style & Architecture Standards (MANDATORY)
 
 ### 1. Explicit Visibility & KDoc Requirements (Repo-Wide)
 
-- **Explicit Visibility**: Every Kotlin declaration across all production subsystems (`records`, `backend`, `frontend`, `gradle/tools`, `internal`) must declare an explicit visibility modifier (`public`, `internal`, `protected`, or `private`), excluding `override` declarations and interface members.
+- **Explicit Visibility**: Every Kotlin declaration across all production subsystems (`records`, `backend`, `frontend`, `gradle/tools`) must declare an explicit visibility modifier (`public`, `internal`, `protected`, or `private`), excluding `override` declarations and interface members.
 - **KDoc for Non-Private Declarations**: Every declaration more visible than `private` (`public`, `internal`, `protected`, and interface members — including classes, interfaces, objects, companion objects, functions, and properties) must have descriptive, complete KDoc documentation.
 - **Expect / Actual Declarations**: Both `expect` and `actual` declarations require full KDoc documentation explaining their platform-agnostic contract and platform-specific behaviors.
 - **Interfaces & API Contracts**: All `interface` definitions and API-exposed members must document behavior, parameters, and return types. This is verified continuously via Konsist architectural tests.
@@ -56,17 +56,17 @@ The step-by-step instructions and triggers for tasks (setup, scrape, rank, apply
 
 ### 3. Static Analysis & Verification
 
-- **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run detekt` before committing.
-- **Konsist**: Konsist architectural and standards tests under `tests/` enforce repo-wide explicit visibility, KDoc coverage for all non-`private` declarations, naming conventions, and layer boundaries. Both `tests/standards` and `tests/architecture` disable Gradle up-to-date/build-cache skipping (`outputs.upToDateWhen { false }`, `outputs.cacheIf { false }`), and `mise run konsist` runs with `--rerun-tasks --no-build-cache` so assessments are never skipped.
-- **Arbitre**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run arbitre` (`arbitre --profile correctness --color --debug --verbose`, with pyflakes/shellcheck integration) and included in `mise run lint` / `mise run check`.
+- **Detekt**: Detekt is configured across all subprojects via convention plugins referencing the central rules in `config/detekt/detekt-*.yml`. Run `mise run dev:detekt` before committing.
+- **Konsist**: Konsist architectural and standards tests under `tests/` enforce repo-wide explicit visibility, KDoc coverage for all non-`private` declarations, naming conventions, and layer boundaries. Both `tests/standards` and `tests/architecture` disable Gradle up-to-date/build-cache skipping (`outputs.upToDateWhen { false }`, `outputs.cacheIf { false }`), and `mise run dev:konsist` runs with `--rerun-tasks --no-build-cache` so assessments are never skipped.
+- **Arbitre**: GitHub Actions workflows under `.github/workflows/` are linted via `mise run dev:arbitre` (`arbitre --profile correctness --color --debug --verbose`, with pyflakes/shellcheck integration) and included in `mise run dev:lint` / `mise run dev:check`.
 
 ## Release & Changelog Protocol (MANDATORY)
 
 - `CHANGELOG.md` is organized by `## version/X.Y.Z (YYYY-MM-DD)` sections (newest first), listing non-merge commit subjects as a simple bullet list truncated at **20 commits per release** with the omitted commit count on the **21st bullet** (`- *...and <N> additional commits omitted*`).
-- `CHANGELOG.md` is automatically rendered to `https://ai-job-tracker.fnc314.dev/changelog/index.html` by `scripts/build_docs_site.py` and linked from the landing page on every `version/*` tag push via `.github/workflows/pages.yml`.
+- `CHANGELOG.md` is automatically rendered to `https://ai-job-tracker.fnc314.dev/changelog/index.html` by the Gradle `BuildDocsSiteTask` and linked from the landing page on every `version/*` tag push via `.github/workflows/docs-site.yml`.
 - Standard release workflow:
   1. Commit all feature/fix changes cleanly with a thorough commit message.
-  2. Run `mise run release <X.Y.Z>`, which runs `scripts/generate_changelog.py --next-version <X.Y.Z>`, bumps `gradle/local.versions.toml` and `gradle.properties`, commits the release bump + `CHANGELOG.md`, creates annotated tag `version/X.Y.Z`, and pushes both branch and tag to `origin`.
+  2. Run `mise run admin:release <X.Y.Z>` (or `--minor` / `--patch`), which runs `scripts/generate_changelog.py --next-version <X.Y.Z>`, bumps `gradle/local.versions.toml` and `gradle.properties`, commits the release bump + `CHANGELOG.md`, creates annotated tag `version/X.Y.Z`, and pushes both branch and tag to `origin`.
 
 ## Workload Effort & Cost Routing
 

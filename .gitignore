@@ -19,6 +19,7 @@ venv/
 *.fdb_latexmk
 
 # Personal data (never commit these)
+.agents/sessions/
 salary_data.json
 *_BehavioralReport.pdf
 linkedin_Profile.pdf

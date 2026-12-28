@@ -37,5 +37,5 @@ Rules for agents:
    change, change it here (or in `.agents/commands/`) and leave a pointer.
 3. Each agent directory has one `<AGENT_NAME>.md` that points back here; that is
    the only file an agent-specific directory should own.
-4. Database mutations and queries go through the `mise` interface only (`mise run tracker <cmd>` or `mise run align`). Never execute raw Python scripts. `job_search_tracker.csv`
+4. Database mutations and queries go through the `mise` interface only (`mise run tracker:default <cmd>` or `mise run tracker:align`). Never execute raw Python scripts. `job_search_tracker.csv`
    is a frozen archive snapshot, not a data source.

@@ -4,6 +4,8 @@ framework_version: 1.0.1
 
 # Cover Letter Templates and Tailoring Guide
 
+> **Canonical Template (Typst):** The default cover letter template is Typst (`templates/cover-letters/typst/letter.typ`, compiled via `mise run artifacts:compile`). The `cover.cls` / XeLaTeX section below is retained for legacy or custom `.tex` templates.
+
 ## Template: Custom cover.cls (XeLaTeX)
 
 Cover letters use a custom LaTeX document class (`cover.cls`) with Lato/Raleway fonts.
@@ -33,6 +35,7 @@ After writing the cover letter and before presenting to the user, always compile
 The `\lettercontent{}` macro appends `\\` to its argument. This breaks when the argument ends in `\end{itemize}` because `\\` has no line to break after the environment closes, producing `! LaTeX Error: There's no line here to end.` and no PDF output.
 
 **Wrong (breaks compile):**
+
 ```latex
 \lettercontent{Here is how my experience maps:
 \begin{itemize}
@@ -41,6 +44,7 @@ The `\lettercontent{}` macro appends `\\` to its argument. This breaks when the 
 ```
 
 **Correct — close `\lettercontent{}` before the list and wrap the list in the matching Raleway-Medium font so typography stays consistent:**
+
 ```latex
 \lettercontent{Here is how my experience maps:}
 
@@ -116,7 +120,7 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 ## Key Commands Reference
 
 | Command | Purpose |
-|---------|---------|
+| --------- | --------- |
 | `\namesection{}{Name}{contact info}` | Header with name and contact |
 | `\currentdate{date}` | Date field (use `\today` or explicit date) |
 | `\lettercontent{text}` | Body paragraph (adds spacing after) |
@@ -126,11 +130,13 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 ## Tailoring Guidelines
 
 ### Salutation
+
 - If you know the hiring manager's name: "Dear [First Last],"
 - If you know the team: "Dear [Company] hiring team,"
 - Generic: "Dear [Company]," (avoid "To whom it may concern")
 
 ### Length - Hard 1-Page Limit
+
 - Target: 1 page including signature block
 - Maximum: **never exceed 1 page**
 - **Word budget: 250-300 words** of body text (not counting LaTeX markup). This is the safe maximum. 350 words will overflow.
@@ -138,25 +144,30 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 - When adding company-specific content, trim other content to compensate rather than adding net length
 
 ### Line Spacing
+
 - Add `\usepackage{setspace}` and `\setstretch{1.0}` if the letter is long and needs to fit on one page
 - Use `\vspace{.5cm}` between major sections for readability (only if space permits)
 
 ### Bullet Lists
+
 - Place `\begin{itemize}...\end{itemize}` **outside** a `\lettercontent{}` block (see "Known template pitfall" above), wrapped in the matching Raleway-Medium `\fontspec` so the bullet font matches the body
 - 3-5 bullets is ideal
 - Start each bullet with bold label or action verb
 - Use `\textbf{Label:}` for category-style bullets
 
 ### LaTeX Special Characters
+
 - Underscore: `\_`
 - Ampersand: `\&`
 
 ### Non-English Cover Letters
+
 - Same template structure, just write content in the posting's language
 - Adjust date format to local convention
 - Adjust closing to local convention (e.g. "Med venlig hilsen," for Danish)
 
 ## Checklist Before Finalizing
+
 - [ ] No em-dashes (use commas or periods instead)
 - [ ] No cliches or empty filler
 - [ ] Every claim backed by specific example
@@ -170,6 +181,7 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 - [ ] Headline is engaging and specific, not generic
 
 ## Submission Guidelines (Best Practice)
+
 - Submit only the documents the employer requests
 - Export as PDF to preserve formatting
 - Name files clearly: "[Your Name] CV" and "[Your Name] Cover Letter"
