@@ -87,7 +87,7 @@ internal abstract class BuildDocsSiteTask : DefaultTask() {
   private fun detectCurrentGitVersion(root: File): String =
     runCatching {
       val proc =
-        ProcessBuilder("git", "tag", "--no-column", "-l", "version/*")
+        ProcessBuilder("git", "tag", "--no-column", "--merged", "HEAD", "-l", "version/*")
           .directory(root)
           .redirectErrorStream(true)
           .start()
