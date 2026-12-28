@@ -83,7 +83,7 @@ public data class ComponentSizes(
   public val cardElevationHigh: Dp = 6.dp,
   public val chevronTouchWidth: Dp = 40.dp,
   /** Uniform tile width for wrapped app-icon selector items. */
-  public val iconTileWidth: Dp = 84.dp,
+  public val iconTileWidth: Dp = 72.dp,
 )
 
 /** CompositionLocal providing active [IconSizes] values down the hierarchy. */
