@@ -2,6 +2,8 @@ package dev.fnc314.aijobtracker.frontend.features.settings.ui
 
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import platform.UIKit.UIApplication
+import platform.UIKit.setAlternateIconName
+import platform.UIKit.supportsAlternateIcons
 
 /**
  * iOS implementation of [AppIconSwitcher] using `UIApplication.setAlternateIconName`.
