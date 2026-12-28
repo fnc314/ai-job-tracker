@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.4.3 (2026-12-28)
+
+- fix(frontend): fix iOS metadata imports, Pride field icon, and A-J monogram gap
+
 ## version/6.4.2 (2026-12-28)
 
 - fix(ci): track brand and app icon PNG assets in git
