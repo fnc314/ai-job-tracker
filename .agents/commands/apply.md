@@ -68,7 +68,7 @@ Present the evaluation to the user with:
 1. **Skills match** - which required/preferred skills match vs. gaps
 2. **Experience match** - how work history maps to the role
 3. **Behavioral/culture match** - how behavioral profile fits the role/company culture
-4. **Salary benchmark** - salary index for the company (if available)
+4. **Salary & Financial Parameters benchmark** - salary index for the company (if available) evaluated against the candidate's personal `## Financial Parameters` in `01-candidate-profile.md` (Tier 1 Lifestyle Parity, Tier 2 Hard-Stop/Obligation Retention, Tier 3 Financial Aspirations, adjusted for target city CoL and work-mode)
 5. **Overall fit score** and recommendation (strong fit / moderate fit / weak fit)
 6. **Company application eligibility** - policy/eligibility summary (`status`, `isEligibleNow`, `usedSlots`/`maxSlots`/`remainingSlots`). If `isEligibleNow == false` or `remainingSlots == 0`, surface a prominent warning with **`soonestEligibleAt`** and **`blockingRuleSummary`** before drafting.
 
@@ -104,7 +104,7 @@ Once the fit is calculated in Step 1, even before drafting begins, creating `out
    <Working style, team topology, values>
 
    ### 4. Salary & Location Benchmark
-   <Compensation range vs candidate expectations>
+   <Compensation range vs candidate's 3-tier Financial Parameters (Tier 1 Lifestyle Parity, Tier 2 Obligation/Retention, Tier 3 Aspirations) adjusted for target city CoL and work-mode>
 
    ### 5. Overall Fit Score
    - **Fit Score:** <XX / 100>

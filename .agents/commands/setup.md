@@ -25,7 +25,7 @@ Then welcome the user with a single message that lists three paths. The wording 
 
 > **Welcome to the AI Job Search setup!**
 >
-> I'll help you build your professional profile so Claude can evaluate job postings, tailor CVs, write cover letters, and prepare you for interviews.
+> I'll help you build your professional profile so the AI assistant can evaluate job postings, tailor CVs, write cover letters, and prepare you for interviews.
 >
 > I see files in your `documents/` folder: [list per subfolder, e.g. "2 in templates/cv/, 1 in linkedin/, 3 in references/"]. Three ways to start:
 >
@@ -41,7 +41,7 @@ Then welcome the user with a single message that lists three paths. The wording 
 
 > **Welcome to the AI Job Search setup!**
 >
-> I'll help you build your professional profile so Claude can evaluate job postings, tailor CVs, write cover letters, and prepare you for interviews.
+> I'll help you build your professional profile so the AI assistant can evaluate job postings, tailor CVs, write cover letters, and prepare you for interviews.
 >
 > Three ways to start:
 >
@@ -80,6 +80,13 @@ I will read these and cross-reference before proposing any changes.
 ```
 
 If every subfolder is empty, stop and tell the user to populate the folder. Point at `documents/README.md` for the layout.
+
+> **Financial Parameters Check (Mandatory):** Regardless of path (A, B, or C), if `## Financial Parameters` is missing from `01-candidate-profile.md`, ask the user for their:
+>
+> 1. **Baseline Lifestyle Anchor** (salary + home city for CoL parity),
+> 2. **Hard-Stops & Non-Negotiable Obligations** (e.g., retaining a home without renters, family/debt commitments),
+> 3. **Financial Aspirations** (e.g., saving for property acquisition, target savings rate), and
+> 4. **Relocation vs. Remote Trade-off Rules**.
 
 ### Step A2: Read Existing Skill Files
 
