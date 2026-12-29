@@ -375,6 +375,8 @@ class SkillAndScrapeRoutesTest {
       override fun readDocument(): Map<String, Any?>? = null
 
       override fun writeDocument(fields: Map<String, Any?>) = Unit
+
+      override fun deleteDocument() = Unit
     },
   )
 }

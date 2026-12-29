@@ -41,6 +41,10 @@ public class RemoteDependenciesConventionPlugin :
     }
 
     if (hasKotlinPlugin) {
+      dependencies.add(
+        "androidMainImplementation",
+        dependencies.platform(CatalogTypes.LibsLibraries.FIREBASE_BOM(this).get()),
+      )
       CatalogTypes.LibsBundles.FIREBASE_ANDROID(this).get().forEach {
         dependencies.add("androidMainImplementation", it)
       }
@@ -52,15 +56,17 @@ public class RemoteDependenciesConventionPlugin :
         }
       }
     } else if (hasAndroidPlugin) {
-      dependencies.enforcedPlatform(
-        CatalogTypes.LibsLibraries.FIREBASE_BOM(this),
+      dependencies.add(
+        "implementation",
+        dependencies.platform(CatalogTypes.LibsLibraries.FIREBASE_BOM(this).get()),
       )
       CatalogTypes.LibsBundles.FIREBASE_ANDROID(this).get().forEach {
         dependencies.add("implementation", it)
       }
     } else {
-      dependencies.enforcedPlatform(
-        CatalogTypes.LibsLibraries.FIREBASE_BOM(this),
+      dependencies.add(
+        "implementation",
+        dependencies.platform(CatalogTypes.LibsLibraries.FIREBASE_BOM(this).get()),
       )
       CatalogTypes.LibsBundles.FIREBASE_JVM(this).get().forEach {
         dependencies.add("implementation", it)

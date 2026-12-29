@@ -131,7 +131,7 @@
   firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebase-bom" }
   firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebase-firestore" }
   firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebase-messaging" }
-  firebase-remote-config = { group = "com.google.firebase", name = "firebase-config-ktx" }
+  firebase-remote-config = { group = "com.google.firebase", name = "firebase-config" }
   google-id = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "google-id" }
   gradle-build-viewer = { group = "dev.fnc314.gradle.plugins", name = "gradle-build-viewer", version.ref = "build-viewer" }
   jetlime = { group = "io.github.pushpalroy", name = "jetlime", version.ref = "jetlime" }

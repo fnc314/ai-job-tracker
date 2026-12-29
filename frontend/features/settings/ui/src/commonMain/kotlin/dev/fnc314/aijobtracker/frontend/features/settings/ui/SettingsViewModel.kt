@@ -168,7 +168,12 @@ public class SettingsViewModel(
       }
 
       is SettingsUiIntent.ChangeAppIcon -> {
-        updateSettings { it.copy(appIconVariant = intent.variant) }
+        updateSettings {
+          it.copy(
+            appIconVariant = intent.variant,
+            userOverriddenKeys = it.userOverriddenKeys + AppSettings.KEY_APP_ICON_VARIANT,
+          )
+        }
         AppIconSwitcher.applyIcon(intent.variant)
       }
 
@@ -220,7 +225,12 @@ public class SettingsViewModel(
 
   private fun handleBackgroundSyncIntent(intent: SettingsUiIntent): Boolean = when (intent) {
     is SettingsUiIntent.ChangeNavBackStackBehavior -> {
-      updateSettings { it.copy(navBackStackBehavior = intent.behavior) }
+      updateSettings {
+        it.copy(
+          navBackStackBehavior = intent.behavior,
+          userOverriddenKeys = it.userOverriddenKeys + AppSettings.KEY_NAV_BACK_STACK_BEHAVIOR,
+        )
+      }
       true
     }
 
@@ -312,7 +322,12 @@ public class SettingsViewModel(
     // Defense-in-depth: accept both #RRGGBB and RRGGBB, normalize to #RRGGBB
     val normalized = hex.removePrefix("#")
     if (normalized.length == HEX_COLOR_LENGTH && normalized.matches(HEX_COLOR_REGEX)) {
-      updateSettings { it.copy(seedColorHex = "#$normalized") }
+      updateSettings {
+        it.copy(
+          seedColorHex = "#$normalized",
+          userOverriddenKeys = it.userOverriddenKeys + AppSettings.KEY_THEME_SEED_COLOR_HEX,
+        )
+      }
     }
   }
 

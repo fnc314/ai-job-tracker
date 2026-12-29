@@ -1,0 +1,32 @@
+{
+  "parameters": {
+    "nav_back_stack_behavior": {
+      "defaultValue": {
+        "value": "DEDUPLICATE"
+      },
+      "description": "Default top-level navigation back-stack behavior (DEDUPLICATE or ADD).",
+      "valueType": "STRING"
+    },
+    "theme_seed_color_hex": {
+      "defaultValue": {
+        "value": "#2F5597"
+      },
+      "description": "Default Material 3 theme seed color hex string.",
+      "valueType": "STRING"
+    },
+    "app_icon_variant": {
+      "defaultValue": {
+        "value": "ORIGINAL"
+      },
+      "description": "Default application icon variant (AppIconVariant enum name).",
+      "valueType": "STRING"
+    },
+    "scrape_scoring_weights": {
+      "defaultValue": {
+        "value": "{\"dimensions\":{\"technical\":0.3,\"experience\":0.25,\"behavioral\":0.15,\"career\":0.3},\"multipliers\":{\"roleLevel\":1.0,\"sector\":1.0,\"location\":1.0},\"location\":{\"remoteBonus\":10,\"relocationPenalty\":-15,\"nonTargetLocationPenalty\":-10,\"preferredHybridBonus\":5,\"preferredOnsiteBonus\":3,\"destinationTiers\":[]}}"
+      },
+      "description": "Default /scrape job ranking ScoringWeights JSON.",
+      "valueType": "JSON"
+    }
+  }
+}

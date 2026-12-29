@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.backend.routes.compilerRoutes
 import dev.fnc314.aijobtracker.backend.routes.eventarcRoutes
 import dev.fnc314.aijobtracker.backend.routes.notificationRoutes
 import dev.fnc314.aijobtracker.backend.routes.rankingRoutes
+import dev.fnc314.aijobtracker.backend.routes.remoteConfigRoutes
 import dev.fnc314.aijobtracker.backend.routes.scrapingRoutes
 import dev.fnc314.aijobtracker.backend.routes.settingsRoutes
 import dev.fnc314.aijobtracker.backend.routes.skillRoutes
@@ -61,6 +62,7 @@ public fun main(args: Array<String>) {
         scrapingRoutes()
         rankingRoutes()
         settingsRoutes()
+        remoteConfigRoutes()
         applicationRoutes()
         browserExtensionRoutes()
         compilerRoutes()

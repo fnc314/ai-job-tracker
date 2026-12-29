@@ -9,6 +9,7 @@ import io.ktor.server.application.call
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.put
 import kotlinx.serialization.encodeToString
@@ -70,6 +71,17 @@ public fun Route.settingsRoutes(repository: ScoringConfigRepository = ScoringCon
           status = HttpStatusCode.BadRequest,
         )
       }
+    }
+  }
+
+  delete("/settings/scoring-weights") {
+    BackendRouteErrors.executeRoute(call) {
+      val reset = repository.resetScoringConfig()
+      call.respondText(
+        settingsJson.encodeToString(reset),
+        ContentType.Application.Json,
+        status = HttpStatusCode.OK,
+      )
     }
   }
 }

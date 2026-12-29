@@ -22,6 +22,7 @@ kotlin {
       implementation(projects.core.auth)
       implementation(projects.core.documents)
       implementation(projects.core.data)
+      implementation(projects.core.remoteConfig)
       implementation(projects.core.network)
       implementation(projects.core.navigation)
       implementation(projects.core.designSystem)

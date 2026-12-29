@@ -50,6 +50,11 @@ public interface ScoringConfigStore {
    * @param fields Nested map conforming to Firestore document types.
    */
   public fun writeDocument(fields: Map<String, Any?>): Unit
+
+  /**
+   * Deletes the `meta/scoring-weights` override document from Firestore.
+   */
+  public fun deleteDocument(): Unit
 }
 
 /**
@@ -74,14 +79,27 @@ public object FirestoreScoringConfigStore : ScoringConfigStore {
       .set(fields, SetOptions.merge())
       .get()
   }
+
+  override fun deleteDocument() {
+    BackendService.remoteDatabase
+      .collection(COLLECTION)
+      .document(DOCUMENT_ID)
+      .delete()
+      .get()
+  }
 }
 
 /**
- * Repository managing persistent [ScoringWeights] configuration in Firestore `meta/scoring-weights`.
+ * Repository managing persistent [ScoringWeights] configuration in Firestore `meta/scoring-weights`,
+ * falling back to Firebase Remote Config defaults and then [ScoringWeights.DEFAULT].
  *
  * @property store Backing [ScoringConfigStore] implementation.
+ * @property remoteConfigService Backing [RemoteConfigService] for Remote Config defaults.
  */
-public class ScoringConfigRepository(private val store: ScoringConfigStore = FirestoreScoringConfigStore) {
+public class ScoringConfigRepository(
+  private val store: ScoringConfigStore = FirestoreScoringConfigStore,
+  private val remoteConfigService: RemoteConfigService = RemoteConfigService(),
+) {
   private val jsonCodec =
     Json {
       ignoreUnknownKeys = true
@@ -95,14 +113,25 @@ public class ScoringConfigRepository(private val store: ScoringConfigStore = Fir
    * @return Current [ScoringWeightsResponse].
    */
   public fun getScoringConfig(): ScoringWeightsResponse {
-    val raw =
-      runCatching { store.readDocument() }.getOrNull()
-        ?: return ScoringWeightsResponse(
+    val raw = runCatching { store.readDocument() }.getOrNull()
+    if (raw == null) {
+      val remoteDefault = remoteConfigService.getDefaultScoringWeightsOrNull()
+      return if (remoteDefault != null) {
+        ScoringWeightsResponse(
+          weights = remoteDefault,
+          schemaVersion = SchemaVersion.CURRENT,
+          updatedAt = "",
+          source = "REMOTE_CONFIG",
+        )
+      } else {
+        ScoringWeightsResponse(
           weights = ScoringWeights.DEFAULT,
           schemaVersion = SchemaVersion.CURRENT,
           updatedAt = "",
           source = "DEFAULT",
         )
+      }
+    }
 
     val weightsMap = (raw["weights"] as? Map<*, *>) ?: raw
     val weightsJson = anyMapToJsonObject(weightsMap)
@@ -147,6 +176,32 @@ public class ScoringConfigRepository(private val store: ScoringConfigStore = Fir
       updatedAt = nowIso,
       source = "FIRESTORE",
     )
+  }
+
+  /**
+   * Deletes any Firestore `meta/scoring-weights` user override so the active Remote Config
+   * (or hardcoded) baseline takes effect again.
+   *
+   * @return Active baseline [ScoringWeightsResponse].
+   */
+  public fun resetScoringConfig(): ScoringWeightsResponse {
+    runCatching { store.deleteDocument() }
+    val remoteDefault = remoteConfigService.getDefaultScoringWeightsOrNull()
+    return if (remoteDefault != null) {
+      ScoringWeightsResponse(
+        weights = remoteDefault,
+        schemaVersion = SchemaVersion.CURRENT,
+        updatedAt = "",
+        source = "REMOTE_CONFIG",
+      )
+    } else {
+      ScoringWeightsResponse(
+        weights = ScoringWeights.DEFAULT,
+        schemaVersion = SchemaVersion.CURRENT,
+        updatedAt = "",
+        source = "DEFAULT",
+      )
+    }
   }
 
   private fun anyMapToJsonObject(raw: Map<*, *>): JsonObject {

@@ -29,6 +29,7 @@ import dev.fnc314.aijobtracker.frontend.core.auth.model.AuthState
 import dev.fnc314.aijobtracker.frontend.core.auth.repository.AuthRepository
 import dev.fnc314.aijobtracker.frontend.core.data.cache.CacheFreshnessTracker
 import dev.fnc314.aijobtracker.frontend.core.data.database.DatabaseHolder
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
 import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncScheduler
 import dev.fnc314.aijobtracker.frontend.core.data.sync.SyncSchedulePolicy
@@ -42,6 +43,7 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNa
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.ProvideAppNavigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
+import dev.fnc314.aijobtracker.frontend.core.remoteconfig.RemoteConfigRepository
 import dev.fnc314.aijobtracker.frontend.core.widgets.ProvideImageLoader
 import dev.fnc314.aijobtracker.frontend.features.aiapply.ui.AiApplyRoute
 import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplicationCompaniesRoute
@@ -67,13 +69,21 @@ public fun App() {
   // Initialize Kermit once to route logs to both platform loggers and KMP Inspector
   remember { AppLogger.init(platformLogWriter(), kmpInspectorLogWriter()) }
   val settingsRepository = koinInject<AppSettingsRepository>()
+  val remoteConfigRepository = koinInject<RemoteConfigRepository>()
   val databaseHolder = koinInject<DatabaseHolder>()
   val settings by settingsRepository.settings.collectAsState()
+  val remoteConfig by remoteConfigRepository.config.collectAsState()
   val systemDark = isSystemInDarkTheme()
   val isDark = settings.isDark(systemDark)
 
+  val effectiveSeedColorHex =
+    if (AppSettings.KEY_THEME_SEED_COLOR_HEX in settings.userOverriddenKeys) {
+      settings.seedColorHex
+    } else {
+      remoteConfig.themeSeedColorHex
+    }
   val seedColor =
-    settings.seedColorHex.toColorOrNull()
+    effectiveSeedColorHex.toColorOrNull()
       ?: SeedColors.ProfessionalBlue
 
   // Observe auth state from the AuthRepository singleton
@@ -87,6 +97,7 @@ public fun App() {
   var authInitialized by rememberSaveable { mutableStateOf(isInspectionMode) }
   LaunchedEffect(isInspectionMode) {
     if (!isInspectionMode) {
+      remoteConfigRepository.refresh()
       authRepository.initAuthState()
     }
     authInitialized = true
@@ -123,7 +134,13 @@ public fun App() {
       TopLevelDestination.Settings -> JobApplicationSettingsRoute
     }
   }
-  val navBackStackBehavior by rememberUpdatedState(settings.navBackStackBehavior)
+  val effectiveNavBehavior =
+    if (AppSettings.KEY_NAV_BACK_STACK_BEHAVIOR in settings.userOverriddenKeys) {
+      settings.navBackStackBehavior
+    } else {
+      remoteConfig.navBackStackBehavior
+    }
+  val navBackStackBehavior by rememberUpdatedState(effectiveNavBehavior)
   val appNavigator =
     remember(navigator) {
       AppNavigatorImpl(

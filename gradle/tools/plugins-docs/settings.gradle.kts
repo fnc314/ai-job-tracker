@@ -29,16 +29,3 @@ dependencyResolutionManagement {
     gradlePluginPortal()
   }
 }
-
-buildCache {
-  local {
-    isEnabled = true
-    isPush = true
-    val isCi =
-      System.getenv("CI").equals("true", ignoreCase = true) ||
-        System.getenv("GITHUB_ACTIONS").equals("true", ignoreCase = true)
-    if (!isCi) {
-      directory = gradle.gradleUserHomeDir.resolve("build-cache/ai-job-tracker/${settingsDir.name}")
-    }
-  }
-}

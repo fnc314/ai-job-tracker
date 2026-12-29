@@ -34,6 +34,10 @@ class SettingsRoutesTest {
     override fun writeDocument(fields: Map<String, Any?>) {
       doc = fields
     }
+
+    override fun deleteDocument() {
+      doc = null
+    }
   }
 
   @Test

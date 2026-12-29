@@ -8,6 +8,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.di.coreDataModule
 import dev.fnc314.aijobtracker.frontend.core.data.sync.BackgroundSyncCoordinator
 import dev.fnc314.aijobtracker.frontend.core.logging.di.coreLoggingModule
 import dev.fnc314.aijobtracker.frontend.core.network.di.coreNetworkModule
+import dev.fnc314.aijobtracker.frontend.core.remoteconfig.di.coreRemoteConfigModule
 import dev.fnc314.aijobtracker.frontend.core.widgets.di.coreWidgetsModule
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.module.addJobApplicationModule
 import dev.fnc314.aijobtracker.frontend.features.addjobapplication.ui.JobApplicationAddApplicationRoute
@@ -93,6 +94,7 @@ public val appModule: Module =
       coreDataModule,
       coreLoggingModule,
       coreNetworkModule,
+      coreRemoteConfigModule,
       coreWidgetsModule,
       platformSyncModule(),
       // Feature Modules

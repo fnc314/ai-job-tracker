@@ -65,6 +65,7 @@ public enum class AppIconVariant {
  * @property backgroundSyncIntervalMinutes Interval in minutes between periodic background sync runs.
  * @property appIconVariant Selected application icon variant.
  * @property navBackStackBehavior Strategy controlling top-level destination back-stack behavior.
+ * @property userOverriddenKeys Set of Remote Config-backed preference keys explicitly overridden by the user.
  * @see UiMode
  */
 @Serializable
@@ -85,6 +86,7 @@ public data class AppSettings(
   public val backgroundSyncIntervalMinutes: Int = defaultBackgroundSyncIntervalMinutes(),
   public val appIconVariant: AppIconVariant = AppIconVariant.ORIGINAL,
   public val navBackStackBehavior: NavBackStackBehavior = NavBackStackBehavior.DEDUPLICATE,
+  public val userOverriddenKeys: Set<String> = emptySet(),
 ) {
   /**
    * Resolves whether the active theme should be dark given the host platform's current dark state.
@@ -108,5 +110,14 @@ public data class AppSettings(
   public companion object {
     /** Supported background sync intervals in minutes selectable in Settings. */
     public val SUPPORTED_SYNC_INTERVAL_MINUTES: List<Int> = listOf(15, 30, 60, 120)
+
+    /** Override key for [navBackStackBehavior]. */
+    public const val KEY_NAV_BACK_STACK_BEHAVIOR: String = "nav_back_stack_behavior"
+
+    /** Override key for [seedColorHex]. */
+    public const val KEY_THEME_SEED_COLOR_HEX: String = "theme_seed_color_hex"
+
+    /** Override key for [appIconVariant]. */
+    public const val KEY_APP_ICON_VARIANT: String = "app_icon_variant"
   }
 }
