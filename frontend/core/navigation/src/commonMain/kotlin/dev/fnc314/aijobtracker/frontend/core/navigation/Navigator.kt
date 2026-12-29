@@ -11,9 +11,30 @@ import androidx.navigation3.runtime.NavKey as PlatformNavKey
  * @property backStack Active snapshot-state back stack of [PlatformNavKey] entries.
  */
 public class Navigator(public val backStack: NavBackStack<PlatformNavKey>) {
-  /** Pushes a new navigation key onto the back stack. */
-  public fun navigate(key: JobApplicationsTrackerNavKey) {
-    backStack.add(key)
+  /**
+   * Navigates to [key] according to [behavior].
+   *
+   * @param key Target navigation key.
+   * @param behavior Back-stack insertion strategy ([NavBackStackBehavior.ADD] or
+   *   [NavBackStackBehavior.DEDUPLICATE]).
+   */
+  public fun navigate(key: JobApplicationsTrackerNavKey, behavior: NavBackStackBehavior = NavBackStackBehavior.ADD) {
+    when (behavior) {
+      NavBackStackBehavior.ADD -> {
+        backStack.add(key)
+      }
+
+      NavBackStackBehavior.DEDUPLICATE -> {
+        val existingIndex = backStack.indexOfLast { it == key }
+        if (existingIndex >= 0) {
+          while (backStack.size > existingIndex + 1) {
+            backStack.removeLastOrNull()
+          }
+        } else {
+          backStack.add(key)
+        }
+      }
+    }
   }
 
   /** Pops the top entry from the back stack if more than one entry exists. */

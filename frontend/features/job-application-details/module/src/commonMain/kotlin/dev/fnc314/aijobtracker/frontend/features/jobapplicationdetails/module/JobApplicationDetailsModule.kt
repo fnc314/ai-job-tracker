@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.module
 
 import androidx.compose.runtime.collectAsState
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettingsRepository
+import dev.fnc314.aijobtracker.frontend.core.navigation.CompanyId
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalAppNavigator
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.data.repository.createJobApplicationDetailsRepository
 import dev.fnc314.aijobtracker.frontend.features.jobapplicationdetails.domain.usecase.createGetArtifactSignedUrlUseCase
@@ -46,6 +47,7 @@ public val jobApplicationDetailsModule: Module = module {
       applicationId = key.applicationId,
       onNavigateBack = navigator::popBackStack,
       onShowEvents = { navigator.navigate(JobApplicationEventsRoute(key.applicationId)) },
+      onCompanyClick = { companyId -> navigator.navigateToCompanyDetails(CompanyId(companyId)) },
       settings = settings,
       viewModel = koinViewModel(),
     )

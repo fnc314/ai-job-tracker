@@ -6,3 +6,11 @@ plugins {
     alias(tools.plugins.projects.dependencies.serialization)
     alias(tools.plugins.projects.dependencies.navigation)
 }
+
+kotlin {
+  sourceSets {
+    commonTest.dependencies {
+      implementation(libs.kotlin.test)
+    }
+  }
+}

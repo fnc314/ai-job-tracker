@@ -6,6 +6,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
 import dev.fnc314.aijobtracker.frontend.core.data.platform.PlatformCapabilities
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
+import dev.fnc314.aijobtracker.frontend.core.navigation.NavBackStackBehavior
 
 /**
  * Editable destination and state bucket categories inside [ScoringWeights.location].
@@ -36,6 +37,9 @@ public enum class LocationDestinationBucket {
 public sealed interface SettingsUiIntent {
   /** Changes the active theme mode ([UiMode]). */
   public data class ChangeUiMode(public val uiMode: UiMode) : SettingsUiIntent
+
+  /** Changes the top-level navigation back-stack behavior ([NavBackStackBehavior]). */
+  public data class ChangeNavBackStackBehavior(public val behavior: NavBackStackBehavior) : SettingsUiIntent
 
   /** Sets the primary Material 3 seed palette color hex code. */
   public data class ChangeSeedColor(public val hex: String) : SettingsUiIntent
@@ -179,6 +183,7 @@ public sealed interface DeviceNotificationUiState {
  * @property kmpInspectorEnabled Whether the developer KMP inspector overlay is active.
  * @property backgroundSyncEnabled Whether periodic background cache refresh is enabled.
  * @property backgroundSyncIntervalMinutes Interval in minutes between background cache refreshes.
+ * @property navBackStackBehavior Strategy controlling top-level destination back-stack behavior.
  * @property showInAppTextViewerSetting Whether platform supports toggling the in-app viewer.
  * @property inAppTextViewerEnabled Whether documents render inside the app instead of externally.
  * @property supportsPushNotifications Whether platform supports push notifications.
@@ -201,6 +206,7 @@ public data class SettingsUiModel(
   public val kmpInspectorEnabled: Boolean,
   public val backgroundSyncEnabled: Boolean,
   public val backgroundSyncIntervalMinutes: Int,
+  public val navBackStackBehavior: NavBackStackBehavior = NavBackStackBehavior.DEDUPLICATE,
   public val showInAppTextViewerSetting: Boolean = PlatformCapabilities.supportsInAppTextViewerToggle,
   public val inAppTextViewerEnabled: Boolean = false,
   public val supportsPushNotifications: Boolean = PlatformCapabilities.supportsPushNotifications,

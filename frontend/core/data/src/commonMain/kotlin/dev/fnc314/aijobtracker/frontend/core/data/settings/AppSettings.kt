@@ -1,6 +1,7 @@
 package dev.fnc314.aijobtracker.frontend.core.data.settings
 
 import dev.fnc314.aijobtracker.frontend.core.data.sync.defaultBackgroundSyncIntervalMinutes
+import dev.fnc314.aijobtracker.frontend.core.navigation.NavBackStackBehavior
 import kotlinx.serialization.Serializable
 
 /**
@@ -62,6 +63,8 @@ public enum class AppIconVariant {
  * @property swipeRightToApprove Whether swiping right approves staged proposals.
  * @property backgroundSyncEnabled Whether periodic background cache synchronization is enabled.
  * @property backgroundSyncIntervalMinutes Interval in minutes between periodic background sync runs.
+ * @property appIconVariant Selected application icon variant.
+ * @property navBackStackBehavior Strategy controlling top-level destination back-stack behavior.
  * @see UiMode
  */
 @Serializable
@@ -81,6 +84,7 @@ public data class AppSettings(
   public val backgroundSyncEnabled: Boolean = true,
   public val backgroundSyncIntervalMinutes: Int = defaultBackgroundSyncIntervalMinutes(),
   public val appIconVariant: AppIconVariant = AppIconVariant.ORIGINAL,
+  public val navBackStackBehavior: NavBackStackBehavior = NavBackStackBehavior.DEDUPLICATE,
 ) {
   /**
    * Resolves whether the active theme should be dark given the host platform's current dark state.

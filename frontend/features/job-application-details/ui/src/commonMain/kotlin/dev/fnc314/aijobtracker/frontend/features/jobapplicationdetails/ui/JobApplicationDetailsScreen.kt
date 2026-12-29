@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,6 +97,7 @@ import org.jetbrains.compose.resources.stringResource
  * @param viewModel [JobApplicationDetailViewModel] managing state and business operations.
  * @param onShowEvents Callback invoked to navigate to the event timeline.
  * @param onArtifactClick Callback invoked when an artifact item is clicked.
+ * @param onCompanyClick Callback invoked with the company ID when the company profile tile is clicked.
  * @param settings Application configuration controlling formatting and density.
  */
 @Composable
@@ -106,6 +108,7 @@ public fun JobApplicationDetailsScreen(
   modifier: Modifier = Modifier,
   onShowEvents: () -> Unit = {},
   onArtifactClick: (TrackerArtifact) -> Unit = {},
+  onCompanyClick: (String) -> Unit = {},
   settings: AppSettings = AppSettings(),
 ) {
   val uiState by viewModel.uiState.collectAsState()
@@ -169,6 +172,7 @@ public fun JobApplicationDetailsScreen(
         onIntent = viewModel::onIntent,
         onShowEvents = onShowEvents,
         onArtifactClick = onArtifactClick,
+        onCompanyClick = onCompanyClick,
         settings = settings,
         modifier = modifier,
       )
@@ -185,6 +189,7 @@ internal fun JobApplicationDetailContent(
   onArtifactClick: (TrackerArtifact) -> Unit,
   settings: AppSettings,
   modifier: Modifier = Modifier,
+  onCompanyClick: (String) -> Unit = {},
 ) {
   val model = state.model
 
@@ -229,7 +234,7 @@ internal fun JobApplicationDetailContent(
                     model = model,
                     onShowEvents = onShowEvents,
                   )
-                  model.company?.let { CompanyProfileSection(company = it) }
+                  model.company?.let { CompanyProfileSection(company = it, onClick = { onCompanyClick(it.id) }) }
                   ApplicationEmailsSection(model = model)
                 }
 
@@ -263,7 +268,7 @@ internal fun JobApplicationDetailContent(
                   model = model,
                   onShowEvents = onShowEvents,
                 )
-                model.company?.let { CompanyProfileSection(company = it) }
+                model.company?.let { CompanyProfileSection(company = it, onClick = { onCompanyClick(it.id) }) }
                 ApplicationEmailsSection(model = model)
 
                 SectionHeader(stringResource(Res.string.detail_section_artifacts))
@@ -480,11 +485,16 @@ internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifi
 
 /** Card section presenting the employer profile details for [company]. */
 @Composable
-internal fun CompanyProfileSection(company: Company, modifier: Modifier = Modifier) {
+internal fun CompanyProfileSection(
+  company: Company,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
   val companyInitial = company.name.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
     ?: "?"
 
   OutlinedCard(
+    onClick = onClick,
     shape = MaterialTheme.shapes.medium,
     modifier = modifier
       .fillMaxWidth()
@@ -511,6 +521,12 @@ internal fun CompanyProfileSection(company: Company, modifier: Modifier = Modifi
           text = stringResource(Res.string.detail_company_profile_title, company.name),
           style = MaterialTheme.typography.titleMedium,
           color = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.weight(1f),
+        )
+        Icon(
+          imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
       company.website?.let { website ->

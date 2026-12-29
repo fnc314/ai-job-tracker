@@ -5,6 +5,7 @@ import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
+import dev.fnc314.aijobtracker.frontend.core.navigation.NavBackStackBehavior
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.repository.SettingsRepository
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.DeregisterDeviceNotificationsUseCase
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.ObserveScoringWeightsUseCase
@@ -98,6 +99,9 @@ internal class SettingsViewModelTest {
     assertEquals("#2F5597", state.model.seedColorHex)
     assertEquals(false, state.model.isSystemDark)
     assertEquals(false, state.model.backgroundSyncEnabled)
+
+    viewModel.onIntent(SettingsUiIntent.ChangeNavBackStackBehavior(NavBackStackBehavior.ADD))
+    assertEquals(NavBackStackBehavior.ADD, repo.settings.value.navBackStackBehavior)
     assertEquals(60, state.model.backgroundSyncIntervalMinutes)
   }
 

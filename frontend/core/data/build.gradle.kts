@@ -13,6 +13,7 @@ plugins {
 kotlin {
   sourceSets {
     commonMain.dependencies {
+      api(projects.core.navigation)
       implementation(projects.core.auth)
       implementation(projects.core.logging)
       implementation(projects.core.network)

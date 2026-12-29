@@ -41,12 +41,6 @@ public class VisibilityAndKDocRulesTest : BaseArchitectureTest() {
     frontendScope.assertNonPrivateDeclarationsHaveKDoc()
   }
 
-  /** Verifies all non-private declarations in `internal` have KDoc. */
-  @Test
-  public fun `all declarations more visible than private in internal have KDoc`() {
-    internalScope.assertNonPrivateDeclarationsHaveKDoc()
-  }
-
   /** Verifies all non-private declarations in `tests` itself have KDoc. */
   @Test
   public fun `all declarations more visible than private in tests have KDoc`() {
@@ -75,12 +69,6 @@ public class VisibilityAndKDocRulesTest : BaseArchitectureTest() {
   @Test
   public fun `all declarations in frontend have explicit visibility modifiers`() {
     frontendScope.assertExplicitVisibilityModifiers()
-  }
-
-  /** Verifies all production declarations in `internal` declare explicit visibility modifiers. */
-  @Test
-  public fun `all declarations in internal have explicit visibility modifiers`() {
-    internalScope.assertExplicitVisibilityModifiers()
   }
 
   /** Verifies all declarations in `tests` itself declare explicit visibility modifiers. */

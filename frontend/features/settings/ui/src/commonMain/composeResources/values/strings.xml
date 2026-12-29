@@ -4,6 +4,10 @@
     <string name="settings_cd_back">Back</string>
     <string name="settings_title">Settings</string>
     <string name="settings_section_appearance">Appearance &amp; Theme</string>
+    <string name="settings_section_navigation">Navigation</string>
+    <string name="settings_navigation_back_stack_label">Top-Level Back Stack Behavior</string>
+    <string name="settings_navigation_back_stack_deduplicate">Deduplicate</string>
+    <string name="settings_navigation_back_stack_add">Always Add</string>
     <string name="settings_label_theme">Theme: %1$s</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>

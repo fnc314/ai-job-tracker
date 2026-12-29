@@ -13,6 +13,7 @@ import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.JobApplication
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 import org.koin.plugin.module.dsl.viewModel
@@ -23,7 +24,7 @@ import org.koin.plugin.module.dsl.viewModel
 @OptIn(KoinExperimentalAPI::class)
 public val companiesListModule: Module = module {
   single { createCompaniesListRepository(get(), get()) }
-  single { createCompaniesBackgroundSyncTask(get()) }
+  single(named("companies")) { createCompaniesBackgroundSyncTask(get()) }
   factory { LoadAllCompaniesUseCase(get()) }
   factory { FilterCompaniesUseCase() }
   factory { SortCompaniesUseCase() }

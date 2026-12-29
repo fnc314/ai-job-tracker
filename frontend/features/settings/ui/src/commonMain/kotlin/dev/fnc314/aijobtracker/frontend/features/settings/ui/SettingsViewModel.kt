@@ -120,6 +120,7 @@ public class SettingsViewModel(
               kmpInspectorEnabled = settings.enableKmpInspector,
               backgroundSyncEnabled = settings.backgroundSyncEnabled,
               backgroundSyncIntervalMinutes = settings.backgroundSyncIntervalMinutes,
+              navBackStackBehavior = settings.navBackStackBehavior,
               inAppTextViewerEnabled = settings.renderMarkdownInternally,
               notificationStatus = notificationStatus,
               scoringWeights = persistedWeights,
@@ -218,6 +219,11 @@ public class SettingsViewModel(
   }
 
   private fun handleBackgroundSyncIntent(intent: SettingsUiIntent): Boolean = when (intent) {
+    is SettingsUiIntent.ChangeNavBackStackBehavior -> {
+      updateSettings { it.copy(navBackStackBehavior = intent.behavior) }
+      true
+    }
+
     is SettingsUiIntent.ToggleBackgroundSync -> {
       updateSettings { it.copy(backgroundSyncEnabled = intent.enabled) }
       true

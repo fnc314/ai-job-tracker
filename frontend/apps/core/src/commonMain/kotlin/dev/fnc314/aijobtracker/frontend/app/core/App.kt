@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -122,9 +123,14 @@ public fun App() {
       TopLevelDestination.Settings -> JobApplicationSettingsRoute
     }
   }
+  val navBackStackBehavior by rememberUpdatedState(settings.navBackStackBehavior)
   val appNavigator =
     remember(navigator) {
-      AppNavigatorImpl(navigator, routeResolver)
+      AppNavigatorImpl(
+        navigator = navigator,
+        routeResolver = routeResolver,
+        topLevelBackStackBehavior = { navBackStackBehavior },
+      )
     }
 
   val snackbarHostState = remember { SnackbarHostState() }

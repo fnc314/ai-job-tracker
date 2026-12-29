@@ -68,6 +68,7 @@ import dev.fnc314.aijobtracker.frontend.core.designsystem.toColorOrNull
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toHexString
 import dev.fnc314.aijobtracker.frontend.core.designsystem.toRgbaChannels
 import dev.fnc314.aijobtracker.frontend.core.navigation.LocalTopBarTitleSummarySlot
+import dev.fnc314.aijobtracker.frontend.core.navigation.NavBackStackBehavior
 import dev.fnc314.aijobtracker.frontend.core.widgets.LoadingWidget
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_about_build_id
@@ -95,6 +96,9 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_accent_seed
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_custom_seed_hex
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_label_theme
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_navigation_back_stack_add
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_navigation_back_stack_deduplicate
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_navigation_back_stack_label
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregister_button
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregistered_status
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_notifications_deregistering_status
@@ -106,6 +110,7 @@ import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_about
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_account
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_appearance
+import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_navigation
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_section_notifications
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_dark
 import dev.fnc314.aijobtracker.frontend.features_settings_ui.generated.resources.settings_theme_light
@@ -397,6 +402,49 @@ internal fun SettingsContent(
               },
               onDismiss = { showColorPickerDialog = false },
             )
+          }
+        }
+      }
+
+      // Section: Navigation
+      OutlinedCard(
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth(),
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(MaterialTheme.spacing.medium),
+          verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.small),
+        ) {
+          Text(
+            text = stringResource(Res.string.settings_section_navigation),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+          )
+
+          Text(
+            text = stringResource(Res.string.settings_navigation_back_stack_label),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+
+          SingleChoiceSegmentedButtonRow(
+            modifier = Modifier.fillMaxWidth(),
+          ) {
+            val behaviors = listOf(
+              NavBackStackBehavior.DEDUPLICATE to Res.string.settings_navigation_back_stack_deduplicate,
+              NavBackStackBehavior.ADD to Res.string.settings_navigation_back_stack_add,
+            )
+            behaviors.forEachIndexed { index, (behavior, stringRes) ->
+              SegmentedButton(
+                selected = model.navBackStackBehavior == behavior,
+                onClick = { onIntent(SettingsUiIntent.ChangeNavBackStackBehavior(behavior)) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = behaviors.size),
+              ) {
+                Text(stringResource(stringRes))
+              }
+            }
           }
         }
       }

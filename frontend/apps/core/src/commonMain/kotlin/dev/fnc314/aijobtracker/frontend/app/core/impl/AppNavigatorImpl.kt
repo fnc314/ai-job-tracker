@@ -4,6 +4,7 @@ import dev.fnc314.aijobtracker.frontend.core.navigation.AppNavigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.ApplicationId
 import dev.fnc314.aijobtracker.frontend.core.navigation.CompanyId
 import dev.fnc314.aijobtracker.frontend.core.navigation.JobApplicationsTrackerNavKey
+import dev.fnc314.aijobtracker.frontend.core.navigation.NavBackStackBehavior
 import dev.fnc314.aijobtracker.frontend.core.navigation.Navigator
 import dev.fnc314.aijobtracker.frontend.core.navigation.ScrapePostingId
 import dev.fnc314.aijobtracker.frontend.core.navigation.TopLevelDestination
@@ -23,10 +24,12 @@ import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInRoute
  *
  * @param navigator Wrapper around the Navigation 3 back stack.
  * @param routeResolver Maps [TopLevelDestination] to actual [JobApplicationsTrackerNavKey] instances.
+ * @param topLevelBackStackBehavior Supplies the active [NavBackStackBehavior] for top-level navigation.
  */
 internal class AppNavigatorImpl(
   private val navigator: Navigator,
   private val routeResolver: (TopLevelDestination) -> JobApplicationsTrackerNavKey,
+  private val topLevelBackStackBehavior: () -> NavBackStackBehavior = { NavBackStackBehavior.ADD },
 ) : AppNavigator {
   override fun navigateToApplicationDetails(applicationId: ApplicationId) {
     navigator.navigate(JobApplicationDetailRoute(applicationId.value))
@@ -38,7 +41,7 @@ internal class AppNavigatorImpl(
 
   override fun navigateTo(topLevelDestination: TopLevelDestination) {
     val route = routeResolver(topLevelDestination)
-    navigator.navigate(route)
+    navigator.navigate(route, behavior = topLevelBackStackBehavior())
   }
 
   override fun navigateToSettings() {

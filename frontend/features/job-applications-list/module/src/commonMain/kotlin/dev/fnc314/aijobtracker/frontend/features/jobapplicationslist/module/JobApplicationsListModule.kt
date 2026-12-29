@@ -20,6 +20,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.module.Module
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
 import org.koin.plugin.module.dsl.viewModel
@@ -30,7 +31,7 @@ import org.koin.plugin.module.dsl.viewModel
 @OptIn(KoinExperimentalAPI::class)
 public val jobApplicationsListModule: Module = module {
   single { createJobApplicationsListRepository(get(), get(), get()) }
-  single { createApplicationsBackgroundSyncTask(get(), get()) }
+  single(named("applications")) { createApplicationsBackgroundSyncTask(get(), get()) }
   factory { createLoadAllJobApplicationsUseCase(get()) }
   factory { createObserveJobApplicationsUseCase(get()) }
   factory { createFilterJobApplicationsUseCase() }
