@@ -19,7 +19,7 @@ internal class JvmPlatformDeviceInfoProvider : PlatformDeviceInfoProvider {
     return PlatformDeviceInfo(
       installationId = "desktop-$hostName".lowercase().replace(Regex("[^a-z0-9_-]"), "-"),
       platform = DevicePlatform.DEVICE_PLATFORM_DESKTOP,
-      make = if (osName.contains("Mac", ignoreCase = true)) { "Apple" } else { "Desktop", }
+      make = if (osName.contains("Mac", ignoreCase = true)) { "Apple" } else { "Desktop" },
       model = osArch,
       osVersion = "$osName $osVersion",
       appVersion = "1.0.0",

@@ -199,7 +199,7 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
     val eventData = mapOf<String, Any>(
       "eventId" to eventDoc.id,
       "ts" to now,
-      "eventType" to if (input.status == "SUBMITTED") { "APPLY" } else { "CORRECT_STATUS", }
+      "eventType" to if (input.status == "SUBMITTED") { "APPLY" } else { "CORRECT_STATUS" },
       "actor" to "USER",
       "statusTo" to input.status,
     )

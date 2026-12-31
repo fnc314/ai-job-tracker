@@ -213,8 +213,8 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
     val items = targets.map { target ->
       val isUrl = target.startsWith("http://", ignoreCase = true) || target.startsWith("https://", ignoreCase = true)
       ScrapeReviewUpdateItem(
-        id = if (isUrl) { null } else { target, }
-        url = if (isUrl) { target } else { null, }
+        id = if (isUrl) { null } else { target },
+        url = if (isUrl) { target } else { null },
         action = action,
         reason = reason,
         applicationId = applicationId,
@@ -241,10 +241,10 @@ public class ScrapeUpdateCommand : CliktCommand(name = "update") {
 
   private fun resolveSingleAction(terminal: Terminal): String? {
     val selected = listOfNotNull(
-      if (closed) { "closed" } else { null, }
-      if (applied) { "applied" } else { null, }
-      if (ignore) { "ignored" } else { null, }
-      if (reopen) { "reopen" } else { null, }
+      if (closed) { "closed" } else { null },
+      if (applied) { "applied" } else { null },
+      if (ignore) { "ignored" } else { null },
+      if (reopen) { "reopen" } else { null },
     )
     if (selected.size != 1) {
       terminal.println(red("Specify exactly one of: --closed, --applied, --ignore, or --reopen."))

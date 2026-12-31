@@ -147,7 +147,7 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
           gaps = deterministic.gaps,
           dealBreakers = deterministic.dealBreakers,
         ),
-        applicationId = if (allowWrites) { deterministic.applicationId } else { null, }
+        applicationId = if (allowWrites) { deterministic.applicationId } else { null },
       )
     }.onSuccess { calibrated ->
       t.println(green("Tier 2 AI Calibrated Score: ${calibrated.score}/100 (${calibrated.verdict})"))

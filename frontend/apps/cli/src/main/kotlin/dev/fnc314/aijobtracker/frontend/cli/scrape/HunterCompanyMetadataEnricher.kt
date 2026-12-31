@@ -117,7 +117,7 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
     val raw = value.trim()
     if (raw.isBlank()) { return null }
     val uri = try {
-      URI(if (raw.contains("://")) { raw } else { "https://$raw") }
+      URI(if (raw.contains("://")) { raw } else { "https://$raw" })
     } catch (_: URISyntaxException) {
       null
     }

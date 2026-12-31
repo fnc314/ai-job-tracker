@@ -114,14 +114,14 @@ internal object TrackerPipelineView {
     val leadCount = docs.count { it.status.uppercase() == "LEAD" }
 
     t.println(
-      white("Filter: ") + (if (openOnly) { green("OPEN ONLY") } else { cyan("ALL")) + }
+      white("Filter: ") + (if (openOnly) { green("OPEN ONLY") } else { cyan("ALL") }) +
         white(" | Total: ") + bold(docs.size.toString()) +
         white(" | Open: ") + green(openCount.toString()) +
         white(" | Interviews: ") + yellow(interviewCount.toString()) +
         white(" | Offers: ") + bold(green(offerCount.toString())) +
         white(" | Leads: ") + magenta(leadCount.toString()) +
         white(" | Pending Proposals: ") +
-        if (pendingProposals > 0) { yellow(bold(pendingProposals.toString())) } else { dim("0"), }
+        if (pendingProposals > 0) { yellow(bold(pendingProposals.toString())) } else { dim("0") },
     )
     t.println()
   }

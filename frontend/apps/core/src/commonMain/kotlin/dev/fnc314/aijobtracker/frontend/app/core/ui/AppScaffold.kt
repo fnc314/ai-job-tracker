@@ -247,7 +247,7 @@ public fun AppScaffold(
               },
               icon = {
                 Icon(
-                  imageVector = if (selected) { destination.selectedIcon } else { destination.unselectedIcon, }
+                  imageVector = if (selected) { destination.selectedIcon } else { destination.unselectedIcon },
                   contentDescription = stringResource(destination.contentDescriptionRes),
                 )
               },
@@ -280,7 +280,7 @@ public fun AppScaffold(
               },
               icon = {
                 Icon(
-                  imageVector = if (selected) { destination.selectedIcon } else { destination.unselectedIcon, }
+                  imageVector = if (selected) { destination.selectedIcon } else { destination.unselectedIcon },
                   contentDescription = stringResource(destination.contentDescriptionRes),
                 )
               },

@@ -556,7 +556,7 @@ public class ScrapeReviewService internal constructor(
     }
     val updatedRoot = buildJsonObject {
       for ((k, v) in root) {
-        put(k, if (k == "seen") { updatedSeen } else { v) }
+        put(k, if (k == "seen") { updatedSeen } else { v })
       }
     }
 

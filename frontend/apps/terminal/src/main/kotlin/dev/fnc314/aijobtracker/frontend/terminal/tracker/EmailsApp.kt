@@ -240,7 +240,7 @@ internal object EmailsApp {
           content = bold(brightBlue("AI Job Search Tracker — Email Evidence & Rectification")) + "\n" +
             dim("Classify evidence, assign applications, filter noise • ") +
             white("$shown shown") + dim(" of ") + bold("$total total") +
-            if (badges.isNotEmpty()) { " " + badges.joinToString(" ") } else { "", }
+            if (badges.isNotEmpty()) { " " + badges.joinToString(" ") } else { "" },
           title = cyan("★ Email Evidence ★"),
         ),
       ),
