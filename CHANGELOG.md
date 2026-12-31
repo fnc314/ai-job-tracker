@@ -2,6 +2,17 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.10.0 (2026-12-31)
+
+- fix: package desktop icon resources and dispatch macOS Dock icon update on AWT EDT
+- fix: repair misplaced punctuation from single-line if/else brace wrapping
+- style(detekt): require braces on single-line if/else statements
+- fix(widgets): enforce uniform wide tile height in JobApplicationCard
+- fix(companies-list): align company card name, industry, and URL to logo bounds
+- fix(widgets): align TopLevelCard wide header text directly after thumbnail
+- feat(desktop): add Cmd+, hotkey for Settings on macOS
+- fix(widgets): auto-derive Hunter fallback URL and quiet Skia AVIF decode stacktrace
+
 ## version/6.9.1 (2026-12-30)
 
 - fix(docs): exclude dokka-gradle-plugin across all dokka configurations
