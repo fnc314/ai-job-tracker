@@ -186,6 +186,7 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
         record.fields["updatedAt"] ?: record.fields["updated_at"],
       ),
       logoUrl = logo.url,
+      logoFallbackUrl = record.getString("logoFallbackUrl"),
       logoFormat = logo.format,
       logoWidth = logo.width,
       logoHeight = logo.height,

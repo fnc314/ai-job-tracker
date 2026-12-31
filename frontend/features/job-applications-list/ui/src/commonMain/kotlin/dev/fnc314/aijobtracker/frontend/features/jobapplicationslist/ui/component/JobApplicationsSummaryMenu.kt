@@ -32,7 +32,7 @@ import kotlinx.collections.immutable.ImmutableList
 /**
  * Summary dropdown popup content for the Job Applications list screen.
  *
- * Displays total counts broken down by Interviewing, Draft, Applied, Rejected, and Pulled.
+ * Displays total counts broken down by Interviewing, Draft, Ranked, Applied, Rejected, and Pulled.
  *
  * @param applications Immutable application items included in the summary counts.
  * @param onDismiss Callback invoked when the summary menu is dismissed.
@@ -50,8 +50,10 @@ public fun JobApplicationsSummaryMenu(
   }
   val draftCount = applications.count {
     it.status == TrackerStatus.Known.DRAFTING ||
-      it.status == TrackerStatus.Known.DRAFTED ||
-      it.status == TrackerStatus.Known.RANKED ||
+      it.status == TrackerStatus.Known.DRAFTED
+  }
+  val rankedCount = applications.count {
+    it.status == TrackerStatus.Known.RANKED ||
       it.status == TrackerStatus.Known.LEAD
   }
   val appliedCount = applications.count {
@@ -81,34 +83,40 @@ public fun JobApplicationsSummaryMenu(
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.subMedium))
     HorizontalDivider(color = DividerDefaults.color.copy(alpha = 0.5f))
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.subMedium))
 
     SummaryRow(
       label = "Interviewing",
       count = interviewingCount,
       dotColor = BrandPalette.GreenInterviewing,
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
     SummaryRow(
       label = "Draft / Saved",
       count = draftCount,
       dotColor = BrandPalette.AmberDraft,
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
+    SummaryRow(
+      label = "Ranked",
+      count = rankedCount,
+      dotColor = MaterialTheme.colorScheme.secondary,
+    )
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
     SummaryRow(
       label = "Applied / Submitted",
       count = appliedCount,
       dotColor = BrandPalette.BlueApplied,
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
     SummaryRow(
       label = "Rejected / Archived",
       count = rejectedCount,
       dotColor = BrandPalette.RedRejected,
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
     SummaryRow(
       label = "Pulled",
       count = pulledCount,
@@ -131,18 +139,18 @@ private fun SummaryRow(
   ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       Surface(
-        modifier = Modifier.size(10.dp),
+        modifier = Modifier.size(MaterialTheme.spacing.small),
         shape = CircleShape,
         color = dotColor,
       ) {}
-      Spacer(modifier = Modifier.width(8.dp))
+      Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
       Text(
         text = label,
         style = MaterialTheme.typography.bodyMedium,
       )
     }
     Surface(
-      shape = RoundedCornerShape(12.dp),
+      shape = MaterialTheme.shapes.medium,
       color = dotColor.copy(alpha = 0.12f),
     ) {
       Text(
@@ -150,7 +158,7 @@ private fun SummaryRow(
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.Bold,
         color = dotColor,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.small, vertical = MaterialTheme.spacing.micro),
       )
     }
   }

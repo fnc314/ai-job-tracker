@@ -178,4 +178,5 @@ message Company {
   Logo logo = 16;
   ApplicationPolicy application_policy = 17;
   string prominent_color = 18;
+  string logo_fallback_url = 19;
 }

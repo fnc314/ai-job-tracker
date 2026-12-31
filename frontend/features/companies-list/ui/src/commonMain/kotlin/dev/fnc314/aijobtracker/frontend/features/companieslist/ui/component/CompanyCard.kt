@@ -44,8 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val METADATA_GRID_COLUMNS = 2
 private const val METADATA_GRID_ROWS = 2
-private val SUBTITLE_LINE_SPACING = 2.dp
-private val DATE_STACK_SPACING = 1.dp
 
 /**
  * Adaptive employer card tile built on [TopLevelCard], rendering company summary and application metrics.
@@ -87,6 +85,7 @@ public fun CompanyCard(
       CompanyLogoImage(
         companyName = model.name,
         logoUrl = model.logoUrl,
+        fallbackLogoUrl = model.logoFallbackUrl,
         companyInitial = model.companyInitial,
         logoSize = logoSize,
       )
@@ -102,7 +101,7 @@ public fun CompanyCard(
       )
     },
     subtitle = {
-      Column(verticalArrangement = Arrangement.spacedBy(SUBTITLE_LINE_SPACING)) {
+      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)) {
         Text(
           text = model.industry
             ?: stringResource(Res.string.company_card_industry_na),
@@ -123,7 +122,7 @@ public fun CompanyCard(
       }
     },
 //    compactSummary = {
-//      Column(verticalArrangement = Arrangement.spacedBy(SUBTITLE_LINE_SPACING)) {
+//      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)) {
 //        Text(
 //          text = "${stringResource(Res.string.company_card_submitted_label)}: ${model.submittedApplications} · ${
 //            stringResource(
@@ -134,7 +133,7 @@ public fun CompanyCard(
 //          color = MaterialTheme.colorScheme.onSurface,
 //        )
 //        if (!model.lastApplicationSubmittedDate.isNullOrBlank()) {
-//          Column(verticalArrangement = Arrangement.spacedBy(DATE_STACK_SPACING)) {
+//          Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.hairline)) {
 //            Text(
 //              text = stringResource(Res.string.company_card_last_submitted_label),
 //              style = MaterialTheme.typography.labelSmall,
@@ -168,7 +167,7 @@ public fun CompanyCard(
 //        if (!model.lastApplicationSubmittedDate.isNullOrBlank()) {
 //          Column(
 //            horizontalAlignment = Alignment.End,
-//            verticalArrangement = Arrangement.spacedBy(DATE_STACK_SPACING),
+//            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.hairline),
 //            modifier = Modifier.defaultMinSize(),
 //          ) {
 //            Text(

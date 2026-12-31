@@ -40,17 +40,20 @@ Follow these steps **in order**.
 2. **With an argument:** match documents case-insensitively on company (and role, if given). One match → proceed. Several → list them and ask. None → the application was made outside the workflow; collect company, role, date applied, channel, and posting URL from the user, then create the record with a JSON payload:
 
    ```bash
-   TRACKER_ALLOW_WRITES=1 mise run tracker add --json - <<'JSON'
+   TRACKER_ALLOW_WRITES=1 mise run tracker add --json payload.json
+   ```
+   Where `payload.json` contains:
+   ```json
    {
+     "id": "acme--staff-android-engineer",
      "company": "Acme",
      "role": "Staff Android Engineer",
      "date": "2026-10-30",
      "status": "applied",
      "channel": "channel:other",
-     "source": "https://example.com/posting",
+     "jobUrl": "https://example.com/posting",
      "events": [{"type": "event:applied", "date": "2026-10-30"}]
    }
-   JSON
    ```
 
    - The `id` is derived from `company` + `role`, never typed by hand. Add `--dry-run` first and read the resolved document back.

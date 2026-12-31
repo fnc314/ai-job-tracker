@@ -16,6 +16,10 @@ framework_version: 1.0.0
 - **Target Environments:** FinTech/FinServ, Organizations undergoing modernization, and Non-Tech sectors where technical leadership can drive significant business value and "stand out."
 - **Key Motivators:** Reducing technical debt, standardizing architecture, mentoring engineering teams, and improving developer tooling/workflows.
 - **Location & Salary:**
+  - **Personal Financial Parameters (3-Tier Holistic Evaluation & `Salary Tier` Field):** Evaluate every opening against the 3 tiers in `01-candidate-profile.md`, separated by **Local / Remote-from-Pittsburgh** vs. **Relocation**:
+    - **Pittsburgh or Remote-from-Pittsburgh:** No second housing footprint; **Tier 1 = Tier 2 = `$150,000`**, and surplus above `$150,000` directly serves **Tier 3** (`4359 Lydia Street, 15207`).
+    - **Relocation roles:** **Tier 1** = CoL-adjusted `$150,000` parity; **Tier 2** = Tier 1 **+** carrying **4361 Lydia Street, 15207** without renters; **Tier 3** = Tier 2 **+** saving to buy **4359 Lydia Street, 15207** when the current occupant is done.
+    - **`Salary Tier` Field & Fit Influence (up to 10%, Remote Config customizable):** Track `Salary Tier` (`TIER_3`, `TIER_2`, `TIER_1`, `BELOW_TIER_1`, `UNKNOWN`) as a separate field from `Fit`, with up to **10% influence (`maxInfluence = 10` pts)** on `Fit` configured via `remote_config.json` (`scrape_scoring_weights.salaryTier`: `TIER_3 = +10`, `TIER_2 = +5`, `TIER_1 = 0`, `BELOW_TIER_1 = -10`, `UNKNOWN = 0`).
   - **Tier 1 (`+8` / `PASS`):** Fully Remote or Pittsburgh, PA (in-office or remote).
   - **Tier 2 (`+5` / `POSITIVE_MAJOR`):** Major hubs & metro corridors — NYC, Chicago, Washington D.C., Atlanta, San Francisco / Silicon Valley / Bay Area, Los Angeles / Greater LA, Philadelphia, Denver, San Jose, San Diego.
   - **Tier 3 (`+2` / `POSITIVE_MODERATE`):** Progressive / major metros — Miami, Seattle, Portland, Boston, Minneapolis, St. Paul, Columbus, Cleveland, Cincinnati, Baltimore, Madison, Ann Arbor, Sacramento.

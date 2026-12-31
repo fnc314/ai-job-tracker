@@ -235,11 +235,12 @@ private fun CompanyOverviewCard(
           CompanyLogoImage(
             companyName = details.companyName,
             logoUrl = details.logoUrl,
+            fallbackLogoUrl = details.logoFallbackUrl,
             companyInitial = details.companyInitial,
             logoSize = CompanyLogoSize.Large,
           )
 
-          Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+          Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)) {
             Text(
               text = details.companyName,
               style = MaterialTheme.typography.titleLarge,

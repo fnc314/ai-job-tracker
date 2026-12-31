@@ -33,6 +33,7 @@ public enum class LogoShape {
  * @property createdAt Timestamp when the company record was initially registered.
  * @property updatedAt Timestamp when the company profile was last updated.
  * @property logoUrl Direct public URL to the company logo on Hunter.io or CDN.
+ * @property logoFallbackUrl Fallback PNG logo URL (e.g. Google S2 favicons) when [logoUrl] fails to load.
  * @property logoFormat Detected image format (AVIF, WEBP, PNG, SVG).
  * @property logoWidth Detected image width in pixels.
  * @property logoHeight Detected image height in pixels.
@@ -64,6 +65,7 @@ public data class Company(
   public val createdAt: Instant?,
   public val updatedAt: Instant?,
   public val logoUrl: String? = null,
+  public val logoFallbackUrl: String? = null,
   public val logoFormat: LogoFormat = LogoFormat.UNKNOWN,
   public val logoWidth: Int = 0,
   public val logoHeight: Int = 0,

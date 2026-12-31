@@ -16,13 +16,20 @@ kotlin {
   wasmJs {
     binaries.executable()
   }
+  listOf(iosArm64(), iosSimulatorArm64()).forEach { iosTarget ->
+    iosTarget.binaries.framework {
+      baseName = "Shared"
+      isStatic = true
+      export(projects.core.remoteConfig)
+    }
+  }
   sourceSets {
     commonMain.dependencies {
       implementation(projects.core.logging)
       implementation(projects.core.auth)
       implementation(projects.core.documents)
       implementation(projects.core.data)
-      implementation(projects.core.remoteConfig)
+      api(projects.core.remoteConfig)
       implementation(projects.core.network)
       implementation(projects.core.navigation)
       implementation(projects.core.designSystem)

@@ -24,16 +24,18 @@ open -a "$(xcode-select -p)/Applications/Simulator.app" 2>/dev/null || true
 
 xcodebuild \
   -project frontend/apps/ios/iosApp.xcodeproj \
-  -scheme ios.iosApp \
+  -scheme iosApp \
   -configuration Debug \
   -destination "platform=iOS Simulator,id=${targetDevice}" \
   -derivedDataPath frontend/apps/ios/build \
+  'FRAMEWORK_SEARCH_PATHS=$(inherited) $(SRCROOT)/../core/build/bin/iosSimulatorArm64/debugFramework' \
   build
 
-appPath="frontend/apps/ios/build/Build/Products/Debug-iphonesimulator/AI Job Tracker.app"
+appPath="frontend/apps/ios/build/Build/Products/Debug-iphonesimulator/FNC314JobSearchTracker.app"
 if [[ ! -d "${appPath}" ]]; then
   appPath="$(find frontend/apps/ios/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name '*.app' | head -n 1)"
 fi
 
+xcrun simctl bootstatus "${targetDevice}" -b
 xcrun simctl install "${targetDevice}" "${appPath}"
 xcrun simctl launch "${targetDevice}" "dev.fnc314.aijobtracker.frontend.apps.ios"

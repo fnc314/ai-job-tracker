@@ -8,7 +8,7 @@ configuration="${usage_configuration:-Release}"
 
 xcodebuild \
   -project frontend/apps/ios/iosApp.xcodeproj \
-  -scheme ios.iosApp \
+  -scheme iosApp \
   -configuration "${configuration}" \
   -destination "generic/platform=iOS" \
   -archivePath frontend/apps/ios/build/iosApp.xcarchive \

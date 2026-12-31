@@ -109,7 +109,8 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
       company = company,
       role = role,
       status = status,
-      jobUrl = json["jobUrl"]?.jsonPrimitive?.contentOrNull,
+      jobUrl = json["jobUrl"]?.jsonPrimitive?.contentOrNull
+        ?: json["source"]?.jsonPrimitive?.contentOrNull,
       jobApplicationUrl = json["jobApplicationUrl"]?.jsonPrimitive?.contentOrNull,
       location = json["location"]?.jsonPrimitive?.contentOrNull,
       channel = json["channel"]?.jsonPrimitive?.contentOrNull,

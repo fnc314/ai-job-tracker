@@ -471,7 +471,7 @@ internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifi
             ) {
               Text(
                 text = "EVIDENCE",
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.subSmall, vertical = MaterialTheme.spacing.micro),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
               )
@@ -513,6 +513,7 @@ internal fun CompanyProfileSection(
         CompanyLogoImage(
           companyName = company.name,
           logoUrl = company.logoUrl,
+          fallbackLogoUrl = company.logoFallbackUrl,
           companyInitial = companyInitial,
           logoSize = CompanyLogoSize.Small,
           shape = MaterialTheme.shapes.small,

@@ -84,11 +84,24 @@ internal object CompanyMetricsService {
 
     for (doc in companies) {
       val bundledLogo = extractBundledLogo(doc.data)
-      if (bundledLogo == null) {
+      val existingFallback = doc.data["logoFallbackUrl"] as? String
+      val fallbackUrl = if (existingFallback.isNullOrBlank()) {
+        CompanyLogoFallback.resolveFallbackUrl(
+          website = doc.data["website"] as? String,
+          logoUrl = (doc.data["logoUrl"] as? String) ?: (bundledLogo?.get("url") as? String),
+        )
+      } else {
+        null
+      }
+
+      if (bundledLogo == null && fallbackUrl == null) {
         skippedCount++
       } else {
         if (!dryRun) {
-          doc.reference.set(mapOf("logo" to bundledLogo), SetOptions.merge()).get()
+          val updates = mutableMapOf<String, Any>()
+          if (bundledLogo != null) updates["logo"] = bundledLogo
+          if (fallbackUrl != null) updates["logoFallbackUrl"] = fallbackUrl
+          doc.reference.set(updates, SetOptions.merge()).get()
         }
         updatedCount++
       }

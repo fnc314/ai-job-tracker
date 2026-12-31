@@ -10,8 +10,9 @@ destination="${usage_destination:-generic/platform=iOS Simulator}"
 
 xcodebuild \
   -project frontend/apps/ios/iosApp.xcodeproj \
-  -scheme ios.iosApp \
+  -scheme iosApp \
   -configuration "${configuration}" \
   -destination "${destination}" \
   -derivedDataPath frontend/apps/ios/build \
+  'FRAMEWORK_SEARCH_PATHS=$(inherited) $(SRCROOT)/../core/build/bin/iosSimulatorArm64/debugFramework' \
   build

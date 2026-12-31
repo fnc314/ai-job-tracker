@@ -426,6 +426,16 @@ internal object CompanyEnrichmentService {
     updates: MutableMap<String, Any?>,
     logoUrl: String?,
   ) {
+    val effectiveLogoUrl = logoUrl ?: (existingData["logoUrl"] as? String)
+    if ((existingData["logoFallbackUrl"] as? String).isNullOrBlank()) {
+      val fallbackUrl = CompanyLogoFallback.resolveFallbackUrl(
+        website = existingData["website"] as? String,
+        logoUrl = effectiveLogoUrl,
+      )
+      if (fallbackUrl != null) {
+        updates["logoFallbackUrl"] = fallbackUrl
+      }
+    }
     if (logoUrl == null || !(existingData["logoUrl"] as? String).isNullOrBlank()) return
     val nowTimestamp = Timestamp.now()
     updates["logoUrl"] = logoUrl

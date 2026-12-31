@@ -101,7 +101,7 @@ public fun CompaniesListSummaryMenu(
         Row(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = MaterialTheme.spacing.micro),
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -112,7 +112,7 @@ public fun CompaniesListSummaryMenu(
             Surface(
               shape = CircleShape,
               color = MaterialTheme.colorScheme.secondaryContainer,
-              modifier = Modifier.size(8.dp),
+              modifier = Modifier.size(MaterialTheme.spacing.small),
             ) {}
             Spacer(modifier = Modifier.width(MaterialTheme.spacing.small))
             Text(
@@ -136,7 +136,7 @@ public fun CompaniesListSummaryMenu(
           text = "+${industryCounts.size - 8} more ($remainingCount companies)",
           style = MaterialTheme.typography.labelSmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.padding(top = 4.dp),
+          modifier = Modifier.padding(top = MaterialTheme.spacing.extraSmall),
         )
       }
     }

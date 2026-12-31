@@ -38,6 +38,7 @@ import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.genera
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_expand_section
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_interviewing
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_pulled
+import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_ranked
 import dev.fnc314.aijobtracker.frontend.features_job_applications_list_ui.generated.resources.list_section_rejected
 import org.jetbrains.compose.resources.stringResource
 
@@ -48,14 +49,17 @@ private object ApplicationSectionOrder {
   /** Section order for drafting and in-progress applications. */
   internal const val DRAFTING: Int = 2
 
+  /** Section order for ranked/lead applications without drafted assets. */
+  internal const val RANKED: Int = 3
+
   /** Section order for submitted applications awaiting feedback. */
-  internal const val APPLIED: Int = 3
+  internal const val APPLIED: Int = 4
 
   /** Section order for rejected applications. */
-  internal const val REJECTED: Int = 4
+  internal const val REJECTED: Int = 5
 
   /** Section order for withdrawn or pulled applications. */
-  internal const val PULLED: Int = 5
+  internal const val PULLED: Int = 6
 }
 
 /**
@@ -68,6 +72,7 @@ public fun resolveSectionTitle(sectionOrder: Int): String = when (sectionOrder) 
   ApplicationSectionOrder.APPLIED -> stringResource(Res.string.list_section_applied)
   ApplicationSectionOrder.REJECTED -> stringResource(Res.string.list_section_rejected)
   ApplicationSectionOrder.PULLED -> stringResource(Res.string.list_section_pulled)
+  ApplicationSectionOrder.RANKED -> stringResource(Res.string.list_section_ranked)
   else -> stringResource(Res.string.list_section_applied)
 }
 
@@ -80,6 +85,7 @@ public fun resolveSectionIcon(sectionOrder: Int): ImageVector = when (sectionOrd
   ApplicationSectionOrder.APPLIED -> Icons.Default.CheckCircle
   ApplicationSectionOrder.REJECTED -> Icons.Default.Cancel
   ApplicationSectionOrder.PULLED -> Icons.Default.Bookmark
+  ApplicationSectionOrder.RANKED -> Icons.Default.Star
   else -> Icons.Default.Bookmark
 }
 
@@ -89,7 +95,7 @@ public fun resolveSectionIcon(sectionOrder: Int): ImageVector = when (sectionOrd
  * When rendered in a `LazyColumn.stickyHeader`, sticks beneath the `CenterAlignedTopAppBar`
  * and provides a clickable jump action to quickly scroll to any other active section.
  *
- * @param sectionOrder Section index (1=Interviewing, 2=In Draft, 3=Applied, 4=Rejected, 5=Pulled).
+ * @param sectionOrder Section index (1=Interviewing, 2=In Draft, 3=Ranked, 4=Applied, 5=Rejected, 6=Pulled).
  * @param count Number of application items contained in this section.
  * @param isExpanded Whether this section's application list is currently expanded.
  * @param onToggleExpand Callback invoked to expand or collapse this section.
@@ -113,6 +119,7 @@ public fun JobApplicationsSectionHeader(
     ApplicationSectionOrder.APPLIED -> MaterialTheme.colorScheme.surfaceContainerHigh
     ApplicationSectionOrder.REJECTED -> MaterialTheme.colorScheme.surfaceContainerLow
     ApplicationSectionOrder.PULLED -> MaterialTheme.colorScheme.surfaceContainerLowest
+    ApplicationSectionOrder.RANKED -> MaterialTheme.colorScheme.secondaryContainer
     else -> MaterialTheme.colorScheme.surfaceContainer
   }
 
@@ -122,6 +129,7 @@ public fun JobApplicationsSectionHeader(
     ApplicationSectionOrder.APPLIED -> MaterialTheme.colorScheme.onSurface
     ApplicationSectionOrder.REJECTED -> MaterialTheme.colorScheme.onSurfaceVariant
     ApplicationSectionOrder.PULLED -> MaterialTheme.colorScheme.outline
+    ApplicationSectionOrder.RANKED -> MaterialTheme.colorScheme.onSecondaryContainer
     else -> MaterialTheme.colorScheme.onSurface
   }
 

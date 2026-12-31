@@ -25,9 +25,10 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val SECTION_INTERVIEW_OR_OFFER = 1
 private const val SECTION_ACTIVE_PIPELINE = 2
-private const val SECTION_SUBMITTED = 3
-private const val SECTION_CLOSED = 4
-private const val SECTION_PULLED = 5
+private const val SECTION_RANKED = 3
+private const val SECTION_SUBMITTED = 4
+private const val SECTION_CLOSED = 5
+private const val SECTION_PULLED = 6
 
 /**
  * Lifecycle states of a job application tracked within the system.
@@ -155,7 +156,8 @@ public sealed interface TrackerStatus : WireContract {
     override val sectionOrder: Int
       get() = when (this) {
         INTERVIEW, OFFER_EXPECTED, HIRED -> SECTION_INTERVIEW_OR_OFFER
-        LEAD, DRAFTING, DRAFTED, RANKED -> SECTION_ACTIVE_PIPELINE
+        DRAFTING, DRAFTED -> SECTION_ACTIVE_PIPELINE
+        LEAD, RANKED -> SECTION_RANKED
         SUBMITTED -> SECTION_SUBMITTED
         REJECTED, NO_RESPONSE, OFFER_DECLINED, APPLICATION_WITHDRAWN -> SECTION_CLOSED
         PULLED -> SECTION_PULLED

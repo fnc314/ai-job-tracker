@@ -64,6 +64,7 @@ internal class CompanyDetailsRepositoryImpl(private val remoteDataSource: Remote
       createdAt = parseRecordInstant(record, "createdAt", "created_at"),
       updatedAt = parseRecordInstant(record, "updatedAt", "updated_at"),
       logoUrl = logo.url,
+      logoFallbackUrl = record.getString("logoFallbackUrl"),
       logoFormat = logo.format,
       logoWidth = logo.width,
       logoHeight = logo.height,

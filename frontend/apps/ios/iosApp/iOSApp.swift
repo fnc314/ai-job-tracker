@@ -50,7 +50,7 @@ struct iOSApp: App {
             FirebaseApp.configure()
         }
         IosRemoteConfigBridgeRegistry.shared.register(bridge: SwiftIosRemoteConfigBridge())
-        MainViewControllerKt.initIosApp()
+        _ = MainViewControllerKt.doInitIosApp()
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: IosBackgroundSyncScheduler.companion.REFRESH_TASK_IDENTIFIER,
             using: nil

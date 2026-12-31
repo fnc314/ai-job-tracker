@@ -19,6 +19,8 @@ internal data class CompanyDetailsUiModel(
   internal val industry: String? = null,
   /** Optional company logo image URL. */
   internal val logoUrl: String? = null,
+  /** Optional fallback PNG logo URL when [logoUrl] fails to load. */
+  internal val logoFallbackUrl: String? = null,
   /** Optional company LinkedIn profile URL. */
   internal val linkedinUrl: String? = null,
   /** Single-character fallback monogram derived from [companyName]. */
@@ -71,6 +73,7 @@ internal fun toCompanyDetailsUiModel(company: Company, applications: List<JobApp
     website = company.website,
     industry = company.industry,
     logoUrl = company.logoUrl,
+    logoFallbackUrl = company.logoFallbackUrl,
     linkedinUrl = company.linkedinUrl,
     averageFitScore = m?.averageFitScore ?: 0.0,
     salaryRangeDisplay = m?.salaryRange?.display.orEmpty(),

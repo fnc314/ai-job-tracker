@@ -23,7 +23,7 @@
     },
     "scrape_scoring_weights": {
       "defaultValue": {
-        "value": "{\"dimensions\":{\"technical\":0.3,\"experience\":0.25,\"behavioral\":0.15,\"career\":0.3},\"multipliers\":{\"roleLevel\":1.0,\"sector\":1.0,\"location\":1.0},\"location\":{\"remoteBonus\":10,\"relocationPenalty\":-15,\"nonTargetLocationPenalty\":-10,\"preferredHybridBonus\":5,\"preferredOnsiteBonus\":3,\"destinationTiers\":[]}}"
+        "value": "{\"dimensions\":{\"technical\":0.3,\"experience\":0.25,\"behavioral\":0.15,\"career\":0.3},\"multipliers\":{\"roleLevel\":1.0,\"sector\":1.0,\"location\":1.0},\"location\":{\"remoteBonus\":10,\"relocationPenalty\":-15,\"nonTargetLocationPenalty\":-10,\"preferredHybridBonus\":5,\"preferredOnsiteBonus\":3,\"destinationTiers\":[]},\"salaryTier\":{\"maxInfluence\":10,\"tier3Delta\":10,\"tier2Delta\":5,\"tier1Delta\":0,\"belowTier1Delta\":-10}}"
       },
       "description": "Default /scrape job ranking ScoringWeights JSON.",
       "valueType": "JSON"

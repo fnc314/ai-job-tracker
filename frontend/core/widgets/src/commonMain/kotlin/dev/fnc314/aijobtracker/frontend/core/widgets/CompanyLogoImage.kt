@@ -118,6 +118,7 @@ private fun isValidLogoSize(intrinsicSize: Size): Boolean {
  * @param companyName Name of the company used for monogram fallback and content description.
  * @param modifier Layout modifier.
  * @param logoUrl Remote image URL or `null` (shows monogram fallback if `null`).
+ * @param fallbackLogoUrl Optional fallback image URL used if [logoUrl] fails or is undersized.
  * @param companyInitial Initial character for monogram fallback.
  * @param logoSize Predefined [CompanyLogoSize] tier controlling dimension and monogram typography.
  * @param size Explicit box dimension override in [Dp] (defaults to `logoSize.toDp()`).
@@ -130,6 +131,7 @@ public fun CompanyLogoImage(
   companyName: String,
   modifier: Modifier = Modifier,
   logoUrl: String? = null,
+  fallbackLogoUrl: String? = null,
   companyInitial: String = companyName.trim().firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString()
     ?: "?",
   logoSize: CompanyLogoSize = CompanyLogoSize.Small,
@@ -138,7 +140,8 @@ public fun CompanyLogoImage(
   contentScale: ContentScale = ContentScale.Crop,
   textStyle: TextStyle = logoSize.toTextStyle(),
 ) {
-  val effectiveUrl = remember(logoUrl) { logoUrl }
+  var usingFallback by remember(logoUrl, fallbackLogoUrl) { mutableStateOf(false) }
+  val effectiveUrl = if (usingFallback) fallbackLogoUrl else logoUrl
   var isValidLogoLoaded by remember(effectiveUrl) { mutableStateOf(false) }
   var isLoading by remember(effectiveUrl) { mutableStateOf(effectiveUrl != null) }
   var isLogoRejected by remember(effectiveUrl) { mutableStateOf(effectiveUrl == null) }
@@ -208,6 +211,9 @@ public fun CompanyLogoImage(
                 isValidLogoLoaded = true
                 hasLoadError = false
                 errorHttpCode = null
+              } else if (!usingFallback && !fallbackLogoUrl.isNullOrBlank()) {
+                isValidLogoLoaded = false
+                usingFallback = true
               } else {
                 isValidLogoLoaded = false
                 isLogoRejected = true
@@ -217,9 +223,13 @@ public fun CompanyLogoImage(
             is AsyncImagePainter.State.Error -> {
               isLoading = false
               isValidLogoLoaded = false
-              isLogoRejected = true
-              hasLoadError = true
-              errorHttpCode = extractHttpStatusCode(state.result.throwable)
+              if (!usingFallback && !fallbackLogoUrl.isNullOrBlank()) {
+                usingFallback = true
+              } else {
+                isLogoRejected = true
+                hasLoadError = true
+                errorHttpCode = extractHttpStatusCode(state.result.throwable)
+              }
             }
 
             is AsyncImagePainter.State.Empty -> {
