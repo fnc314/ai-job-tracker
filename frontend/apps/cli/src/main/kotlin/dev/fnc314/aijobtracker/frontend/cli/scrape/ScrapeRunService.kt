@@ -141,7 +141,9 @@ internal class ScrapeRunService(
     }
     val remoteUrl = System.getenv(BACKEND_URL_ENV).orEmpty().trim().trimEnd('/')
     if (remoteUrl.isEmpty()) {
-      if (prepared.mode == MODE_REMOTE) { throwRemoteFailure("$BACKEND_URL_ENV is not set for --mode remote.") }
+      if (prepared.mode == MODE_REMOTE) {
+        throwRemoteFailure("$BACKEND_URL_ENV is not set for --mode remote.")
+      }
       return SearchExecution(
         response = executeLocal(prepared, location, limit),
         warnings = listOf("$BACKEND_URL_ENV is not set; used the local Kotlin portal pipeline."),
@@ -172,7 +174,9 @@ internal class ScrapeRunService(
     exception: Exception,
   ): SearchExecution {
     val details = exception.message ?: exception.javaClass.simpleName
-    if (prepared.mode == MODE_REMOTE) { throwRemoteFailure("Remote scrape failed: $details", exception) }
+    if (prepared.mode == MODE_REMOTE) {
+      throwRemoteFailure("Remote scrape failed: $details", exception)
+    }
     return SearchExecution(
       response = executeLocal(prepared, location, limit),
       warnings = listOf("Remote backend unavailable; used local portal search instead ($details)."),
@@ -232,7 +236,9 @@ internal class ScrapeRunService(
       emptyList()
     }
     val enabledPortals = selectedPortals.filterNot { it.slug in disabledPortals }
-    if (enabledPortals.isEmpty()) { return ScrapeHealthOutcome(emptyList(), disabledPortals) }
+    if (enabledPortals.isEmpty()) {
+      return ScrapeHealthOutcome(emptyList(), disabledPortals)
+    }
     val reports = JobScraperService.create().checkHealth(enabledPortals.toSet())
     return ScrapeHealthOutcome(reports, disabledPortals)
   }
@@ -308,14 +314,18 @@ internal class ScrapeRunService(
     val response = httpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofString())
     if (response.statusCode() !in HTTP_SUCCESS_RANGE) {
       val message = "Backend returned HTTP ${response.statusCode()}: ${response.body().take(MAX_ERROR_LENGTH)}"
-      if (response.statusCode() in HTTP_CLIENT_ERROR_RANGE) { throw BackendClientException(message) }
+      if (response.statusCode() in HTTP_CLIENT_ERROR_RANGE) {
+        throw BackendClientException(message)
+      }
       throw IOException(message)
     }
     return SkillToolJson.decodeFromString(response.body())
   }
 
   private fun resolvePortals(requestedPortals: List<String>): List<SkillId.Search> {
-    if (requestedPortals.isEmpty()) { return SkillId.Search.entries }
+    if (requestedPortals.isEmpty()) {
+      return SkillId.Search.entries
+    }
     return requestedPortals.map { raw ->
       SkillId.Search.fromSlugOrNull(raw)
         ?: throw IllegalArgumentException("Unknown portal '$raw'.")
@@ -324,7 +334,9 @@ internal class ScrapeRunService(
 
   private fun isDisabled(portal: SkillId.Search): Boolean {
     val skillFile = File(projectRoot, ".agents/skills/${portal.slug}/SKILL.md")
-    if (!skillFile.isFile) { return false }
+    if (!skillFile.isFile) {
+      return false
+    }
     return DISABLED_PORTAL_PATTERN.containsMatchIn(skillFile.readText())
   }
 

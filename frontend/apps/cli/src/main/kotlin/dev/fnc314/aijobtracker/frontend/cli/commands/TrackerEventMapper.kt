@@ -134,6 +134,9 @@ internal object TrackerEventMapper {
     null
   }
 
-  private fun formatProtoTimestamp(hasValue: Boolean, seconds: Long): String? =
-    if (hasValue && seconds > 0) { Instant.ofEpochSecond(seconds).toString() } else { null }
+  private fun formatProtoTimestamp(hasValue: Boolean, seconds: Long): String? = if (hasValue && seconds > 0) {
+    Instant.ofEpochSecond(seconds).toString()
+  } else {
+    null
+  }
 }

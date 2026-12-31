@@ -95,7 +95,11 @@ public data class JobApplicationDetailUiModel(
   /** Localized relative last-update text (falls back to creation), or [backup] when unknown. */
   @Composable
   public fun lastUpdatedDisplay(backup: String = stringResource(Res.string.data_missing)): String {
-    val target = if (updatedAt != Instant.DISTANT_PAST) updatedAt else createdAt
+    val target = if (updatedAt != Instant.DISTANT_PAST) {
+      updatedAt
+    } else {
+      createdAt
+    }
     return formatRelativeInstant(target)
       ?: backup
   }
@@ -163,7 +167,9 @@ internal fun createJobApplicationDetailUiModel(
  * Returns [events] sorted newest-first, or synthesizes baseline creation/update events from [app] when empty.
  */
 internal fun deriveTimelineEvents(app: JobApplication, events: List<TrackerEvent>): ImmutableList<TrackerEvent> {
-  if (events.isNotEmpty()) return events.sortedByDescending { it.createdAt }.toImmutableList()
+  if (events.isNotEmpty()) {
+    return events.sortedByDescending { it.createdAt }.toImmutableList()
+  }
   return buildList {
     if (app.createdAt != Instant.DISTANT_PAST) {
       add(
@@ -203,7 +209,9 @@ internal fun deriveTimelineEvents(app: JobApplication, events: List<TrackerEvent
 }
 
 private fun formatCompensation(comp: Compensation?): String? {
-  if (comp == null) return null
+  if (comp == null) {
+    return null
+  }
   val currency = comp.currency
     ?: "$"
   val period = comp.period

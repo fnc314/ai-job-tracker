@@ -106,13 +106,17 @@ public object WorkableSearchSkill {
     queryLower: String,
     locLower: String,
   ): List<ScrapedPostingRecord> {
-    if (account.isBlank()) return emptyList()
+    if (account.isBlank()) {
+      return emptyList()
+    }
     val encoded = URLEncoder.encode(account, StandardCharsets.UTF_8)
     val url = "https://apply.workable.com/api/v1/widget/accounts/$encoded?details=true"
     val res = runCatching {
       client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
     }.getOrNull() ?: return emptyList()
-    if (!res.status.isSuccess()) return emptyList()
+    if (!res.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching { SkillToolJson.parseToJsonElement(res.bodyAsText()).jsonObject }.getOrNull()
       ?: return emptyList()
@@ -132,7 +136,9 @@ public object WorkableSearchSkill {
     locLower: String,
   ): ScrapedPostingRecord? {
     val title = obj.str("title")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val department = obj.str("department")
     val city = obj.str("city")
@@ -146,11 +152,17 @@ public object WorkableSearchSkill {
     val matchesLoc = locLower.isEmpty() ||
       locLower in rawLocation.lowercase() ||
       ("remote" in locLower && telecommuting)
-    if (!matchesQuery || !matchesLoc) return null
+    if (!matchesQuery || !matchesLoc) {
+      return null
+    }
 
     val shortcode = obj.str("shortcode").ifBlank { obj.str("id") }
     val jobUrl = obj.str("url").ifBlank {
-      if (shortcode.isNotBlank()) "https://apply.workable.com/$account/j/$shortcode" else ""
+      if (shortcode.isNotBlank()) {
+        "https://apply.workable.com/$account/j/$shortcode"
+      } else {
+        ""
+      }
     }
     val description = HtmlTextUtils.stripHtmlTags(obj.str("description"))
 
@@ -165,7 +177,11 @@ public object WorkableSearchSkill {
       role = PostingRoleRecord(title = title),
       location = PostingLocationRecord(
         raw = rawLocation,
-        workMode = if (telecommuting) "REMOTE" else "",
+        workMode = if (telecommuting) {
+          "REMOTE"
+        } else {
+          ""
+        },
       ),
       links = PostingLinksRecord(
         source = jobUrl,
@@ -187,7 +203,11 @@ public object WorkableSearchSkill {
       country.isNotBlank() -> country
       else -> "Unspecified"
     }
-    return if (telecommuting && "remote" !in base.lowercase()) "$base (Remote)" else base
+    return if (telecommuting && "remote" !in base.lowercase()) {
+      "$base (Remote)"
+    } else {
+      base
+    }
   }
 
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()

@@ -127,11 +127,17 @@ private suspend fun handleGetArtifactContent(
 private fun loadArtifactContentFromStorage(bucketName: String, blobPath: String): ByteArray? {
   BackendService.initFirebaseApp()
   val blob = StorageClient.getInstance().bucket(bucketName).get(blobPath)
-  return if (blob != null && blob.exists()) blob.getContent() else null
+  return if (blob != null && blob.exists()) {
+    blob.getContent()
+  } else {
+    null
+  }
 }
 
 private fun isValidGcsUrl(url: String): Boolean {
-  if (!url.startsWith("gs://")) return false
+  if (!url.startsWith("gs://")) {
+    return false
+  }
   val withoutScheme = url.removePrefix("gs://")
   val slashIndex = withoutScheme.indexOf('/')
   return slashIndex > 0 && slashIndex != withoutScheme.lastIndex
@@ -141,7 +147,11 @@ private suspend fun handleCreateArtifact(call: ApplicationCall) {
   BackendRouteErrors.executeRoute(call) {
     try {
       val body = call.receiveText()
-      val payload = if (body.isNotBlank()) artifactJson.parseToJsonElement(body).jsonObject else null
+      val payload = if (body.isNotBlank()) {
+        artifactJson.parseToJsonElement(body).jsonObject
+      } else {
+        null
+      }
       val applicationId = payload?.get("applicationId")?.jsonPrimitive?.contentOrNull ?: ""
       val company = payload?.get("company")?.jsonPrimitive?.contentOrNull ?: "Target Company"
       val role = payload?.get("role")?.jsonPrimitive?.contentOrNull

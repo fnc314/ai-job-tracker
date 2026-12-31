@@ -110,8 +110,12 @@ public object LinkedinSearchSkill {
     val resp = client.get(SEARCH_URL) {
       header(HttpHeaders.Accept, "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
       header("X-Requested-With", "XMLHttpRequest")
-      if (query.query.isNotBlank()) parameter("keywords", query.query.trim())
-      if (query.location.isNotBlank()) parameter("location", query.location.trim())
+      if (query.query.isNotBlank()) {
+        parameter("keywords", query.query.trim())
+      }
+      if (query.location.isNotBlank()) {
+        parameter("location", query.location.trim())
+      }
       jobAgeParam(query.jobAgeDays)?.let { parameter("f_TPR", it) }
       workTypeParam(query.workMode)?.let { parameter("f_WT", it) }
       parameter("start", (page - 1) * PAGE_SIZE_STEP)
@@ -268,7 +272,9 @@ public object LinkedinSearchSkill {
     while (depth > 0 && cursor < html.length) {
       val nextOpen = html.indexOf("<div", cursor, ignoreCase = true)
       val nextClose = html.indexOf("</div>", cursor, ignoreCase = true)
-      if (nextClose == -1) return null
+      if (nextClose == -1) {
+        return null
+      }
       if (nextOpen != -1 && nextOpen < nextClose) {
         depth++
         cursor = nextOpen + divOpenLen

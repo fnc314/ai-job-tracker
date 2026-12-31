@@ -32,7 +32,11 @@ internal class SignInViewModelTest {
 
   private class FakeAuthRepository(initialUser: UserAccount? = null) : AuthRepository {
     private val _authState = MutableStateFlow<AuthState>(
-      if (initialUser != null) AuthState.Authenticated(initialUser) else AuthState.Unauthenticated,
+      if (initialUser != null) {
+        AuthState.Authenticated(initialUser)
+      } else {
+        AuthState.Unauthenticated
+      },
     )
     override val authState: StateFlow<AuthState> = _authState.asStateFlow()
 

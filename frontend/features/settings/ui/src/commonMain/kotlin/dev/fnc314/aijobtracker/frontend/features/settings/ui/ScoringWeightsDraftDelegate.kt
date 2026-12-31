@@ -141,9 +141,15 @@ internal class ScoringWeightsDraftDelegate {
     rawDestination: String,
   ): ScoringWeights? {
     val token = normalizeDestination(bucket, rawDestination)
-    if (token.isEmpty()) return null
+    if (token.isEmpty()) {
+      return null
+    }
     return mutateBucket(current, bucket) { list ->
-      if (list.any { it.equals(token, ignoreCase = true) }) list else list + token
+      if (list.any { it.equals(token, ignoreCase = true) }) {
+        list
+      } else {
+        list + token
+      }
     }
   }
 
@@ -161,15 +167,23 @@ internal class ScoringWeightsDraftDelegate {
     to: LocationDestinationBucket,
     destination: String,
   ): ScoringWeights? {
-    if (from == to) return null
+    if (from == to) {
+      return null
+    }
     val normalizedTarget = normalizeDestination(to, destination)
-    if (normalizedTarget.isEmpty()) return null
+    if (normalizedTarget.isEmpty()) {
+      return null
+    }
     val removed =
       mutateBucket(current, from) { list ->
         list.filterNot { it.equals(destination, ignoreCase = true) }
       }
     return mutateBucket(removed, to) { list ->
-      if (list.any { it.equals(normalizedTarget, ignoreCase = true) }) list else list + normalizedTarget
+      if (list.any { it.equals(normalizedTarget, ignoreCase = true) }) {
+        list
+      } else {
+        list + normalizedTarget
+      }
     }
   }
 

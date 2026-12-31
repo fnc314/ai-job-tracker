@@ -133,7 +133,9 @@ public class ScrapeReviewServer(
 
   private fun isLocalOrigin(exchange: HttpExchange): Boolean {
     val origin = exchange.requestHeaders.getFirst("Origin")?.trim().orEmpty()
-    if (origin.isEmpty() || origin == "null") { return true }
+    if (origin.isEmpty() || origin == "null") {
+      return true
+    }
     return origin.startsWith("http://127.0.0.1:") ||
       origin.startsWith("http://localhost:") ||
       origin == "http://127.0.0.1" ||

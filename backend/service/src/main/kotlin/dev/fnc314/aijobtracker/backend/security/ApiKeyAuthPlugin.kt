@@ -30,7 +30,9 @@ public val ApiKeyAuthPlugin: io.ktor.server.application.RouteScopedPlugin<Unit> 
     val hasSignedArtifactLink = call.request.path() == "/artifacts/content" &&
       call.request.queryParameters["expires"] != null &&
       call.request.queryParameters["signature"] != null
-    if (hasSignedArtifactLink) return@onCall
+    if (hasSignedArtifactLink) {
+      return@onCall
+    }
 
     val expectedKey = ApiKeyAuthSettings.keyProvider()?.trim()
     if (expectedKey.isNullOrBlank()) {

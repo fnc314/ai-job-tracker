@@ -100,7 +100,9 @@ public fun ExpressiveWaveformIndicator(modifier: Modifier = Modifier, message: S
         .fillMaxWidth()
         .height(MaterialTheme.componentSizes.iconButtonSize),
     ) {
-      if (size.width <= 0f || size.height <= 0f) return@Canvas
+      if (size.width <= 0f || size.height <= 0f) {
+        return@Canvas
+      }
 
       val centerY = size.height / 2f
       val amplitude = size.height * (

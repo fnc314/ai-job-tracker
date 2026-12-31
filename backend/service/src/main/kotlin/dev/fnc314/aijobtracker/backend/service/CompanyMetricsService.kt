@@ -99,8 +99,12 @@ internal object CompanyMetricsService {
       } else {
         if (!dryRun) {
           val updates = mutableMapOf<String, Any>()
-          if (bundledLogo != null) updates["logo"] = bundledLogo
-          if (fallbackUrl != null) updates["logoFallbackUrl"] = fallbackUrl
+          if (bundledLogo != null) {
+            updates["logo"] = bundledLogo
+          }
+          if (fallbackUrl != null) {
+            updates["logoFallbackUrl"] = fallbackUrl
+          }
           doc.reference.set(updates, SetOptions.merge()).get()
         }
         updatedCount++
@@ -119,7 +123,9 @@ internal object CompanyMetricsService {
   private fun extractBundledLogo(data: Map<String, Any?>): Map<String, Any>? {
     val existingLogoMap = data["logo"] as? Map<*, *>
     val flatUrl = data["logoUrl"] as? String
-    if (flatUrl.isNullOrBlank() && existingLogoMap == null) return null
+    if (flatUrl.isNullOrBlank() && existingLogoMap == null) {
+      return null
+    }
 
     val url = (existingLogoMap?.get("url") as? String) ?: flatUrl.orEmpty()
 
@@ -191,7 +197,9 @@ internal object CompanyMetricsService {
       recordCompensation(app)
       recordChannel(app)
       val loc = extractLocationString(app["location"])
-      if (!loc.isNullOrBlank()) locations.add(loc)
+      if (!loc.isNullOrBlank()) {
+        locations.add(loc)
+      }
     }
 
     private fun extractLocationString(raw: Any?): String? = when (raw) {
@@ -225,7 +233,9 @@ internal object CompanyMetricsService {
 
     private fun recordFitRating(app: Map<String, Any?>) {
       val fitRating = (app["fitRating"] as? Number)?.toInt() ?: (app["fitScore"] as? Number)?.toInt()
-      if (fitRating != null && fitRating >= 0) fitScores.add(fitRating)
+      if (fitRating != null && fitRating >= 0) {
+        fitScores.add(fitRating)
+      }
     }
 
     private fun recordCompensation(app: Map<String, Any?>) {
@@ -233,9 +243,15 @@ internal object CompanyMetricsService {
       val appMin = (compMap?.get("min") as? Number)?.toDouble() ?: (app["compensationMin"] as? Number)?.toDouble()
       val appMax = (compMap?.get("max") as? Number)?.toDouble() ?: (app["compensationMax"] as? Number)?.toDouble()
       val appCurrency = (compMap?.get("currency") as? String) ?: (app["compensationCurrency"] as? String)
-      if (!appCurrency.isNullOrBlank()) salaryCurrency = appCurrency
-      if (appMin != null && appMin > 0) minSalary = minSalary?.let { minOf(it, appMin) } ?: appMin
-      if (appMax != null && appMax > 0) maxSalary = maxSalary?.let { maxOf(it, appMax) } ?: appMax
+      if (!appCurrency.isNullOrBlank()) {
+        salaryCurrency = appCurrency
+      }
+      if (appMin != null && appMin > 0) {
+        minSalary = minSalary?.let { minOf(it, appMin) } ?: appMin
+      }
+      if (appMax != null && appMax > 0) {
+        maxSalary = maxSalary?.let { maxOf(it, appMax) } ?: appMax
+      }
     }
 
     private fun recordChannel(app: Map<String, Any?>) {
@@ -247,9 +263,24 @@ internal object CompanyMetricsService {
     }
 
     /** Serializes the accumulated company metrics into a Firestore-compatible map representation. */
+    private fun ratio(
+      count: Int,
+      total: Int,
+      divisor: Float,
+    ): Float = if (total > 0) {
+      count / divisor
+    } else {
+      ZERO_PERCENT
+    }
+
+    /** Converts accumulated company metrics into a Firestore-compatible map. */
     internal fun toMetricsMap(): Map<String, Any> {
       val total = draft + submitted + interviewing + offer + rejected
-      val divisor = if (total > 0) total.toFloat() else UNIT_FLOAT
+      val divisor = if (total > 0) {
+        total.toFloat()
+      } else {
+        UNIT_FLOAT
+      }
       val primaryChannel = channelCounts.maxByOrNull { it.value }?.key ?: "DIRECT"
       val channelEnum = enumValues<ApplicationChannel>().firstOrNull { it.name == primaryChannel }
         ?: ApplicationChannel.DIRECT
@@ -267,11 +298,11 @@ internal object CompanyMetricsService {
         )
         .setPercentages(
           CompanyMetrics.Percentages.newBuilder()
-            .setDraft(if (total > 0) draft / divisor else ZERO_PERCENT)
-            .setSubmitted(if (total > 0) submitted / divisor else ZERO_PERCENT)
-            .setInterviewing(if (total > 0) interviewing / divisor else ZERO_PERCENT)
-            .setOffer(if (total > 0) offer / divisor else ZERO_PERCENT)
-            .setRejected(if (total > 0) rejected / divisor else ZERO_PERCENT)
+            .setDraft(ratio(draft, total, divisor))
+            .setSubmitted(ratio(submitted, total, divisor))
+            .setInterviewing(ratio(interviewing, total, divisor))
+            .setOffer(ratio(offer, total, divisor))
+            .setRejected(ratio(rejected, total, divisor))
             .build(),
         )
         .setSalaryRange(
@@ -305,7 +336,11 @@ internal object CompanyMetricsService {
     max: Double?,
     currency: String,
   ): String {
-    val symbol = if (currency.equals("USD", ignoreCase = true)) "$" else "$currency "
+    val symbol = if (currency.equals("USD", ignoreCase = true)) {
+      "$"
+    } else {
+      "$currency "
+    }
     return when {
       min != null && max != null && min != max -> "$symbol${formatNumber(min)} - $symbol${formatNumber(max)}"
       min != null -> "$symbol${formatNumber(min)}"
@@ -316,7 +351,11 @@ internal object CompanyMetricsService {
 
   private fun formatNumber(num: Double): String = if (num >= SALARY_THOUSANDS_DIVISOR) {
     val inK = num / SALARY_THOUSANDS_DIVISOR
-    if (inK == inK.toLong().toDouble()) "${inK.toLong()}k" else String.format(Locale.ROOT, "%.1fk", inK)
+    if (inK == inK.toLong().toDouble()) {
+      "${inK.toLong()}k"
+    } else {
+      String.format(Locale.ROOT, "%.1fk", inK)
+    }
   } else {
     num.toLong().toString()
   }

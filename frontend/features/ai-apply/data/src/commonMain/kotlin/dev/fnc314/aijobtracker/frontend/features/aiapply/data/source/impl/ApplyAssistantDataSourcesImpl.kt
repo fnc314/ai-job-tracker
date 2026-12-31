@@ -317,7 +317,9 @@ internal object CanonicalArtifactHelper {
       appendLine("# Job Application: $company — $role")
       appendLine()
       appendLine("**Date:** $date")
-      if (!jobUrl.isNullOrBlank()) appendLine("**URL:** $jobUrl")
+      if (!jobUrl.isNullOrBlank()) {
+        appendLine("**URL:** $jobUrl")
+      }
       appendLine("**Fit Score:** $scoreLine")
       appendLine("**Deal-Breakers:** $dealBreakers")
       appendLine()
@@ -347,10 +349,26 @@ internal object CanonicalArtifactHelper {
       status = resolvedStatus,
       cvPdfUrl = entity.cvPdfUrl,
       coverLetterPdfUrl = entity.coverLetterPdfUrl,
-      cvArtifactId = if (isSuccess) spec.cvArtifactId else null,
-      coverLetterArtifactId = if (isSuccess) spec.coverArtifactId else null,
-      outcomeArtifactId = if (isSuccess) spec.outcomeArtifactId else null,
-      outcomeUrl = if (isSuccess) outcomeFallback else null,
+      cvArtifactId = if (isSuccess) {
+        spec.cvArtifactId
+      } else {
+        null
+      },
+      coverLetterArtifactId = if (isSuccess) {
+        spec.coverArtifactId
+      } else {
+        null
+      },
+      outcomeArtifactId = if (isSuccess) {
+        spec.outcomeArtifactId
+      } else {
+        null
+      },
+      outcomeUrl = if (isSuccess) {
+        outcomeFallback
+      } else {
+        null
+      },
     )
   }
 
@@ -464,7 +482,9 @@ internal object CanonicalArtifactHelper {
       "localPath" to localPath,
       "createdAt" to nowIso,
     )
-    if (!externalUrl.isNullOrBlank()) map["externalUrl"] = externalUrl
+    if (!externalUrl.isNullOrBlank()) {
+      map["externalUrl"] = externalUrl
+    }
     if (!content.isNullOrBlank()) {
       map["content"] = content
       map["size"] = content.length.toLong()
@@ -511,7 +531,9 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
 
   override suspend fun getSession(sessionId: String): ApplySessionState? {
     val memory = memorySession.value
-    if (memory?.id == sessionId) return memory
+    if (memory?.id == sessionId) {
+      return memory
+    }
     val dao = databaseHolder.database?.applyAssistantDao() ?: return null
     return dao.getSession(sessionId)?.toDomain(emptyList())
   }
@@ -611,7 +633,11 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
       ?: memorySession.value?.takeIf { it.id == id }?.messages.orEmpty()
     return ApplySessionState(
       id = id,
-      inputMode = if (!postingUrl.isNullOrBlank()) ApplyInputMode.URL else ApplyInputMode.DESCRIPTION,
+      inputMode = if (!postingUrl.isNullOrBlank()) {
+        ApplyInputMode.URL
+      } else {
+        ApplyInputMode.DESCRIPTION
+      },
       postingUrl = postingUrl.orEmpty(),
       postingText = postingText.orEmpty(),
       company = company,
@@ -660,7 +686,9 @@ internal class LocalApplyAssistantDataSourceImpl(private val databaseHolder: Dat
     buildJsonArray { items.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } }.toString()
 
   private fun decodeStringList(raw: String?): List<String> {
-    if (raw.isNullOrBlank()) return emptyList()
+    if (raw.isNullOrBlank()) {
+      return emptyList()
+    }
     return runCatching {
       internalJson.parseToJsonElement(raw).jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull }
     }.getOrDefault(emptyList())
@@ -729,10 +757,18 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
       company = resolvedCompany,
       role = resolvedRole,
       score = baseScore,
-      verdict = if (baseScore >= STRONG_MATCH_THRESHOLD) "STRONG_MATCH" else "GOOD_FIT",
+      verdict = if (baseScore >= STRONG_MATCH_THRESHOLD) {
+        "STRONG_MATCH"
+      } else {
+        "GOOD_FIT"
+      },
       strengths = matchedStrengths,
       gaps = emptyList(),
-      dealBreakers = if ("consulting" in combined) listOf("Consulting") else emptyList(),
+      dealBreakers = if ("consulting" in combined) {
+        listOf("Consulting")
+      } else {
+        emptyList()
+      },
       extractedText = text.orEmpty(),
     )
   }
@@ -801,7 +837,11 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
     val refinedScore = (deterministicScore + AI_FALLBACK_DELTA).coerceAtMost(AI_FALLBACK_MAX_SCORE)
     return NetworkAiRankingResult(
       score = refinedScore,
-      verdict = if (refinedScore >= STRONG_MATCH_THRESHOLD) "STRONG_MATCH" else "GOOD_FIT",
+      verdict = if (refinedScore >= STRONG_MATCH_THRESHOLD) {
+        "STRONG_MATCH"
+      } else {
+        "GOOD_FIT"
+      },
       aiRationale =
       "Semantic alignment across Android architecture and FinTech platform scale calibrated score " +
         "from $deterministicScore to $refinedScore.",
@@ -813,7 +853,9 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
 
   private suspend fun postJson(path: String, reqBody: String): JsonObject? {
     val baseUrl = RemoteNetworkConfig.baseUrl
-    if (baseUrl.isBlank()) return null
+    if (baseUrl.isBlank()) {
+      return null
+    }
     return runCatching {
       val response = httpClient.post("$baseUrl$path") {
         contentType(ContentType.Application.Json)
@@ -822,7 +864,9 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
         }
         setBody(reqBody)
       }
-      if (!response.status.isSuccess()) error("HTTP ${response.status}")
+      if (!response.status.isSuccess()) {
+        error("HTTP ${response.status}")
+      }
       internalJson.parseToJsonElement(response.bodyAsText()).jsonObject
     }.getOrNull()
   }
@@ -880,14 +924,18 @@ internal class NetworkApplyAssistantDataSourceImpl(private val httpClient: HttpC
   override suspend fun getArtifactJob(jobId: String): ApplyArtifactJobState? {
     localFallbackJobs[jobId]?.let { return it }
     val baseUrl = RemoteNetworkConfig.baseUrl
-    if (baseUrl.isBlank()) return localFallbackJobs[jobId]
+    if (baseUrl.isBlank()) {
+      return localFallbackJobs[jobId]
+    }
     val fetched = runCatching {
       val response = httpClient.get("$baseUrl/artifacts/jobs/$jobId") {
         RemoteNetworkConfig.apiKey?.takeIf { it.isNotBlank() }?.let {
           header(RemoteNetworkConfig.API_KEY_HEADER, it)
         }
       }
-      if (!response.status.isSuccess()) return@runCatching null
+      if (!response.status.isSuccess()) {
+        return@runCatching null
+      }
       val obj = internalJson.parseToJsonElement(response.bodyAsText()).jsonObject
       ApplyArtifactJobState(
         jobId = obj["jobId"]?.jsonPrimitive?.contentOrNull ?: jobId,
@@ -953,8 +1001,12 @@ internal class RemoteApplyAssistantDataSourceImpl(private val remoteDataSource: 
       "isOpen" to !status.isTerminal,
       "updatedAt" to nowIso,
     )
-    if (fitRating != null) fields["fitRating"] = fitRating
-    if (!jobUrl.isNullOrBlank()) fields["jobUrl"] = jobUrl
+    if (fitRating != null) {
+      fields["fitRating"] = fitRating
+    }
+    if (!jobUrl.isNullOrBlank()) {
+      fields["jobUrl"] = jobUrl
+    }
     try {
       if (existing == null) {
         fields["createdAt"] = nowIso

@@ -40,7 +40,11 @@ internal object TrackerPipelineView {
   /** Renders the top banner panel for the terminal pipeline view. */
   internal fun renderHeader(t: Terminal, isOffline: Boolean) {
     t.println()
-    val sourceBadge = if (isOffline) { yellow(" [SOURCE: CACHE (OFFLINE)]") } else { "" }
+    val sourceBadge = if (isOffline) {
+      yellow(" [SOURCE: CACHE (OFFLINE)]")
+    } else {
+      ""
+    }
     t.println(
       Panel(
         content = bold(brightBlue("AI Job Search Tracker — Kotlin Terminal Interface$sourceBadge")) +
@@ -76,7 +80,9 @@ internal object TrackerPipelineView {
   }
 
   private fun filterDocsByQuery(docs: List<ApplicationRecord>, filterQuery: String?): List<ApplicationRecord> {
-    if (filterQuery.isNullOrBlank()) { return docs }
+    if (filterQuery.isNullOrBlank()) {
+      return docs
+    }
     val q = filterQuery.lowercase()
     return docs.filter { doc ->
       doc.id.lowercase().contains(q) ||
@@ -99,7 +105,11 @@ internal object TrackerPipelineView {
       "date" -> docs.sortedByDescending { it.date }
       else -> docs.sortedBy { it.id }
     }
-    return if (limit != null && limit > 0) { sorted.take(limit) } else { sorted }
+    return if (limit != null && limit > 0) {
+      sorted.take(limit)
+    } else {
+      sorted
+    }
   }
 
   private fun printPipelineSummary(
@@ -114,14 +124,24 @@ internal object TrackerPipelineView {
     val leadCount = docs.count { it.status.uppercase() == "LEAD" }
 
     t.println(
-      white("Filter: ") + (if (openOnly) { green("OPEN ONLY") } else { cyan("ALL") }) +
+      white("Filter: ") + (
+        if (openOnly) {
+          green("OPEN ONLY")
+        } else {
+          cyan("ALL")
+        }
+        ) +
         white(" | Total: ") + bold(docs.size.toString()) +
         white(" | Open: ") + green(openCount.toString()) +
         white(" | Interviews: ") + yellow(interviewCount.toString()) +
         white(" | Offers: ") + bold(green(offerCount.toString())) +
         white(" | Leads: ") + magenta(leadCount.toString()) +
         white(" | Pending Proposals: ") +
-        if (pendingProposals > 0) { yellow(bold(pendingProposals.toString())) } else { dim("0") },
+        if (pendingProposals > 0) {
+          yellow(bold(pendingProposals.toString()))
+        } else {
+          dim("0")
+        },
     )
     t.println()
   }
@@ -141,7 +161,11 @@ internal object TrackerPipelineView {
       }
       body {
         docs.forEach { doc ->
-          val syncCue = if (doc.emailMessageIds.isNotEmpty()) { green("[AUTO-SYNCED]") } else { dim("-") }
+          val syncCue = if (doc.emailMessageIds.isNotEmpty()) {
+            green("[AUTO-SYNCED]")
+          } else {
+            dim("-")
+          }
           val emailsBadge = if (doc.emailMessageIds.isNotEmpty()) {
             cyan("${doc.emailMessageIds.size} linked")
           } else {
@@ -363,11 +387,19 @@ internal object TrackerPipelineView {
       }
 
       "lead", "leads", "l" -> {
-        state.statusFilter = if (state.statusFilter == "LEAD") { null } else { "LEAD" }
+        state.statusFilter = if (state.statusFilter == "LEAD") {
+          null
+        } else {
+          "LEAD"
+        }
       }
 
       "s", "status" -> {
-        state.statusFilter = if (parts.size > 1) { parts[1] } else { null }
+        state.statusFilter = if (parts.size > 1) {
+          parts[1]
+        } else {
+          null
+        }
       }
 
       "/", "f", "filter", "search" -> {
@@ -381,7 +413,11 @@ internal object TrackerPipelineView {
       }
 
       "sort" -> {
-        state.sortCol = if (parts.size > 1) { parts[1] } else { null }
+        state.sortCol = if (parts.size > 1) {
+          parts[1]
+        } else {
+          null
+        }
       }
 
       "all", "reset" -> {

@@ -112,7 +112,9 @@ public class CacheFreshnessTracker(private val settingsStorage: SettingsStorage,
 
   private fun hydrateKnownKeys() {
     val raw = settingsStorage.getString(STORAGE_KEYS_INDEX).orEmpty()
-    if (raw.isBlank()) { return }
+    if (raw.isBlank()) {
+      return
+    }
     raw.split(KEY_SEPARATOR)
       .filter { it.isNotBlank() }
       .forEach { knownKeys.add(it) }
@@ -124,7 +126,9 @@ public class CacheFreshnessTracker(private val settingsStorage: SettingsStorage,
 
   private fun loadPersistedInstant(key: String): Instant? {
     val rawMillis = settingsStorage.getString(storageKey(key))?.trim()
-    if (rawMillis.isNullOrEmpty()) { return null }
+    if (rawMillis.isNullOrEmpty()) {
+      return null
+    }
     val epochMillis = rawMillis.toLongOrNull() ?: return null
     return Instant.fromEpochMilliseconds(epochMillis)
   }

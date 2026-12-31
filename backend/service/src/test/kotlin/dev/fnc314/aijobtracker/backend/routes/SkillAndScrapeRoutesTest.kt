@@ -194,7 +194,9 @@ class SkillAndScrapeRoutesTest {
     val runner = ScrapeJobRunner(
       snapshotWriter = { snapshot ->
         writtenSnapshots.add(snapshot)
-        if (snapshot.status == "COMPLETED") completed.complete(snapshot)
+        if (snapshot.status == "COMPLETED") {
+          completed.complete(snapshot)
+        }
       },
       snapshotReader = { null },
       completionNotifier = { snapshot -> notified.complete(snapshot.jobId) },
@@ -252,7 +254,9 @@ class SkillAndScrapeRoutesTest {
     val completed = CompletableDeferred<ScrapeJobSnapshot>()
     val runner = ScrapeJobRunner(
       snapshotWriter = { snapshot ->
-        if (snapshot.status == "COMPLETED") completed.complete(snapshot)
+        if (snapshot.status == "COMPLETED") {
+          completed.complete(snapshot)
+        }
       },
       snapshotReader = { null },
       completionNotifier = {},

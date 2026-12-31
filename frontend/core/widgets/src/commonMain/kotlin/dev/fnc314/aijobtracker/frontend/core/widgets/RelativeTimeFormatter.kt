@@ -34,7 +34,9 @@ private const val DAYS_PER_MONTH = 30L
  */
 @Composable
 public fun formatRelativeInstant(instant: Instant, now: Instant = Clock.System.now()): String? {
-  if (instant == Instant.DISTANT_PAST) return null
+  if (instant == Instant.DISTANT_PAST) {
+    return null
+  }
   val totalSeconds = (now - instant).inWholeSeconds.coerceAtLeast(0)
   val totalMinutes = totalSeconds / SECONDS_PER_MINUTE
   val totalHours = totalMinutes / MINUTES_PER_HOUR

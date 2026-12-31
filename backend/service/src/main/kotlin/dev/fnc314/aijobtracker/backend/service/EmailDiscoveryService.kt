@@ -135,7 +135,9 @@ internal object EmailDiscoveryService {
         receivedAt.substringBefore("T").substringBefore("t") >= since
       if (appId.isNullOrBlank() && status != "NOISE" && matchesSince) {
         val mid = (data["id"] as? String) ?: (data["messageId"] as? String)
-        if (!mid.isNullOrBlank()) uncorrelated[mid] = data
+        if (!mid.isNullOrBlank()) {
+          uncorrelated[mid] = data
+        }
       }
     }
 
@@ -173,7 +175,11 @@ internal object EmailDiscoveryService {
       subject = primaryEmail["subject"] as? String ?: "",
       sender = primaryEmail["from"] as? String ?: "",
       receivedAt = primaryEmail["receivedAt"] as? String,
-      confidence = if (sourceLabel != null) "HIGH_CONFIDENCE" else "MEDIUM_CONFIDENCE",
+      confidence = if (sourceLabel != null) {
+        "HIGH_CONFIDENCE"
+      } else {
+        "MEDIUM_CONFIDENCE"
+      },
       relatedMessageIds = EmailSyncService.findRelatedEmails(companyId, messageId),
       sourceLabel = sourceLabel,
     )
@@ -246,7 +252,9 @@ internal object EmailDiscoveryService {
         ) && msgs.any { (it["messageId"] as? String) == messageId }
       }
       ?.key?.substringAfter("/")
-    if (labelFromMap != null) return labelFromMap
+    if (labelFromMap != null) {
+      return labelFromMap
+    }
 
     val msg = inboxMessages.firstOrNull { (it["messageId"] as? String) == messageId } ?: return null
     val labels = (msg["labels"] as? List<*>)?.map { it.toString() }.orEmpty()
@@ -287,17 +295,25 @@ internal object EmailDiscoveryService {
     val bodyByMessageId = inboxMessages.mapNotNull { msg ->
       val mid = msg["messageId"] as? String
       val body = msg["body"] as? String
-      if (mid != null && !body.isNullOrBlank()) mid to body else null
+      if (mid != null && !body.isNullOrBlank()) {
+        mid to body
+      } else {
+        null
+      }
     }.toMap()
 
     for (email in emails) {
       val messageId = (email["id"] as? String) ?: (email["messageId"] as? String) ?: ""
       val bodyRole = bodyByMessageId[messageId]?.let(::findRoleMatch)
-      if (bodyRole != null) return bodyRole
+      if (bodyRole != null) {
+        return bodyRole
+      }
 
       val combined = "${(email["subject"] as? String).orEmpty()} ${(email["snippet"] as? String).orEmpty()}"
       val headerRole = findRoleMatch(combined)
-      if (headerRole != null) return headerRole
+      if (headerRole != null) {
+        return headerRole
+      }
     }
     return "Unknown / To Be Confirmed"
   }
@@ -328,7 +344,9 @@ internal object EmailDiscoveryService {
         acknowledgementKeywords.any { combined.contains(it) } -> "SUBMITTED"
         else -> null
       }
-      if (matchedStatus != null) return matchedStatus
+      if (matchedStatus != null) {
+        return matchedStatus
+      }
     }
     return "SUBMITTED"
   }

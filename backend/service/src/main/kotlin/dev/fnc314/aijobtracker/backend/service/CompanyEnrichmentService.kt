@@ -78,7 +78,11 @@ internal object CompanyEnrichmentService {
     try {
       state.creditsUsed++
       val wasUpdated = enrichCompanyDocWithHunter(doc.id, data)
-      if (wasUpdated) state.enriched++ else state.skipped++
+      if (wasUpdated) {
+        state.enriched++
+      } else {
+        state.skipped++
+      }
     } catch (e: IOException) {
       state.recordError(doc.id, e)
     } catch (e: SerializationException) {
@@ -126,7 +130,9 @@ internal object CompanyEnrichmentService {
     val hasSector = !(data["sector"] as? String).isNullOrBlank()
     val hasLinkedinUrl = !(data["linkedinUrl"] as? String).isNullOrBlank()
     val hasHunterIoId = !(data["hunterIoId"] as? String).isNullOrBlank()
-    if (!hasSector || !hasLinkedinUrl || !hasHunterIoId) return false
+    if (!hasSector || !hasLinkedinUrl || !hasHunterIoId) {
+      return false
+    }
 
     return when (val lastEnrichedAt = data["lastHunterEnrichedAt"]) {
       is Timestamp -> lastEnrichedAt.toDate().toInstant().isAfter(sixMonthsAgo)
@@ -143,7 +149,9 @@ internal object CompanyEnrichmentService {
 
   private fun fetchHunterCompanyInfo(website: String): Map<String, Any?> {
     val apiKey = System.getenv("HUNTER_IO_API_KEY")
-    if (apiKey.isNullOrBlank()) return emptyMap()
+    if (apiKey.isNullOrBlank()) {
+      return emptyMap()
+    }
 
     val domain = extractDomain(website)
     val apiUrl = "https://api.hunter.io/v2/companies/find?domain=$domain&api_key=$apiKey"
@@ -242,7 +250,11 @@ internal object CompanyEnrichmentService {
     val companyId = DocumentIdGenerator.slug(companyName, fallback = "unknown-company")
     val compRef = BackendBootstrap.remoteDatabase.collection("companies").document(companyId)
     val snap = compRef.get().get()
-    val existingData = if (snap.exists()) snap.data.orEmpty() else emptyMap()
+    val existingData = if (snap.exists()) {
+      snap.data.orEmpty()
+    } else {
+      emptyMap()
+    }
     val sixMonthsAgo = Instant.now().minus(Duration.ofDays(SIX_MONTHS_DAYS))
 
     if (!websiteHint.isNullOrBlank() && (existingData["website"] as? String).isNullOrBlank()) {
@@ -274,11 +286,17 @@ internal object CompanyEnrichmentService {
     val fallbackComWebsite = "https://www.${companyId.replace("-", "")}.com"
     val normalizedCandidate = rawDomainHost?.let { hint ->
       val lower = hint.lowercase()
-      if (lower.endsWith(".jobs") || lower.endsWith(".careers")) fallbackComWebsite else hint
+      if (lower.endsWith(".jobs") || lower.endsWith(".careers")) {
+        fallbackComWebsite
+      } else {
+        hint
+      }
     }
     val lookupWebsite = normalizedCandidate ?: fallbackComWebsite
     val primary = runCatching { fetchHunterCompanyInfo(lookupWebsite) }.getOrDefault(emptyMap())
-    if (primary.isNotEmpty() || lookupWebsite == fallbackComWebsite) return primary
+    if (primary.isNotEmpty() || lookupWebsite == fallbackComWebsite) {
+      return primary
+    }
     return runCatching { fetchHunterCompanyInfo(fallbackComWebsite) }.getOrDefault(emptyMap())
   }
 
@@ -291,7 +309,11 @@ internal object CompanyEnrichmentService {
     val hunterIndustry = hunterResult["industry"] as? String
     val hunterSector = hunterResult["sector"] as? String
     val resolvedLinkedinUrl = (hunterResult["linkedin_handle"] as? String)?.takeIf { it.isNotBlank() }?.let {
-      if (it.startsWith("http")) it else "https://www.linkedin.com/${it.trimStart('/')}"
+      if (it.startsWith("http")) {
+        it
+      } else {
+        "https://www.linkedin.com/${it.trimStart('/')}"
+      }
     } ?: linkedinUrlHint?.takeIf { it.isNotBlank() }
 
     val resolvedSector = CompanySectorNormalizer.normalize(
@@ -328,7 +350,11 @@ internal object CompanyEnrichmentService {
   internal fun enrichCompany(request: CompanyEnrichmentRequest): Map<String, Any?> {
     val compRef = BackendBootstrap.remoteDatabase.collection("companies").document(request.companyId)
     val snap = compRef.get().get()
-    val existingData = if (snap.exists()) snap.data ?: emptyMap() else emptyMap()
+    val existingData = if (snap.exists()) {
+      snap.data ?: emptyMap()
+    } else {
+      emptyMap()
+    }
     val updates = buildCompanyUpdates(existingData, request)
 
     if (updates.isNotEmpty()) {
@@ -353,8 +379,12 @@ internal object CompanyEnrichmentService {
     request: CompanyEnrichmentRequest,
   ): MutableMap<String, Any?> {
     val updates = mutableMapOf<String, Any?>()
-    if (!existingData.containsKey("companyId")) updates["companyId"] = request.companyId
-    if (!existingData.containsKey("name") || existingData["name"] == null) updates["name"] = request.companyName
+    if (!existingData.containsKey("companyId")) {
+      updates["companyId"] = request.companyId
+    }
+    if (!existingData.containsKey("name") || existingData["name"] == null) {
+      updates["name"] = request.companyName
+    }
 
     putIfBlank(existingData, updates, "linkedinUrl", request.linkedinUrl)
     putIfBlank(existingData, updates, "twitterUrl", request.twitterHandle?.let { "https://twitter.com/$it" })
@@ -370,7 +400,9 @@ internal object CompanyEnrichmentService {
       industryOrSector = request.industry,
       companyName = request.companyName,
     ).name
-    if (existingData["sector"] != normalizedSector) updates["sector"] = normalizedSector
+    if (existingData["sector"] != normalizedSector) {
+      updates["sector"] = normalizedSector
+    }
 
     putIfBlank(existingData, updates, "subIndustry", request.subIndustry)
     putIfBlank(existingData, updates, "hunterIoId", request.hunterIoId)
@@ -413,11 +445,19 @@ internal object CompanyEnrichmentService {
     request: CompanyEnrichmentRequest,
   ) {
     val hasMetaUpdates = request.industry != null || !request.tags.isNullOrEmpty() || request.raised != null
-    if (!hasMetaUpdates) return
+    if (!hasMetaUpdates) {
+      return
+    }
     val existingMeta = (existingData["metadata"] as? Map<*, *>)?.toMutableMap() ?: mutableMapOf<Any?, Any?>()
-    if (request.industry != null) existingMeta["hunterIndustry"] = request.industry
-    if (!request.tags.isNullOrEmpty()) existingMeta["hunterTags"] = request.tags
-    if (request.raised != null) existingMeta["hunterRaised"] = request.raised
+    if (request.industry != null) {
+      existingMeta["hunterIndustry"] = request.industry
+    }
+    if (!request.tags.isNullOrEmpty()) {
+      existingMeta["hunterTags"] = request.tags
+    }
+    if (request.raised != null) {
+      existingMeta["hunterRaised"] = request.raised
+    }
     updates["metadata"] = existingMeta
   }
 
@@ -436,17 +476,27 @@ internal object CompanyEnrichmentService {
         updates["logoFallbackUrl"] = fallbackUrl
       }
     }
-    if (logoUrl == null || !(existingData["logoUrl"] as? String).isNullOrBlank()) return
+    if (logoUrl == null || !(existingData["logoUrl"] as? String).isNullOrBlank()) {
+      return
+    }
     val nowTimestamp = Timestamp.now()
     updates["logoUrl"] = logoUrl
     updates["logoFetchedAt"] = nowTimestamp
     val existingLogo = (existingData["logo"] as? Map<*, *>)?.toMutableMap() ?: mutableMapOf<Any?, Any?>()
     if ((existingLogo["url"] as? String).isNullOrBlank()) {
       existingLogo["url"] = logoUrl
-      if (!existingLogo.containsKey("format")) existingLogo["format"] = "UNKNOWN"
-      if (!existingLogo.containsKey("height")) existingLogo["height"] = 0
-      if (!existingLogo.containsKey("width")) existingLogo["width"] = 0
-      if (!existingLogo.containsKey("fetchedAt")) existingLogo["fetchedAt"] = nowTimestamp.toString()
+      if (!existingLogo.containsKey("format")) {
+        existingLogo["format"] = "UNKNOWN"
+      }
+      if (!existingLogo.containsKey("height")) {
+        existingLogo["height"] = 0
+      }
+      if (!existingLogo.containsKey("width")) {
+        existingLogo["width"] = 0
+      }
+      if (!existingLogo.containsKey("fetchedAt")) {
+        existingLogo["fetchedAt"] = nowTimestamp.toString()
+      }
       updates["logo"] = existingLogo
     }
   }

@@ -37,7 +37,11 @@ private fun resolveRequestWeights(payload: JsonObject?, repository: ScoringConfi
 private suspend fun handleAiRank(call: ApplicationCall, scoringConfigRepository: ScoringConfigRepository) {
   BackendRouteErrors.executeRoute(call) {
     val body = call.receiveText()
-    val payload = if (body.isNotBlank()) rankingJson.parseToJsonElement(body).jsonObject else null
+    val payload = if (body.isNotBlank()) {
+      rankingJson.parseToJsonElement(body).jsonObject
+    } else {
+      null
+    }
     val url = payload?.get("url")?.jsonPrimitive?.contentOrNull
     val rawText = payload?.get("postingText")?.jsonPrimitive?.contentOrNull
       ?: payload?.get("text")?.jsonPrimitive?.contentOrNull
@@ -85,7 +89,11 @@ public fun Route.rankingRoutes(scoringConfigRepository: ScoringConfigRepository 
   post("/jobs/rank") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()
-      val payload = if (body.isNotBlank()) rankingJson.parseToJsonElement(body).jsonObject else null
+      val payload = if (body.isNotBlank()) {
+        rankingJson.parseToJsonElement(body).jsonObject
+      } else {
+        null
+      }
       val text = payload?.get("text")?.jsonPrimitive?.contentOrNull ?: ""
       val activeWeights = resolveRequestWeights(payload, scoringConfigRepository)
 

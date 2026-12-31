@@ -263,7 +263,11 @@ internal fun JobApplicationsListContent(
       groupedApplications.forEach { (sectionOrder, apps) ->
         offsets[sectionOrder] = accumulated
         // 1 item for the header + (if expanded, N items for the application cards)
-        val sectionItemCount = if (sectionOrder in collapsedSections) 0 else apps.size
+        val sectionItemCount = if (sectionOrder in collapsedSections) {
+          0
+        } else {
+          apps.size
+        }
         accumulated += 1 + sectionItemCount
       }
       offsets

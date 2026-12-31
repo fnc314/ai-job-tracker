@@ -33,7 +33,11 @@ public class AndroidBackgroundSyncScheduler(private val context: Context) : Back
       .coerceAtLeast(MIN_PERIODIC_INTERVAL_MINUTES)
     val constraints = Constraints.Builder()
       .setRequiredNetworkType(
-        if (policy.requireUnmeteredNetwork) { NetworkType.UNMETERED } else { NetworkType.CONNECTED },
+        if (policy.requireUnmeteredNetwork) {
+          NetworkType.UNMETERED
+        } else {
+          NetworkType.CONNECTED
+        },
       )
       .setRequiresBatteryNotLow(policy.requireBatteryNotLow)
       .build()

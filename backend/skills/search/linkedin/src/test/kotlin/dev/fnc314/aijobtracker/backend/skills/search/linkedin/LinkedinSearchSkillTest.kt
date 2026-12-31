@@ -43,7 +43,11 @@ class LinkedinSearchSkillTest {
       """.trimIndent()
 
     val engine = MockEngine { request ->
-      val body = if ("/jobPosting/" in request.url.encodedPath) detailHtml else searchHtml
+      val body = if ("/jobPosting/" in request.url.encodedPath) {
+        detailHtml
+      } else {
+        searchHtml
+      }
       respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
     }
 

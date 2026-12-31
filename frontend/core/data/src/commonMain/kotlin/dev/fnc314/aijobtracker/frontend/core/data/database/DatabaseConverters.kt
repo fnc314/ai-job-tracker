@@ -60,5 +60,11 @@ public class DatabaseConverters {
 
   /** Deserializes a comma-delimited string into a list of strings. */
   @ColumnTypeConverter
-  public fun toStringList(value: String?): List<String> = if (value.isNullOrBlank()) { emptyList() } else { value.split(",") }
+  public fun toStringList(value: String?): List<String> = if (value.isNullOrBlank()) {
+    emptyList()
+  } else {
+    value.split(
+      ",",
+    )
+  }
 }

@@ -280,7 +280,11 @@ public class FirestoreScrapeCacheRepository(
     val decoded = docs.mapNotNull(::snapshotToSession)
     val startIdx = cursor?.let { c ->
       val idx = decoded.indexOfFirst { it.sessionId == c }
-      if (idx >= 0) idx + 1 else 0
+      if (idx >= 0) {
+        idx + 1
+      } else {
+        0
+      }
     } ?: 0
     return decoded.drop(startIdx).take(limit)
   }
@@ -289,7 +293,11 @@ public class FirestoreScrapeCacheRepository(
   public override fun getSession(sessionId: String): ScrapeSessionRecord? {
     val db = databaseProvider() ?: return null
     val doc = db.collection(SESSIONS_COLLECTION).document(sessionId).get().get()
-    return if (doc.exists()) snapshotToSession(doc) else null
+    return if (doc.exists()) {
+      snapshotToSession(doc)
+    } else {
+      null
+    }
   }
 
   /** Moves an active session to the retained trash collection, returning `false` if unavailable. */
@@ -360,7 +368,11 @@ public class FirestoreScrapeCacheRepository(
   public override fun getPosting(postingId: String): CachedPostingEntry? {
     val db = databaseProvider() ?: return null
     val doc = db.collection(POSTINGS_COLLECTION).document(postingId).get().get()
-    return if (doc.exists()) snapshotToCachedPosting(doc) else null
+    return if (doc.exists()) {
+      snapshotToCachedPosting(doc)
+    } else {
+      null
+    }
   }
 
   /** Updates cached long-form detail fields and returns the resulting posting when it exists. */
@@ -370,7 +382,9 @@ public class FirestoreScrapeCacheRepository(
   ): ScrapedPostingRecord? {
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
-    if (!docRef.get().get().exists()) return null
+    if (!docRef.get().get().exists()) {
+      return null
+    }
     val updates = mapOf(
       "description" to detail.posting.description,
       "keyRequirements" to detail.posting.keyRequirements,
@@ -388,7 +402,9 @@ public class FirestoreScrapeCacheRepository(
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
     val snap = docRef.get().get()
-    if (!snap.exists()) return null
+    if (!snap.exists()) {
+      return null
+    }
     val currentStatus = snap.getString("fitStatus").orEmpty()
     val nextStatus = if (currentStatus == ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW.name) {
       ScrapedPostingStatus.SCRAPED_POSTING_STATUS_REVIEWED.name
@@ -416,7 +432,9 @@ public class FirestoreScrapeCacheRepository(
   ): ScrapedPostingRecord? {
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
-    if (!docRef.get().get().exists()) return null
+    if (!docRef.get().get().exists()) {
+      return null
+    }
     val updates = buildMap<String, Any?> {
       put("fitStatus", status.name)
       if (!rejectionReason.isNullOrBlank()) {
@@ -432,7 +450,9 @@ public class FirestoreScrapeCacheRepository(
   public override fun markPostingApplied(postingId: String, applicationId: String): ScrapedPostingRecord? {
     val db = databaseProvider() ?: return null
     val docRef = db.collection(POSTINGS_COLLECTION).document(postingId)
-    if (!docRef.get().get().exists()) return null
+    if (!docRef.get().get().exists()) {
+      return null
+    }
     val updates = mapOf(
       "fitStatus" to ScrapedPostingStatus.SCRAPED_POSTING_STATUS_APPLIED.name,
       "appliedToId" to applicationId,
@@ -512,8 +532,16 @@ private fun snapshotToSession(doc: DocumentSnapshot): ScrapeSessionRecord? {
       massPostingGroups = (countsMap["massPostingGroups"] as? Number)?.toInt() ?: 0,
     ),
     postingUuids = (doc.get("postingUuids") as? List<*>)?.mapNotNull { it?.toString() }.orEmpty(),
-    createdAt = if (createdSec > 0L) Instant.ofEpochSecond(createdSec).toString() else "",
-    completedAt = if (completedSec > 0L) Instant.ofEpochSecond(completedSec).toString() else "",
+    createdAt = if (createdSec > 0L) {
+      Instant.ofEpochSecond(createdSec).toString()
+    } else {
+      ""
+    },
+    completedAt = if (completedSec > 0L) {
+      Instant.ofEpochSecond(completedSec).toString()
+    } else {
+      ""
+    },
   )
 }
 
@@ -646,7 +674,11 @@ public class InMemoryScrapeCacheRepository : ScrapeCacheRepository {
     val ordered = sessions.values.sortedByDescending { it.createdAt }
     val startIdx = cursor?.let { c ->
       val idx = ordered.indexOfFirst { it.sessionId == c }
-      if (idx >= 0) idx + 1 else 0
+      if (idx >= 0) {
+        idx + 1
+      } else {
+        0
+      }
     } ?: 0
     return ordered.drop(startIdx).take(limit)
   }
@@ -752,18 +784,24 @@ private fun matchesPostingFilters(
   fitBand: String?,
   onlyNew: Boolean,
 ): Boolean {
-  if (onlyNew && entry.status != ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW) return false
+  if (onlyNew && entry.status != ScrapedPostingStatus.SCRAPED_POSTING_STATUS_NEW) {
+    return false
+  }
   if (!status.isNullOrBlank()) {
     val matchesStatus = entry.status.name.equals(status, ignoreCase = true) ||
       entry.status.wireKey.equals(status, ignoreCase = true)
-    if (!matchesStatus) return false
+    if (!matchesStatus) {
+      return false
+    }
   }
   if (!portal.isNullOrBlank() && !entry.posting.source.portal.equals(portal, ignoreCase = true)) {
     return false
   }
   if (!fitBand.isNullOrBlank()) {
     val band = entry.posting.evaluation?.quickFitBand.orEmpty()
-    if (!band.equals(fitBand, ignoreCase = true)) return false
+    if (!band.equals(fitBand, ignoreCase = true)) {
+      return false
+    }
   }
   return true
 }

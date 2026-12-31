@@ -335,7 +335,11 @@ class ApplicationEligibilityEvaluatorTest {
 
         assertEquals(!shouldBlock, result.isEligibleNow, "$enforcement + $scope")
         assertEquals(
-          if (shouldBlock) EligibilityStatus.COOLDOWN_ACTIVE else EligibilityStatus.LIMITED,
+          if (shouldBlock) {
+            EligibilityStatus.COOLDOWN_ACTIVE
+          } else {
+            EligibilityStatus.LIMITED
+          },
           result.status,
           "$enforcement + $scope",
         )

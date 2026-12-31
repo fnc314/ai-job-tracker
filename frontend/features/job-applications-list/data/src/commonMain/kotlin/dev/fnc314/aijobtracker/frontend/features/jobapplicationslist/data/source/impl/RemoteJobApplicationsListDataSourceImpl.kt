@@ -60,7 +60,9 @@ internal class RemoteJobApplicationsListDataSourceImpl(private val remoteDataSou
   }
 
   private fun parseTimeline(map: Map<*, *>?): Timeline? {
-    if (map == null) return null
+    if (map == null) {
+      return null
+    }
     return Timeline(
       firstActivityAt = InstantParser.parse(map["firstActivityAt"] ?: map["first_activity_at"]),
       lastActivityAt = InstantParser.parse(map["lastActivityAt"] ?: map["last_activity_at"]),
@@ -97,12 +99,20 @@ internal class RemoteJobApplicationsListDataSourceImpl(private val remoteDataSou
       return submittedAt
     }
     val legacyDate = record.getInstant("date")
-    return if (legacyDate != Instant.DISTANT_PAST) legacyDate else null
+    return if (legacyDate != Instant.DISTANT_PAST) {
+      legacyDate
+    } else {
+      null
+    }
   }
 
   private fun resolveSubmissionConfirmedAt(record: RemoteRecord): Instant? {
     val confirmedAt = record.getInstant("submissionConfirmedAt")
-    return if (confirmedAt != Instant.DISTANT_PAST) confirmedAt else null
+    return if (confirmedAt != Instant.DISTANT_PAST) {
+      confirmedAt
+    } else {
+      null
+    }
   }
 
   private fun RemoteRecord.nonBlankString(key: String): String? = getString(key)?.takeIf { it.isNotBlank() }

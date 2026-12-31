@@ -49,7 +49,9 @@ public sealed interface SyncKind : WireContract {
      * @return Matching canonical entry, or an unrecognized fallback instance.
      */
     public fun fromWireKey(raw: String?): SyncKind {
-      if (raw.isNullOrBlank()) { return DEFAULT }
+      if (raw.isNullOrBlank()) {
+        return DEFAULT
+      }
       return lookup[raw.trim().lowercase()] ?: Unrecognized(raw)
     }
   }

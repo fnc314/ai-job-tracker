@@ -52,11 +52,11 @@ import dev.fnc314.aijobtracker.frontend.features.scrape.ui.ScrapeRoute
 import dev.fnc314.aijobtracker.frontend.features.settings.ui.JobApplicationSettingsRoute
 import dev.fnc314.aijobtracker.frontend.features.signin.ui.SignInRoute
 import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationEditsRoute
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.koin.compose.koinInject
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -69,9 +69,7 @@ import kotlin.time.Duration.Companion.minutes
  * @param openSettingsRequests Optional event stream requesting navigation to Settings.
  */
 @Composable
-public fun App(
-  openSettingsRequests: Flow<Unit> = emptyFlow(),
-) {
+public fun App(openSettingsRequests: Flow<Unit> = emptyFlow()) {
   // Initialize Kermit once to route logs to both platform loggers and KMP Inspector
   remember { AppLogger.init(platformLogWriter(), kmpInspectorLogWriter()) }
   val settingsRepository = koinInject<AppSettingsRepository>()
@@ -189,7 +187,9 @@ public fun App(
     settings.backgroundSyncEnabled,
     settings.backgroundSyncIntervalMinutes,
   ) {
-    if (isInspectionMode) { return@LaunchedEffect }
+    if (isInspectionMode) {
+      return@LaunchedEffect
+    }
     if (isAuthenticated && settings.backgroundSyncEnabled) {
       backgroundSyncScheduler.schedulePeriodicSync(
         SyncSchedulePolicy(interval = settings.backgroundSyncIntervalMinutes.minutes),

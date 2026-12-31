@@ -303,7 +303,11 @@ private fun CompactCollapsibleCardGrid(
   actions: ImmutableList<TopLevelCardAction>,
 ) {
   val chevronRotation by animateFloatAsState(
-    targetValue = if (resolvedExpanded) CHEVRON_ROTATION_EXPANDED else CHEVRON_ROTATION_COLLAPSED,
+    targetValue = if (resolvedExpanded) {
+      CHEVRON_ROTATION_EXPANDED
+    } else {
+      CHEVRON_ROTATION_COLLAPSED
+    },
   )
   val chevronTouchWidth = MaterialTheme.componentSizes.chevronTouchWidth
   val chevronIconSize = MaterialTheme.iconSizes.large
@@ -461,7 +465,9 @@ private fun DirectNavigationCardGrid(
  */
 @Composable
 public fun TopLevelCardActionsGrid(actions: ImmutableList<TopLevelCardAction>, modifier: Modifier = Modifier) {
-  if (actions.isEmpty()) return
+  if (actions.isEmpty()) {
+    return
+  }
 
   val actionGap = MaterialTheme.spacing.small
   Grid(

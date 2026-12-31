@@ -176,8 +176,11 @@ public data class ScoringWeights(
    * @param pretty Whether to format JSON with indentation and line breaks.
    * @return JSON string representation including default values.
    */
-  public fun toJson(pretty: Boolean = false): String =
-    if (pretty) prettyJson.encodeToString(this) else compactJson.encodeToString(this)
+  public fun toJson(pretty: Boolean = false): String = if (pretty) {
+    prettyJson.encodeToString(this)
+  } else {
+    compactJson.encodeToString(this)
+  }
 
   /**
    * Validates all nested buckets (`dimensions`, `multipliers`, and `location`).

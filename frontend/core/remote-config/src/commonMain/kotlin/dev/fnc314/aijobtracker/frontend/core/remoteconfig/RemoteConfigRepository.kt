@@ -74,7 +74,9 @@ public class RemoteConfigRepository(private val provider: RemoteConfigProvider) 
   }
 
   private fun isValidHexColor(hex: String): Boolean {
-    if (!hex.startsWith("#")) return false
+    if (!hex.startsWith("#")) {
+      return false
+    }
     val digits = hex.drop(1)
     val validLength = digits.length == RGB_HEX_LENGTH || digits.length == ARGB_HEX_LENGTH
     return validLength && digits.all { char ->

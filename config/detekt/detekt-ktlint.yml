@@ -260,7 +260,8 @@ ktlint:
   # Docs: https://detekt.dev/docs/rules/ktlint#ifelsewrapping
   # ─────────────────────────────────────────────────────────────────────────────
   IfElseWrapping:
-    active: true
+    # Disabled because it conflicts with BracesOnIfStatements.singleLine: "always" in detekt-style.yml
+    active: false
     indentSize: 2
   # ─────────────────────────────────────────────────────────────────────────────
   # Rule: ImportOrdering

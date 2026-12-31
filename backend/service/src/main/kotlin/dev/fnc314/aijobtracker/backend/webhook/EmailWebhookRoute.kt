@@ -58,7 +58,9 @@ public fun Route.emailWebhookRoute(): Route = post("/webhook/composio") {
 }
 
 private fun unwrapPubSubPayload(jsonElement: JsonObject): JsonObject {
-  if (!jsonElement.containsKey("message")) return jsonElement
+  if (!jsonElement.containsKey("message")) {
+    return jsonElement
+  }
   val messageObj = jsonElement["message"]?.jsonObject
   val dataBase64 = messageObj?.get("data")?.jsonPrimitive?.contentOrNull ?: return jsonElement
   val decodedData = Base64.getDecoder().decode(dataBase64).toString(Charsets.UTF_8)

@@ -60,7 +60,11 @@ internal class ApplyAssistantRepositoryImpl(
     val evalModel = eval.toEvaluationResult()
     val session = ApplySessionState(
       id = Uuid7.generate().toString(),
-      inputMode = if (!url.isNullOrBlank()) ApplyInputMode.URL else ApplyInputMode.DESCRIPTION,
+      inputMode = if (!url.isNullOrBlank()) {
+        ApplyInputMode.URL
+      } else {
+        ApplyInputMode.DESCRIPTION
+      },
       postingUrl = url.orEmpty(),
       postingText = text?.takeIf { it.isNotBlank() } ?: eval.extractedText,
       company = eval.company,
@@ -97,7 +101,11 @@ internal class ApplyAssistantRepositoryImpl(
     evalModel: ApplyEvaluationResult,
     now: Long,
   ): List<ApplyChatMessage> {
-    val userDisplayText = if (!url.isNullOrBlank()) url else text.orEmpty().take(MAX_PREVIEW_CHARS)
+    val userDisplayText = if (!url.isNullOrBlank()) {
+      url
+    } else {
+      text.orEmpty().take(MAX_PREVIEW_CHARS)
+    }
     return listOf(
       newChatMessage(ApplyMessageSender.USER, ApplyMessageType.TEXT, userDisplayText, now),
       ApplyChatMessage(
@@ -178,7 +186,9 @@ internal class ApplyAssistantRepositoryImpl(
       ?: error("Apply session not found: $sessionId")
     val eval = current.evaluation ?: error("Missing evaluation in session: $sessionId")
     val now = Clock.System.now().toEpochMilliseconds()
-    if (!generate) return declineGenerateAssets(current, eval, now)
+    if (!generate) {
+      return declineGenerateAssets(current, eval, now)
+    }
 
     val job = networkDataSource.startArtifactJob(
       applicationId = eval.applicationId,
@@ -303,11 +313,21 @@ internal class ApplyAssistantRepositoryImpl(
         artifactJob = normalizedJob,
       )
     }
-    val updatedEval = eval.copy(status = if (isSuccess) TrackerStatus.DRAFTED else eval.status)
+    val updatedEval = eval.copy(
+      status = if (isSuccess) {
+        TrackerStatus.DRAFTED
+      } else {
+        eval.status
+      },
+    )
     val updated = current.copy(
       evaluation = updatedEval,
       artifactJob = normalizedJob,
-      currentStep = if (isSuccess) ApplyWorkflowStep.AWAITING_SUBMISSION_CONFIRMATION else current.currentStep,
+      currentStep = if (isSuccess) {
+        ApplyWorkflowStep.AWAITING_SUBMISSION_CONFIRMATION
+      } else {
+        current.currentStep
+      },
       messages = buildUpdatedArtifactMessages(current.messages, normalizedJob, updatedEval, isSuccess, now),
       updatedAt = now,
     )
@@ -326,7 +346,11 @@ internal class ApplyAssistantRepositoryImpl(
       when (msg.messageType) {
         ApplyMessageType.ARTIFACTS_CARD -> {
           msg.copy(
-            text = if (isSuccess) "Tailored artifacts ready" else msg.text,
+            text = if (isSuccess) {
+              "Tailored artifacts ready"
+            } else {
+              msg.text
+            },
             artifactJob = jobState,
           )
         }
@@ -364,7 +388,16 @@ internal class ApplyAssistantRepositoryImpl(
     val eval = current.evaluation ?: return current
     val now = Clock.System.now().toEpochMilliseconds()
 
-    val targetStatus = if (submitted) TrackerStatus.SUBMITTED else TrackerStatus.DRAFTED
+    val targetStatus = if (submitted) {
+      TrackerStatus.SUBMITTED
+    } else {
+      TrackerStatus.DRAFTED
+    }
+    val syncNote = if (submitted) {
+      "Application submitted by user"
+    } else {
+      "Draft prepared; awaiting user submission"
+    }
     remoteDataSource.syncApplicationStatus(
       applicationId = eval.applicationId,
       company = current.company,
@@ -372,39 +405,47 @@ internal class ApplyAssistantRepositoryImpl(
       status = targetStatus,
       fitRating = eval.score,
       jobUrl = current.postingUrl.ifBlank { null },
-      note = if (submitted) "Application submitted by user" else "Draft prepared; awaiting user submission",
+      note = syncNote,
     )
 
-    val updatedEval = eval.copy(status = targetStatus)
-    val updatedMessages = current.messages + listOf(
-      ApplyChatMessage(
-        id = Uuid7.generate().toString(),
-        sender = ApplyMessageSender.USER,
-        messageType = ApplyMessageType.TEXT,
-        text = if (submitted) "Yes — submitted!" else "Not yet",
-        timestamp = now,
-      ),
-      ApplyChatMessage(
-        id = Uuid7.generate().toString(),
-        sender = ApplyMessageSender.SYSTEM,
-        messageType = ApplyMessageType.TEXT,
-        text = if (submitted) {
-          "Application status updated to SUBMITTED."
-        } else {
-          "Application status saved as DRAFTED."
-        },
-        timestamp = now + 1,
-      ),
-    )
     val updated = current.copy(
-      evaluation = updatedEval,
-      currentStep = if (submitted) ApplyWorkflowStep.SUBMITTED else ApplyWorkflowStep.DRAFTED,
-      messages = updatedMessages,
+      evaluation = eval.copy(status = targetStatus),
+      currentStep = if (submitted) {
+        ApplyWorkflowStep.SUBMITTED
+      } else {
+        ApplyWorkflowStep.DRAFTED
+      },
+      messages = current.messages + buildSubmissionMessages(submitted, now),
       updatedAt = now,
     )
     localDataSource.saveSession(updated)
     return updated
   }
+
+  private fun buildSubmissionMessages(submitted: Boolean, now: Long): List<ApplyChatMessage> = listOf(
+    ApplyChatMessage(
+      id = Uuid7.generate().toString(),
+      sender = ApplyMessageSender.USER,
+      messageType = ApplyMessageType.TEXT,
+      text = if (submitted) {
+        "Yes — submitted!"
+      } else {
+        "Not yet"
+      },
+      timestamp = now,
+    ),
+    ApplyChatMessage(
+      id = Uuid7.generate().toString(),
+      sender = ApplyMessageSender.SYSTEM,
+      messageType = ApplyMessageType.TEXT,
+      text = if (submitted) {
+        "Application status updated to SUBMITTED."
+      } else {
+        "Application status saved as DRAFTED."
+      },
+      timestamp = now + 1,
+    ),
+  )
 
   override suspend fun resetSession() {
     localDataSource.clearSessions()

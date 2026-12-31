@@ -124,7 +124,11 @@ internal object ScoringWeightsLoader {
       }.getOrNull()
 
     if (snapshotWeights != null) {
-      val reason = if (offline) { "offline snapshot resource" } else { "Firestore unavailable, snapshot resource" }
+      val reason = if (offline) {
+        "offline snapshot resource"
+      } else {
+        "Firestore unavailable, snapshot resource"
+      }
       return LoadedWeights(
         weights = snapshotWeights,
         source = WeightsSource.JAR_SNAPSHOT,
@@ -156,7 +160,9 @@ internal object ScoringWeightsLoader {
         .get()
         .get(FIRESTORE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
-    if (!snapshot.exists()) { return null }
+    if (!snapshot.exists()) {
+      return null
+    }
     val data = snapshot.data ?: return null
     val weightsMap = (data["weights"] as? Map<*, *>) ?: data
     val jsonObj = anyMapToJsonObject(weightsMap)

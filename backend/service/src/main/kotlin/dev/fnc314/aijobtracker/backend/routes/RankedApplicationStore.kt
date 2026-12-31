@@ -28,8 +28,12 @@ internal object RankedApplicationStore {
     val apps = BackendService.remoteDatabase.collection("applications")
     val companyId = DocumentIdGenerator.slug(company)
     val docs = buildList {
-      if (companyId.isNotEmpty()) addAll(apps.whereEqualTo("companyId", companyId).get().get().documents)
-      if (!url.isNullOrBlank()) addAll(apps.whereEqualTo("jobUrl", url).get().get().documents)
+      if (companyId.isNotEmpty()) {
+        addAll(apps.whereEqualTo("companyId", companyId).get().get().documents)
+      }
+      if (!url.isNullOrBlank()) {
+        addAll(apps.whereEqualTo("jobUrl", url).get().get().documents)
+      }
     }.distinctBy { it.id }
     val candidates = docs.map { doc ->
       PostingSimilarity.Candidate(
@@ -59,7 +63,11 @@ internal object RankedApplicationStore {
     if (!snap.exists()) {
       createNewRankedApplication(db, docRef, applicationId, company, role, url, location, result, now)
     }
-    val priorStatus = if (snap.exists()) snap.getString("status").orEmpty() else ""
+    val priorStatus = if (snap.exists()) {
+      snap.getString("status").orEmpty()
+    } else {
+      ""
+    }
     val rankable = priorStatus.isBlank() ||
       StatusNormalizer.normalizeStatus(priorStatus) in setOf(StatusNormalizer.UNSPECIFIED_STATUS, "RANKED")
     if (!rankable) {
@@ -110,7 +118,9 @@ internal object RankedApplicationStore {
       "createdAt" to now,
       "updatedAt" to now,
     )
-    if (!url.isNullOrBlank()) payload["jobUrl"] = url
+    if (!url.isNullOrBlank()) {
+      payload["jobUrl"] = url
+    }
     if (!location.isNullOrBlank()) {
       val trimmed = location.trim()
       val lower = trimmed.lowercase()
@@ -122,7 +132,9 @@ internal object RankedApplicationStore {
       }
       payload["location"] = buildMap<String, Any> {
         put("city", trimmed)
-        if (roleLocation != null) put("roleLocation", roleLocation)
+        if (roleLocation != null) {
+          put("roleLocation", roleLocation)
+        }
       }
     }
     docRef.set(payload, SetOptions.merge()).get()

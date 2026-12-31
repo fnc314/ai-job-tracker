@@ -191,7 +191,9 @@ public object RankScorer {
    * +15 for principal/staff IC + Android, +10 for senior + Android, +5 for mobile/Android only.
    */
   public fun detectRoleLevelBonus(role: String, description: String): Int {
-    if (DealBreakerEvaluator.isPeopleManagementTitle(role)) return 0
+    if (DealBreakerEvaluator.isPeopleManagementTitle(role)) {
+      return 0
+    }
     val isPrincipalStaff = KeywordMatcher.containsAny(role, PRINCIPAL_STAFF_KEYWORDS)
     val isSenior = KeywordMatcher.containsAny(role, SENIOR_KEYWORDS)
     val isAndroid = KeywordMatcher.containsKeyword(role, "android") ||

@@ -102,7 +102,9 @@ internal object GeminiRestTransport {
       .build()
 
     val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-    if (response.statusCode() != HTTP_OK) return null
+    if (response.statusCode() != HTTP_OK) {
+      return null
+    }
 
     val root = jsonCodec.parseToJsonElement(response.body()).jsonObject
     val candidates = root["candidates"]?.jsonArray ?: return null
@@ -240,14 +242,20 @@ internal class DefaultAiRankingService : AiRankingService {
   ): AiRankingResponse {
     val lower = (request.title + " " + request.postingText).lowercase()
     var delta = 0
-    if ("compose" in lower || "kotlin" in lower) delta += TECHNICAL_ALIGNMENT_BONUS
-    if ("principal" in lower || "staff" in lower || "architect" in lower) delta += SENIORITY_ALIGNMENT_BONUS
+    if ("compose" in lower || "kotlin" in lower) {
+      delta += TECHNICAL_ALIGNMENT_BONUS
+    }
+    if ("principal" in lower || "staff" in lower || "architect" in lower) {
+      delta += SENIORITY_ALIGNMENT_BONUS
+    }
     if ("fintech" in lower || "payment" in lower || "security" in lower ||
       "auth" in lower
     ) {
       delta += DOMAIN_ALIGNMENT_BONUS
     }
-    if (dealBreakers.isNotEmpty()) delta -= DEAL_BREAKER_PENALTY
+    if (dealBreakers.isNotEmpty()) {
+      delta -= DEAL_BREAKER_PENALTY
+    }
     val calibrated = (baselineScore + delta).coerceIn(MIN_SCORE, MAX_SCORE)
     val verdict = when {
       calibrated >= STRONG_MATCH_THRESHOLD -> "STRONG_MATCH"

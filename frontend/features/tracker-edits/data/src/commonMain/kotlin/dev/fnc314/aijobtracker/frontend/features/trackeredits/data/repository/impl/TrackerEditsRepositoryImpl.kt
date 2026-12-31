@@ -15,7 +15,9 @@ internal class TrackerEditsRepositoryImpl(
 
   override suspend fun getPendingEdits(): List<TrackerEdit> {
     val cached = localDataSource.getPendingEdits()
-    if (cached.isNotEmpty()) return cached
+    if (cached.isNotEmpty()) {
+      return cached
+    }
     val remote = remoteDataSource.getPendingEdits()
     if (remote.isNotEmpty()) {
       localDataSource.savePendingEdits(remote)

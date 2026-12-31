@@ -133,7 +133,11 @@ internal fun ScoringWeightsSettingsCard(
         Text(
           text = stringResource(Res.string.settings_scoring_sum_status, sumPercent),
           style = MaterialTheme.typography.labelLarge,
-          color = if (isSumValid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+          color = if (isSumValid) {
+            MaterialTheme.colorScheme.primary
+          } else {
+            MaterialTheme.colorScheme.error
+          },
         )
       }
 
@@ -652,7 +656,11 @@ private fun LabeledFloatSlider(
     Text(
       text = label,
       style = MaterialTheme.typography.bodyMedium,
-      color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+      color = if (enabled) {
+        MaterialTheme.colorScheme.onSurface
+      } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+      },
     )
     Slider(
       state = sliderState,

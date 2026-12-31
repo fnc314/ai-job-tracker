@@ -109,7 +109,9 @@ public object RemoteOkSearchSkill {
       error("RemoteOK API returned HTTP ${resp.status.value}")
     }
     val arr = SkillToolJson.parseToJsonElement(resp.bodyAsText()).jsonArray
-    if (arr.size <= 1) return emptyList()
+    if (arr.size <= 1) {
+      return emptyList()
+    }
     return arr.drop(1).mapNotNull { it as? JsonObject }
   }
 
@@ -119,7 +121,9 @@ public object RemoteOkSearchSkill {
     locLower: String,
   ): ScrapedPostingRecord? {
     val title = obj.str("position")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val tags = obj["tags"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull }.orEmpty()
     val description = HtmlTextUtils.stripHtmlTags(obj.str("description"))
@@ -129,7 +133,9 @@ public object RemoteOkSearchSkill {
       queryLower in description.lowercase() ||
       tags.any { queryLower in it.lowercase() }
     val matchesLoc = locLower.isEmpty() || locLower in loc.lowercase() || "remote" in locLower
-    if (!matchesQuery || !matchesLoc) return null
+    if (!matchesQuery || !matchesLoc) {
+      return null
+    }
 
     val id = obj.str("id").ifBlank { obj.str("slug") }
     val rawUrl = obj.str("url").ifBlank { "https://remoteok.com/l/$id" }

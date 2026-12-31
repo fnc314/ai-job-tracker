@@ -63,7 +63,11 @@ internal class DesktopOAuthServer {
     private fun parseQueryParams(query: String?): Map<String, String> = query.orEmpty().split("&").associate { pair ->
       val parts = pair.split("=", limit = 2)
       val key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8)
-      val value = if (parts.size > 1) URLDecoder.decode(parts[1], StandardCharsets.UTF_8) else ""
+      val value = if (parts.size > 1) {
+        URLDecoder.decode(parts[1], StandardCharsets.UTF_8)
+      } else {
+        ""
+      }
       key to value
     }
 

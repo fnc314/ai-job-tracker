@@ -109,9 +109,15 @@ public object ApplicationPolicyParser {
     ) {
       map["kind"] = rule.kind.name
     }
-    if (rule.hasMaxApplications()) { map["maxApplications"] = rule.maxApplications }
-    if (rule.hasWindowMonths()) { map["windowMonths"] = rule.windowMonths }
-    if (rule.hasWindowDays()) { map["windowDays"] = rule.windowDays }
+    if (rule.hasMaxApplications()) {
+      map["maxApplications"] = rule.maxApplications
+    }
+    if (rule.hasWindowMonths()) {
+      map["windowMonths"] = rule.windowMonths
+    }
+    if (rule.hasWindowDays()) {
+      map["windowDays"] = rule.windowDays
+    }
     if (rule.scope != ApplicationLimitScope.APPLICATION_LIMIT_SCOPE_UNSPECIFIED &&
       rule.scope != ApplicationLimitScope.UNRECOGNIZED
     ) {
@@ -122,13 +128,17 @@ public object ApplicationPolicyParser {
     ) {
       map["trigger"] = rule.trigger.name
     }
-    if (rule.description.isNotBlank()) { map["description"] = rule.description }
+    if (rule.description.isNotBlank()) {
+      map["description"] = rule.description
+    }
     map["priority"] = rule.priority
     return map
   }
 
   private inline fun <reified E : Enum<E>> parseEnum(raw: String?, fallback: E): E {
-    if (raw.isNullOrBlank()) { return fallback }
+    if (raw.isNullOrBlank()) {
+      return fallback
+    }
     val upper = raw.uppercase()
     return runCatching { enumValueOf<E>(upper) }.getOrNull()
       ?: if (upper == "UNKNOWN" && E::class == PolicyEnforcement::class) {

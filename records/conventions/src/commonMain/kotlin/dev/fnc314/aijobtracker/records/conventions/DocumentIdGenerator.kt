@@ -80,7 +80,9 @@ public object DocumentIdGenerator {
    * @return A lower-kebab-case slug, or an empty string if nothing remains.
    */
   public fun normalizeDirName(raw: String): String {
-    if (raw.isBlank()) { return "" }
+    if (raw.isBlank()) {
+      return ""
+    }
 
     // 1. Strip parentheticals like " (MLB)"
     var text = raw.trim().replace(Regex("(?<=\\w)\\s*\\([A-Za-z0-9]+\\)"), "")
@@ -89,7 +91,9 @@ public object DocumentIdGenerator {
     text = normalizeNfkdAscii(text)
 
     val rawSlug = slugStrip.replace(text.lowercase(), "-").trim('-')
-    if (rawSlug.isEmpty()) { return "" }
+    if (rawSlug.isEmpty()) {
+      return ""
+    }
 
     val tokens = rawSlug.split("-")
 
@@ -105,7 +109,11 @@ public object DocumentIdGenerator {
 
     // 4. Strip stop words and corporate suffixes
     val filtered = expanded.filter { w -> w !in stopWords && w !in corpSuffixes }
-    val finalTokens = if (filtered.isNotEmpty()) { filtered } else { expanded }
+    val finalTokens = if (filtered.isNotEmpty()) {
+      filtered
+    } else {
+      expanded
+    }
 
     // 5. Deduplicate adjacent identical tokens
     val deduped = mutableListOf<String>()
@@ -129,7 +137,9 @@ public object DocumentIdGenerator {
    * @return A canonical lower-kebab-case slug.
    */
   public fun slug(value: String, fallback: String = ""): String {
-    if (value.isBlank()) { return fallback }
+    if (value.isBlank()) {
+      return fallback
+    }
     return normalizeDirName(value).ifEmpty { fallback }
   }
 
@@ -144,9 +154,13 @@ public object DocumentIdGenerator {
    */
   public fun roleSlug(company: String, role: String): String {
     val rawRoleSlug = slug(role)
-    if (rawRoleSlug.isEmpty()) { return "" }
+    if (rawRoleSlug.isEmpty()) {
+      return ""
+    }
     val companySlug = slug(company)
-    if (companySlug.isEmpty()) { return rawRoleSlug }
+    if (companySlug.isEmpty()) {
+      return rawRoleSlug
+    }
 
     val prefix = "$companySlug-"
     var trimmed = rawRoleSlug
@@ -170,7 +184,11 @@ public object DocumentIdGenerator {
       throw ContractError("cannot derive a document ID without a company name")
     }
     val normalizedRoleSlug = role?.let { roleSlug(company, it) }.orEmpty()
-    return if (normalizedRoleSlug.isNotEmpty()) { "$companySlug--$normalizedRoleSlug" } else { companySlug }
+    return if (normalizedRoleSlug.isNotEmpty()) {
+      "$companySlug--$normalizedRoleSlug"
+    } else {
+      companySlug
+    }
   }
 }
 

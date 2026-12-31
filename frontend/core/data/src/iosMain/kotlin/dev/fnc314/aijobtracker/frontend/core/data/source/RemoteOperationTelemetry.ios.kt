@@ -24,7 +24,9 @@ private fun nextTelemetryId(): Long {
   while (true) {
     val currentId = telemetryIds.load()
     val nextId = currentId + TELEMETRY_ID_INCREMENT
-    if (telemetryIds.compareAndSet(currentId, nextId)) { return nextId }
+    if (telemetryIds.compareAndSet(currentId, nextId)) {
+      return nextId
+    }
   }
 }
 

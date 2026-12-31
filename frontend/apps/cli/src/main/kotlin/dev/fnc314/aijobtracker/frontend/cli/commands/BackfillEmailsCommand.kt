@@ -227,7 +227,9 @@ internal class BackfillEmailsCommand : CliktCommand(name = "emails") {
     stats: BackfillStats,
     t: Terminal,
   ) {
-    if (company.length < MIN_COMPANY_MATCH_LENGTH || inboxMessages.isEmpty()) { return }
+    if (company.length < MIN_COMPANY_MATCH_LENGTH || inboxMessages.isEmpty()) {
+      return
+    }
     val normalizedCompany = company.lowercase().replace(" ", "").replace("-", "")
     val associatedJobLabel = firmLabels[normalizedCompany]
     val companyRegex = Regex("\\b${Regex.escape(company)}\\b", RegexOption.IGNORE_CASE)

@@ -26,7 +26,11 @@ public fun Route.applicationRoutes() {
   post("/applications/apply") {
     BackendRouteErrors.executeRoute(call) {
       val body = call.receiveText()
-      val payload = if (body.isNotBlank()) routeJson.parseToJsonElement(body).jsonObject else null
+      val payload = if (body.isNotBlank()) {
+        routeJson.parseToJsonElement(body).jsonObject
+      } else {
+        null
+      }
       val url = payload?.get("url")?.jsonPrimitive?.contentOrNull
       val text = payload?.get("text")?.jsonPrimitive?.contentOrNull
       val company = payload?.get("company")?.jsonPrimitive?.contentOrNull

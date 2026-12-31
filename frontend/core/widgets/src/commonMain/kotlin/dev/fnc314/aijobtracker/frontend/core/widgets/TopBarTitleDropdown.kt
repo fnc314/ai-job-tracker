@@ -50,7 +50,11 @@ public fun TopBarTitleDropdown(
   dropdownContent: @Composable () -> Unit,
 ) {
   val chevronRotation by animateFloatAsState(
-    targetValue = if (isExpanded) 180f else 0f,
+    targetValue = if (isExpanded) {
+      180f
+    } else {
+      0f
+    },
     animationSpec = tween(durationMillis = 250),
     label = "chevronRotation",
   )
@@ -79,7 +83,11 @@ public fun TopBarTitleDropdown(
       Spacer(modifier = Modifier.width(4.dp))
       Icon(
         imageVector = Icons.Default.KeyboardArrowDown,
-        contentDescription = if (isExpanded) "Collapse summary" else "Expand summary",
+        contentDescription = if (isExpanded) {
+          "Collapse summary"
+        } else {
+          "Expand summary"
+        },
         modifier = Modifier
           .size(24.dp)
           .rotate(chevronRotation),

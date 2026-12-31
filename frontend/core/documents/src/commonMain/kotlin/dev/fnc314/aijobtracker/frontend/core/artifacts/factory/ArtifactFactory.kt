@@ -19,10 +19,14 @@ public object ArtifactFactory {
    * @return The bucket and object path, or `null` when the URI is malformed or not a GCS URI.
    */
   public fun parseStorageUrl(uri: String): ArtifactStorage? {
-    if (!uri.startsWith("gs://")) return null
+    if (!uri.startsWith("gs://")) {
+      return null
+    }
     val location = uri.removePrefix("gs://")
     val separator = location.indexOf('/')
-    if (separator <= 0 || separator == location.lastIndex) return null
+    if (separator <= 0 || separator == location.lastIndex) {
+      return null
+    }
     return ArtifactStorage(
       bucket = location.substring(0, separator),
       path = location.substring(separator + 1),

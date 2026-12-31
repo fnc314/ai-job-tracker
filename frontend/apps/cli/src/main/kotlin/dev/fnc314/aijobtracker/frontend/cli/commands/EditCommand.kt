@@ -83,7 +83,11 @@ internal class EditCommand : CliktCommand(name = "edit") {
     previousStatus: String,
     nowInstant: Instant,
   ): TrackerEvent {
-    val eventType = if (status != null) { TrackerEventType.CORRECT_STATUS } else { TrackerEventType.ADD_NOTE }
+    val eventType = if (status != null) {
+      TrackerEventType.CORRECT_STATUS
+    } else {
+      TrackerEventType.ADD_NOTE
+    }
     val incomingBuilder = TrackerEvent.newBuilder()
       .setId(UUID.randomUUID().toString())
       .setApplicationId(applicationId)

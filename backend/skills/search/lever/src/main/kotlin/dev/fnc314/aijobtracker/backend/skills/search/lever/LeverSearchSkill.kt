@@ -115,7 +115,9 @@ public object LeverSearchSkill {
     val resp = runCatching {
       client.get("https://api.lever.co/v0/postings/$encoded?mode=json")
     }.getOrNull() ?: return emptyList()
-    if (!resp.status.isSuccess()) return emptyList()
+    if (!resp.status.isSuccess()) {
+      return emptyList()
+    }
 
     val array = runCatching { SkillToolJson.parseToJsonElement(resp.bodyAsText()).jsonArray }.getOrNull()
       ?: return emptyList()
@@ -135,10 +137,14 @@ public object LeverSearchSkill {
     cutoffMs: Long?,
   ): ScrapedPostingRecord? {
     val title = obj.str("text")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val createdMs = obj["createdAt"]?.jsonPrimitive?.longOrNull
-    if (cutoffMs != null && createdMs != null && createdMs < cutoffMs) return null
+    if (cutoffMs != null && createdMs != null && createdMs < cutoffMs) {
+      return null
+    }
 
     val cats = obj["categories"]?.jsonObject
     val team = cats?.str("team").orEmpty()
@@ -149,7 +155,9 @@ public object LeverSearchSkill {
       queryLower in team.lowercase() ||
       queryLower in loc.lowercase()
     val locMatch = locLower.isEmpty() || locLower in loc.lowercase()
-    if (!queryMatch || !locMatch) return null
+    if (!queryMatch || !locMatch) {
+      return null
+    }
 
     val id = obj.str("id")
     val hostedUrl = obj.str("hostedUrl")
@@ -157,7 +165,11 @@ public object LeverSearchSkill {
     val postedDate = createdMs?.let { Instant.ofEpochMilli(it).toString().take(DATE_PREFIX_LEN) }.orEmpty()
     val rawDesc = obj.str("descriptionPlain").ifBlank { HtmlTextUtils.stripHtmlTags(obj.str("description")) }
     val addDesc = obj.str("additionalPlain").ifBlank { HtmlTextUtils.stripHtmlTags(obj.str("additional")) }
-    val combinedDesc = if (addDesc.isNotBlank()) "$rawDesc\n\n--- Additional Info ---\n$addDesc" else rawDesc
+    val combinedDesc = if (addDesc.isNotBlank()) {
+      "$rawDesc\n\n--- Additional Info ---\n$addDesc"
+    } else {
+      rawDesc
+    }
 
     return ScrapedPostingRecord(
       id = id.ifBlank { hostedUrl.hashCode().toString() },

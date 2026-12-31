@@ -79,7 +79,11 @@ class ScrapeReviewServiceTest {
     appliedToId = "",
     fitBand = fitBand,
     fitRating = fitRating,
-    verdict = if (fitRating != null) { "Strong Fit" } else { "" },
+    verdict = if (fitRating != null) {
+      "Strong Fit"
+    } else {
+      ""
+    },
     firstScrapedAt = scrapedAt,
     lastScrapedAt = scrapedAt,
     scrapeCount = 1,

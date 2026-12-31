@@ -70,8 +70,11 @@ public data class JobApplicationCardUiModel(
   public fun createdDateDisplay(backup: String): String = createdDateOrNull() ?: backup
 
   /** Application date as `YYYY-MM-DD`, or `null` when not yet applied / unknown. */
-  public fun appliedDateOrNull(): String? =
-    firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) createdAt.dateOrNull() else null
+  public fun appliedDateOrNull(): String? = firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) {
+    createdAt.dateOrNull()
+  } else {
+    null
+  }
 
   /** Application date as `YYYY-MM-DD`, or [backup] when unknown. */
   public fun appliedDateDisplay(backup: String): String = appliedDateOrNull() ?: backup
@@ -79,7 +82,11 @@ public data class JobApplicationCardUiModel(
   /** Localized relative last-update text (falls back to creation), or `null` when unknown. */
   @Composable
   public fun updatedDateOrNull(): String? {
-    val target = if (updatedAt != Instant.DISTANT_PAST) updatedAt else createdAt
+    val target = if (updatedAt != Instant.DISTANT_PAST) {
+      updatedAt
+    } else {
+      createdAt
+    }
     return formatRelativeInstant(target)
   }
 

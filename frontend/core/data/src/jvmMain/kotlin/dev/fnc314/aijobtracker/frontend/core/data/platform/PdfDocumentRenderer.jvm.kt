@@ -19,7 +19,9 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
     targetWidth: Int,
     targetHeight: Int,
   ): ImageBitmap? {
-    if (pageIndex < 0 || pageIndex >= pageCount) { return null }
+    if (pageIndex < 0 || pageIndex >= pageCount) {
+      return null
+    }
     return try {
       val bufferedImage: BufferedImage = renderer.renderImageWithDPI(pageIndex, DEFAULT_RENDER_DPI)
       bufferedImage.toComposeImageBitmap()

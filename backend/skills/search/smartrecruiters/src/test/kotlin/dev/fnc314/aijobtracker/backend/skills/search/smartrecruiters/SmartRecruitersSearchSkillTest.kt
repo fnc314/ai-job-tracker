@@ -49,7 +49,11 @@ class SmartRecruitersSearchSkillTest {
       """.trimIndent()
 
     val engine = MockEngine { request ->
-      val body = if (request.url.encodedPath.endsWith("/sr-777")) detailPayload else searchPayload
+      val body = if (request.url.encodedPath.endsWith("/sr-777")) {
+        detailPayload
+      } else {
+        searchPayload
+      }
       respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
     }
 

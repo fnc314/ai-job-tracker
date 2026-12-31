@@ -29,7 +29,11 @@ internal data class CompanyDetailsUiModel(
   /** Mean fit score across applications for this company. */
   internal val averageFitScore: Double = 0.0,
   /** Formatted display text for [averageFitScore]. */
-  internal val averageFitScoreText: String = if (averageFitScore > 0.0) "${averageFitScore.toInt()}" else "—",
+  internal val averageFitScoreText: String = if (averageFitScore > 0.0) {
+    "${averageFitScore.toInt()}"
+  } else {
+    "—"
+  },
   /** Formatted salary range summary across roles at this company. */
   internal val salaryRangeDisplay: String = "",
   /** Display name of the primary application channel used for this company. */

@@ -27,7 +27,9 @@ internal object ComposioEmailPagination {
     fetchPage: (JsonObject) -> JsonElement,
   ): JsonArray {
     require(maxResults >= 0) { "maxResults must not be negative" }
-    if (maxResults == 0) { return JsonArray(emptyList()) }
+    if (maxResults == 0) {
+      return JsonArray(emptyList())
+    }
 
     val baseRequest = request - "page_token"
     val messages = mutableListOf<JsonElement>()
@@ -44,7 +46,9 @@ internal object ComposioEmailPagination {
 
       val nextPageToken = extractNextPageToken(response)?.takeIf(String::isNotBlank)
       hasNextPage = nextPageToken != null && seenTokens.add(nextPageToken)
-      if (hasNextPage) { pageToken = nextPageToken }
+      if (hasNextPage) {
+        pageToken = nextPageToken
+      }
     }
 
     return JsonArray(messages)

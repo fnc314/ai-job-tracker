@@ -69,7 +69,11 @@ public class LocalScrapeCacheImporter(
     includeLegacyReports: Boolean = false,
   ): LocalScrapeImportSummary {
     val parsedSeen = parseSeenJobsFile(seenJobsFile)
-    val legacyEntries = if (includeLegacyReports) parseLegacyMarkdownReports(generatedDir) else emptyList()
+    val legacyEntries = if (includeLegacyReports) {
+      parseLegacyMarkdownReports(generatedDir)
+    } else {
+      emptyList()
+    }
     val combinedByUrl = linkedMapOf<String, ImportedRawEntry>()
     for (entry in legacyEntries) {
       combinedByUrl[entry.normalizedUrl.ifBlank { entry.rawUrl }] = entry
@@ -153,7 +157,9 @@ public class LocalScrapeCacheImporter(
   }
 
   private fun parseSeenJobsFile(file: File): List<ImportedRawEntry> {
-    if (!file.exists()) return emptyList()
+    if (!file.exists()) {
+      return emptyList()
+    }
     val root = SkillToolJson.parseToJsonElement(file.readText()).jsonObject
     val seenObj = root["seen"]?.jsonObject ?: return emptyList()
     return seenObj.entries.mapNotNull { (keyUrl, value) ->
@@ -167,7 +173,9 @@ public class LocalScrapeCacheImporter(
     val normalizedUrl = UrlSanitizer.cleanUrl(rawUrl).orEmpty()
     val title = obj.str("title")
     val company = obj.str("company")
-    if (rawUrl.isBlank() && title.isBlank()) return null
+    if (rawUrl.isBlank() && title.isBlank()) {
+      return null
+    }
 
     val portalSlug = inferPortalSlug(obj.str("portal"), normalizedUrl.ifBlank { rawUrl })
     val dateStr = obj.str("first_seen").ifBlank { DEFAULT_IMPORT_DATE }
@@ -193,7 +201,9 @@ public class LocalScrapeCacheImporter(
   }
 
   private fun parseLegacyMarkdownReports(generatedDir: File): List<ImportedRawEntry> {
-    if (!generatedDir.isDirectory) return emptyList()
+    if (!generatedDir.isDirectory) {
+      return emptyList()
+    }
     val files = generatedDir.listFiles { file ->
       file.isFile &&
         file.extension == "md" &&
@@ -207,10 +217,14 @@ public class LocalScrapeCacheImporter(
   }
 
   private fun parseLegacyMarkdownRow(line: String, dateMatch: String): ImportedRawEntry? {
-    if (!line.trimStart().startsWith("|")) return null
+    if (!line.trimStart().startsWith("|")) {
+      return null
+    }
     val url = MARKDOWN_URL_REGEX.find(line)?.value?.trim() ?: return null
     val cells = line.split("|").map { it.trim() }.filter { it.isNotEmpty() }
-    if (cells.size < 2 || cells.first().startsWith("---")) return null
+    if (cells.size < 2 || cells.first().startsWith("---")) {
+      return null
+    }
     val company = cells.getOrNull(1)?.replace(MARKDOWN_LINK_REGEX, "$1").orEmpty().ifBlank { "Unknown" }
     val title = cells.getOrNull(2)?.replace(MARKDOWN_LINK_REGEX, "$1").orEmpty().ifBlank { "Engineering Role" }
     return ImportedRawEntry(
@@ -365,7 +379,9 @@ public class LocalScrapeCacheImporter(
       repeat(MAX_ANCESTOR_SEARCH_DEPTH) {
         val current = cursor ?: return File(relativePath)
         val candidate = File(current, relativePath)
-        if (candidate.exists()) return candidate
+        if (candidate.exists()) {
+          return candidate
+        }
         cursor = current.parentFile
       }
       return File(relativePath)

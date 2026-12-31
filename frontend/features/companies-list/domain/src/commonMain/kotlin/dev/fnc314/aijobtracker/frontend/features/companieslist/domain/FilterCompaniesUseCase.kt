@@ -45,7 +45,9 @@ public class FilterCompaniesUseCase {
           company.metrics?.locations?.any { it.lowercase().contains(trimmed) } == true
       }
 
-      if (!matchesQuery) return@filter false
+      if (!matchesQuery) {
+        return@filter false
+      }
 
       val counts = company.metrics?.counts
       when (statusFilter) {

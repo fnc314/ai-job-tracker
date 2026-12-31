@@ -134,7 +134,9 @@ internal class FirestoreScrapeReviewRemoteStore(
   }
 
   private fun parseTimestampOrDefault(iso: String, fallback: Timestamp): Timestamp {
-    if (iso.isBlank()) { return fallback }
+    if (iso.isBlank()) {
+      return fallback
+    }
     val parsed = runCatching { Instant.parse(iso) }.getOrNull() ?: return fallback
     return Timestamp.ofTimeSecondsAndNanos(parsed.epochSecond, parsed.nano)
   }
@@ -271,10 +273,14 @@ public class ScrapeReviewService internal constructor(
       seenEntries = seenEntries,
       applications = applications,
     )
-    if (!syncMatched) { return snapshot }
+    if (!syncMatched) {
+      return snapshot
+    }
 
     val autoMatchedPostings = snapshot.postings.filter { it.autoMatchedApplication }
-    if (autoMatchedPostings.isEmpty()) { return snapshot }
+    if (autoMatchedPostings.isEmpty()) {
+      return snapshot
+    }
 
     val updatedById = linkedMapOf<String, ScrapeReviewPosting>()
     for (posting in autoMatchedPostings) {
@@ -290,7 +296,11 @@ public class ScrapeReviewService internal constructor(
         appliedToId = posting.appliedToId.takeIf { it.isNotBlank() },
         clearRejectionReason = false,
       )
-      val seenStatus = if (posting.status == ScrapeReviewPosting.STATUS_CLOSED) { "expired" } else { "applied" }
+      val seenStatus = if (posting.status == ScrapeReviewPosting.STATUS_CLOSED) {
+        "expired"
+      } else {
+        "applied"
+      }
       updateSeenJobsFile(
         posting = posting,
         newStatus = seenStatus,
@@ -485,11 +495,15 @@ public class ScrapeReviewService internal constructor(
         it.id.equals(cleanId, ignoreCase = true) ||
           it.remoteId?.equals(cleanId, ignoreCase = true) == true
       }
-      if (byId >= 0) { return byId }
+      if (byId >= 0) {
+        return byId
+      }
     }
 
     val rawUrl = url?.trim().orEmpty().ifBlank { cleanId }
-    if (rawUrl.isEmpty()) { return -1 }
+    if (rawUrl.isEmpty()) {
+      return -1
+    }
     val normTarget = ScrapeReviewMerger.normalizeUrl(rawUrl)
     return postings.indexOfFirst { posting ->
       posting.url.equals(rawUrl, ignoreCase = true) ||
@@ -507,7 +521,9 @@ public class ScrapeReviewService internal constructor(
   }
 
   private fun readSeenJobs(): List<RawSeenJobEntry> {
-    if (!seenJobsFile.exists()) { return emptyList() }
+    if (!seenJobsFile.exists()) {
+      return emptyList()
+    }
     val root = runCatching { json.parseToJsonElement(seenJobsFile.readText()).jsonObject }.getOrNull()
       ?: return emptyList()
     val seenObj = root["seen"]?.jsonObject ?: return emptyList()
@@ -537,12 +553,16 @@ public class ScrapeReviewService internal constructor(
     reason: String?,
     appliedToId: String?,
   ): Boolean {
-    if (!seenJobsFile.exists()) { return false }
+    if (!seenJobsFile.exists()) {
+      return false
+    }
     val root = runCatching { json.parseToJsonElement(seenJobsFile.readText()).jsonObject }.getOrNull()
       ?: return false
     val seenObj = root["seen"]?.jsonObject ?: return false
     val matchingKeys = findMatchingSeenKeys(seenObj, posting)
-    if (matchingKeys.isEmpty()) { return false }
+    if (matchingKeys.isEmpty()) {
+      return false
+    }
 
     val updatedSeen = buildJsonObject {
       for ((key, element) in seenObj) {
@@ -556,7 +576,14 @@ public class ScrapeReviewService internal constructor(
     }
     val updatedRoot = buildJsonObject {
       for ((k, v) in root) {
-        put(k, if (k == "seen") { updatedSeen } else { v })
+        put(
+          k,
+          if (k == "seen") {
+            updatedSeen
+          } else {
+            v
+          },
+        )
       }
     }
 
@@ -571,7 +598,11 @@ public class ScrapeReviewService internal constructor(
       val entryUrl = obj.str("url").ifBlank { key }
       val matchesKey = posting.seenKey != null && key == posting.seenKey
       val matchesUrl = targetNorm.isNotBlank() && ScrapeReviewMerger.normalizeUrl(entryUrl) == targetNorm
-      if (matchesKey || matchesUrl) { key } else { null }
+      if (matchesKey || matchesUrl) {
+        key
+      } else {
+        null
+      }
     }.toSet()
   }
 
@@ -587,8 +618,12 @@ public class ScrapeReviewService internal constructor(
       }
     }
     put("status", JsonPrimitive(newStatus))
-    if (!reason.isNullOrBlank()) { put("closed_reason", JsonPrimitive(reason)) }
-    if (!appliedToId.isNullOrBlank()) { put("applied_to_id", JsonPrimitive(appliedToId)) }
+    if (!reason.isNullOrBlank()) {
+      put("closed_reason", JsonPrimitive(reason))
+    }
+    if (!appliedToId.isNullOrBlank()) {
+      put("applied_to_id", JsonPrimitive(appliedToId))
+    }
   }
 
   private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()

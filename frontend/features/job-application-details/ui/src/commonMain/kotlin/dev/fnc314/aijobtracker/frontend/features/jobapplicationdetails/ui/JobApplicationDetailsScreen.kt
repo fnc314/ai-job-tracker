@@ -436,7 +436,9 @@ internal fun ApplicationSummarySection(
 /** Section listing linked email evidence message IDs for [model] when present. */
 @Composable
 internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifier: Modifier = Modifier) {
-  if (model.emailMessageIds.isEmpty()) return
+  if (model.emailMessageIds.isEmpty()) {
+    return
+  }
   Column(
     modifier = modifier
       .fillMaxWidth()
@@ -471,7 +473,10 @@ internal fun ApplicationEmailsSection(model: JobApplicationDetailUiModel, modifi
             ) {
               Text(
                 text = "EVIDENCE",
-                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.subSmall, vertical = MaterialTheme.spacing.micro),
+                modifier = Modifier.padding(
+                  horizontal = MaterialTheme.spacing.subSmall,
+                  vertical = MaterialTheme.spacing.micro,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurface,
               )

@@ -61,7 +61,9 @@ public object JobApplicationEventBuilder {
    */
   public fun statusEventType(status: TrackerStatus): TrackerEventType {
     for ((eventType, implied) in eventImpliedStatus) {
-      if (implied == status) { return eventType }
+      if (implied == status) {
+        return eventType
+      }
     }
     return TrackerEventType.CORRECT_STATUS
   }
@@ -75,7 +77,13 @@ public object JobApplicationEventBuilder {
   public fun latestStatus(events: List<TrackerEvent>): TrackerStatus? {
     val sorted =
       events.sortedWith(
-        compareBy<TrackerEvent> { if (it.sequenceNumber > 0) { it.sequenceNumber } else { Long.MAX_VALUE } }
+        compareBy<TrackerEvent> {
+          if (it.sequenceNumber > 0) {
+            it.sequenceNumber
+          } else {
+            Long.MAX_VALUE
+          }
+        }
           .thenBy { it.createdAt.seconds }
           .thenBy { it.id },
       )
@@ -159,9 +167,15 @@ public object JobApplicationEventBuilder {
     } else {
       // Handle exact enum names like "HIGH_CONFIDENCE"
       val lower = text.lowercase()
-      if (lower == "high_confidence") { return Confidence.HIGH_CONFIDENCE }
-      if (lower == "medium_confidence") { return Confidence.MEDIUM_CONFIDENCE }
-      if (lower == "low_confidence") { return Confidence.LOW_CONFIDENCE }
+      if (lower == "high_confidence") {
+        return Confidence.HIGH_CONFIDENCE
+      }
+      if (lower == "medium_confidence") {
+        return Confidence.MEDIUM_CONFIDENCE
+      }
+      if (lower == "low_confidence") {
+        return Confidence.LOW_CONFIDENCE
+      }
       text = lower
     }
     return confidenceMap[text] ?: throw EventError("unknown confidence: $raw")

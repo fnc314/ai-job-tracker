@@ -27,7 +27,9 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
     if (dbDao != null) {
       val entities = runCatching { dbDao.getAll() }
         .onFailure {
-          if (it is CancellationException) throw it
+          if (it is CancellationException) {
+            throw it
+          }
           AppLogger.e(TAG, it) { "DAO getAll failed" }
         }
         .getOrNull()
@@ -58,7 +60,9 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
       runCatching {
         dbDao.insertAll(JobApplicationMapper.toEntityList(applications))
       }.onFailure {
-        if (it is CancellationException) throw it
+        if (it is CancellationException) {
+          throw it
+        }
         AppLogger.e(TAG, it) { "DAO insertAll failed count=${applications.size}" }
       }
     }
@@ -73,7 +77,9 @@ internal class LocalJobApplicationsListDataSourceImpl(private val databaseHolder
         dbDao.deleteAll()
         dbDao.insertAll(JobApplicationMapper.toEntityList(applications))
       }.onFailure {
-        if (it is CancellationException) throw it
+        if (it is CancellationException) {
+          throw it
+        }
         AppLogger.e(TAG, it) { "DAO clearAndSave failed count=${applications.size}" }
       }
     }

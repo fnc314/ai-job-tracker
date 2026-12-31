@@ -136,7 +136,9 @@ internal object RoadmapTerminalInput {
 
   /** Reads and normalizes a single keypress or escape sequence from [session]. */
   internal fun readKey(session: RawSession): String {
-    if (session.useFallbackRawMode) return readKeyFallback()
+    if (session.useFallbackRawMode) {
+      return readKeyFallback()
+    }
     val rm = session.rawMode ?: return readKeyFromScanner()
     return readKeyFromRawMode(rm)
   }
@@ -146,7 +148,9 @@ internal object RoadmapTerminalInput {
     while (!event.isCtrlC && event.key.isEmpty()) {
       event = rm.readKey()
     }
-    if (event.isCtrlC) return "ctrl_c"
+    if (event.isCtrlC) {
+      return "ctrl_c"
+    }
 
     val key = event.key
     return when {
@@ -172,7 +176,9 @@ internal object RoadmapTerminalInput {
 
   private fun readKeyFallback(): String {
     val c1 = readRawByte() ?: return "enter"
-    if (c1 == ASCII_ESC) return readEscapeSequence()
+    if (c1 == ASCII_ESC) {
+      return readEscapeSequence()
+    }
     return when (c1) {
       ASCII_CR, ASCII_LF -> "enter"
       ASCII_TAB -> "tab"
@@ -185,7 +191,9 @@ internal object RoadmapTerminalInput {
 
   private fun readEscapeSequence(): String {
     val c2 = readRawByte() ?: return "escape"
-    if (c2 != ASCII_LBRACKET) return "escape"
+    if (c2 != ASCII_LBRACKET) {
+      return "escape"
+    }
     val c3 = readRawByte() ?: return "escape"
     return ARROW_NAMES[c3] ?: when (c3) {
       ASCII_ONE -> readExtendedOneSequence(c3)
@@ -214,7 +222,11 @@ internal object RoadmapTerminalInput {
 
   private fun readDeleteAlternateSequence(c3: Int): String {
     val c4 = readRawByte() ?: return "escape"
-    return if (c4 == ASCII_TILDE) "delete" else String(charArrayOf(c3.toChar(), c4.toChar()))
+    return if (c4 == ASCII_TILDE) {
+      "delete"
+    } else {
+      String(charArrayOf(c3.toChar(), c4.toChar()))
+    }
   }
 
   private fun readRawByte(): Int? {
@@ -226,7 +238,9 @@ internal object RoadmapTerminalInput {
         System.err.println("Warning: stdin read failed: ${e.message}")
         -1
       }
-      if (b >= 0) return b
+      if (b >= 0) {
+        return b
+      }
       attempts++
       try {
         Thread.sleep(RAW_READ_POLL_DELAY_MS)
@@ -329,7 +343,11 @@ internal object RoadmapTerminalInput {
     startIndex: Int,
     onCycle: (Int) -> String,
   ): String {
-    var cycleIndex = if (startIndex >= 0) startIndex else 0
+    var cycleIndex = if (startIndex >= 0) {
+      startIndex
+    } else {
+      0
+    }
     val typed = StringBuilder()
     while (true) {
       val key = readKey(session)

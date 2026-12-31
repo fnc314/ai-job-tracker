@@ -32,7 +32,9 @@ internal object ArtifactLinkToken {
     now: Long,
   ): Boolean {
     val expiry = expiresAt.toLongOrNull() ?: return false
-    if (expiry <= now || expiry > now + LIFETIME_SECONDS) return false
+    if (expiry <= now || expiry > now + LIFETIME_SECONDS) {
+      return false
+    }
     val expected = sign(url, expiry, secret).toByteArray(StandardCharsets.US_ASCII)
     val actual = signature.toByteArray(StandardCharsets.US_ASCII)
     return MessageDigest.isEqual(expected, actual)

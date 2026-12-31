@@ -102,8 +102,12 @@ internal class RemoteCompaniesListDataSourceImpl(private val remoteDataSource: R
     val mergedAliases = linkedSetOf<String>()
     for (item in group) {
       mergedAliases.addAll(item.aliases)
-      if (item.name != primary.name) mergedAliases.add(item.name)
-      if (item.id != primary.id) mergedAliases.add(item.id)
+      if (item.name != primary.name) {
+        mergedAliases.add(item.name)
+      }
+      if (item.id != primary.id) {
+        mergedAliases.add(item.id)
+      }
     }
     return mergedAliases.toList()
   }

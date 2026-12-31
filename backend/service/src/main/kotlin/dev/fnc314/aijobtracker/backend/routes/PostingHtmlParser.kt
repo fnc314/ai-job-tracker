@@ -69,10 +69,16 @@ internal object PostingHtmlParser {
         postingText = rawText.trim(),
       )
     }
-    if (url.isNullOrBlank()) return ParsedPostingData()
+    if (url.isNullOrBlank()) {
+      return ParsedPostingData()
+    }
     val primaryUrl = resolveFetchUrl(url)
     val html = fetchHtmlText(primaryUrl)
-      ?: if (primaryUrl != url.trim()) fetchHtmlText(url.trim()) else null
+      ?: if (primaryUrl != url.trim()) {
+        fetchHtmlText(url.trim())
+      } else {
+        null
+      }
     return parsePostingHtml(html.orEmpty(), url)
   }
 
@@ -194,7 +200,9 @@ internal object PostingHtmlParser {
         appendLine("Location: $resolvedLocation")
       }
       if (combinedBody.isNotBlank()) {
-        if (isNotEmpty()) appendLine()
+        if (isNotEmpty()) {
+          appendLine()
+        }
         append(combinedBody)
       }
     }.trim()
@@ -211,7 +219,11 @@ internal object PostingHtmlParser {
       .GET()
       .build()
     val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
-    if (response.statusCode() in HTTP_SUCCESS_MIN..HTTP_SUCCESS_MAX) response.body() else null
+    if (response.statusCode() in HTTP_SUCCESS_MIN..HTTP_SUCCESS_MAX) {
+      response.body()
+    } else {
+      null
+    }
   }.getOrNull()
 
   private fun extractJsonLd(html: String): JsonLdFields {
@@ -227,7 +239,9 @@ internal object PostingHtmlParser {
   }
 
   private fun parseJsonLdMatch(raw: String): JsonLdFields? {
-    if (raw.isBlank()) return null
+    if (raw.isBlank()) {
+      return null
+    }
     val elem = runCatching { lenientJson.parseToJsonElement(raw) }.getOrNull() ?: return null
     val candidates = when (elem) {
       is JsonObject -> listOf(elem)
@@ -261,7 +275,9 @@ internal object PostingHtmlParser {
     val host = runCatching { URI.create(rawUrl.trim()).host }.getOrNull()?.lowercase() ?: return null
     val stripped = host.removePrefix("www.")
     val isThirdParty = thirdPartyJobBoardHosts.any { board -> stripped == board || stripped.endsWith(".$board") }
-    if (isThirdParty || "." !in stripped) return null
+    if (isThirdParty || "." !in stripped) {
+      return null
+    }
     val rootDomain = stripped
       .removePrefix("careers.")
       .removePrefix("jobs.")
@@ -327,7 +343,13 @@ internal object PostingHtmlParser {
 
   private fun humanizeSlug(slug: String): String =
     slug.split('-').filter { it.isNotBlank() }.joinToString(" ") { word ->
-      word.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
+      word.replaceFirstChar {
+        if (it.isLowerCase()) {
+          it.titlecase()
+        } else {
+          it.toString()
+        }
+      }
     }
 
   private fun cleanSiteCompanyName(raw: String): String? {
@@ -337,8 +359,14 @@ internal object PostingHtmlParser {
       .trim()
     val lower = cleaned.lowercase()
     val boardNames = setOf("linkedin", "indeed", "glassdoor", "greenhouse", "lever", "ashby", "workday")
-    if (cleaned.isBlank() || lower in boardNames) return null
-    return if (cleaned == lower) humanizeSlug(cleaned.replace(' ', '-')) else cleaned
+    if (cleaned.isBlank() || lower in boardNames) {
+      return null
+    }
+    return if (cleaned == lower) {
+      humanizeSlug(cleaned.replace(' ', '-'))
+    } else {
+      cleaned
+    }
   }
 
   private fun parsePostingTitle(rawTitle: String, hasKnownCompany: Boolean = false): Pair<String?, String?> {
@@ -346,7 +374,9 @@ internal object PostingHtmlParser {
       .replace(Regex("\\s*\\|\\s*LinkedIn.*$", RegexOption.IGNORE_CASE), "")
       .replace(Regex("\\s*-\\s*Job\\s*ID:\\s*[A-Za-z0-9-]+", RegexOption.IGNORE_CASE), "")
       .trim()
-    if (stripped.isBlank() || isAuthWall(stripped)) return null to null
+    if (stripped.isBlank() || isAuthWall(stripped)) {
+      return null to null
+    }
 
     val pipeParts = stripped.split(Regex("\\s*\\|\\s*"), limit = 2)
     if (pipeParts.size == 2) {

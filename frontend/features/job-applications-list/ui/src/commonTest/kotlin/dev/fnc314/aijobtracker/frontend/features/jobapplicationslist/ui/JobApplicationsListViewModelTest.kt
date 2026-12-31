@@ -53,7 +53,9 @@ internal class JobApplicationsListViewModelTest {
     var lastParams: LoadAllJobApplicationsUseCase.Params? = null
     override suspend fun invoke(params: LoadAllJobApplicationsUseCase.Params): OperationResult<List<JobApplication>> {
       lastParams = params
-      if (shouldFail) return OperationResult.Failure("Load failed")
+      if (shouldFail) {
+        return OperationResult.Failure("Load failed")
+      }
       return OperationResult.Success(sampleApps)
     }
   }
@@ -64,7 +66,11 @@ internal class JobApplicationsListViewModelTest {
   private val fakeFilter = object : FilterJobApplicationsUseCase {
     override suspend fun invoke(params: FilterJobApplicationsUseCase.Params): List<JobApplication> =
       params.applications.filter { app ->
-        if (params.status != TrackerStatus.NONE && app.status != params.status) false else true
+        if (params.status != TrackerStatus.NONE && app.status != params.status) {
+          false
+        } else {
+          true
+        }
       }
   }
 

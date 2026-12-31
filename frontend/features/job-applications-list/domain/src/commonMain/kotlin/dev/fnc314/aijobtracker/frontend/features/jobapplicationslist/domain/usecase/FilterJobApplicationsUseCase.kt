@@ -51,8 +51,12 @@ public fun interface FilterJobApplicationsUseCase : UseCase<FilterJobApplication
      * @return True if the timestamp satisfies the age criteria.
      */
     public fun matches(createdAt: Instant, now: Instant): Boolean {
-      if (this == NONE) return true
-      if (createdAt == Instant.DISTANT_PAST) return false
+      if (this == NONE) {
+        return true
+      }
+      if (createdAt == Instant.DISTANT_PAST) {
+        return false
+      }
       val date = createdAt
       val elapsed = now - date
       return when (this) {

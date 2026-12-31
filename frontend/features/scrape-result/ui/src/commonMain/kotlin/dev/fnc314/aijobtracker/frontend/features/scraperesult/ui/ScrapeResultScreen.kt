@@ -134,7 +134,13 @@ private fun ScrapeResultContent(
     ) {
       OutlinedButton(onClick = onIgnore, modifier = Modifier.weight(1f)) { Text("Ignore") }
       Button(onClick = onRank, enabled = !isRanking, modifier = Modifier.weight(1f)) {
-        Text(if (isRanking) "Ranking…" else "AI Rank")
+        Text(
+          if (isRanking) {
+            "Ranking…"
+          } else {
+            "AI Rank"
+          },
+        )
       }
       Button(onClick = { onApply(detail) }, modifier = Modifier.weight(1f)) { Text("Apply") }
     }

@@ -38,7 +38,13 @@ public object EventChainBuilder {
     applicationId: String,
   ): TrackerEvent {
     val sorted = existingEvents.sortedWith(
-      compareBy<TrackerEvent> { if (it.sequenceNumber > 0) { it.sequenceNumber } else { Long.MAX_VALUE } }
+      compareBy<TrackerEvent> {
+        if (it.sequenceNumber > 0) {
+          it.sequenceNumber
+        } else {
+          Long.MAX_VALUE
+        }
+      }
         .thenBy { it.createdAt.seconds }
         .thenBy { it.id },
     )
@@ -77,7 +83,13 @@ public object EventChainBuilder {
    */
   public fun chainEvents(events: List<TrackerEvent>, applicationId: String): List<TrackerEvent> {
     val sorted = events.sortedWith(
-      compareBy<TrackerEvent> { if (it.sequenceNumber > 0) { it.sequenceNumber } else { Long.MAX_VALUE } }
+      compareBy<TrackerEvent> {
+        if (it.sequenceNumber > 0) {
+          it.sequenceNumber
+        } else {
+          Long.MAX_VALUE
+        }
+      }
         .thenBy { it.createdAt.seconds }
         .thenBy { it.id },
     )

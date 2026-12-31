@@ -26,7 +26,9 @@ internal class CompaniesBackgroundSyncTask(private val companiesListRepository: 
           OperationResult.Success(SyncTaskResult(itemCount = companies.size, hasDelta = true))
         },
         onFailure = { failure ->
-          if (failure is CancellationException) throw failure
+          if (failure is CancellationException) {
+            throw failure
+          }
           OperationResult.Failure(
             message = failure.message ?: "Failed to sync companies",
             cause = failure,

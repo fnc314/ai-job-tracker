@@ -94,7 +94,9 @@ class ApplyAndArtifactRoutesTest {
           assertEquals(HttpStatusCode.OK, statusResp.status)
           val snapshot = jsonCodec.parseToJsonElement(statusResp.bodyAsText()).jsonObject
           val status = snapshot["status"]?.jsonPrimitive?.content
-          if (status == "SUCCESS" || status == "FAILED") return@withTimeout status
+          if (status == "SUCCESS" || status == "FAILED") {
+            return@withTimeout status
+          }
           delay(25)
         }
       }

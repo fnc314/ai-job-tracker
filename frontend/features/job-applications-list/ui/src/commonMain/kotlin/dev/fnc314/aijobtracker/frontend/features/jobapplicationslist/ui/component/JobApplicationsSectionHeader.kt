@@ -111,7 +111,13 @@ public fun JobApplicationsSectionHeader(
 ) {
   val title = resolveSectionTitle(sectionOrder)
   val icon = resolveSectionIcon(sectionOrder)
-  val chevronRotation by animateFloatAsState(targetValue = if (isExpanded) 90f else 0f)
+  val chevronRotation by animateFloatAsState(
+    targetValue = if (isExpanded) {
+      90f
+    } else {
+      0f
+    },
+  )
 
   val containerColor = when (sectionOrder) {
     ApplicationSectionOrder.INTERVIEWING -> MaterialTheme.colorScheme.primaryContainer

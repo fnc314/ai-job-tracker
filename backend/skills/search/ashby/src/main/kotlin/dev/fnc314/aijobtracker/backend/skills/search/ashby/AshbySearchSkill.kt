@@ -107,7 +107,9 @@ public object AshbySearchSkill {
     val response = runCatching {
       client.get("https://api.ashbyhq.com/posting-api/job-board/$encodedBoard")
     }.getOrNull() ?: return emptyList()
-    if (!response.status.isSuccess()) return emptyList()
+    if (!response.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching { SkillToolJson.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
       ?: return emptyList()
@@ -129,12 +131,20 @@ public object AshbySearchSkill {
     workModeLower: String,
   ): ScrapedPostingRecord? {
     val title = obj.str("title")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val department = obj.str("department")
     val team = obj.str("team")
     val isRemote = obj["isRemote"]?.jsonPrimitive?.booleanOrNull == true
-    val loc = obj.str("location").ifBlank { if (isRemote) "Remote" else "Unspecified" }
+    val loc = obj.str("location").ifBlank {
+      if (isRemote) {
+        "Remote"
+      } else {
+        "Unspecified"
+      }
+    }
 
     val queryMatches = queryLower.isEmpty() ||
       queryLower in title.lowercase() ||
@@ -145,7 +155,9 @@ public object AshbySearchSkill {
       ("remote" in locLower && isRemote)
     val modeMatches = workModeLower.isEmpty() || (workModeLower == "remote" && isRemote)
 
-    if (!queryMatches || !locationMatches || !modeMatches) return null
+    if (!queryMatches || !locationMatches || !modeMatches) {
+      return null
+    }
 
     val jobId = obj.str("id")
     val jobUrl = obj.str("jobUrl").ifBlank { obj.str("applyUrl") }
@@ -162,7 +174,11 @@ public object AshbySearchSkill {
       role = PostingRoleRecord(title = title),
       location = PostingLocationRecord(
         raw = loc,
-        workMode = if (isRemote) "REMOTE" else "",
+        workMode = if (isRemote) {
+          "REMOTE"
+        } else {
+          ""
+        },
       ),
       links = PostingLinksRecord(
         source = jobUrl,

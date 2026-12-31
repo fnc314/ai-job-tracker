@@ -103,7 +103,9 @@ public object HnHiringSearchSkill {
     val resp = client.get(
       "https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=10",
     )
-    if (!resp.status.isSuccess()) return null
+    if (!resp.status.isSuccess()) {
+      return null
+    }
     val hits = SkillToolJson.parseToJsonElement(resp.bodyAsText()).jsonObject["hits"]?.jsonArray ?: return null
     val story = hits.map { it.jsonObject }.firstOrNull { obj ->
       val title = obj.str("title").lowercase()
@@ -118,7 +120,9 @@ public object HnHiringSearchSkill {
     locationLower: String,
   ): ScrapedPostingRecord? {
     val objectId = hit.str("objectID")
-    if (objectId.isBlank()) return null
+    if (objectId.isBlank()) {
+      return null
+    }
 
     val author = hit.str("author").ifBlank { "HN Poster" }
     val cleanText = HtmlTextUtils.stripHtmlTags(hit.str("comment_text"))
@@ -133,7 +137,9 @@ public object HnHiringSearchSkill {
     val locationMatches = locationLower.isEmpty() ||
       locationLower in loc.lowercase() ||
       locationLower in cleanText.lowercase()
-    if (!locationMatches) return null
+    if (!locationMatches) {
+      return null
+    }
 
     val url = "https://news.ycombinator.com/item?id=$objectId"
     return ScrapedPostingRecord(

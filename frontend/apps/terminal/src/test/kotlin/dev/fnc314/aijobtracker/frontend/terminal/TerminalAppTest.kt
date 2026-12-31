@@ -63,7 +63,11 @@ class TerminalAppTest {
 
     val queueFile = File(".recalc_queue")
     val existedBefore = queueFile.exists()
-    val originalContent = if (existedBefore) { queueFile.readText() } else { null }
+    val originalContent = if (existedBefore) {
+      queueFile.readText()
+    } else {
+      null
+    }
 
     try {
       // Write recalc request

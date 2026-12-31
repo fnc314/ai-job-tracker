@@ -84,7 +84,11 @@ public fun JobApplicationCard(
   val viewDetailsLabel = stringResource(Res.string.card_action_view_details)
   val isSubdued = model.status.isSubduedCard
   val isActionRequired = model.status.isActionRequiredCard
-  val cardModifier = if (isSubdued) modifier.alpha(0.6f) else modifier
+  val cardModifier = if (isSubdued) {
+    modifier.alpha(0.6f)
+  } else {
+    modifier
+  }
 
   TopLevelCard(
     modifier = cardModifier,
@@ -100,10 +104,22 @@ public fun JobApplicationCard(
         modifier = Modifier
           .fillMaxWidth(),
         text = roleDesc,
-        style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleMedium,
+        style = if (isCompact) {
+          MaterialTheme.typography.titleMedium
+        } else {
+          MaterialTheme.typography.titleMedium
+        },
         color = MaterialTheme.colorScheme.onSurface,
-        minLines = if (isCompact) 1 else JOB_TITLE_NUMBER_OF_LINES,
-        maxLines = if (isCompact) JOB_TITLE_NUMBER_OF_LINES_COMPACT else JOB_TITLE_NUMBER_OF_LINES,
+        minLines = if (isCompact) {
+          1
+        } else {
+          JOB_TITLE_NUMBER_OF_LINES
+        },
+        maxLines = if (isCompact) {
+          JOB_TITLE_NUMBER_OF_LINES_COMPACT
+        } else {
+          JOB_TITLE_NUMBER_OF_LINES
+        },
         overflow = TextOverflow.Ellipsis,
       )
     },

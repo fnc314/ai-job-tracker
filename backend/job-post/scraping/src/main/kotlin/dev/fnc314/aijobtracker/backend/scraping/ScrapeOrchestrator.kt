@@ -198,7 +198,11 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
 
     return normalized.map { posting ->
       val cluster = clusterMap[posting.dedupKey]
-      if (cluster != null) posting.copy(massPosting = cluster) else posting
+      if (cluster != null) {
+        posting.copy(massPosting = cluster)
+      } else {
+        posting
+      }
     }
   }
 
@@ -218,10 +222,18 @@ public class ScrapeOrchestrator(private val scraperService: JobScraperService = 
       applicationChannelFromPortalSlug(posting.source.portal).wireKey
     }
     val scoringText = buildList {
-      if (posting.role.title.isNotBlank()) add("Title: ${posting.role.title}")
-      if (posting.company.name.isNotBlank()) add("Company: ${posting.company.name}")
-      if (posting.location.raw.isNotBlank()) add("Location: ${posting.location.raw}")
-      if (posting.description.isNotBlank()) add(posting.description)
+      if (posting.role.title.isNotBlank()) {
+        add("Title: ${posting.role.title}")
+      }
+      if (posting.company.name.isNotBlank()) {
+        add("Company: ${posting.company.name}")
+      }
+      if (posting.location.raw.isNotBlank()) {
+        add("Location: ${posting.location.raw}")
+      }
+      if (posting.description.isNotBlank()) {
+        add(posting.description)
+      }
     }.joinToString(separator = "\n")
     val rankResult = RankScorer.evaluate(scoringText, weights)
     val evaluation = PostingEvaluationRecord(

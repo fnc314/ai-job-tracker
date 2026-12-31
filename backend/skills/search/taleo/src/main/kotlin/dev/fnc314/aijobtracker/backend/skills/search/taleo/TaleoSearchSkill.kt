@@ -173,7 +173,9 @@ public object TaleoSearchSkill {
       }
       setBody(payloadJson)
     }
-    if (!res.status.isSuccess()) return emptyList()
+    if (!res.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching {
       SkillToolJson.parseToJsonElement(
@@ -196,7 +198,9 @@ public object TaleoSearchSkill {
       val res = runCatching {
         client.get(url) { header(HttpHeaders.UserAgent, USER_AGENT) }
       }.getOrNull()
-      if (res == null || !res.status.isSuccess()) continue
+      if (res == null || !res.status.isSuccess()) {
+        continue
+      }
 
       val html = res.bodyAsText()
       val portal = portalParamRegex.find(html)?.groupValues?.getOrNull(1)
@@ -224,11 +228,15 @@ public object TaleoSearchSkill {
     val title = multiSpaceRegex.replace(HtmlTextUtils.stripHtmlTags(rawTitle), " ").trim()
     val jobId = req["contestNo"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
       .ifBlank { req["jobId"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty() }
-    if (title.isBlank() || jobId.isBlank()) return null
+    if (title.isBlank() || jobId.isBlank()) {
+      return null
+    }
 
     val otherCols = cols.filterIndexed { idx, _ -> idx != linkedIdx }
     val location = parseLocationsFromCols(otherCols, tenant.defaultLocation)
-    if (locFilter.isNotEmpty() && locFilter !in location.lowercase()) return null
+    if (locFilter.isNotEmpty() && locFilter !in location.lowercase()) {
+      return null
+    }
 
     val postedDate = parseDateFromCols(otherCols)
     val url = "https://${tenant.subdomain}.taleo.net/careersection/$section/jobdetail.ftl?job=${encodePart(
@@ -272,7 +280,11 @@ public object TaleoSearchSkill {
     val richBlocks = mutableListOf<String>()
     val metadataBlocks = mutableListOf<String>()
     rawItems.forEach { raw ->
-      val stripped = if (raw.startsWith(RICH_PREFIX)) raw.removePrefix(RICH_PREFIX) else raw
+      val stripped = if (raw.startsWith(RICH_PREFIX)) {
+        raw.removePrefix(RICH_PREFIX)
+      } else {
+        raw
+      }
       val text = HtmlTextUtils.stripHtmlTags(safeUrlDecode(stripped))
       if (text.isNotBlank()) {
         if (raw.startsWith(RICH_PREFIX) && text !in richBlocks) {
@@ -394,9 +406,13 @@ public object TaleoSearchSkill {
 
   private fun parseJsStringArray(body: String, prefix: String): List<String> {
     val startIdx = body.indexOf(prefix)
-    if (startIdx == -1) return emptyList()
+    if (startIdx == -1) {
+      return emptyList()
+    }
     val arrStart = body.indexOf('[', startIdx)
-    if (arrStart == -1) return emptyList()
+    if (arrStart == -1) {
+      return emptyList()
+    }
 
     val items = mutableListOf<String>()
     var idx = arrStart + 1

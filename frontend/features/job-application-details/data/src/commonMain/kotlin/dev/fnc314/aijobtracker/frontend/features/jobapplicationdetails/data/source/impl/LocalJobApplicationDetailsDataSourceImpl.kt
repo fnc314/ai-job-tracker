@@ -34,7 +34,13 @@ internal class LocalJobApplicationDetailsDataSourceImpl(private val databaseHold
       }
     }
     return applicationCache[id].also {
-      AppLogger.d(TAG) { "getJobApplication cache ${if (it != null) "hit" else "miss"} id=$id" }
+      AppLogger.d(TAG) {
+        "getJobApplication cache ${if (it != null) {
+          "hit"
+        } else {
+          "miss"
+        }} id=$id"
+      }
     }
   }
 

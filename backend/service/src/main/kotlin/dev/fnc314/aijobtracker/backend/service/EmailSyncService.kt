@@ -75,11 +75,19 @@ internal object EmailSyncService {
     companyWords: List<String>,
   ): String? {
     val mid = (data["id"] as? String) ?: (data["messageId"] as? String) ?: return null
-    if (mid == excludeMessageId) return null
-    if ((data["companyId"] as? String) == companyId) return mid
+    if (mid == excludeMessageId) {
+      return null
+    }
+    if ((data["companyId"] as? String) == companyId) {
+      return mid
+    }
 
     val combined = "${(data["subject"] as? String).orEmpty()} ${(data["snippet"] as? String).orEmpty()}".lowercase()
-    return if (companyWords.all { combined.contains(it) }) mid else null
+    return if (companyWords.all { combined.contains(it) }) {
+      mid
+    } else {
+      null
+    }
   }
 
   /** Backfills and classifies inbox messages from [inboxFile] into the Firestore `emails` collection. */
@@ -97,7 +105,9 @@ internal object EmailSyncService {
     for (msgElem in messages) {
       processBackfillMessage(msgElem.jsonObject, messageToApp, state)
     }
-    if (!dryRun && state.batchSize > 0) state.batch.commit().get()
+    if (!dryRun && state.batchSize > 0) {
+      state.batch.commit().get()
+    }
 
     return mapOf(
       "status" to "SUCCESS",
@@ -114,7 +124,9 @@ internal object EmailSyncService {
     state: BackfillState,
   ) {
     val messageId = msg["messageId"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
-    if (messageId.isEmpty()) return
+    if (messageId.isEmpty()) {
+      return
+    }
 
     val subject = msg["subject"]?.jsonPrimitive?.contentOrNull ?: ""
     val sender = msg["sender"]?.jsonPrimitive?.contentOrNull ?: ""
@@ -122,7 +134,9 @@ internal object EmailSyncService {
     val receivedAt = msg["receivedAt"]?.jsonPrimitive?.contentOrNull
     val appCorrelation = messageToApp[messageId]
     val initialStatus = classifyInitialStatus(subject, sender, snippet, appCorrelation?.first)
-    if (initialStatus == "NOISE") state.noiseCount++
+    if (initialStatus == "NOISE") {
+      state.noiseCount++
+    }
 
     val docData = mutableMapOf<String, Any?>(
       "id" to messageId,
@@ -131,8 +145,20 @@ internal object EmailSyncService {
       "snippet" to snippet,
       "receivedAt" to receivedAt,
       "status" to initialStatus,
-      "applicationId" to (if (initialStatus == "NOISE") null else appCorrelation?.first),
-      "companyId" to (if (initialStatus == "NOISE") null else appCorrelation?.second),
+      "applicationId" to (
+        if (initialStatus == "NOISE") {
+          null
+        } else {
+          appCorrelation?.first
+        }
+        ),
+      "companyId" to (
+        if (initialStatus == "NOISE") {
+          null
+        } else {
+          appCorrelation?.second
+        }
+        ),
       "updatedAt" to Instant.now().toString(),
     )
 
@@ -261,7 +287,11 @@ internal object EmailSyncService {
     val emailRef = db.collection("emails").document(messageId)
     val emailSnap = emailRef.get().get()
 
-    val normalizedStatus = if (isNoise) "NOISE" else status.trim().uppercase()
+    val normalizedStatus = if (isNoise) {
+      "NOISE"
+    } else {
+      status.trim().uppercase()
+    }
     val effectiveAppId = if (normalizedStatus ==
       "NOISE"
     ) {
@@ -269,7 +299,11 @@ internal object EmailSyncService {
     } else {
       targetApplicationId?.trim()?.takeIf { it.isNotBlank() }
     }
-    val previousAppId = if (emailSnap.exists()) emailSnap.getString("applicationId") else null
+    val previousAppId = if (emailSnap.exists()) {
+      emailSnap.getString("applicationId")
+    } else {
+      null
+    }
     val resolvedCompanyId = resolveTargetCompanyId(db, effectiveAppId)
 
     val updates = mutableMapOf<String, Any?>(
@@ -297,7 +331,9 @@ internal object EmailSyncService {
   }
 
   private fun resolveTargetCompanyId(db: Firestore, effectiveAppId: String?): String? {
-    if (effectiveAppId.isNullOrBlank()) return null
+    if (effectiveAppId.isNullOrBlank()) {
+      return null
+    }
     val appDoc = db.collection("applications").document(effectiveAppId).get().get()
     if (!appDoc.exists()) {
       throw IllegalArgumentException("Target application $effectiveAppId not found.")

@@ -252,7 +252,9 @@ public object ApplyPipelineCoordinator {
     initialCompany: String,
     parsed: ParsedPostingData,
   ): Map<String, Any?> {
-    if (!persistToRemote || initialCompany == "Target Company") return emptyMap()
+    if (!persistToRemote || initialCompany == "Target Company") {
+      return emptyMap()
+    }
     return runCatching {
       BackendService.ensureCompanyEnriched(
         companyName = initialCompany,
@@ -345,7 +347,9 @@ public object ApplyPipelineCoordinator {
     location: String?,
     evaluated: RankResult,
   ): Boolean {
-    if (!persistToRemote || blocked) return false
+    if (!persistToRemote || blocked) {
+      return false
+    }
     return runCatching {
       RankedApplicationStore.persistRankedApplication(
         applicationId = applicationId,

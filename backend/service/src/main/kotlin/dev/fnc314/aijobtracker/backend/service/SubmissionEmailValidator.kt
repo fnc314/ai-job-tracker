@@ -88,7 +88,9 @@ internal object SubmissionEmailValidator {
     val companyId = application["companyId"] as? String
 
     return emails.filter { email ->
-      if (!isConfirmationEmail(email)) return@filter false
+      if (!isConfirmationEmail(email)) {
+        return@filter false
+      }
       val emailId = (email["id"] as? String) ?: (email["messageId"] as? String)
       val directlyLinked = emailId != null && emailId in linkedMessageIds
       val linkedToApplication = email["applicationId"] == applicationId
@@ -99,7 +101,9 @@ internal object SubmissionEmailValidator {
 
   private fun isConfirmationEmail(email: Map<String, Any?>): Boolean {
     val status = (email["status"] as? String)?.uppercase(Locale.ROOT)
-    if (status in confirmationStatuses) return true
+    if (status in confirmationStatuses) {
+      return true
+    }
     val content = "${email["subject"]} ${email["snippet"]}".lowercase(Locale.ROOT)
     return confirmationPhrases.any(content::contains)
   }

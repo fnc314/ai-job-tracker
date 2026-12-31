@@ -45,7 +45,11 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
   override fun run() {
     val t = Terminal()
     RemoteDataSourceProvider.assertWritesAllowed("application creation")
-    val rawContent = if (File(jsonInput).exists()) { File(jsonInput).readText() } else { jsonInput }
+    val rawContent = if (File(jsonInput).exists()) {
+      File(jsonInput).readText()
+    } else {
+      jsonInput
+    }
     try {
       executeCreation(rawContent, t)
     } catch (e: SerializationException) {
@@ -140,7 +144,9 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
       )
     }
     val matches = PostingSimilarity.findSimilar(input.company, input.role, input.jobUrl, candidates)
-    if (matches.isEmpty()) { return false }
+    if (matches.isEmpty()) {
+      return false
+    }
     t.println(yellow("Gate 0: '${input.company} — ${input.role}' resembles existing record(s):"))
     matches.forEach { t.println(yellow("  • ${it.candidate.id} [${it.candidate.status}] — ${it.reason}")) }
     t.println(red("Blocked; nothing written. Confirm a distinct opening with --force-new."))
@@ -180,7 +186,9 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
       }
       docData["location"] = buildMap<String, Any> {
         put("city", trimmed)
-        if (roleLocation != null) { put("roleLocation", roleLocation) }
+        if (roleLocation != null) {
+          put("roleLocation", roleLocation)
+        }
       }
     }
     input.channel?.let { docData["channel"] = it }
@@ -199,7 +207,11 @@ internal class AddApplicationCommand : CliktCommand(name = "add") {
     val eventData = mapOf<String, Any>(
       "eventId" to eventDoc.id,
       "ts" to now,
-      "eventType" to if (input.status == "SUBMITTED") { "APPLY" } else { "CORRECT_STATUS" },
+      "eventType" to if (input.status == "SUBMITTED") {
+        "APPLY"
+      } else {
+        "CORRECT_STATUS"
+      },
       "actor" to "USER",
       "statusTo" to input.status,
     )

@@ -77,7 +77,13 @@ public class SalaryCommand : CliktCommand(name = "salary") {
     }
     t.println(cyan("All Companies in Salary Benchmark Database (${dataset.companies.size}):"))
     dataset.companies.sortedBy { it.company }.forEach { c ->
-      t.println(" - ${c.company}${if (c.city != null) { " (${c.city})" } else { "" }}")
+      t.println(
+        " - ${c.company}${if (c.city != null) {
+          " (${c.city})"
+        } else {
+          ""
+        }}",
+      )
     }
   }
 
@@ -94,7 +100,15 @@ public class SalaryCommand : CliktCommand(name = "salary") {
       return
     }
     if (matches.isEmpty()) {
-      t.println(gray("No salary benchmarks found for '$targetCompany'${if (city != null) { " in $city" } else { "" }}."))
+      t.println(
+        gray(
+          "No salary benchmarks found for '$targetCompany'${if (city != null) {
+            " in $city"
+          } else {
+            ""
+          }}.",
+        ),
+      )
       return
     }
 

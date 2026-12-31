@@ -92,7 +92,15 @@ internal object RoadmapEditors {
         }
 
         input == "escape" || input.isEmpty() -> {
-          t.println(yellow(if (input.isEmpty()) "Empty value. Cancelled." else "Cancelled."))
+          t.println(
+            yellow(
+              if (input.isEmpty()) {
+                "Empty value. Cancelled."
+              } else {
+                "Cancelled."
+              },
+            ),
+          )
           return
         }
 
@@ -138,7 +146,15 @@ internal object RoadmapEditors {
         }
 
         input == "escape" || input.isEmpty() -> {
-          t.println(yellow(if (input.isEmpty()) "Empty value. Cancelled." else "Cancelled."))
+          t.println(
+            yellow(
+              if (input.isEmpty()) {
+                "Empty value. Cancelled."
+              } else {
+                "Cancelled."
+              },
+            ),
+          )
           return
         }
 
@@ -188,7 +204,9 @@ internal object RoadmapEditors {
         }
 
         key == "escape" || key == "ctrl_c" -> {
-          if (key == "escape") t.println(yellow("Cancelled."))
+          if (key == "escape") {
+            t.println(yellow("Cancelled."))
+          }
           editing = false
         }
 
@@ -233,9 +251,37 @@ internal object RoadmapEditors {
   ) {
     val formatted = String.format("%3d%%", value)
     when (kotlin.math.abs(delta)) {
-      COMPLETION_STEP_TEN -> t.println(yellow(bold("$formatted (${if (delta > 0) "+10" else "-10"})")))
-      COMPLETION_STEP_FIVE -> t.println(green(bold("$formatted (${if (delta > 0) "+5" else "-5"})")))
-      else -> t.println(cyan(bold(formatted)))
+      COMPLETION_STEP_TEN -> {
+        t.println(
+          yellow(
+            bold(
+              "$formatted (${if (delta > 0) {
+                "+10"
+              } else {
+                "-10"
+              } })",
+            ),
+          ),
+        )
+      }
+
+      COMPLETION_STEP_FIVE -> {
+        t.println(
+          green(
+            bold(
+              "$formatted (${if (delta > 0) {
+                "+5"
+              } else {
+                "-5"
+              } })",
+            ),
+          ),
+        )
+      }
+
+      else -> {
+        t.println(cyan(bold(formatted)))
+      }
     }
   }
 
@@ -245,7 +291,9 @@ internal object RoadmapEditors {
     firstDigit: String,
   ): Int? {
     val rest = RoadmapTerminalInput.readNumericLine(t, session)
-    if (rest == "exit") return null
+    if (rest == "exit") {
+      return null
+    }
     val num = (firstDigit + rest).toIntOrNull()
     if (num != null && num in COMPLETION_MIN..COMPLETION_MAX) {
       t.println(cyan(bold(String.format("%3d%%", num))))
@@ -296,7 +344,11 @@ internal object RoadmapEditors {
     t.println("Options: ${options.joinToString(", ")}")
     t.println(yellow("Press Tab to cycle through options"))
 
-    var currentIndex = if (item.complexity in 0..MAX_COMPLEXITY) item.complexity else 0
+    var currentIndex = if (item.complexity in 0..MAX_COMPLEXITY) {
+      item.complexity
+    } else {
+      0
+    }
     while (true) {
       t.print(brightBlue("New Complexity (0-5, Tab to cycle): "))
       val key = RoadmapTerminalInput.readKey(session)
@@ -317,7 +369,9 @@ internal object RoadmapEditors {
         }
 
         key == "escape" || key == "ctrl_c" -> {
-          if (key == "escape") t.println(yellow("Cancelled."))
+          if (key == "escape") {
+            t.println(yellow("Cancelled."))
+          }
           return
         }
 
@@ -506,7 +560,11 @@ internal object RoadmapMultiLineEditor {
     fieldKey: String,
   ) {
     val filePath = RoadmapTerminalInput.readSingleLine(t, session).trim()
-    val file = if (filePath.startsWith("/")) File(filePath) else File(repoRoot, filePath)
+    val file = if (filePath.startsWith("/")) {
+      File(filePath)
+    } else {
+      File(repoRoot, filePath)
+    }
     if (!file.exists()) {
       t.println(red("File not found: $filePath"))
       return
@@ -589,8 +647,12 @@ internal object RoadmapMultiLineEditor {
     while (true) {
       renderMultiLineEditor(t, state.lines, state.cursorLine, state.cursorCol, termHeight)
       val key = RoadmapTerminalInput.readKey(session)
-      if (key == "ctrl_d") return state.lines.joinToString("\n")
-      if (key == "escape") return null
+      if (key == "ctrl_d") {
+        return state.lines.joinToString("\n")
+      }
+      if (key == "escape") {
+        return null
+      }
       applyEditorKey(state, key)
       clampCursor(state)
     }
@@ -715,7 +777,11 @@ internal object RoadmapMultiLineEditor {
     cursorCol: Int,
   ) {
     val numStr = "${lineIndex + 1}:".padStart(LINE_NUMBER_PAD_WIDTH)
-    val numColor = if (isCursorLine) cyan(bold(numStr)) else gray(numStr)
+    val numColor = if (isCursorLine) {
+      cyan(bold(numStr))
+    } else {
+      gray(numStr)
+    }
     if (!isCursorLine) {
       t.println("$numColor $lineContent")
       return

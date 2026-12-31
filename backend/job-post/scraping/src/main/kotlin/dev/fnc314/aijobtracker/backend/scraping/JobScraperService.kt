@@ -106,7 +106,11 @@ public class JobScraperService(
     }
 
     ScrapeBatchResult(
-      requested = if (portals.isNullOrEmpty()) requestedIds else portals.toList(),
+      requested = if (portals.isNullOrEmpty()) {
+        requestedIds
+      } else {
+        portals.toList()
+      },
       succeeded = succeeded,
       failed = failed,
       postings = postings,

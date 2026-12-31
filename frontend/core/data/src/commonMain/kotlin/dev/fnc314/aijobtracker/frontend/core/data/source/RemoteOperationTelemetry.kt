@@ -182,9 +182,15 @@ internal object RemoteOperationFormatter {
    * @return Original text when it fits, otherwise a bounded prefix with an ellipsis.
    */
   internal fun truncate(text: String, maxChars: Int = MAX_BODY_CHARS): String {
-    if (maxChars <= 0) { return "" }
-    if (text.length <= maxChars) { return text }
-    if (maxChars <= TRUNCATION_SUFFIX.length) { return text.take(maxChars) }
+    if (maxChars <= 0) {
+      return ""
+    }
+    if (text.length <= maxChars) {
+      return text
+    }
+    if (maxChars <= TRUNCATION_SUFFIX.length) {
+      return text.take(maxChars)
+    }
 
     val prefixLength = maxChars - TRUNCATION_SUFFIX.length
     val safePrefixLength = if (text[prefixLength - 1] in HIGH_SURROGATES) {
@@ -220,7 +226,11 @@ internal object RemoteOperationFormatter {
     }
 
     is Number -> {
-      if (toDouble().isFinite()) { JsonPrimitive(this) } else { JsonPrimitive(toString()) }
+      if (toDouble().isFinite()) {
+        JsonPrimitive(this)
+      } else {
+        JsonPrimitive(toString())
+      }
     }
 
     is Map<*, *> -> {

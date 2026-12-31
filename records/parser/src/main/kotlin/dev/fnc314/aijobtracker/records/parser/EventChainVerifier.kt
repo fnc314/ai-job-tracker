@@ -43,13 +43,19 @@ public object EventChainVerifier {
    * and each event points to the exact hash of its predecessor.
    */
   public fun verifyChain(events: List<TrackerEvent>): Boolean {
-    if (events.isEmpty()) { return true }
+    if (events.isEmpty()) {
+      return true
+    }
     var expectedPrevHash = GENESIS_PREV_HASH
     var expectedSequence = 1L
 
     for (event in events) {
-      if (event.sequenceNumber != expectedSequence) { return false }
-      if (event.prevEventHash != expectedPrevHash) { return false }
+      if (event.sequenceNumber != expectedSequence) {
+        return false
+      }
+      if (event.prevEventHash != expectedPrevHash) {
+        return false
+      }
 
       val tsIso =
         if (event.hasCreatedAt()) {
@@ -81,7 +87,9 @@ public object EventChainVerifier {
           actor = event.actor.name,
         )
 
-      if (event.eventHash != computed) { return false }
+      if (event.eventHash != computed) {
+        return false
+      }
 
       expectedPrevHash = event.eventHash
       expectedSequence++

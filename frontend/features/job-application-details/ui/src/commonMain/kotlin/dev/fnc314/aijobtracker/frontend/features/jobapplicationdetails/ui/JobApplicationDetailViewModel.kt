@@ -298,7 +298,9 @@ public class JobApplicationDetailViewModel(
     viewModelScope.launch {
       try {
         val url = getSignedUrlUseCase(GetArtifactSignedUrlUseCase.Params(path = storageUri))
-        if (url.isNotBlank()) _artifactUrlsToOpen.send(url)
+        if (url.isNotBlank()) {
+          _artifactUrlsToOpen.send(url)
+        }
       } catch (e: CancellationException) {
         throw e
       } catch (_: Exception) {

@@ -123,13 +123,25 @@ internal object ProposalsReviewRunner {
       }
       body {
         proposals.forEach { p ->
-          val check = if (p.enabled) { green("[x]") } else { dim("[ ]") }
+          val check = if (p.enabled) {
+            green("[x]")
+          } else {
+            dim("[ ]")
+          }
           val dateFormatted = p.createdAt.take(CREATED_AT_PREVIEW_CHARS).replace("T", " ")
           val sender = p.changes.firstOrNull()?.let { ch ->
             (ch["sourceEmail"] as? Map<*, *>)?.get("sender") as? String
           }?.take(SENDER_PREVIEW_CHARS) ?: "-"
-          val changesFormatted = if (p.changesCount > 0) { green(p.changesCount.toString()) } else { dim("0") }
-          val unmatchedFormatted = if (p.unmatchedCount > 0) { yellow(p.unmatchedCount.toString()) } else { dim("0") }
+          val changesFormatted = if (p.changesCount > 0) {
+            green(p.changesCount.toString())
+          } else {
+            dim("0")
+          }
+          val unmatchedFormatted = if (p.unmatchedCount > 0) {
+            yellow(p.unmatchedCount.toString())
+          } else {
+            dim("0")
+          }
           row(check, p.proposalId, dateFormatted, sender, changesFormatted, unmatchedFormatted)
         }
       }
@@ -280,14 +292,22 @@ internal object ProposalsReviewRunner {
 
     val prompt = buildBatchPrompt(action, parts, targets)
     if (!confirmAction(t, scanner, autoYes, prompt)) {
-      val noun = if (action == "approve") { "Approval" } else { "Rejection" }
+      val noun = if (action == "approve") {
+        "Approval"
+      } else {
+        "Rejection"
+      }
       System.err.println(yellow("$noun aborted."))
       return true
     }
 
     val (successCount, failCount, completedIds) = applyBatchProposalAction(action, targets, repoRoot)
     proposals.removeAll { it.proposalId in completedIds }
-    val verb = if (action == "approve") { "approved" } else { "rejected" }
+    val verb = if (action == "approve") {
+      "approved"
+    } else {
+      "rejected"
+    }
     System.err.println(bold("Batch complete: $successCount $verb, $failCount failed."))
     if (proposals.isEmpty()) {
       System.err.println(green("All proposals processed! Exiting."))
@@ -325,9 +345,13 @@ internal object ProposalsReviewRunner {
     autoYes: Boolean,
     prompt: String,
   ): Boolean {
-    if (autoYes) { return true }
+    if (autoYes) {
+      return true
+    }
     System.err.print(t.render(yellow("$prompt [y/N] > ")))
-    if (!scanner.hasNextLine()) { return false }
+    if (!scanner.hasNextLine()) {
+      return false
+    }
     val ans = scanner.nextLine().trim().lowercase()
     return ans == "y" || ans == "yes"
   }
@@ -430,7 +454,9 @@ internal object ProposalsReviewRunner {
       pb.directory(repoRoot)
       val proc = pb.start()
       val stdout = proc.inputStream.bufferedReader().readText()
-      if (proc.waitFor() != 0 || stdout.isBlank()) { return null }
+      if (proc.waitFor() != 0 || stdout.isBlank()) {
+        return null
+      }
 
       val prop = TrackerStorageHelper.jsonParser.parseToJsonElement(stdout).jsonObject["proposal"]?.jsonObject
         ?: return null
@@ -468,7 +494,9 @@ internal object ProposalsReviewRunner {
     note: String? = null,
   ): Pair<Boolean, String> {
     val trackerScript = File(repoRoot, "scripts/tracker.py")
-    if (!trackerScript.exists()) { return false to "tracker.py not found" }
+    if (!trackerScript.exists()) {
+      return false to "tracker.py not found"
+    }
 
     val cmd = mutableListOf("python3", trackerScript.absolutePath, "proposals", action, proposalId)
     if (!note.isNullOrBlank()) {
@@ -534,7 +562,9 @@ private object ProposalDetailsRenderer {
   }
 
   private fun StringBuilder.appendChangesSection(t: Terminal, changes: List<Map<String, Any?>>) {
-    if (changes.isEmpty()) { return }
+    if (changes.isEmpty()) {
+      return
+    }
     val renderedChanges = table {
       header {
         row(
@@ -591,7 +621,9 @@ private object ProposalDetailsRenderer {
   }
 
   private fun StringBuilder.appendUnmatchedSection(t: Terminal, unmatched: List<Map<String, Any?>>) {
-    if (unmatched.isEmpty()) { return }
+    if (unmatched.isEmpty()) {
+      return
+    }
     val renderedUnmatched = table {
       header { row(yellow("#"), yellow("Sender"), yellow("Subject"), yellow("Reason")) }
       body {
@@ -646,13 +678,19 @@ private object ProposalDetailsRenderer {
     val matchedReasons = unmatchedReasons.filter { reason ->
       UNMATCHED_EXPLANATIONS.keys.any { it.startsWith(reason) || reason.startsWith(it) }
     }
-    if (matchedReasons.isEmpty()) { return }
+    if (matchedReasons.isEmpty()) {
+      return
+    }
 
     appendLine()
     appendLine(bold(dim("=== Reason Legend ===")))
     matchedReasons.forEach { reason ->
       val explanation = UNMATCHED_EXPLANATIONS.entries.firstNotNullOfOrNull { (key, expl) ->
-        if (key.startsWith(reason) || reason.startsWith(key)) { expl } else { null }
+        if (key.startsWith(reason) || reason.startsWith(key)) {
+          expl
+        } else {
+          null
+        }
       }
       if (explanation != null) {
         appendLine(dim("  • $reason"))

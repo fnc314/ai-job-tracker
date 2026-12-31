@@ -97,9 +97,13 @@ public fun CompanyLogoSize.toTextStyle(): TextStyle = when (this) {
 
 private fun deriveHunterFallbackUrl(logoUrl: String?): String? {
   val trimmed = logoUrl?.trim().orEmpty()
-  if (trimmed.isEmpty()) return null
+  if (trimmed.isEmpty()) {
+    return null
+  }
   val withoutScheme = trimmed.removePrefix("https://").removePrefix("http://")
-  if (!withoutScheme.startsWith("logos.hunter.io/")) return null
+  if (!withoutScheme.startsWith("logos.hunter.io/")) {
+    return null
+  }
   val domain = withoutScheme
     .removePrefix("logos.hunter.io/")
     .substringBefore('/')
@@ -160,7 +164,11 @@ public fun CompanyLogoImage(
     fallbackLogoUrl?.takeIf { it.isNotBlank() } ?: deriveHunterFallbackUrl(logoUrl)
   }
   var usingFallback by remember(logoUrl, resolvedFallbackUrl) { mutableStateOf(false) }
-  val effectiveUrl = if (usingFallback) resolvedFallbackUrl else logoUrl
+  val effectiveUrl = if (usingFallback) {
+    resolvedFallbackUrl
+  } else {
+    logoUrl
+  }
   var isValidLogoLoaded by remember(effectiveUrl) { mutableStateOf(false) }
   var isLoading by remember(effectiveUrl) { mutableStateOf(effectiveUrl != null) }
   var isLogoRejected by remember(effectiveUrl) { mutableStateOf(effectiveUrl == null) }
@@ -216,7 +224,13 @@ public fun CompanyLogoImage(
         modifier = Modifier
           .size(size)
           .clip(shape)
-          .alpha(if (isValidLogoLoaded) VISIBLE_ALPHA else HIDDEN_ALPHA),
+          .alpha(
+            if (isValidLogoLoaded) {
+              VISIBLE_ALPHA
+            } else {
+              HIDDEN_ALPHA
+            },
+          ),
         onState = { state ->
           when (state) {
             is AsyncImagePainter.State.Loading -> {

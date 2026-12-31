@@ -49,7 +49,9 @@ internal object TerminalApp {
    */
   internal fun run(args: Array<String>) {
     val argsList = args.toList()
-    if (dispatchSpecialMode(argsList)) { return }
+    if (dispatchSpecialMode(argsList)) {
+      return
+    }
 
     val opts = parseCliLaunchOptions(args)
     if (opts.forceCache) {
@@ -199,7 +201,11 @@ internal object TerminalApp {
    */
   internal fun inspectApplication(applicationId: String) {
     val app = fetchApplications().find { it.id.equals(applicationId, ignoreCase = true) }
-    val events = if (app != null) { loadTimelineEvents(app.id) } else { emptyList() }
+    val events = if (app != null) {
+      loadTimelineEvents(app.id)
+    } else {
+      emptyList()
+    }
     TrackerPipelineView.inspectApplication(t, app, applicationId, events)
   }
 
@@ -234,7 +240,11 @@ internal object TerminalApp {
   /** Normalizes a status string to the canonical lowercase `status:`-prefixed key. */
   internal fun normalizeStatusKey(status: String): String {
     val s = status.lowercase()
-    return if (s.startsWith("status:")) { s } else { "status:$s" }
+    return if (s.startsWith("status:")) {
+      s
+    } else {
+      "status:$s"
+    }
   }
 
   private fun markOffline(reason: String): Firestore? {
@@ -297,7 +307,11 @@ private object TrackerLaunchHelper {
     while (i < args.size) {
       val next = args.getOrNull(i + 1)
       val consumedExtra = applyCliArg(opts, args[i], next)
-      i += if (consumedExtra) { 2 } else { 1 }
+      i += if (consumedExtra) {
+        2
+      } else {
+        1
+      }
     }
     return opts
   }

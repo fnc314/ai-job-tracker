@@ -82,8 +82,14 @@ internal class JobApplicationDetailViewModelTest {
     var lastParams: LoadJobApplicationUseCase.Params? = null
     override suspend fun invoke(params: LoadJobApplicationUseCase.Params): JobApplication? {
       lastParams = params
-      if (shouldThrow) throw IllegalStateException("Network failure")
-      return if (params.id == application?.id) application else null
+      if (shouldThrow) {
+        throw IllegalStateException("Network failure")
+      }
+      return if (params.id == application?.id) {
+        application
+      } else {
+        null
+      }
     }
   }
 

@@ -24,7 +24,9 @@ internal object BackendBootstrap {
 
   /** Initializes the default [FirebaseApp] once using discovered GCP credentials and project ID. */
   internal fun initFirebase() {
-    if (initialized) return
+    if (initialized) {
+      return
+    }
     try {
       val credentials = resolveCredentials()
         .createScoped(listOf("https://www.googleapis.com/auth/cloud-platform"))

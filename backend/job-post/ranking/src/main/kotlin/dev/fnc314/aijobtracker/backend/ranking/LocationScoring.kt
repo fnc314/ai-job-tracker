@@ -515,22 +515,38 @@ public object LocationScorer {
    */
   public fun detectWorkMode(locationHeader: String?, fullText: String): WorkMode {
     val header = locationHeader.orEmpty().trim()
-    val combined = if (header.isNotEmpty()) "$header\n$fullText" else fullText
+    val combined = if (header.isNotEmpty()) {
+      "$header\n$fullText"
+    } else {
+      fullText
+    }
 
     val headerIsHybrid = header.isNotEmpty() && HYBRID_CUES.any { it.containsMatchIn(header) }
     val headerIsOnsite = header.isNotEmpty() && ONSITE_CUES.any { it.containsMatchIn(header) }
     val headerHasRemote =
       header.isNotEmpty() && Regex("""\bremote\b""", RegexOption.IGNORE_CASE).containsMatchIn(header)
 
-    if (headerIsHybrid) return WorkMode.HYBRID
-    if (headerHasRemote && !headerIsOnsite) return WorkMode.REMOTE_FULL
-    if (headerIsOnsite) return WorkMode.ONSITE_FULL_TIME
+    if (headerIsHybrid) {
+      return WorkMode.HYBRID
+    }
+    if (headerHasRemote && !headerIsOnsite) {
+      return WorkMode.REMOTE_FULL
+    }
+    if (headerIsOnsite) {
+      return WorkMode.ONSITE_FULL_TIME
+    }
 
-    if (BODY_HYBRID_CUES.any { it.containsMatchIn(combined) }) return WorkMode.HYBRID
+    if (BODY_HYBRID_CUES.any { it.containsMatchIn(combined) }) {
+      return WorkMode.HYBRID
+    }
     val hasOnsite = ONSITE_CUES.any { it.containsMatchIn(combined) }
     val hasStrongRemote = REMOTE_CUES.any { it.containsMatchIn(combined) }
-    if (hasStrongRemote && !hasOnsite) return WorkMode.REMOTE_FULL
-    if (hasOnsite) return WorkMode.ONSITE_FULL_TIME
+    if (hasStrongRemote && !hasOnsite) {
+      return WorkMode.REMOTE_FULL
+    }
+    if (hasOnsite) {
+      return WorkMode.ONSITE_FULL_TIME
+    }
     return WorkMode.UNSPECIFIED
   }
 
@@ -592,7 +608,11 @@ public object LocationScorer {
         ?: adjustments.entries.firstOrNull { it.key.equals(customMatch, ignoreCase = true) }?.value
         ?: 0
     val pts = scaleAndClamp(rawPoints, weights)
-    val tier = if (pts >= 0) LocationTier.TIER_3_POSITIVE_MODERATE else LocationTier.TIER_4_NEUTRAL_OR_NEGATIVE
+    val tier = if (pts >= 0) {
+      LocationTier.TIER_3_POSITIVE_MODERATE
+    } else {
+      LocationTier.TIER_4_NEUTRAL_OR_NEGATIVE
+    }
     val status =
       when {
         pts > 0 -> "POSITIVE_MODERATE"
@@ -675,7 +695,11 @@ public object LocationScorer {
     if (rawPenalty < 0) {
       val clamped = scaleAndClamp(rawPenalty, weights)
       val cap = config.maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
-      val status = if (clamped < 0) "PENALTY" else "NEUTRAL"
+      val status = if (clamped < 0) {
+        "PENALTY"
+      } else {
+        "NEUTRAL"
+      }
       return LocationEvaluationResult(
         points = clamped,
         workMode = workMode,
@@ -765,7 +789,11 @@ public object LocationScorer {
   private fun scaleAndClamp(rawPoints: Int, weights: ScoringWeights): Int {
     val scaled = (rawPoints * weights.multipliers.location).roundToInt()
     val maxPenalty = weights.location.maxPenalty.coerceIn(0, LocationScoringConfig.MAX_PENALTY_CAP)
-    return if (scaled < 0) maxOf(scaled, -maxPenalty) else scaled
+    return if (scaled < 0) {
+      maxOf(scaled, -maxPenalty)
+    } else {
+      scaled
+    }
   }
 
   private fun matchCityMetadata(locationHeader: String?, fullText: String): CityMetadata? {
@@ -782,7 +810,9 @@ public object LocationScorer {
       )
     for (text in searchTexts) {
       val matched = candidates.firstOrNull { (alias, _) -> matchesToken(text, alias) }?.second
-      if (matched != null) return matched
+      if (matched != null) {
+        return matched
+      }
     }
     return null
   }
@@ -800,7 +830,9 @@ public object LocationScorer {
         .distinctBy { it.lowercase() }
         .sortedByDescending { it.length }
         .toList()
-    if (sorted.isEmpty()) return null
+    if (sorted.isEmpty()) {
+      return null
+    }
 
     val searchTexts =
       listOfNotNull(
@@ -809,7 +841,9 @@ public object LocationScorer {
       )
     for (text in searchTexts) {
       val matched = sorted.firstOrNull { token -> matchesToken(text, token) }
-      if (matched != null) return matched.lowercase()
+      if (matched != null) {
+        return matched.lowercase()
+      }
     }
     return null
   }
@@ -820,7 +854,9 @@ public object LocationScorer {
     if (normalized == "la") {
       val explicitLaPhrase =
         Regex("""\b(los angeles|l\.a\.|greater la|la metro|la,\s*ca)\b""", RegexOption.IGNORE_CASE)
-      if (explicitLaPhrase.containsMatchIn(text)) return true
+      if (explicitLaPhrase.containsMatchIn(text)) {
+        return true
+      }
       val standaloneUpperLa = Regex("""(?<!,\s)\bLA\b(?!\s*,)""")
       return standaloneUpperLa.containsMatchIn(text) && !Regex(""",\s*LA\b""").containsMatchIn(text)
     }
@@ -840,7 +876,9 @@ public object LocationScorer {
     fullText: String,
     matchedCity: CityMetadata?,
   ): String? {
-    if (matchedCity != null) return matchedCity.stateCode
+    if (matchedCity != null) {
+      return matchedCity.stateCode
+    }
     val searchTexts =
       listOfNotNull(
         locationHeader?.takeIf { it.isNotBlank() },
@@ -852,11 +890,15 @@ public object LocationScorer {
           .findAll(text)
           .map { it.groupValues[1] }
           .firstOrNull { it != "US" && it != "UK" }
-      if (upperCode != null) return upperCode
+      if (upperCode != null) {
+        return upperCode
+      }
 
       for ((stateName, code) in STATE_NAMES_TO_CODES) {
         val regex = Regex("""\b${Regex.escape(stateName)}\b""", RegexOption.IGNORE_CASE)
-        if (regex.containsMatchIn(text)) return code
+        if (regex.containsMatchIn(text)) {
+          return code
+        }
       }
     }
     return null

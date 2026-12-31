@@ -24,7 +24,9 @@ public enum class SkillExecutionMode {
      */
     public fun fromArg(raw: String?): SkillExecutionMode {
       val normalized = raw?.trim().orEmpty()
-      if (normalized.isEmpty()) return AUTO
+      if (normalized.isEmpty()) {
+        return AUTO
+      }
       return entries.firstOrNull { it.name.equals(normalized, ignoreCase = true) }
         ?: throw IllegalArgumentException(
           "Invalid execution mode '$raw'. Expected one of: local, auto, remote.",

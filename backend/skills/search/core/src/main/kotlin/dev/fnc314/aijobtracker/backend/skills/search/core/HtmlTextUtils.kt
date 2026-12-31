@@ -42,7 +42,9 @@ public object HtmlTextUtils {
    * @return Text with recognized entities decoded.
    */
   public fun decodeHtmlEntities(input: String): String {
-    if (input.isEmpty()) return ""
+    if (input.isEmpty()) {
+      return ""
+    }
     return entityRegex.replace(input) { match ->
       val token = match.groupValues[1]
       when {
@@ -69,7 +71,9 @@ public object HtmlTextUtils {
    * @return Clean plain-text description string.
    */
   public fun stripHtmlTags(input: String): String {
-    if (input.isBlank()) return ""
+    if (input.isBlank()) {
+      return ""
+    }
     val withBreaks = blockBreakRegex.replace(input, "\n")
     val withoutTags = tagRegex.replace(withBreaks, " ")
     val decoded = decodeHtmlEntities(withoutTags)
@@ -97,21 +101,29 @@ public object HtmlTextUtils {
    * @return Interleaved, deduplicated list capped at [limit].
    */
   public fun interleaveResults(groups: List<List<ScrapedPostingRecord>>, limit: Int): List<ScrapedPostingRecord> {
-    if (limit <= 0 || groups.isEmpty()) return emptyList()
+    if (limit <= 0 || groups.isEmpty()) {
+      return emptyList()
+    }
     val maxDepth = groups.maxOfOrNull { it.size } ?: 0
-    if (maxDepth == 0) return emptyList()
+    if (maxDepth == 0) {
+      return emptyList()
+    }
 
     val merged = ArrayList<ScrapedPostingRecord>(minOf(limit, groups.sumOf { it.size }))
     val seenKeys = LinkedHashSet<String>()
 
     for (index in 0 until maxDepth) {
       for (group in groups) {
-        if (index >= group.size) continue
+        if (index >= group.size) {
+          continue
+        }
         val candidate = group[index]
         val dedupKey = resolveResultKey(candidate)
         if (seenKeys.add(dedupKey)) {
           merged.add(candidate)
-          if (merged.size >= limit) return merged
+          if (merged.size >= limit) {
+            return merged
+          }
         }
       }
     }

@@ -26,7 +26,9 @@ public object CacheUtils {
    * Load a cache from a JSON file as a raw string. Returns null if the file doesn't exist.
    */
   public fun loadRaw(path: File): String? {
-    if (!path.exists()) { return null }
+    if (!path.exists()) {
+      return null
+    }
     try {
       return path.readText()
     } catch (e: IOException) {
@@ -50,7 +52,9 @@ public object CacheUtils {
    * Calculate the age of a cache in seconds given the generatedAt timestamp.
    */
   public fun ageSeconds(generatedAt: String, now: Instant? = null): Double? {
-    if (generatedAt.isBlank()) { return null }
+    if (generatedAt.isBlank()) {
+      return null
+    }
     val moment =
       try {
         Instant.parse(generatedAt.replace("Z", "+00:00"))
@@ -72,7 +76,9 @@ public object CacheUtils {
    * Check whether a cache file exists and is non-empty.
    */
   public fun isFresh(path: File, maxAgeSeconds: Long = 300): Boolean {
-    if (!path.exists()) { return false }
+    if (!path.exists()) {
+      return false
+    }
     val content = loadRaw(path) ?: return false
     // Extract generatedAt from JSON using simple string search
     val generatedAt = extractGeneratedAt(content) ?: return false
@@ -83,14 +89,22 @@ public object CacheUtils {
   private fun extractGeneratedAt(json: String): String? {
     val key = "\"generatedAt\""
     val idx = json.indexOf(key)
-    if (idx == -1) { return null }
+    if (idx == -1) {
+      return null
+    }
     val rest = json.substring(idx + key.length)
     val colonIdx = rest.indexOf(':')
-    if (colonIdx == -1) { return null }
+    if (colonIdx == -1) {
+      return null
+    }
     val afterColon = rest.substring(colonIdx + 1).trimStart()
-    if (!afterColon.startsWith("\"")) { return null }
+    if (!afterColon.startsWith("\"")) {
+      return null
+    }
     val endQuote = afterColon.indexOf('"', 1)
-    if (endQuote == -1) { return null }
+    if (endQuote == -1) {
+      return null
+    }
     return afterColon.substring(1, endQuote)
   }
 }

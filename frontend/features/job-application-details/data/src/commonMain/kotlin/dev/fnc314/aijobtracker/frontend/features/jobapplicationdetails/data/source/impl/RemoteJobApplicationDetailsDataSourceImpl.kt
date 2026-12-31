@@ -93,8 +93,12 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
     val fields = mutableMapOf<String, Any?>(
       "status" to status.toRemote(),
     )
-    if (date != null) fields["statusDate"] = date
-    if (note != null) fields["statusNote"] = note
+    if (date != null) {
+      fields["statusDate"] = date
+    }
+    if (note != null) {
+      fields["statusNote"] = note
+    }
 
     when (
       val writeResult = remoteDataSource.updateDocument(
@@ -250,7 +254,9 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
   }
 
   private fun parseTimeline(map: Map<*, *>?): Timeline? {
-    if (map == null) return null
+    if (map == null) {
+      return null
+    }
     return Timeline(
       firstActivityAt = InstantParser.parse(
         map["firstActivityAt"]
@@ -315,7 +321,11 @@ internal class RemoteJobApplicationDetailsDataSourceImpl(private val remoteDataS
 
   private fun resolveSubmissionConfirmedAt(record: RemoteRecord): Instant? {
     val confirmedAt = record.getInstant("submissionConfirmedAt")
-    return if (confirmedAt != Instant.DISTANT_PAST) confirmedAt else null
+    return if (confirmedAt != Instant.DISTANT_PAST) {
+      confirmedAt
+    } else {
+      null
+    }
   }
 
   private fun mapRecordToTrackerEvent(record: RemoteRecord): TrackerEvent {

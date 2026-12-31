@@ -28,9 +28,13 @@ public actual object AppIconSwitcher {
    * @param variant The selected [AppIconVariant] to activate.
    */
   public actual fun applyIcon(variant: AppIconVariant) {
-    if (!Taskbar.isTaskbarSupported()) { return }
+    if (!Taskbar.isTaskbarSupported()) {
+      return
+    }
     val taskbar = Taskbar.getTaskbar()
-    if (!taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) { return }
+    if (!taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+      return
+    }
     val name = fileName(variant)
     val stream = AppIconSwitcher::class.java.getResourceAsStream("/icons/$name")
       ?: AppIconSwitcher::class.java.getResourceAsStream("$COMPOSE_DRAWABLE_PREFIX/$name")

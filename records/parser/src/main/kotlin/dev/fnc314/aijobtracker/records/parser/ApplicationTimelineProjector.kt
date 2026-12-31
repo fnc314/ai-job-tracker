@@ -38,7 +38,9 @@ public object ApplicationTimelineProjector {
     )
 
   private fun protoTimestampToInstant(ts: Timestamp): Instant? {
-    if (ts.seconds == 0L && ts.nanos == 0) { return null }
+    if (ts.seconds == 0L && ts.nanos == 0) {
+      return null
+    }
     return Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong())
   }
 
@@ -185,7 +187,13 @@ public object ApplicationTimelineProjector {
   public fun latestStatus(events: List<TrackerEvent>): TrackerStatus? {
     val sorted =
       events.sortedWith(
-        compareBy<TrackerEvent> { if (it.sequenceNumber > 0) { it.sequenceNumber } else { Long.MAX_VALUE } }
+        compareBy<TrackerEvent> {
+          if (it.sequenceNumber > 0) {
+            it.sequenceNumber
+          } else {
+            Long.MAX_VALUE
+          }
+        }
           .thenBy { it.createdAt.seconds }
           .thenBy { it.id },
       )

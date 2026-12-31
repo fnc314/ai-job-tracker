@@ -29,7 +29,11 @@ public object SkillOutputRenderer {
     serializer: SerializationStrategy<T>,
     pretty: Boolean = false,
   ): String {
-    val codec = if (pretty) prettyJson else SkillToolJson
+    val codec = if (pretty) {
+      prettyJson
+    } else {
+      SkillToolJson
+    }
     return codec.encodeToString(serializer, value)
   }
 
@@ -41,7 +45,9 @@ public object SkillOutputRenderer {
    * @return Formatted multi-line table string.
    */
   public fun renderTable(headers: List<String>, rows: List<List<String>>): String {
-    if (headers.isEmpty()) return ""
+    if (headers.isEmpty()) {
+      return ""
+    }
     val widths = headers.indices.map { idx ->
       val maxCell = rows.maxOfOrNull { row -> row.getOrElse(idx) { "" }.length } ?: 0
       maxOf(headers[idx].length, maxCell)
@@ -63,7 +69,9 @@ public object SkillOutputRenderer {
    * @return Multi-line plain text report.
    */
   public fun renderPlain(rows: List<List<Pair<String, String>>>): String {
-    if (rows.isEmpty()) return "(no results)"
+    if (rows.isEmpty()) {
+      return "(no results)"
+    }
     return rows.joinToString(separator = "\n\n") { entry ->
       entry.joinToString(separator = "\n") { (label, value) -> "$label: $value" }
     }

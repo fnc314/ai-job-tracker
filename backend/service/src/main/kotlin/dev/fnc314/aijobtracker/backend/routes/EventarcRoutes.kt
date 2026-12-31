@@ -122,7 +122,9 @@ public fun extractCompanyIdsFromCloudEvent(json: JsonObject, ceSubject: String? 
 }
 
 private fun inspectDocumentObject(docObj: JsonObject?, results: MutableSet<String>) {
-  if (docObj == null) return
+  if (docObj == null) {
+    return
+  }
   val fields = docObj["fields"]?.jsonObject
   val directCompanyId = fields?.get("companyId")?.jsonObject?.get("stringValue")?.jsonPrimitive?.contentOrNull
   val directCompany = fields?.get("company")?.jsonObject?.get("stringValue")?.jsonPrimitive?.contentOrNull
@@ -145,8 +147,14 @@ private fun inspectDocumentObject(docObj: JsonObject?, results: MutableSet<Strin
 }
 
 private fun extractFromDocId(docId: String): String? {
-  if (!docId.contains("--")) return null
+  if (!docId.contains("--")) {
+    return null
+  }
   val companyPrefix = docId.substringBefore("--")
   val candidate = DocumentIdGenerator.slug(companyPrefix, fallback = companyPrefix)
-  return if (candidate.isNotBlank() && candidate != "unknown") candidate else null
+  return if (candidate.isNotBlank() && candidate != "unknown") {
+    candidate
+  } else {
+    null
+  }
 }

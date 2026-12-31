@@ -30,7 +30,9 @@ public class DatabaseHolder(public val database: AppDatabase?) {
    */
   public fun syncInspectorAttachment(enabled: Boolean) {
     val db = database ?: return
-    if (!enabled || inspectorAttached) { return }
+    if (!enabled || inspectorAttached) {
+      return
+    }
     if (attachInspector(db)) {
       inspectorAttached = true
     }

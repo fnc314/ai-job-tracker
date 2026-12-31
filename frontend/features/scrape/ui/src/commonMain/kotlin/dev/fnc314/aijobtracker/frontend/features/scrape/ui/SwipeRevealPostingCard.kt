@@ -227,7 +227,11 @@ private fun PostingActionsFlowRow(
       maxWidth >= buttonWidth * 2 + gap -> 2
       else -> 1
     }
-    val width = if (itemsPerRow == 1) maxWidth else buttonWidth
+    val width = if (itemsPerRow == 1) {
+      maxWidth
+    } else {
+      buttonWidth
+    }
     FlowRow(
       modifier = Modifier.fillMaxWidth(),
       maxItemsInEachRow = itemsPerRow,

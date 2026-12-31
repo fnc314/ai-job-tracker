@@ -120,7 +120,11 @@ internal fun SortMenu(
         )
         Spacer(modifier = Modifier.width(MaterialTheme.spacing.extraSmall))
         Icon(
-          imageVector = if (sortAscending) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+          imageVector = if (sortAscending) {
+            Icons.Default.KeyboardArrowUp
+          } else {
+            Icons.Default.KeyboardArrowDown
+          },
           contentDescription = null,
           modifier = Modifier.size(MaterialTheme.iconSizes.small),
         )

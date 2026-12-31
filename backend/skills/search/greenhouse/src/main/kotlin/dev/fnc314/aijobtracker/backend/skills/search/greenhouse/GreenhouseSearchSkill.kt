@@ -119,7 +119,9 @@ public object GreenhouseSearchSkill {
     val response = runCatching {
       client.get("https://boards-api.greenhouse.io/v1/boards/$encoded/jobs")
     }.getOrNull() ?: return emptyList()
-    if (!response.status.isSuccess()) return emptyList()
+    if (!response.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching { SkillToolJson.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
       ?: return emptyList()
@@ -140,18 +142,24 @@ public object GreenhouseSearchSkill {
     cutoff: Instant?,
   ): ScrapedPostingRecord? {
     val title = obj.str("title")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val loc = obj["location"]?.jsonObject?.str("name").orEmpty().ifBlank { "Unspecified / Remote" }
     val updatedAtRaw = obj.str("updated_at").ifBlank { obj.str("first_published") }
     if (cutoff != null && updatedAtRaw.isNotBlank()) {
       val parsedTs = runCatching { Instant.parse(updatedAtRaw) }.getOrNull()
-      if (parsedTs != null && parsedTs.isBefore(cutoff)) return null
+      if (parsedTs != null && parsedTs.isBefore(cutoff)) {
+        return null
+      }
     }
 
     val matchesQuery = queryLower.isEmpty() || queryLower in title.lowercase() || queryLower in loc.lowercase()
     val matchesLoc = locLower.isEmpty() || locLower in loc.lowercase()
-    if (!matchesQuery || !matchesLoc) return null
+    if (!matchesQuery || !matchesLoc) {
+      return null
+    }
 
     val id = obj.str("id")
     val url = obj.str("absolute_url")

@@ -104,10 +104,18 @@ internal class ApplyAssistantUseCasesTest {
 
     override suspend fun confirmSubmission(sessionId: String, submitted: Boolean): ApplySessionState {
       val current = flow.value!!
-      val nextStatus = if (submitted) TrackerStatus.SUBMITTED else TrackerStatus.DRAFTED
+      val nextStatus = if (submitted) {
+        TrackerStatus.SUBMITTED
+      } else {
+        TrackerStatus.DRAFTED
+      }
       val updated = current.copy(
         evaluation = current.evaluation!!.copy(status = nextStatus),
-        currentStep = if (submitted) ApplyWorkflowStep.SUBMITTED else ApplyWorkflowStep.DRAFTED,
+        currentStep = if (submitted) {
+          ApplyWorkflowStep.SUBMITTED
+        } else {
+          ApplyWorkflowStep.DRAFTED
+        },
       )
       flow.value = updated
       return updated

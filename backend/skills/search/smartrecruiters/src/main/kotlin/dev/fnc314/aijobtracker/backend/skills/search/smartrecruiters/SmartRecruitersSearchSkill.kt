@@ -110,10 +110,14 @@ public object SmartRecruitersSearchSkill {
     val resp = runCatching {
       client.get("https://api.smartrecruiters.com/v1/companies/$encodedCompany/postings") {
         parameter("limit", UPSTREAM_PAGE_LIMIT)
-        if (query.query.isNotBlank()) parameter("q", query.query.trim())
+        if (query.query.isNotBlank()) {
+          parameter("q", query.query.trim())
+        }
       }
     }.getOrNull() ?: return emptyList()
-    if (!resp.status.isSuccess()) return emptyList()
+    if (!resp.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching { SkillToolJson.parseToJsonElement(resp.bodyAsText()).jsonObject }.getOrNull()
       ?: return emptyList()
@@ -133,7 +137,9 @@ public object SmartRecruitersSearchSkill {
     locLower: String,
   ): ScrapedPostingRecord? {
     val title = obj.str("name")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val locObj = obj["location"]?.jsonObject
     val rawLoc = locObj?.str("fullLocation").orEmpty().ifBlank { locObj?.str("city").orEmpty() }
@@ -142,7 +148,9 @@ public object SmartRecruitersSearchSkill {
 
     val matchesQuery = queryLower.isEmpty() || queryLower in title.lowercase()
     val matchesLoc = locLower.isEmpty() || locLower in loc.lowercase() || ("remote" in locLower && isRemote)
-    if (!matchesQuery || !matchesLoc) return null
+    if (!matchesQuery || !matchesLoc) {
+      return null
+    }
 
     val id = obj.str("id")
     val companyName = obj["company"]?.jsonObject?.str("name").orEmpty().ifBlank { company }
@@ -157,7 +165,14 @@ public object SmartRecruitersSearchSkill {
       ),
       company = PostingCompanyRecord(name = companyName),
       role = PostingRoleRecord(title = title),
-      location = PostingLocationRecord(raw = loc, workMode = if (isRemote) "REMOTE" else ""),
+      location = PostingLocationRecord(
+        raw = loc,
+        workMode = if (isRemote) {
+          "REMOTE"
+        } else {
+          ""
+        },
+      ),
       links = PostingLinksRecord(source = jobUrl, normalized = jobUrl, canonicalApply = jobUrl),
       dates = PostingDatesRecord(posted = obj.str("releasedDate").take(DATE_PREFIX_LEN)),
     )
@@ -211,7 +226,11 @@ public object SmartRecruitersSearchSkill {
 
   private fun formatLocation(rawLoc: String, isRemote: Boolean): String =
     if (isRemote && "remote" !in rawLoc.lowercase()) {
-      if (rawLoc.isBlank()) "Remote" else "$rawLoc (Remote)"
+      if (rawLoc.isBlank()) {
+        "Remote"
+      } else {
+        "$rawLoc (Remote)"
+      }
     } else {
       rawLoc.ifBlank { "Unspecified" }
     }

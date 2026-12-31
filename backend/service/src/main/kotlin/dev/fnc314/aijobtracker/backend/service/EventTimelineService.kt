@@ -74,7 +74,9 @@ internal object EventTimelineService {
     eventPayload: Map<String, Any?>,
   ): AppendOutcome {
     val appSnap = transaction.get(appRef).get()
-    if (!appSnap.exists()) throw IllegalArgumentException("Application not found: $applicationId")
+    if (!appSnap.exists()) {
+      throw IllegalArgumentException("Application not found: $applicationId")
+    }
 
     val existingEventSnap = transaction.get(eventsColl.document(targetEventId)).get()
     if (existingEventSnap.exists()) {
@@ -131,7 +133,9 @@ internal object EventTimelineService {
   )
 
   private fun findDuplicateByMessageId(docs: List<DocumentSnapshot>, incomingMessageId: String?): DocumentSnapshot? {
-    if (incomingMessageId.isNullOrBlank()) return null
+    if (incomingMessageId.isNullOrBlank()) {
+      return null
+    }
     return docs.firstOrNull { it.data?.get("emailMessageId") == incomingMessageId }
   }
 
@@ -290,7 +294,11 @@ internal object EventTimelineService {
   )
 
   private fun formatProtoTimestampOrNull(hasTimestamp: Boolean, seconds: Long): String? =
-    if (hasTimestamp && seconds > 0) Instant.ofEpochSecond(seconds).toString() else null
+    if (hasTimestamp && seconds > 0) {
+      Instant.ofEpochSecond(seconds).toString()
+    } else {
+      null
+    }
 
   private fun mapToTrackerEvent(id: String, data: Map<String, Any?>): TrackerEvent {
     val builder = TrackerEvent.newBuilder()
@@ -324,7 +332,9 @@ internal object EventTimelineService {
   }
 
   private fun parseInstantOrNull(raw: String?): Instant? {
-    if (raw.isNullOrBlank()) return null
+    if (raw.isNullOrBlank()) {
+      return null
+    }
     return try {
       Instant.parse(raw)
     } catch (_: DateTimeParseException) {

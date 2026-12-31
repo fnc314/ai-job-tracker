@@ -137,7 +137,11 @@ public class TrackerEditsViewModel(
           ),
         )
         val updatedList = currentContent?.edits?.map { item ->
-          if (item.id == intent.proposalId) updated.toUiModel() else item
+          if (item.id == intent.proposalId) {
+            updated.toUiModel()
+          } else {
+            item
+          }
         }?.toPersistentList() ?: emptyList<TrackerEditItemUiModel>().toPersistentList()
         _uiState.value = TrackerEditsUiState.Content(edits = updatedList, isActionInProgress = false)
       } catch (e: Exception) {

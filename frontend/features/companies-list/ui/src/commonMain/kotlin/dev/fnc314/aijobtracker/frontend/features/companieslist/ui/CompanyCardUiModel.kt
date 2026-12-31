@@ -28,7 +28,11 @@ public data class CompanyCardUiModel(
   public val offerPercentage: Float = 0f,
   public val rejectedPercentage: Float = 0f,
   public val averageFitScore: Double = 0.0,
-  public val averageFitScoreText: String = if (averageFitScore > 0.0) "${averageFitScore.toInt()}" else "—",
+  public val averageFitScoreText: String = if (averageFitScore > 0.0) {
+    "${averageFitScore.toInt()}"
+  } else {
+    "—"
+  },
   public val salaryRangeDisplay: String = "",
   public val primaryChannelDisplay: String = "",
   public val locationsText: String = "",
@@ -44,7 +48,9 @@ public data class CompanyCardUiModel(
  * Resolves the last submitted date string for a [Company].
  */
 private fun Company.resolveLastSubmittedDate(submittedCount: Int): String? {
-  if (submittedCount <= 0) return null
+  if (submittedCount <= 0) {
+    return null
+  }
   val m = metrics
   val dateInstant = m?.lastApplicationSubmittedAt
     ?: m?.lastCalculatedAt?.takeUnless { it == Instant.DISTANT_PAST }

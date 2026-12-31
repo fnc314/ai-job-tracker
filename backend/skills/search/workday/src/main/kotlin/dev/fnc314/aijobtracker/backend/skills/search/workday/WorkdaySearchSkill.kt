@@ -116,7 +116,9 @@ public object WorkdaySearchSkill {
     }
 
   private fun resolveSearchTenants(targets: List<String>): List<WorkdayTenant> {
-    if (targets.isEmpty()) return knownTenants.values.toList()
+    if (targets.isEmpty()) {
+      return knownTenants.values.toList()
+    }
     return targets.mapNotNull { key -> knownTenants[key.trim().lowercase()] }
   }
 
@@ -138,7 +140,9 @@ public object WorkdaySearchSkill {
       header(HttpHeaders.UserAgent, USER_AGENT)
       setBody(bodyJson)
     }
-    if (!res.status.isSuccess()) return emptyList()
+    if (!res.status.isSuccess()) {
+      return emptyList()
+    }
 
     val root = runCatching { SkillToolJson.parseToJsonElement(res.bodyAsText()).jsonObject }.getOrNull()
       ?: return emptyList()
@@ -156,10 +160,14 @@ public object WorkdaySearchSkill {
   ): ScrapedPostingRecord? {
     val title = post.str("title")
     val externalPath = post.str("externalPath")
-    if (title.isBlank() || externalPath.isBlank()) return null
+    if (title.isBlank() || externalPath.isBlank()) {
+      return null
+    }
 
     val location = post.str("locationsText").ifBlank { "Unspecified / Remote" }
-    if (locTerm.isNotEmpty() && locTerm !in location.lowercase()) return null
+    if (locTerm.isNotEmpty() && locTerm !in location.lowercase()) {
+      return null
+    }
 
     val bulletId = post["bulletFields"]?.jsonArray?.firstOrNull()?.jsonPrimitive?.contentOrNull?.trim()
     val jobId = bulletId?.takeIf { it.isNotEmpty() }
@@ -193,7 +201,11 @@ public object WorkdaySearchSkill {
     id: String?,
   ): PortalDetailResponseRecord {
     val (tenant, externalPath) = resolveDetailTenantAndPath(target.trim(), id?.trim())
-    val cleanPath = if (externalPath.startsWith("/")) externalPath else "/$externalPath"
+    val cleanPath = if (externalPath.startsWith("/")) {
+      externalPath
+    } else {
+      "/$externalPath"
+    }
     val apiUrl = "https://${tenant.host}/wday/cxs/${tenant.tenant}/${tenant.site}$cleanPath"
 
     val res = client.get(apiUrl) {
@@ -249,7 +261,11 @@ public object WorkdaySearchSkill {
       val path = uri.rawPath.orEmpty()
       val marker = "/${matched.site}"
       val markerIdx = path.indexOf(marker, ignoreCase = true)
-      val extPath = if (markerIdx >= 0) path.substring(markerIdx + marker.length) else path
+      val extPath = if (markerIdx >= 0) {
+        path.substring(markerIdx + marker.length)
+      } else {
+        path
+      }
       return matched to (extPath.takeIf { it.isNotBlank() } ?: id ?: error("Missing Workday externalPath"))
     }
     val tenant = knownTenants[target.lowercase()] ?: error("Unknown Workday tenant: $target")

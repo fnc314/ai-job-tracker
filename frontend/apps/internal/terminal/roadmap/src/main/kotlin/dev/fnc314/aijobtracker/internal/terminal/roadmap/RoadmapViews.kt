@@ -38,7 +38,11 @@ internal object RoadmapListView {
     items: List<RoadmapItem>,
     initialIndex: Int,
   ): ListViewSelection {
-    var selectedIndex = if (items.isEmpty()) 0 else initialIndex.coerceIn(0, items.size - 1)
+    var selectedIndex = if (items.isEmpty()) {
+      0
+    } else {
+      initialIndex.coerceIn(0, items.size - 1)
+    }
     if (items.isEmpty()) {
       return handleEmptyListPrompt(t, session)
     }
@@ -102,7 +106,11 @@ internal object RoadmapListView {
           val age = RoadmapFormatting.calculateAge(item.creationDate)
           val isSelected = idx == selectedIndex
           val critColor = criticalityBadge(item.criticality)
-          val prefix = if (isSelected) bold(yellow("▸ ")) else "  "
+          val prefix = if (isSelected) {
+            bold(yellow("▸ "))
+          } else {
+            "  "
+          }
           row(
             prefix + styleCell(item.id, isSelected),
             styleCell(item.title, isSelected),
@@ -123,7 +131,11 @@ internal object RoadmapListView {
     else -> criticality
   }
 
-  private fun styleCell(text: String, selected: Boolean): String = if (selected) bold(yellow(text)) else text
+  private fun styleCell(text: String, selected: Boolean): String = if (selected) {
+    bold(yellow(text))
+  } else {
+    text
+  }
 
   private fun handleListKey(
     t: Terminal,
@@ -134,14 +146,26 @@ internal object RoadmapListView {
     key: String,
   ): ListViewSelection = when (key) {
     "up" -> {
-      ListViewSelection("stay", null, if (selectedIndex > 0) selectedIndex - 1 else 0)
+      ListViewSelection(
+        "stay",
+        null,
+        if (selectedIndex > 0) {
+          selectedIndex - 1
+        } else {
+          0
+        },
+      )
     }
 
     "down" -> {
       ListViewSelection(
         "stay",
         null,
-        if (selectedIndex < items.size - 1) selectedIndex + 1 else selectedIndex,
+        if (selectedIndex < items.size - 1) {
+          selectedIndex + 1
+        } else {
+          selectedIndex
+        },
       )
     }
 
@@ -201,7 +225,9 @@ internal object RoadmapListView {
     firstKey: String,
   ): ListViewSelection {
     val line = readTypedListLine(t, session, items, firstKey)
-    if (line.isEmpty()) return ListViewSelection("list", null, selectedIndex)
+    if (line.isEmpty()) {
+      return ListViewSelection("list", null, selectedIndex)
+    }
     return when {
       line == "q" || line == "quit" -> {
         ListViewSelection("exit", null, selectedIndex)
@@ -324,7 +350,9 @@ internal object RoadmapDetailView {
       appendLine(bold("Objective:"))
       appendLine(item.objective)
       appendOptionalSection("Scope:", item.scope)
-      if (item.dependencies != "None") appendOptionalSection("Dependencies:", item.dependencies)
+      if (item.dependencies != "None") {
+        appendOptionalSection("Dependencies:", item.dependencies)
+      }
       appendOptionalSection("Acceptance Criteria:", item.acceptanceCriteria)
       appendOptionalSection("Notes:", item.notes)
     }
@@ -332,7 +360,9 @@ internal object RoadmapDetailView {
   }
 
   private fun StringBuilder.appendOptionalSection(heading: String, value: String) {
-    if (value.isBlank()) return
+    if (value.isBlank()) {
+      return
+    }
     appendLine()
     appendLine(bold(heading))
     appendLine(value)
@@ -358,7 +388,9 @@ internal object RoadmapDetailView {
   }
 
   private fun renderChangelogTable(t: Terminal, item: RoadmapItem) {
-    if (item.changelog.isEmpty()) return
+    if (item.changelog.isEmpty()) {
+      return
+    }
     t.println()
     t.println(cyan("=== Changelog (${item.changelog.size} entries) ==="))
     val clTbl = table {
@@ -612,9 +644,13 @@ internal object RoadmapFormViews {
     t.println("$label options: ${options.joinToString(", ")}")
     t.print(brightBlue("$label: "))
     val raw = RoadmapTerminalInput.readSingleLine(t, session)
-    if (raw == "exit" || raw == "escape") return null
+    if (raw == "exit" || raw == "escape") {
+      return null
+    }
     val upper = raw.trim().uppercase()
-    if (upper in options) return upper
+    if (upper in options) {
+      return upper
+    }
     t.println(yellow("Invalid ${label.lowercase()}. Defaulting to NOT_SET."))
     return "NOT_SET"
   }
@@ -633,7 +669,9 @@ internal object RoadmapFormViews {
     t.println()
     t.print(brightBlue("[a]ccept, [e]dit, [r]eplace: "))
     val choice = RoadmapTerminalInput.readSingleLine(t, session)
-    if (choice == "exit" || choice == "escape") return null
+    if (choice == "exit" || choice == "escape") {
+      return null
+    }
 
     return when (choice.lowercase()) {
       "a", "accept" -> {
@@ -670,9 +708,15 @@ internal object RoadmapFormViews {
   ): String? {
     t.print(brightBlue(prompt))
     val input = RoadmapTerminalInput.readSingleLine(t, session)
-    if (input == "exit" || input == "escape") return null
-    if (input.isNotBlank()) return input
-    if (showNotice) t.println(yellow("Empty replacement. Using generated version."))
+    if (input == "exit" || input == "escape") {
+      return null
+    }
+    if (input.isNotBlank()) {
+      return input
+    }
+    if (showNotice) {
+      t.println(yellow("Empty replacement. Using generated version."))
+    }
     return fallback
   }
 

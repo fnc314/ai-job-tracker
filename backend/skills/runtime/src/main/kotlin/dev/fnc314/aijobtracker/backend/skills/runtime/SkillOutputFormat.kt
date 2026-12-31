@@ -22,7 +22,9 @@ public enum class SkillOutputFormat {
      */
     public fun fromArg(raw: String?): SkillOutputFormat {
       val normalized = raw?.trim().orEmpty()
-      if (normalized.isEmpty()) return JSON
+      if (normalized.isEmpty()) {
+        return JSON
+      }
       return entries.firstOrNull { it.name.equals(normalized, ignoreCase = true) }
         ?: throw IllegalArgumentException(
           "Invalid output format '$raw'. Expected one of: json, table, plain.",

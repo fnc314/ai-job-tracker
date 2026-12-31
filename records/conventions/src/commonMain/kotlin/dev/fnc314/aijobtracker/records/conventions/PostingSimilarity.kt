@@ -77,7 +77,11 @@ public object PostingSimilarity {
 
           companyId.isNotEmpty() && candidate.companyId == companyId -> {
             val score = jaccard(incomingTokens, roleTokens(candidate.role, company))
-            if (score >= threshold) { Match(candidate, score, "similar role at same company") } else { null }
+            if (score >= threshold) {
+              Match(candidate, score, "similar role at same company")
+            } else {
+              null
+            }
           }
 
           else -> {
@@ -106,7 +110,9 @@ public object PostingSimilarity {
   }
 
   private fun jaccard(a: Set<String>, b: Set<String>): Double {
-    if (a.isEmpty() || b.isEmpty()) { return 0.0 }
+    if (a.isEmpty() || b.isEmpty()) {
+      return 0.0
+    }
     return a.intersect(b).size.toDouble() / a.union(b).size.toDouble()
   }
 

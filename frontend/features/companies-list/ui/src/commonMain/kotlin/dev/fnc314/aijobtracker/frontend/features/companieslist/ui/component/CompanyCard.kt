@@ -75,7 +75,11 @@ public fun CompanyCard(
     model.totalApplications,
   )
   val viewDetailsLabel = stringResource(Res.string.company_card_action_view_details)
-  val logoSize = if (isCompact) CompanyLogoSize.Medium else CompanyLogoSize.Large
+  val logoSize = if (isCompact) {
+    CompanyLogoSize.Medium
+  } else {
+    CompanyLogoSize.Large
+  }
 
   TopLevelCard(
     modifier = modifier,

@@ -62,7 +62,9 @@ public object UuidGenerator {
    * Returns true for the canonical lowercase UUIDv7 form.
    */
   public fun isUuid(value: String): Boolean {
-    if (value.isBlank()) { return false }
+    if (value.isBlank()) {
+      return false
+    }
     return uuidV7Pattern.matches(value)
   }
 

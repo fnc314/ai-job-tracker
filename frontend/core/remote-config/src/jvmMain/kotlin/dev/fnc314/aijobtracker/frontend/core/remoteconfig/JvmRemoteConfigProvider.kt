@@ -55,7 +55,9 @@ internal class JvmRemoteConfigProvider(
         header("Authorization", "Bearer $token")
       }
     }
-    if (!response.status.isSuccess()) return@runCatching false
+    if (!response.status.isSuccess()) {
+      return@runCatching false
+    }
 
     val body = response.bodyAsText()
     val parsed = jsonCodec.decodeFromString(BackendRemoteConfigSnapshot.serializer(), body)

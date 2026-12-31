@@ -76,8 +76,11 @@ public data class JobApplicationItemUiModel(
    *
    * Prefers [firstActivityAt]; only falls back to [createdAt] when [hasBeenSubmitted] is true.
    */
-  public fun appliedDateOrNull(): String? =
-    firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) createdAt.dateOrNull() else null
+  public fun appliedDateOrNull(): String? = firstActivityAt.dateOrNull() ?: if (hasBeenSubmitted) {
+    createdAt.dateOrNull()
+  } else {
+    null
+  }
 
   /** Application date as `YYYY-MM-DD` (first activity, else creation when submitted), or [backup] when unknown. */
   public fun appliedDateDisplay(backup: String): String = appliedDateOrNull() ?: backup
@@ -85,7 +88,11 @@ public data class JobApplicationItemUiModel(
   /** Localized relative last-update text (falls back to creation), or `null` when unknown. */
   @Composable
   public fun updatedDateOrNull(): String? {
-    val target = if (updatedAt != Instant.DISTANT_PAST) updatedAt else createdAt
+    val target = if (updatedAt != Instant.DISTANT_PAST) {
+      updatedAt
+    } else {
+      createdAt
+    }
     return formatRelativeInstant(target)
   }
 

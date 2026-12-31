@@ -17,7 +17,9 @@ internal object PostingHtmlText {
     while (depth > 0 && i < html.length) {
       val nextOpen = html.indexOf("<div", i, ignoreCase = true)
       val nextClose = html.indexOf("</div>", i, ignoreCase = true)
-      if (nextClose == -1) return null
+      if (nextClose == -1) {
+        return null
+      }
       if (nextOpen != -1 && nextOpen < nextClose) {
         depth++
         i = nextOpen + DIV_OPEN_TOKEN_LENGTH

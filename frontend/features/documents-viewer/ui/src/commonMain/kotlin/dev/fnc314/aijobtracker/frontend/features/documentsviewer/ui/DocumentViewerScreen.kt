@@ -154,7 +154,11 @@ public fun DocumentViewerScreen(
                     content = text,
                     filename = currentFilename,
                   )
-                val message = if (result.isSuccess) saveSuccessMsg else saveErrorMsg
+                val message = if (result.isSuccess) {
+                  saveSuccessMsg
+                } else {
+                  saveErrorMsg
+                }
                 snackbarHostState.showSnackbar(message)
               }
             }

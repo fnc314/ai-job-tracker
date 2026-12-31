@@ -328,7 +328,11 @@ private fun ApplyMessageItem(
       val isUser = message.sender == ApplyMessageSender.USER
       Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+        horizontalArrangement = if (isUser) {
+          Arrangement.End
+        } else {
+          Arrangement.Start
+        },
       ) {
         Surface(
           shape = MaterialTheme.shapes.medium,
@@ -753,7 +757,11 @@ private suspend fun downloadOrOpenArtifact(
   val inlineContent = artifact?.content?.takeIf { it.isNotBlank() }
   if (inlineContent != null) {
     val result = PlatformFileSaver.saveText(inlineContent, artifact.filename)
-    return if (result.isSuccess) savedLabel else errorLabel
+    return if (result.isSuccess) {
+      savedLabel
+    } else {
+      errorLabel
+    }
   }
   fileOpener.openFile(item.path)
   return errorLabel

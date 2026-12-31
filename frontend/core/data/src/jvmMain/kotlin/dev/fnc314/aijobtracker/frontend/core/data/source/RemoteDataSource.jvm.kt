@@ -34,7 +34,9 @@ private class JvmRemoteDataSource(
 
   override suspend fun getDocument(collectionPath: String, documentId: String): RemoteRecord? {
     val doc = firestore.collection(collectionPath).document(documentId).get().get()
-    if (!doc.exists()) { return null }
+    if (!doc.exists()) {
+      return null
+    }
     return MapRemoteRecord(id = doc.id, fields = sanitizeFirestoreMap(doc.data ?: emptyMap()))
   }
 

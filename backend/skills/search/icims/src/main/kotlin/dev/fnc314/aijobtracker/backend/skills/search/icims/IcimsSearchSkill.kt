@@ -146,7 +146,9 @@ public object IcimsSearchSkill {
     val encoded = URLEncoder.encode(keyword, StandardCharsets.UTF_8)
     val url = "https://$portalHost/jobs/search?ss=1&searchKeyword=$encoded&in_iframe=1"
     val resp = runCatching { client.get(url) }.getOrNull() ?: return emptyList()
-    if (!resp.status.isSuccess()) return emptyList()
+    if (!resp.status.isSuccess()) {
+      return emptyList()
+    }
     val html = resp.bodyAsText()
     val rowBlocks = rowSplitRegex.split(html).drop(1)
 
@@ -175,7 +177,9 @@ public object IcimsSearchSkill {
 
     val h3Title = h3Regex.find(innerAnchor)?.groupValues?.get(1)?.let { HtmlTextUtils.stripHtmlTags(it) }.orEmpty()
     val title = h3Title.ifBlank { slugToTitle(slug) }
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
 
     val rawLoc = locFieldRegex.find(block)?.groupValues?.get(1)
       ?.let { HtmlTextUtils.stripHtmlTags(it).replace(Regex("-+$"), "").trim() }
@@ -193,7 +197,14 @@ public object IcimsSearchSkill {
       ),
       company = PostingCompanyRecord(name = resolveCompanyName(portalHost)),
       role = PostingRoleRecord(title = title),
-      location = PostingLocationRecord(raw = loc, workMode = if (isRemote) "REMOTE" else ""),
+      location = PostingLocationRecord(
+        raw = loc,
+        workMode = if (isRemote) {
+          "REMOTE"
+        } else {
+          ""
+        },
+      ),
       links = PostingLinksRecord(source = canonicalUrl, normalized = canonicalUrl, canonicalApply = canonicalUrl),
     )
   }
@@ -250,8 +261,16 @@ public object IcimsSearchSkill {
       val uri = URI.create(trimmed)
       val host = uri.host.orEmpty()
       val jobId = urlJobIdRegex.find(uri.rawPath.orEmpty())?.groupValues?.get(1) ?: id.orEmpty()
-      val separator = if ('?' in trimmed) "&" else "?"
-      val url = if ("in_iframe=" in trimmed) trimmed else "${trimmed}${separator}in_iframe=1"
+      val separator = if ('?' in trimmed) {
+        "&"
+      } else {
+        "?"
+      }
+      val url = if ("in_iframe=" in trimmed) {
+        trimmed
+      } else {
+        "${trimmed}${separator}in_iframe=1"
+      }
       return Triple(url, host, jobId)
     }
     val jobId = id?.trim()?.takeIf { it.isNotEmpty() }
@@ -270,7 +289,9 @@ public object IcimsSearchSkill {
         else -> emptyList()
       }
       val found = items.firstOrNull { it.str("@type") == "JobPosting" || it.str("title").isNotBlank() }
-      if (found != null) return found
+      if (found != null) {
+        return found
+      }
     }
     return null
   }
@@ -292,7 +313,9 @@ public object IcimsSearchSkill {
 
   private fun formatLocation(rawLocation: String, isRemote: Boolean): String {
     val base = rawLocation.ifBlank { "See Posting" }
-    if (!isRemote) return base
+    if (!isRemote) {
+      return base
+    }
     return when {
       rawLocation.isBlank() -> "Remote"
       rawLocation.equals("US", ignoreCase = true) -> "$rawLocation (Remote)"

@@ -369,7 +369,9 @@ public sealed interface TrackerStatus : WireContract {
      * @return The matched [Known] status or [Unrecognized] containing the raw string.
      */
     public fun fromWireKey(raw: String?): TrackerStatus {
-      if (raw.isNullOrBlank()) { return DEFAULT }
+      if (raw.isNullOrBlank()) {
+        return DEFAULT
+      }
       val cleaned = raw.trim().lowercase()
       return lookup[cleaned] ?: Unrecognized(raw)
     }

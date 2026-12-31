@@ -102,12 +102,20 @@ internal object EmailsApp {
       }
 
       "/", "f", "search" -> {
-        state.filterQuery = if (parts.size > 1) { parts.drop(1).joinToString(" ") } else { null }
+        state.filterQuery = if (parts.size > 1) {
+          parts.drop(1).joinToString(" ")
+        } else {
+          null
+        }
         true
       }
 
       "s", "status" -> {
-        state.statusFilter = if (parts.size > 1) { parts[1].uppercase() } else { null }
+        state.statusFilter = if (parts.size > 1) {
+          parts[1].uppercase()
+        } else {
+          null
+        }
         true
       }
 
@@ -228,8 +236,12 @@ internal object EmailsApp {
   ) {
     t.println()
     val badges = buildList {
-      if (state.unlinkedOnly) { add(yellow("[UNLINKED ONLY]")) }
-      if (state.includeNoise) { add(magenta("[NOISE INCLUDED]")) }
+      if (state.unlinkedOnly) {
+        add(yellow("[UNLINKED ONLY]"))
+      }
+      if (state.includeNoise) {
+        add(magenta("[NOISE INCLUDED]"))
+      }
       state.statusFilter?.let { add(cyan("[STATUS: $it]")) }
       state.filterQuery?.let { add(green("[QUERY: '$it']")) }
     }
@@ -240,7 +252,11 @@ internal object EmailsApp {
           content = bold(brightBlue("AI Job Search Tracker — Email Evidence & Rectification")) + "\n" +
             dim("Classify evidence, assign applications, filter noise • ") +
             white("$shown shown") + dim(" of ") + bold("$total total") +
-            if (badges.isNotEmpty()) { " " + badges.joinToString(" ") } else { "" },
+            if (badges.isNotEmpty()) {
+              " " + badges.joinToString(" ")
+            } else {
+              ""
+            },
           title = cyan("★ Email Evidence ★"),
         ),
       ),
@@ -297,7 +313,9 @@ internal object EmailsApp {
   private fun handleRectification(email: EmailRecord) {
     printEmailInspectionHeader(email)
     t.print(brightBlue("select option [1-4, b] > "))
-    if (!scanner.hasNextLine()) { return }
+    if (!scanner.hasNextLine()) {
+      return
+    }
     when (scanner.nextLine().trim()) {
       "1" -> promptAndReassignApplication(email)
       "2" -> promptAndChangeStatus(email)
@@ -331,7 +349,9 @@ internal object EmailsApp {
 
   private fun promptAndReassignApplication(email: EmailRecord) {
     t.print(brightBlue("Enter target applicationId (e.g. pnc-principal-android) > "))
-    if (!scanner.hasNextLine()) { return }
+    if (!scanner.hasNextLine()) {
+      return
+    }
     val targetApp = scanner.nextLine().trim()
     if (targetApp.isNotBlank()) {
       executeRectify(email.id, targetApp, email.status)
@@ -353,7 +373,9 @@ internal object EmailsApp {
       """.trimIndent(),
     )
     t.print(brightBlue("select status [1-8] > "))
-    if (!scanner.hasNextLine()) { return }
+    if (!scanner.hasNextLine()) {
+      return
+    }
     val newStatus = STATUS_CHOICE_MAP[scanner.nextLine().trim()] ?: "UNCLASSIFIED"
     executeRectify(email.id, email.applicationId, newStatus)
   }
@@ -391,7 +413,11 @@ internal object EmailsApp {
   ) {
     val emailRef = firestore.collection("emails").document(messageId)
     val emailSnap = emailRef.get().get()
-    val previousAppId = if (emailSnap.exists()) { emailSnap.getString("applicationId") } else { null }
+    val previousAppId = if (emailSnap.exists()) {
+      emailSnap.getString("applicationId")
+    } else {
+      null
+    }
 
     var resolvedCompanyId: String? = null
     if (!targetAppId.isNullOrBlank()) {
@@ -435,7 +461,9 @@ internal object EmailsApp {
   ) {
     val prevRef = firestore.collection("applications").document(previousAppId)
     val prevSnap = tx.get(prevRef).get()
-    if (!prevSnap.exists()) { return }
+    if (!prevSnap.exists()) {
+      return
+    }
     val ids = ((prevSnap.get("emailMessageIds") as? List<*>) ?: emptyList<Any>())
       .map { it.toString() }
       .filter { it != messageId }
@@ -450,7 +478,9 @@ internal object EmailsApp {
   ) {
     val targetRef = firestore.collection("applications").document(targetAppId)
     val targetSnap = tx.get(targetRef).get()
-    if (!targetSnap.exists()) { return }
+    if (!targetSnap.exists()) {
+      return
+    }
     val ids = ((targetSnap.get("emailMessageIds") as? List<*>) ?: emptyList<Any>())
       .map { it.toString() }
       .toMutableSet()

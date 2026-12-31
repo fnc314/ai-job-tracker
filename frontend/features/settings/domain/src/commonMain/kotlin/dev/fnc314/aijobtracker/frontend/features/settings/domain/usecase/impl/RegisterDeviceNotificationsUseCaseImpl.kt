@@ -27,7 +27,9 @@ internal class RegisterDeviceNotificationsUseCaseImpl(
         )}...)"
       }}"
     }
-    if (token.isNullOrBlank()) return false
+    if (token.isNullOrBlank()) {
+      return false
+    }
 
     val cachedToken = settingsStorage.getString(AppSettingsRepository.KEY_LAST_REGISTERED_PUSH_TOKEN)
     if (cachedToken == token) {

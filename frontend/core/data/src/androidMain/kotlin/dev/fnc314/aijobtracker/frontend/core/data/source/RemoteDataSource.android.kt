@@ -22,7 +22,9 @@ private const val STATUS_NOT_FOUND: Int = 404
 private const val ERROR_MESSAGE_FALLBACK: String = "Unknown Firestore error"
 
 private fun Throwable.rethrowIfCancellation() {
-  if (this is CancellationException) { throw this }
+  if (this is CancellationException) {
+    throw this
+  }
 }
 
 private class AndroidRemoteDataSource(private val firebase: FirebaseApp = FirebaseApp.getInstance()) :
@@ -138,22 +140,24 @@ private class AndroidRemoteDataSource(private val firebase: FirebaseApp = Fireba
     }
     val doc = documentResult.getOrElse { error ->
       error.rethrowIfCancellation()
-      val (statusCode, reasonPhrase) = RemoteOperationFormatter.mapErrorStatus(error)
-      recordRemoteOperationTelemetry(
-        RemoteOperationRecord(
-          operation = RemoteOperationKind.GET_DOCUMENT,
-          projectId = projectId,
-          path = path,
-          source = source,
-          durationMillis = startedAt.elapsedNow().inWholeMilliseconds,
-          statusCode = statusCode,
-          reasonPhrase = reasonPhrase,
-          errorText = error.message ?: error.toString().ifBlank { ERROR_MESSAGE_FALLBACK },
-        ),
-      )
+      recordGetDocumentError(path, source, startedAt, error)
       throw error
     }
-    val fields = if (doc.exists()) { sanitizeFirestoreMap(doc.data ?: emptyMap()) } else { emptyMap() }
+    val fields = if (doc.exists()) {
+      sanitizeFirestoreMap(doc.data ?: emptyMap())
+    } else {
+      emptyMap()
+    }
+    val statusCode = if (doc.exists()) {
+      STATUS_OK
+    } else {
+      STATUS_NOT_FOUND
+    }
+    val reasonPhrase = if (doc.exists()) {
+      REASON_OK
+    } else {
+      REASON_NOT_FOUND
+    }
     recordRemoteOperationTelemetry(
       RemoteOperationRecord(
         operation = RemoteOperationKind.GET_DOCUMENT,
@@ -161,8 +165,8 @@ private class AndroidRemoteDataSource(private val firebase: FirebaseApp = Fireba
         path = path,
         source = source,
         durationMillis = startedAt.elapsedNow().inWholeMilliseconds,
-        statusCode = if (doc.exists()) { STATUS_OK } else { STATUS_NOT_FOUND },
-        reasonPhrase = if (doc.exists()) { REASON_OK } else { REASON_NOT_FOUND },
+        statusCode = statusCode,
+        reasonPhrase = reasonPhrase,
         responseSummaryJson = RemoteOperationFormatter.formatDocumentSummary(
           path = path,
           exists = doc.exists(),
@@ -171,8 +175,31 @@ private class AndroidRemoteDataSource(private val firebase: FirebaseApp = Fireba
         ),
       ),
     )
-    if (!doc.exists()) { return null }
+    if (!doc.exists()) {
+      return null
+    }
     return MapRemoteRecord(id = doc.id, fields = fields)
+  }
+
+  private fun recordGetDocumentError(
+    path: String,
+    source: String,
+    startedAt: TimeSource.Monotonic.ValueTimeMark,
+    error: Throwable,
+  ) {
+    val (statusCode, reasonPhrase) = RemoteOperationFormatter.mapErrorStatus(error)
+    recordRemoteOperationTelemetry(
+      RemoteOperationRecord(
+        operation = RemoteOperationKind.GET_DOCUMENT,
+        projectId = projectId,
+        path = path,
+        source = source,
+        durationMillis = startedAt.elapsedNow().inWholeMilliseconds,
+        statusCode = statusCode,
+        reasonPhrase = reasonPhrase,
+        errorText = error.message ?: error.toString().ifBlank { ERROR_MESSAGE_FALLBACK },
+      ),
+    )
   }
 
   override suspend fun setDocument(

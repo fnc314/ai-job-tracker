@@ -123,7 +123,9 @@ public data class ApplicationPolicy(
      * Parses an [ApplicationPolicy] from a Firestore/JSON map, returning `null` if [map] is null.
      */
     public fun fromMap(map: Map<*, *>?): ApplicationPolicy? {
-      if (map == null) { return null }
+      if (map == null) {
+        return null
+      }
       val rules = (map["rules"] as? List<*>)
         ?.mapNotNull { it as? Map<*, *> }
         ?.map(ApplicationLimitRule::fromMap)
@@ -176,7 +178,9 @@ public data class ApplicationEligibility(
      * Parses an [ApplicationEligibility] from a Firestore/JSON map, returning `null` if [map] is null.
      */
     public fun fromMap(map: Map<*, *>?): ApplicationEligibility? {
-      if (map == null) { return null }
+      if (map == null) {
+        return null
+      }
       return ApplicationEligibility(
         status = parseEnum(map["status"] as? String, EligibilityStatus.UNKNOWN),
         isEligibleNow = (map["isEligibleNow"] as? Boolean) ?: true,
@@ -203,6 +207,8 @@ public data class ApplicationEligibility(
 }
 
 private inline fun <reified E : Enum<E>> parseEnum(raw: String?, fallback: E): E {
-  if (raw.isNullOrBlank()) { return fallback }
+  if (raw.isNullOrBlank()) {
+    return fallback
+  }
   return runCatching { enumValueOf<E>(raw.uppercase()) }.getOrDefault(fallback)
 }

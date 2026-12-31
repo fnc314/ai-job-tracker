@@ -11,7 +11,11 @@ import kotlin.time.Clock
 internal class CreateLeadUseCaseImpl(private val repository: AddJobApplicationRepository) : CreateLeadUseCase {
   override suspend fun invoke(params: CreateLeadUseCase.Params): String {
     val channel = ApplicationChannel.fromRaw(params.channel).let {
-      if (it == ApplicationChannel.UNSPECIFIED) ApplicationChannel.OTHER else it
+      if (it == ApplicationChannel.UNSPECIFIED) {
+        ApplicationChannel.OTHER
+      } else {
+        it
+      }
     }
     val app = Factory.createJobApplication(
       id = Clock.System.now().toString(),

@@ -200,7 +200,9 @@ public class FrontendArchitectureTest : BaseArchitectureTest() {
   private fun namesTool(name: String): Boolean {
     val substrings = listOf("firestore", "firebase", "gmail", "composio", "kermit", "jpype")
     val tokens = setOf("gcs", "room", "ktor", "notion")
-    if (substrings.any { name.lowercase().contains(it) }) { return true }
+    if (substrings.any { name.lowercase().contains(it) }) {
+      return true
+    }
     return Regex(
       "[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\\d+",
     ).findAll(name).any { it.value.lowercase() in tokens }

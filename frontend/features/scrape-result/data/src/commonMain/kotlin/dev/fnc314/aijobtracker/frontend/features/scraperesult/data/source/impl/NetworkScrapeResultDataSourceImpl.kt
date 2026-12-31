@@ -33,12 +33,16 @@ internal class NetworkScrapeResultDataSourceImpl(
 ) : ScrapeResultDataSource {
   override suspend fun getPostingDetail(postingId: String): ScrapePostingDetail? {
     val cachedResponse = client.get(endpoint("/scrape/postings/$postingId")) { authenticate() }
-    if (cachedResponse.status == HttpStatusCode.NotFound) return null
+    if (cachedResponse.status == HttpStatusCode.NotFound) {
+      return null
+    }
     cachedResponse.requireSuccess()
     val cachedPosting = cachedResponse.body<ScrapePostingDto>()
 
     val detailResponse = client.post(endpoint("/scrape/postings/$postingId/detail")) { authenticate() }
-    if (detailResponse.status == HttpStatusCode.NotFound) return cachedPosting.toDetail()
+    if (detailResponse.status == HttpStatusCode.NotFound) {
+      return cachedPosting.toDetail()
+    }
     detailResponse.requireSuccess()
     return detailResponse.body<PortalDetailResponseDto>().posting.toDetail()
   }
@@ -49,7 +53,9 @@ internal class NetworkScrapeResultDataSourceImpl(
       contentType(ContentType.Application.Json)
       setBody(ScrapeRankRequestDto(useAi = true))
     }
-    if (response.status == HttpStatusCode.NotFound) return null
+    if (response.status == HttpStatusCode.NotFound) {
+      return null
+    }
     response.requireSuccess()
     return response.body<ScrapeRankResponseDto>().posting.toDetail()
   }

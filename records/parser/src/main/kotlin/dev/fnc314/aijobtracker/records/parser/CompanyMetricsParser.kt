@@ -129,9 +129,15 @@ public object CompanyMetricsParser {
     if (metrics.hasSalaryRange()) {
       val salary = metrics.salaryRange
       val salaryMap = mutableMapOf<String, Any>()
-      if (salary.hasMin()) { salaryMap["min"] = salary.min }
-      if (salary.hasMax()) { salaryMap["max"] = salary.max }
-      if (salary.currency.isNotBlank()) { salaryMap["currency"] = salary.currency }
+      if (salary.hasMin()) {
+        salaryMap["min"] = salary.min
+      }
+      if (salary.hasMax()) {
+        salaryMap["max"] = salary.max
+      }
+      if (salary.currency.isNotBlank()) {
+        salaryMap["currency"] = salary.currency
+      }
       salaryMap["display"] = salary.display
       result["salaryRange"] = salaryMap
     }
@@ -215,9 +221,15 @@ public object CompanyMetricsParser {
     if (eligibility.hasSoonestEligibleAt()) {
       map["soonestEligibleAt"] = TimestampConverter.timestampToIso(eligibility.soonestEligibleAt)
     }
-    if (eligibility.hasUsedSlots()) { map["usedSlots"] = eligibility.usedSlots }
-    if (eligibility.hasMaxSlots()) { map["maxSlots"] = eligibility.maxSlots }
-    if (eligibility.hasRemainingSlots()) { map["remainingSlots"] = eligibility.remainingSlots }
+    if (eligibility.hasUsedSlots()) {
+      map["usedSlots"] = eligibility.usedSlots
+    }
+    if (eligibility.hasMaxSlots()) {
+      map["maxSlots"] = eligibility.maxSlots
+    }
+    if (eligibility.hasRemainingSlots()) {
+      map["remainingSlots"] = eligibility.remainingSlots
+    }
     if (eligibility.blockingRuleSummary.isNotBlank()) {
       map["blockingRuleSummary"] = eligibility.blockingRuleSummary
     }

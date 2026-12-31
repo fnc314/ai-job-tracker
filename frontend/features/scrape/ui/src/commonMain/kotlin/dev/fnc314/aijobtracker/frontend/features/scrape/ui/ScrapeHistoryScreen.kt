@@ -81,7 +81,13 @@ public fun ScrapeHistoryScreen(
           }
         },
       ) {
-        Text(if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) "Date ↓" else "Date ↑")
+        Text(
+          if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) {
+            "Date ↓"
+          } else {
+            "Date ↑"
+          },
+        )
       }
     }
   }
@@ -106,7 +112,11 @@ public fun ScrapeHistoryScreen(
 
       is ScrapeHistoryUiState.Content -> {
         val sessions = current.sessions.sortedBy { it.createdAtIso.substringBefore('T') }.let { ordered ->
-          if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) ordered.reversed() else ordered
+          if (sortOrder == ScrapeDateSortOrder.NEWEST_FIRST) {
+            ordered.reversed()
+          } else {
+            ordered
+          }
         }
         if (sessions.isEmpty()) {
           Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -199,7 +209,14 @@ private fun CrtDismissibleHistoryCard(
             style = MaterialTheme.typography.titleSmall,
             maxLines = 1,
           )
-          Text(if (session.isImported) "Imported" else "Viewing", style = MaterialTheme.typography.bodySmall)
+          Text(
+            if (session.isImported) {
+              "Imported"
+            } else {
+              "Viewing"
+            },
+            style = MaterialTheme.typography.bodySmall,
+          )
           IconButton(onClick = onDelete, modifier = Modifier.minimumInteractiveComponentSize()) {
             Icon(Icons.Filled.Delete, contentDescription = "Delete scrape session")
           }
@@ -276,7 +293,11 @@ private fun formatSessionTimestamp(createdAtIso: String): String {
     FIRST_MONTH_INDEX -> HOURS_PER_CYCLE
     else -> hour % HOURS_PER_CYCLE
   }
-  val period = if (hour < HOURS_PER_CYCLE) "AM" else "PM"
+  val period = if (hour < HOURS_PER_CYCLE) {
+    "AM"
+  } else {
+    "PM"
+  }
   val time = "$displayHour:$minute $period"
   return "$monthName ${day.toIntOrNull() ?: day}, $year · $time"
 }
@@ -310,7 +331,14 @@ private fun HistoryPreviewCard(session: ScrapeSessionSummary) {
     ) {
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(formatSessionTimestamp(session.createdAtIso), style = MaterialTheme.typography.titleSmall)
-        Text(if (session.isImported) "Imported" else "Viewing", style = MaterialTheme.typography.bodySmall)
+        Text(
+          if (session.isImported) {
+            "Imported"
+          } else {
+            "Viewing"
+          },
+          style = MaterialTheme.typography.bodySmall,
+        )
       }
       Text("${session.portalCount} portals", style = MaterialTheme.typography.bodyMedium)
       FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall)) {

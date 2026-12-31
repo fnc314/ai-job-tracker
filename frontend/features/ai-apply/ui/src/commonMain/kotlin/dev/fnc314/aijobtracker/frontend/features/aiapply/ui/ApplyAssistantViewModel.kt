@@ -359,7 +359,11 @@ public class ApplyAssistantViewModel(
       try {
         resetApplySession()
         _uiState.value = ApplyAssistantUiState(
-          inputMode = if (intent.initialUrl.isNotBlank()) ApplyInputMode.URL else ApplyInputMode.DESCRIPTION,
+          inputMode = if (intent.initialUrl.isNotBlank()) {
+            ApplyInputMode.URL
+          } else {
+            ApplyInputMode.DESCRIPTION
+          },
           urlInput = intent.initialUrl,
           descriptionInput = intent.initialDescription,
           companyInput = intent.initialCompany,

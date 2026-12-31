@@ -87,7 +87,9 @@ class JobApplicationsListRepositoryTest {
 
     override suspend operator fun invoke(): List<JobApplication> {
       callCount++
-      if (shouldFail) error("Firestore unreachable")
+      if (shouldFail) {
+        error("Firestore unreachable")
+      }
       return remoteApps
     }
   }

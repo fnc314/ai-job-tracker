@@ -69,7 +69,13 @@ internal object CompanyMaintenanceService {
   ) {
     val canonicalEntry = group.find { it.docId == canonicalId }
     val mergedData = mutableMapOf<String, Any?>()
-    val ordered = group.sortedBy { if (it.docId == canonicalId) 1 else 0 }
+    val ordered = group.sortedBy {
+      if (it.docId == canonicalId) {
+        1
+      } else {
+        0
+      }
+    }
     val collectedAliases = linkedSetOf<String>()
 
     for (entry in ordered) {
@@ -84,7 +90,9 @@ internal object CompanyMaintenanceService {
 
     mergedData["companyId"] = canonicalId
     mergedData["name"] = canonicalName
-    if (collectedAliases.isNotEmpty()) mergedData["aliases"] = collectedAliases.toList()
+    if (collectedAliases.isNotEmpty()) {
+      mergedData["aliases"] = collectedAliases.toList()
+    }
     mergedData["updatedAt"] = Timestamp.now()
 
     val duplicateDocIds = group.map { it.docId }.filter { it != canonicalId }
@@ -118,7 +126,9 @@ internal object CompanyMaintenanceService {
       .orEmpty()
     collectedAliases.addAll(entryAliases)
     (entry.data["name"] as? String)?.trim()?.takeIf { it.isNotBlank() }?.let(collectedAliases::add)
-    if (entry.docId != canonicalId) collectedAliases.add(entry.docId)
+    if (entry.docId != canonicalId) {
+      collectedAliases.add(entry.docId)
+    }
   }
 
   private fun reconcileApplicationsForDedup(
@@ -149,10 +159,14 @@ internal object CompanyMaintenanceService {
       }
       val needsDocIdRename = appDoc.id != expectedDocId && expectedDocId.isNotEmpty()
 
-      if (needsCompanyIdUpdate) applicationsUpdated++
+      if (needsCompanyIdUpdate) {
+        applicationsUpdated++
+      }
       if (needsDocIdRename) {
         renamedApplications.add("${appDoc.id} -> $expectedDocId")
-        if (!dryRun) renameApplicationDocument(db, appDoc, expectedDocId, expectedCompanyId)
+        if (!dryRun) {
+          renameApplicationDocument(db, appDoc, expectedDocId, expectedCompanyId)
+        }
       } else if (needsCompanyIdUpdate && !dryRun) {
         appDoc.reference.set(
           mapOf("companyId" to expectedCompanyId, "updatedAt" to Timestamp.now()),
@@ -178,7 +192,11 @@ internal object CompanyMaintenanceService {
 
     val subcollectionsData = listOf("events", "artifacts").mapNotNull { collName ->
       val subdocs = sourceRef.collection(collName).get().get().documents.map { it.id to it.data }
-      if (subdocs.isNotEmpty()) collName to subdocs else null
+      if (subdocs.isNotEmpty()) {
+        collName to subdocs
+      } else {
+        null
+      }
     }.toMap()
 
     val batch = db.batch()
@@ -247,9 +265,13 @@ internal object CompanyMaintenanceService {
     state.allCompanies.add(entry)
     if (appsTotal == 0) {
       state.zeroAppCompanies.add(entry)
-      if (enriched) state.enrichedZeroApp.add(entry)
+      if (enriched) {
+        state.enrichedZeroApp.add(entry)
+      }
     }
-    if (enriched || appsTotal != 0) return
+    if (enriched || appsTotal != 0) {
+      return
+    }
 
     if (docId in CompanyGarbageClassifier.keepList) {
       state.orphans.add(entry)
@@ -339,7 +361,9 @@ internal object CompanyMaintenanceService {
 
   private fun classifyMigrationCompany(doc: DocumentSnapshot, state: MigrationState) {
     val data: Map<String, Any?> = doc.data.orEmpty()
-    if (extractAppsTotal(data) > 0) return
+    if (extractAppsTotal(data) > 0) {
+      return
+    }
 
     val docId = doc.id
     val name = (data["name"] as? String)?.takeIf { it.isNotBlank() } ?: docId
@@ -362,7 +386,11 @@ internal object CompanyMaintenanceService {
           name = name,
           corporateSuffixes = CompanyGarbageClassifier.migrationCorporateSuffixes,
         )
-        if (reason != null) state.toDelete.add(entry.copy(garbageReason = reason)) else state.toMigrate.add(entry)
+        if (reason != null) {
+          state.toDelete.add(entry.copy(garbageReason = reason))
+        } else {
+          state.toMigrate.add(entry)
+        }
       }
     }
   }

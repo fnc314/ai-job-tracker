@@ -89,7 +89,11 @@ public object PortalHealthEvaluator {
       code == HttpStatusCode.TooManyRequests ||
         code == HttpStatusCode.Forbidden ||
         code == HttpStatusCode.Unauthorized
-    val reasonPrefix = if (blocked) "Rate-limited or blocked by portal" else "HTTP probe failure"
+    val reasonPrefix = if (blocked) {
+      "Rate-limited or blocked by portal"
+    } else {
+      "HTTP probe failure"
+    }
     ProbeOutcome(inconclusiveReason = "$reasonPrefix (HTTP ${code.value}): ${rateOrServer.message}")
   } catch (ioError: IOException) {
     ProbeOutcome(inconclusiveReason = "Network transport error during probe: ${ioError.message}")

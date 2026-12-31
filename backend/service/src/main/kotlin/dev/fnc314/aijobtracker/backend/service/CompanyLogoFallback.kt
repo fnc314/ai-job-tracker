@@ -22,7 +22,9 @@ public object CompanyLogoFallback {
 
   private fun extractDomain(raw: String?): String? {
     val trimmed = raw?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
+    if (trimmed.isEmpty()) {
+      return null
+    }
     val withoutScheme = trimmed
       .removePrefix("https://")
       .removePrefix("http://")
@@ -37,11 +39,15 @@ public object CompanyLogoFallback {
 
   private fun extractHunterDomain(logoUrl: String?): String? {
     val trimmed = logoUrl?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
+    if (trimmed.isEmpty()) {
+      return null
+    }
     val withoutScheme = trimmed
       .removePrefix("https://")
       .removePrefix("http://")
-    if (!withoutScheme.startsWith("$HUNTER_HOST/")) return null
+    if (!withoutScheme.startsWith("$HUNTER_HOST/")) {
+      return null
+    }
     val domain = withoutScheme
       .removePrefix("$HUNTER_HOST/")
       .substringBefore('/')

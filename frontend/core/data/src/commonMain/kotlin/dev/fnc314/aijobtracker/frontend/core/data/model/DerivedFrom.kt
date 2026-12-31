@@ -58,8 +58,12 @@ public sealed interface DerivedFrom : WireContract {
 
     private val lookup: Map<String, Known> = Known.entries.toWireLookupMap { entry ->
       val aliases = mutableListOf<String>()
-      if (entry.legacyValue.isNotEmpty()) { aliases.add(entry.legacyValue) }
-      if (entry.wireKey == "gmail") { aliases.add("email") }
+      if (entry.legacyValue.isNotEmpty()) {
+        aliases.add(entry.legacyValue)
+      }
+      if (entry.wireKey == "gmail") {
+        aliases.add("email")
+      }
       aliases
     }
 
@@ -88,7 +92,9 @@ public sealed interface DerivedFrom : WireContract {
      * @return Matching canonical entry, or an unrecognized fallback instance.
      */
     public fun fromWireKey(raw: String?): DerivedFrom {
-      if (raw.isNullOrBlank()) { return DEFAULT }
+      if (raw.isNullOrBlank()) {
+        return DEFAULT
+      }
       val cleaned = raw.trim().lowercase()
       return lookup[cleaned] ?: Unrecognized(raw)
     }

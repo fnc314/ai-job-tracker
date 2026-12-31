@@ -75,7 +75,9 @@ internal object RoadmapFormatting {
 
   /** Calculates the elapsed age in days since [creationDate], or `"Unknown"` if invalid. */
   internal fun calculateAge(creationDate: String): String {
-    if (creationDate.isBlank()) return "Unknown"
+    if (creationDate.isBlank()) {
+      return "Unknown"
+    }
     return try {
       val created = LocalDate.parse(creationDate, DATE_FORMAT)
       val days = ChronoUnit.DAYS.between(created, LocalDate.now())
@@ -122,7 +124,9 @@ internal object RoadmapParser {
 
   /** Parses all active roadmap items from [roadmapFile], ignoring the frozen archive section. */
   internal fun parse(roadmapFile: File, plansReadme: File? = null): List<RoadmapItem> {
-    if (!roadmapFile.exists()) return emptyList()
+    if (!roadmapFile.exists()) {
+      return emptyList()
+    }
     val content = roadmapFile.readText()
     val sizeKb = content.length / BYTES_PER_KB
     if (sizeKb > MAX_RECOMMENDED_SIZE_KB) {
@@ -134,7 +138,11 @@ internal object RoadmapParser {
     }
 
     val frozenMatch = frozenSection.find(content)
-    val activeContent = if (frozenMatch != null) content.substring(0, frozenMatch.range.first) else content
+    val activeContent = if (frozenMatch != null) {
+      content.substring(0, frozenMatch.range.first)
+    } else {
+      content
+    }
     val itemBlocks = activeContent.split(itemSplitRegex).filter { it.contains("### [RM-") }
     return itemBlocks.mapNotNull { block -> parseItemBlock(block, plansReadme) }
   }
@@ -213,15 +221,23 @@ internal object RoadmapParser {
   }
 
   private fun parseLinkedPlans(raw: String?, plansReadme: File?): List<String> {
-    if (raw.isNullOrBlank()) return emptyList()
+    if (raw.isNullOrBlank()) {
+      return emptyList()
+    }
     return raw.lines().mapNotNull { line ->
       val trimmed = line.trim().removePrefix("- ")
-      if (trimmed.isNotEmpty() && trimmed != "None") trimmed else null
+      if (trimmed.isNotEmpty() && trimmed != "None") {
+        trimmed
+      } else {
+        null
+      }
     }
   }
 
   private fun parseChangelog(raw: String?): List<RoadmapChangelogEntry> {
-    if (raw.isNullOrBlank()) return emptyList()
+    if (raw.isNullOrBlank()) {
+      return emptyList()
+    }
     return raw.lines().mapNotNull { line ->
       changelogRowPattern.matchEntire(line)?.let { match ->
         RoadmapChangelogEntry(
@@ -235,7 +251,9 @@ internal object RoadmapParser {
 
   /** Finds plan file links referencing [itemId] inside [plansReadme]. */
   internal fun findLinkedPlansForItem(itemId: String, plansReadme: File): List<String> {
-    if (!plansReadme.exists()) return emptyList()
+    if (!plansReadme.exists()) {
+      return emptyList()
+    }
     return plansReadme.readText().lines()
       .filter { it.contains(itemId, ignoreCase = true) }
       .mapNotNull { line -> linkPattern.find(line)?.groupValues?.get(2) }
@@ -263,7 +281,11 @@ internal object RoadmapWriter {
 
   /** Inserts a new [item] block into [roadmapFile] ahead of the frozen items section. */
   internal fun addItem(roadmapFile: File, item: RoadmapItem): Boolean {
-    val content = if (roadmapFile.exists()) roadmapFile.readText() else ""
+    val content = if (roadmapFile.exists()) {
+      roadmapFile.readText()
+    } else {
+      ""
+    }
     val frozenMatch = Regex("^## Frozen Items", RegexOption.MULTILINE).find(content)
     val insertPoint = frozenMatch?.range?.first ?: content.length
     val itemBlock = formatNewItemBlock(item)
@@ -306,7 +328,11 @@ internal object RoadmapWriter {
       appendLine()
     }
     appendLine("**Linked Plans:**")
-    if (item.linkedPlans.isEmpty()) appendLine("- None") else item.linkedPlans.forEach { appendLine("- $it") }
+    if (item.linkedPlans.isEmpty()) {
+      appendLine("- None")
+    } else {
+      item.linkedPlans.forEach { appendLine("- $it") }
+    }
     appendLine()
     appendLine("**Changelog:**")
     appendLine("| Date       | Change            | Details                              |")
@@ -343,7 +369,11 @@ internal object RoadmapWriter {
     val updated = content.substring(0, bounds.first) + updatedBlock + content.substring(bounds.second)
     roadmapFile.writeText(updated)
     val truncated = value.take(CHANGELOG_PREVIEW_MAX_CHARS) +
-      if (value.length > CHANGELOG_PREVIEW_MAX_CHARS) "..." else ""
+      if (value.length > CHANGELOG_PREVIEW_MAX_CHARS) {
+        "..."
+      } else {
+        ""
+      }
     appendChangelog(roadmapFile, itemId, field, truncated)
     return true
   }
@@ -385,7 +415,11 @@ internal object RoadmapWriter {
     for (i in lines.indices) {
       val line = lines[i]
       val reachedMarker = line.startsWith("**")
-      blankCount = if (line.isBlank()) blankCount + 1 else 0
+      blankCount = if (line.isBlank()) {
+        blankCount + 1
+      } else {
+        0
+      }
       if (reachedMarker || blankCount >= 2) {
         return contentEnd
       }
@@ -405,10 +439,14 @@ internal object RoadmapWriter {
     val bounds = findItemBounds(content, itemId) ?: return
     val itemBlock = content.substring(bounds.first, bounds.second)
     val changelogStart = itemBlock.indexOf("**Changelog:**")
-    if (changelogStart == -1) return
+    if (changelogStart == -1) {
+      return
+    }
 
     val hasTableLine = itemBlock.substring(changelogStart).lines().any { it.startsWith("|") }
-    if (!hasTableLine) return
+    if (!hasTableLine) {
+      return
+    }
 
     val today = LocalDate.now().format(dateFormat)
     val changelogLine = "| $today | $change      | $details                        |"
@@ -422,7 +460,9 @@ internal object RoadmapWriter {
     val content = roadmapFile.readText()
     val frozenMatch = Regex("^## Frozen Items", RegexOption.MULTILINE).find(content) ?: return false
     val activeContent = content.substring(0, frozenMatch.range.first).trim()
-    if (activeContent.isBlank()) return true
+    if (activeContent.isBlank()) {
+      return true
+    }
 
     val frozenBlock = buildFrozenSectionBlock(activeContent, reason)
     val headerEnd = content.indexOf("---", frozenMatch.range.first - FROZEN_HEADER_SEARCH_OFFSET)
@@ -466,7 +506,9 @@ internal object RoadmapWriter {
 
   private fun findItemBounds(content: String, itemId: String): Pair<Int, Int>? {
     val itemStart = content.indexOf("### [$itemId]")
-    if (itemStart == -1) return null
+    if (itemStart == -1) {
+      return null
+    }
     val nextItem = Regex("### \\[RM-\\d+\\]").find(content, itemStart + 1)
     val frozenSection = Regex("## Frozen Items").find(content, itemStart + 1)
     val endBound = minOf(

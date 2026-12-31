@@ -99,7 +99,9 @@ internal class KeychainCredentialStore : CredentialStore {
     }
 
     val output = process.inputStream.bufferedReader().readText().trim()
-    if (output.isBlank()) return fallbackStore.loadSession()
+    if (output.isBlank()) {
+      return fallbackStore.loadSession()
+    }
 
     return try {
       Json.decodeFromString<StoredSession>(output)
@@ -177,12 +179,18 @@ internal class EncryptedFileCredentialStore : CredentialStore {
   }
 
   override fun loadSession(): StoredSession? {
-    if (!vaultFile.exists() || vaultFile.length() == 0L) return null
+    if (!vaultFile.exists() || vaultFile.length() == 0L) {
+      return null
+    }
     return try {
       val bytes = vaultFile.readBytes()
-      if (bytes.isEmpty()) return null
+      if (bytes.isEmpty()) {
+        return null
+      }
       val ivSize = bytes[0].toInt() and UNSIGNED_BYTE_MASK
-      if (ivSize <= 0 || 1 + ivSize >= bytes.size) return null
+      if (ivSize <= 0 || 1 + ivSize >= bytes.size) {
+        return null
+      }
       val iv = bytes.copyOfRange(1, 1 + ivSize)
       val cipherText = bytes.copyOfRange(1 + ivSize, bytes.size)
 

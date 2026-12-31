@@ -52,7 +52,9 @@ import org.jetbrains.compose.resources.stringResource
 private fun Context.findActivity(): Activity? {
   var current = this
   while (current is ContextWrapper) {
-    if (current is Activity) return current
+    if (current is Activity) {
+      return current
+    }
     current = current.baseContext
   }
   return null
@@ -93,7 +95,11 @@ public actual fun PermissionNotificationControl(
 
   var stage by remember {
     mutableStateOf(
-      if (checkNotificationPermission(context)) PermissionUiStage.GRANTED else PermissionUiStage.INITIAL,
+      if (checkNotificationPermission(context)) {
+        PermissionUiStage.GRANTED
+      } else {
+        PermissionUiStage.INITIAL
+      },
     )
   }
 

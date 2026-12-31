@@ -67,11 +67,19 @@ public object EventNoteRenderer {
    * ordered oldest first. Returns `null` if the collection produces no non-blank lines.
    */
   public fun renderNotes(events: List<TrackerEvent>): String? {
-    if (events.isEmpty()) { return null }
+    if (events.isEmpty()) {
+      return null
+    }
 
     val sorted =
       events.sortedWith(
-        compareBy<TrackerEvent> { if (it.sequenceNumber > 0) { it.sequenceNumber } else { Long.MAX_VALUE } }
+        compareBy<TrackerEvent> {
+          if (it.sequenceNumber > 0) {
+            it.sequenceNumber
+          } else {
+            Long.MAX_VALUE
+          }
+        }
           .thenBy { it.createdAt.seconds }
           .thenBy { it.id },
       )
@@ -81,6 +89,10 @@ public object EventNoteRenderer {
         .map { renderNote(it).trim() }
         .filter { it.isNotBlank() }
 
-    return if (lines.isEmpty()) { null } else { lines.joinToString("\n") }
+    return if (lines.isEmpty()) {
+      null
+    } else {
+      lines.joinToString("\n")
+    }
   }
 }

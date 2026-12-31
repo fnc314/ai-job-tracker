@@ -327,7 +327,9 @@ private suspend fun handleRunScrape(
 
     val rawPortals = request.searches.ifEmpty { request.sources }
     val resolvedPortals = resolveRequestedPortals(call, rawPortals)
-    if (resolvedPortals == null && rawPortals.any { it.isNotBlank() }) return@executeRoute
+    if (resolvedPortals == null && rawPortals.any { it.isNotBlank() }) {
+      return@executeRoute
+    }
     val asyncRequested = allowAsync && call.request.queryParameters["async"].equals("true", ignoreCase = true)
     if (asyncRequested) {
       val requestedPortals = resolvedPortals?.toList() ?: scraperService.registry.registeredIds().toList()
@@ -362,7 +364,11 @@ private suspend fun handleListSessions(call: ApplicationCall, cacheRepository: S
     val limit = call.request.queryParameters["limit"]?.toIntOrNull()?.coerceAtLeast(1) ?: DEFAULT_SESSION_LIMIT
     val cursor = call.request.queryParameters["cursor"]?.takeIf { it.isNotBlank() }
     val sessions = cacheRepository.listSessions(limit = limit, cursor = cursor)
-    val nextCursor = if (sessions.size >= limit) sessions.lastOrNull()?.sessionId else null
+    val nextCursor = if (sessions.size >= limit) {
+      sessions.lastOrNull()?.sessionId
+    } else {
+      null
+    }
     call.respondText(
       SkillToolJson.encodeToString(ScrapeSessionListResponse(sessions = sessions, nextCursor = nextCursor)),
       ContentType.Application.Json,
@@ -467,7 +473,9 @@ private suspend fun fetchLivePostingDetail(
       val live = runCatching {
         scraperService.detail(portalId, url.ifBlank { entry.posting.source.board }, entry.posting.id)
       }.getOrNull()
-      if (live != null) return live
+      if (live != null) {
+        return live
+      }
     }
   }
   val parsed = runCatching { ApplyPipelineCoordinator.fetchAndParsePosting(url, null) }.getOrNull()
@@ -495,12 +503,12 @@ private suspend fun handlePostingRank(
     }
 
     val p = entry.posting
-    val text = buildList {
-      if (p.role.title.isNotBlank()) add("Title: ${p.role.title}")
-      if (p.company.name.isNotBlank()) add("Company: ${p.company.name}")
-      if (p.location.raw.isNotBlank()) add("Location: ${p.location.raw}")
-      if (p.description.isNotBlank()) add(p.description)
-    }.joinToString(separator = "\n")
+    val text = listOfNotNull(
+      p.role.title.takeIf { it.isNotBlank() }?.let { "Title: $it" },
+      p.company.name.takeIf { it.isNotBlank() }?.let { "Company: $it" },
+      p.location.raw.takeIf { it.isNotBlank() }?.let { "Location: $it" },
+      p.description.takeIf { it.isNotBlank() },
+    ).joinToString(separator = "\n")
     val weights = runCatching { scoringConfigRepository.getScoringConfig().weights }
       .getOrDefault(dev.fnc314.aijobtracker.backend.ranking.ScoringWeights.DEFAULT)
     val rankResult = RankScorer.evaluate(text, weights)
@@ -633,7 +641,9 @@ private suspend fun handlePatchPostingStatus(call: ApplicationCall, cacheReposit
 
 private suspend fun resolveRequestedPortals(call: ApplicationCall, rawPortals: List<String>): Set<SkillId.Search>? {
   val cleaned = rawPortals.map { it.trim() }.filter { it.isNotEmpty() }
-  if (cleaned.isEmpty()) return null
+  if (cleaned.isEmpty()) {
+    return null
+  }
   val resolved = LinkedHashSet<SkillId.Search>()
   for (raw in cleaned) {
     val parsed = SkillId.Search.fromSlugOrNull(raw)

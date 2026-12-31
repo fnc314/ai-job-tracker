@@ -327,7 +327,11 @@ internal fun SwipeableEditCard(
       } else {
         MaterialTheme.colorScheme.onErrorContainer
       }
-      val icon = if (isApproveDirection) Icons.Default.Check else Icons.Default.Close
+      val icon = if (isApproveDirection) {
+        Icons.Default.Check
+      } else {
+        Icons.Default.Close
+      }
 
       Box(
         modifier = Modifier

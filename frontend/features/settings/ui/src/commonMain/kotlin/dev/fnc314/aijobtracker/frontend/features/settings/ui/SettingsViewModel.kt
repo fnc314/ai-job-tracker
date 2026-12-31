@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.fnc314.aijobtracker.frontend.core.data.model.DeviceRegistrationStatus
 import dev.fnc314.aijobtracker.frontend.core.data.model.ScoringWeights
+import dev.fnc314.aijobtracker.frontend.core.data.settings.AppIconVariant
 import dev.fnc314.aijobtracker.frontend.core.data.settings.AppSettings
 import dev.fnc314.aijobtracker.frontend.core.data.settings.UiMode
 import dev.fnc314.aijobtracker.frontend.features.settings.domain.usecase.DeregisterDeviceNotificationsUseCase
@@ -156,7 +157,9 @@ public class SettingsViewModel(
       return
     }
 
-    if (handleBackgroundSyncIntent(intent)) return
+    if (handleBackgroundSyncIntent(intent)) {
+      return
+    }
 
     when (intent) {
       is SettingsUiIntent.ChangeUiMode -> {
@@ -168,13 +171,7 @@ public class SettingsViewModel(
       }
 
       is SettingsUiIntent.ChangeAppIcon -> {
-        updateSettings {
-          it.copy(
-            appIconVariant = intent.variant,
-            userOverriddenKeys = it.userOverriddenKeys + AppSettings.KEY_APP_ICON_VARIANT,
-          )
-        }
-        AppIconSwitcher.applyIcon(intent.variant)
+        handleChangeAppIcon(intent.variant)
       }
 
       is SettingsUiIntent.ToggleKmpInspector -> {
@@ -182,12 +179,7 @@ public class SettingsViewModel(
       }
 
       is SettingsUiIntent.ToggleInAppTextViewer -> {
-        updateSettings {
-          it.copy(
-            enableInAppTextViewer = intent.enabled,
-            renderMarkdownInternally = intent.enabled,
-          )
-        }
+        handleToggleInAppTextViewer(intent.enabled)
       }
 
       SettingsUiIntent.DeregisterNotifications,
@@ -316,6 +308,25 @@ public class SettingsViewModel(
   private fun updateSettings(transform: (AppSettings) -> AppSettings) {
     val currentSettings: AppSettings = observeSettingsUseCase().value
     updateSettingsUseCase(transform(currentSettings))
+  }
+
+  private fun handleToggleInAppTextViewer(enabled: Boolean) {
+    updateSettings {
+      it.copy(
+        enableInAppTextViewer = enabled,
+        renderMarkdownInternally = enabled,
+      )
+    }
+  }
+
+  private fun handleChangeAppIcon(variant: AppIconVariant) {
+    updateSettings {
+      it.copy(
+        appIconVariant = variant,
+        userOverriddenKeys = it.userOverriddenKeys + AppSettings.KEY_APP_ICON_VARIANT,
+      )
+    }
+    AppIconSwitcher.applyIcon(variant)
   }
 
   private fun handleChangeSeedColor(hex: String) {

@@ -37,7 +37,11 @@ internal data class LocalArtifactFile(
 ) {
   /** Fallback application slug derived from [companyDir] and [roleDir]. */
   internal val fallbackAppSlug: String
-    get() = if (roleDir.isNullOrBlank()) { companyDir } else { "$companyDir--$roleDir" }
+    get() = if (roleDir.isNullOrBlank()) {
+      companyDir
+    } else {
+      "$companyDir--$roleDir"
+    }
 }
 
 /**
@@ -191,14 +195,22 @@ internal object ArtifactSyncSupport {
       .sortedBy { it.path }
       .forEach { file ->
         val relParts = file.relativeTo(companyDir).path.split(File.separatorChar)
-        val roleDir = if (relParts.size >= 2) { relParts[0] } else { null }
+        val roleDir = if (relParts.size >= 2) {
+          relParts[0]
+        } else {
+          null
+        }
         out.add(LocalArtifactFile(dateDir, companyDir.name, roleDir, file))
       }
   }
 
   private fun isUploadableArtifactFile(file: File): Boolean {
-    if (!file.isFile || file.name.startsWith(".") || file.name in IGNORED_FILENAMES) { return false }
-    if (file.name.endsWith(".synctex.gz", ignoreCase = true)) { return false }
+    if (!file.isFile || file.name.startsWith(".") || file.name in IGNORED_FILENAMES) {
+      return false
+    }
+    if (file.name.endsWith(".synctex.gz", ignoreCase = true)) {
+      return false
+    }
     val ext = file.extension.lowercase()
     return ext !in IGNORED_EXTENSIONS
   }
@@ -215,7 +227,11 @@ internal object ArtifactSyncSupport {
       appById[candidate]
         ?: appById[candidate.replace("_", "-")]
         ?: aliased?.let { appById[it] }
-        ?: if (entry.roleDir == "general") { appById[entry.companyDir.lowercase()] } else { null }
+        ?: if (entry.roleDir == "general") {
+          appById[entry.companyDir.lowercase()]
+        } else {
+          null
+        }
 
     val matched = direct ?: findFuzzyApplication(allApps, entry.companyDir.lowercase(), entry.roleDir)
     return MatchedAppResult(
@@ -237,12 +253,20 @@ internal object ArtifactSyncSupport {
         val rawComp = doc.getString("companyId") ?: doc.getString("company") ?: doc.id.substringBefore("--")
         val docComp = normalizeAlnum(rawComp)
         val compMatch = docComp == normComp || doc.id.startsWith("$companyDir--")
-        if (!compMatch) { return@filter false }
-        if (normRole.isEmpty()) { return@filter true }
+        if (!compMatch) {
+          return@filter false
+        }
+        if (normRole.isEmpty()) {
+          return@filter true
+        }
         val docRole = normalizeAlnum(doc.id.substringAfter("--", doc.getString("role").orEmpty()))
         docRole == normRole || (docRole.isNotEmpty() && (docRole.contains(normRole) || normRole.contains(docRole)))
       }
-    return if (matches.size == 1) { matches.single() } else { null }
+    return if (matches.size == 1) {
+      matches.single()
+    } else {
+      null
+    }
   }
 
   private fun normalizeAlnum(raw: String): String = raw.lowercase().replace("[^a-z0-9]".toRegex(), "")
@@ -277,9 +301,15 @@ internal object ArtifactSyncSupport {
     dryRun: Boolean,
     t: Terminal,
   ): Boolean {
-    if (!forceUpload && blobPath in existingBlobs) { return false }
-    if (dryRun) { return true }
-    if (bucket == null) { return false }
+    if (!forceUpload && blobPath in existingBlobs) {
+      return false
+    }
+    if (dryRun) {
+      return true
+    }
+    if (bucket == null) {
+      return false
+    }
     return try {
       bucket.create(blobPath, file.readBytes(), contentTypeFor(file))
       existingBlobs.add(blobPath)
@@ -334,7 +364,9 @@ internal object ArtifactSyncSupport {
   /** Reads UTF-8 inline text content for small Markdown or plain-text artifacts, or returns `null`. */
   internal fun readInlineContent(file: File): String? {
     val ext = file.extension.lowercase()
-    if (ext !in INLINE_TEXT_EXTENSIONS || file.length() > INLINE_CONTENT_MAX_BYTES) { return null }
+    if (ext !in INLINE_TEXT_EXTENSIONS || file.length() > INLINE_CONTENT_MAX_BYTES) {
+      return null
+    }
     return runCatching { file.readText(Charsets.UTF_8) }.getOrNull()
   }
 

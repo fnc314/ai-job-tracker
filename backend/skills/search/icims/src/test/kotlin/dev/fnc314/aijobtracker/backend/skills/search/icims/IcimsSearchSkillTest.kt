@@ -42,7 +42,11 @@ class IcimsSearchSkillTest {
       """.trimIndent()
 
     val engine = MockEngine { request ->
-      val body = if ("/jobs/search" in request.url.encodedPath) searchHtml else detailHtml
+      val body = if ("/jobs/search" in request.url.encodedPath) {
+        searchHtml
+      } else {
+        detailHtml
+      }
       respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/html"))
     }
 

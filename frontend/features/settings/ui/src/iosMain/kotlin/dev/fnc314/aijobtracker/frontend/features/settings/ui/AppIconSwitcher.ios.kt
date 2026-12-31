@@ -26,7 +26,9 @@ public actual object AppIconSwitcher {
    */
   public actual fun applyIcon(variant: AppIconVariant) {
     val application = UIApplication.sharedApplication
-    if (!application.supportsAlternateIcons) return
+    if (!application.supportsAlternateIcons) {
+      return
+    }
     application.setAlternateIconName(alternateIconName(variant), completionHandler = null)
   }
 }

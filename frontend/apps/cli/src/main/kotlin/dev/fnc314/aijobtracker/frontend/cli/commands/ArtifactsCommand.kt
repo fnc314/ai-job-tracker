@@ -70,7 +70,9 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
       return
     }
     val files = resolveInputFiles(paths, t)
-    if (files.isEmpty()) { return }
+    if (files.isEmpty()) {
+      return
+    }
     if (files.size > 1 && filename != null) {
       t.println(red("Error: --filename can only be used when registering a single file."))
       return
@@ -141,7 +143,11 @@ internal class ArtifactsAddCommand : CliktCommand(name = "add") {
     t.println(cyan("Registering artifact for $applicationId: $artifactName ($artifactKind)..."))
     val bucketName = ArtifactSyncSupport.bucketName()
     val blobPath = "artifacts/$applicationId/$artifactName"
-    val uploadedPath = if (!noUpload && !dryRun) { uploadToBucketSafely(file, bucketName, blobPath, t) } else { null }
+    val uploadedPath = if (!noUpload && !dryRun) {
+      uploadToBucketSafely(file, bucketName, blobPath, t)
+    } else {
+      null
+    }
     val artifactId = canonical?.id ?: UUID.randomUUID().toString()
     val docData = ArtifactSyncSupport.buildArtifactDocument(
       artifactId = artifactId,
@@ -346,10 +352,16 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
         dryRun = dryRun,
         t = ctx.terminal,
       )
-      if (uploaded) { ctx.stats.uploadedCount++ }
+      if (uploaded) {
+        ctx.stats.uploadedCount++
+      }
     }
 
-    val effectiveBlobPath = if (upload && (blobPath in ctx.existingBlobs || dryRun)) { blobPath } else { null }
+    val effectiveBlobPath = if (upload && (blobPath in ctx.existingBlobs || dryRun)) {
+      blobPath
+    } else {
+      null
+    }
     writeMatchedArtifactDoc(
       appRef = appRef,
       appId = appId,
@@ -424,8 +436,12 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     sha256: String,
     effectiveBlobPath: String?,
   ): Boolean {
-    if (canonical == null) { return true }
-    if (effectiveBlobPath != null && !ArtifactSyncSupport.hasCloudBinding(canonical)) { return true }
+    if (canonical == null) {
+      return true
+    }
+    if (effectiveBlobPath != null && !ArtifactSyncSupport.hasCloudBinding(canonical)) {
+      return true
+    }
     return canonical.getString("localPath") != file.absolutePath ||
       canonical.getString("sha256") != sha256 ||
       canonical.getLong("size") == null
@@ -444,7 +460,9 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     ctx.terminal.println(
       yellow("⚠ FROZEN DRIFT [$appId/$artifactName]: preserving submitted hash; ensuring GCS binding only."),
     )
-    if (!upload || canonical == null) { return }
+    if (!upload || canonical == null) {
+      return
+    }
     if (blobPath !in ctx.existingBlobs) {
       val uploaded = ArtifactSyncSupport.uploadBlobIfNeeded(
         ctx.bucket,
@@ -456,7 +474,9 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
         dryRun = dryRun,
         t = ctx.terminal,
       )
-      if (uploaded) { ctx.stats.uploadedCount++ }
+      if (uploaded) {
+        ctx.stats.uploadedCount++
+      }
     }
     if (!dryRun && blobPath in ctx.existingBlobs && !ArtifactSyncSupport.hasCloudBinding(canonical)) {
       appRef.collection("artifacts").document(canonical.id).set(
@@ -494,7 +514,9 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
         dryRun = dryRun,
         t = ctx.terminal,
       )
-      if (uploaded) { ctx.stats.untrackedUploadedCount++ }
+      if (uploaded) {
+        ctx.stats.untrackedUploadedCount++
+      }
     }
   }
 
@@ -518,7 +540,9 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     for (doc in docs) {
       val fn = doc.getString("filename").orEmpty()
       if (ArtifactSyncSupport.isJunkArtifactFilename(fn)) {
-        if (!dryRun) { doc.reference.delete().get() }
+        if (!dryRun) {
+          doc.reference.delete().get()
+        }
         ctx.stats.prunedJunkCount++
       } else {
         kept.add(doc)
@@ -579,7 +603,9 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
         dryRun = dryRun,
         t = ctx.terminal,
       )
-      if (uploaded) { ctx.stats.uploadedCount++ }
+      if (uploaded) {
+        ctx.stats.uploadedCount++
+      }
     }
 
     if (targetBlobPath in ctx.existingBlobs || (dryRun && localFile != null)) {
@@ -611,14 +637,20 @@ internal class ArtifactsSyncCommand : CliktCommand(name = "sync") {
     val lp = doc.getString("localPath")
     if (!lp.isNullOrBlank()) {
       val direct = File(lp)
-      if (direct.isFile) { return direct }
+      if (direct.isFile) {
+        return direct
+      }
     }
     return localByFilename[fn]?.lastOrNull()?.file
   }
 
   private fun printSummary(ctx: SyncContext) {
     val s = ctx.stats
-    val prefix = if (dryRun) { "[dry-run] " } else { "" }
+    val prefix = if (dryRun) {
+      "[dry-run] "
+    } else {
+      ""
+    }
     ctx.terminal.println(
       green(
         "✓ ${prefix}Artifacts sync complete: found=${s.foundCount}, synced=${s.syncedCount}, " +
@@ -669,12 +701,16 @@ private fun findJobApplicationsDir(): File? {
   val envRoot = System.getenv("MISE_PROJECT_ROOT")
   if (!envRoot.isNullOrBlank()) {
     val cand = File(envRoot, "job-applications")
-    if (cand.exists()) { return cand }
+    if (cand.exists()) {
+      return cand
+    }
   }
   var current: File? = File(".").canonicalFile
   while (current != null) {
     val cand = File(current, "job-applications")
-    if (cand.exists()) { return cand }
+    if (cand.exists()) {
+      return cand
+    }
     current = current.parentFile
   }
   return null
@@ -682,16 +718,22 @@ private fun findJobApplicationsDir(): File? {
 
 private fun resolveFile(path: String): File {
   val f = File(path)
-  if (f.isAbsolute || f.exists()) { return f }
+  if (f.isAbsolute || f.exists()) {
+    return f
+  }
   val envRoot = System.getenv("MISE_PROJECT_ROOT")
   if (!envRoot.isNullOrBlank()) {
     val cand = File(envRoot, path)
-    if (cand.exists()) { return cand }
+    if (cand.exists()) {
+      return cand
+    }
   }
   var current: File? = File(".").canonicalFile
   while (current != null) {
     val cand = File(current, path)
-    if (cand.exists()) { return cand }
+    if (cand.exists()) {
+      return cand
+    }
     current = current.parentFile
   }
   return f

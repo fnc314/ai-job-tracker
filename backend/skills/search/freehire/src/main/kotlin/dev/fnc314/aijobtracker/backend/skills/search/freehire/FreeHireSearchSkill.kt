@@ -121,7 +121,9 @@ public object FreeHireSearchSkill {
     limit: Int,
     page: Int,
   ) {
-    if (query.query.isNotBlank()) parameter("q", query.query.trim())
+    if (query.query.isNotBlank()) {
+      parameter("q", query.query.trim())
+    }
     parameter("limit", limit)
     parameter("offset", (page - 1) * limit)
     parameter("semantic_ratio", 0)
@@ -134,7 +136,11 @@ public object FreeHireSearchSkill {
     query.seniority?.takeIf { it.isNotBlank() }?.let { parameter("seniority", it.trim()) }
     query.category?.takeIf { it.isNotBlank() }?.let { parameter("category", it.trim()) }
     query.skills.forEach { parameter("skills", it) }
-    query.extraFacets.forEach { (k, v) -> if (v.isNotBlank()) parameter(k, v) }
+    query.extraFacets.forEach { (k, v) ->
+      if (v.isNotBlank()) {
+        parameter(k, v)
+      }
+    }
   }
 
   private suspend fun detail(
@@ -167,7 +173,9 @@ public object FreeHireSearchSkill {
 
   private fun toPostingOrNull(obj: JsonObject): ScrapedPostingRecord? {
     val title = obj.str("title")
-    if (title.isBlank()) return null
+    if (title.isBlank()) {
+      return null
+    }
     val slug = obj.str("public_slug").ifBlank { obj.str("external_id") }
     val rawUrl = obj.str("url")
     val skills = obj["skills"]?.jsonArray?.mapNotNull { it.jsonPrimitive.contentOrNull } ?: emptyList()
@@ -198,7 +206,9 @@ public object FreeHireSearchSkill {
   }
 
   private fun buildCompensationText(enrich: JsonObject?): String? {
-    if (enrich == null) return null
+    if (enrich == null) {
+      return null
+    }
     val min = enrich["salary_min"]?.jsonPrimitive?.intOrNull
     val max = enrich["salary_max"]?.jsonPrimitive?.intOrNull
     val currency = enrich.str("salary_currency").ifBlank { "USD" }
@@ -212,7 +222,9 @@ public object FreeHireSearchSkill {
 
   private fun extractSlug(target: String, id: String?): String {
     val explicitId = id?.trim()?.takeIf { it.isNotEmpty() }
-    if (explicitId != null) return explicitId
+    if (explicitId != null) {
+      return explicitId
+    }
     val trimmed = target.trim().trimEnd('/')
     return trimmed.substringAfterLast('/').substringBefore('?')
   }

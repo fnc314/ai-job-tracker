@@ -132,7 +132,9 @@ public class RemoteConfigService(
    */
   public fun getDefaultScoringWeightsOrNull(): ScoringWeights? {
     val rawJson = getRemoteConfig().scrapeScoringWeightsJson
-    if (rawJson.isBlank()) return null
+    if (rawJson.isBlank()) {
+      return null
+    }
     return runCatching {
       val candidate = jsonCodec.decodeFromString(ScoringWeights.serializer(), rawJson)
       candidate.validate()

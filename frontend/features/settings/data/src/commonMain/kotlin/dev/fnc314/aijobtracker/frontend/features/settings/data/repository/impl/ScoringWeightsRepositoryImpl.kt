@@ -140,13 +140,19 @@ internal class ScoringWeightsRepositoryImpl(
     val jsonObj = anyMapToJsonObject(rawWeights)
     return runCatching {
       val decoded = jsonCodec.decodeFromJsonElement(ScoringWeights.serializer(), jsonObj)
-      if (decoded.validate().isEmpty()) decoded else null
+      if (decoded.validate().isEmpty()) {
+        decoded
+      } else {
+        null
+      }
     }.getOrNull()
   }
 
   private suspend fun fetchFromBackendHttp(): ScoringWeights? {
     val baseUrl = RemoteNetworkConfig.baseUrl
-    if (baseUrl.isBlank()) return null
+    if (baseUrl.isBlank()) {
+      return null
+    }
 
     return runCatching {
       val response =
@@ -155,10 +161,16 @@ internal class ScoringWeightsRepositoryImpl(
             header(RemoteNetworkConfig.API_KEY_HEADER, key)
           }
         }
-      if (!response.status.isSuccess()) return@runCatching null
+      if (!response.status.isSuccess()) {
+        return@runCatching null
+      }
       val bodyText = response.bodyAsText()
       val record = jsonCodec.decodeFromString(ScoringConfigRecord.serializer(), bodyText)
-      if (record.weights.validate().isEmpty()) record.weights else null
+      if (record.weights.validate().isEmpty()) {
+        record.weights
+      } else {
+        null
+      }
     }.getOrNull()
   }
 
@@ -182,7 +194,9 @@ internal class ScoringWeightsRepositoryImpl(
 
   private suspend fun saveViaBackendHttp(weights: ScoringWeights): Boolean {
     val baseUrl = RemoteNetworkConfig.baseUrl
-    if (baseUrl.isBlank()) return false
+    if (baseUrl.isBlank()) {
+      return false
+    }
 
     val payloadJson =
       jsonCodec.encodeToString(

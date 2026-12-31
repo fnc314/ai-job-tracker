@@ -35,7 +35,9 @@ public class HunterHttpClient(private val apiKey: String) : HunterClient {
   private val json = Json { ignoreUnknownKeys = true }
 
   override operator fun invoke(domain: String): HunterCompanyInfo? {
-    if (apiKey.isBlank()) { return null }
+    if (apiKey.isBlank()) {
+      return null
+    }
 
     val cleanDomain = domain.removePrefix("https://").removePrefix("http://")
       .removePrefix("www.").split("/").first()
@@ -58,7 +60,11 @@ public class HunterHttpClient(private val apiKey: String) : HunterClient {
     }
   }
 
-  private fun String.orNull(): String? = if (isNullOrEmpty()) { null } else { this }
+  private fun String.orNull(): String? = if (isNullOrEmpty()) {
+    null
+  } else {
+    this
+  }
 
   private fun parseHunterResponse(response: String): HunterCompanyInfo? {
     val jsonElement = json.parseToJsonElement(response)

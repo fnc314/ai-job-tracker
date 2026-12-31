@@ -154,7 +154,9 @@ internal object ApplicationEligibilityEvaluator {
   /** Returns `true` if [application] represents a qualifying submitted or post-submission application. */
   internal fun isQualifyingSubmission(application: Map<String, Any?>): Boolean {
     val status = (application["status"] as? String)?.trim()?.uppercase(Locale.ROOT).orEmpty()
-    if (status !in qualifyingStatuses) return false
+    if (status !in qualifyingStatuses) {
+      return false
+    }
     return status == "SUBMITTED" || hasSubmissionEvidence(application)
   }
 
@@ -191,7 +193,9 @@ internal object ApplicationEligibilityEvaluator {
     activeRules: MutableList<ActiveRule>,
   ) {
     val maxApplications = rule.validMaxApplications() ?: return
-    if (!rule.hasPositiveWindow()) return
+    if (!rule.hasPositiveWindow()) {
+      return
+    }
 
     val cutoff = now.atZone(ZoneOffset.UTC)
       .minusMonths(rule.windowMonths.toLong().coerceAtLeast(0))
@@ -219,7 +223,9 @@ internal object ApplicationEligibilityEvaluator {
     enforcement: PolicyEnforcement,
     activeRules: MutableList<ActiveRule>,
   ) {
-    if (!rule.hasPositiveWindow()) return
+    if (!rule.hasPositiveWindow()) {
+      return
+    }
     val rejections = applications.filter { application ->
       (application["status"] as? String)?.equals("REJECTED", ignoreCase = true) == true &&
         (rule.trigger != ApplicationLimitTrigger.INTERVIEW_REJECTION || isInterviewRejection(application))
@@ -229,7 +235,9 @@ internal object ApplicationEligibilityEvaluator {
       .plusMonths(rule.windowMonths.toLong().coerceAtLeast(0))
       .plusDays(rule.windowDays.toLong().coerceAtLeast(0))
       .toInstant()
-    if (eligibleAt.isAfter(now)) activeRules.add(activeRule(rule, eligibleAt, enforcement))
+    if (eligibleAt.isAfter(now)) {
+      activeRules.add(activeRule(rule, eligibleAt, enforcement))
+    }
   }
 
   private fun evaluateConcurrentActive(
@@ -263,12 +271,16 @@ internal object ApplicationEligibilityEvaluator {
     }
     val remainingSlots = (maxApplications - usedSlots).coerceAtLeast(0)
     quotas.add(QuotaEvaluation(usedSlots, maxApplications, remainingSlots, rule.priority))
-    if (usedSlots >= maxApplications) activeRules.add(activeRule(rule, periodEnd.toInstant(), enforcement))
+    if (usedSlots >= maxApplications) {
+      activeRules.add(activeRule(rule, periodEnd.toInstant(), enforcement))
+    }
   }
 
   private fun calendarPeriod(now: ZonedDateTime, rule: ApplicationLimitRule): Pair<ZonedDateTime, ZonedDateTime> {
     val startOfYear = now.withDayOfYear(1).toLocalDate().atStartOfDay(ZoneOffset.UTC)
-    if (!rule.hasPositiveWindow()) return startOfYear to startOfYear.plusYears(1)
+    if (!rule.hasPositiveWindow()) {
+      return startOfYear to startOfYear.plusYears(1)
+    }
 
     var periodStart = startOfYear
     var periodEnd = periodStart
@@ -297,9 +309,15 @@ internal object ApplicationEligibilityEvaluator {
     val hasInterviewLabel = sequenceOf("rejectionType", "rejectionStage", "rejectedAtStage")
       .mapNotNull { application[it] as? String }
       .any { it.contains("INTERVIEW", ignoreCase = true) }
-    if (hasInterviewLabel || application["rejectedAfterInterview"] == true) return true
-    if ((application["interviewRounds"] as? List<*>)?.isNotEmpty() == true) return true
-    if ((application["currentInterviewRound"] as? Map<*, *>)?.isNotEmpty() == true) return true
+    if (hasInterviewLabel || application["rejectedAfterInterview"] == true) {
+      return true
+    }
+    if ((application["interviewRounds"] as? List<*>)?.isNotEmpty() == true) {
+      return true
+    }
+    if ((application["currentInterviewRound"] as? Map<*, *>)?.isNotEmpty() == true) {
+      return true
+    }
 
     val events = ((application["events"] as? List<*>) ?: (application["timeline"] as? List<*>)).orEmpty() +
       listOfNotNull(application["terminalEvent"] as? Map<*, *>)
@@ -339,14 +357,19 @@ internal object ApplicationEligibilityEvaluator {
   private fun hasSubmissionEvidence(application: Map<String, Any?>): Boolean =
     explicitSubmissionInstant(application) != null || application["submissionConfirmation"] is Map<*, *>
 
-  private fun ApplicationLimitRule.validMaxApplications(): Int? =
-    if (hasMaxApplications() && maxApplications > 0) maxApplications else null
+  private fun ApplicationLimitRule.validMaxApplications(): Int? = if (hasMaxApplications() && maxApplications > 0) {
+    maxApplications
+  } else {
+    null
+  }
 
   private fun ApplicationLimitRule.hasPositiveWindow(): Boolean = windowMonths > 0 || windowDays > 0
 
   private fun parseInstantString(value: String): Instant? {
     val trimmed = value.trim()
-    if (trimmed.isEmpty()) return null
+    if (trimmed.isEmpty()) {
+      return null
+    }
     return runCatching { Instant.parse(trimmed) }.getOrNull()
       ?: runCatching { ZonedDateTime.parse(trimmed).toInstant() }.getOrNull()
       ?: runCatching { LocalDate.parse(trimmed).atStartOfDay(ZoneOffset.UTC).toInstant() }.getOrNull()

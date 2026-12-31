@@ -180,7 +180,9 @@ internal object TrackerRepository {
       val isOpen = obj["isOpen"]?.jsonPrimitive?.booleanOrNull ?: true
       val cleanStatus = TerminalApp.cleanStatus(cacheStringOrDefault(obj, "-", "status"))
       val tagList = cacheStringList(obj, "tags")
-      if (!matchesCacheFilters(isOpen, cleanStatus, tagList, openOnly, statusFilter, tagFilter)) { return null }
+      if (!matchesCacheFilters(isOpen, cleanStatus, tagList, openOnly, statusFilter, tagFilter)) {
+        return null
+      }
 
       return ApplicationRecord(
         id = id,
@@ -235,7 +237,9 @@ internal object TrackerRepository {
       statusFilter: String?,
       tagFilter: String?,
     ): Boolean {
-      if (openOnly && !isOpen) { return false }
+      if (openOnly && !isOpen) {
+        return false
+      }
       if (!statusFilter.isNullOrBlank() && !status.equals(TerminalApp.cleanStatus(statusFilter), ignoreCase = true)) {
         return false
       }
@@ -366,7 +370,9 @@ internal object TrackerRepository {
 
   private fun loadProposalsFromTrackerScript(repoRoot: File): List<ProposalRecord>? {
     val trackerScript = File(repoRoot, "scripts/tracker.py")
-    if (!trackerScript.exists()) { return null }
+    if (!trackerScript.exists()) {
+      return null
+    }
     return try {
       val pb = ProcessBuilder(
         "python3",
@@ -379,7 +385,9 @@ internal object TrackerRepository {
       pb.directory(repoRoot)
       val proc = pb.start()
       val stdout = proc.inputStream.bufferedReader().readText()
-      if (proc.waitFor() != 0 || stdout.isBlank()) { return null }
+      if (proc.waitFor() != 0 || stdout.isBlank()) {
+        return null
+      }
 
       val root = TrackerStorageHelper.jsonParser.parseToJsonElement(stdout).jsonObject
       val list = root["proposals"]?.jsonArray ?: return null
@@ -470,7 +478,11 @@ internal object TrackerRepository {
         Desktop.getDesktop().browse(URI.create(targetUrl))
       } else {
         val os = System.getProperty("os.name").lowercase()
-        val cmd = if (os.contains("mac")) { listOf("open", targetUrl) } else { listOf("xdg-open", targetUrl) }
+        val cmd = if (os.contains("mac")) {
+          listOf("open", targetUrl)
+        } else {
+          listOf("xdg-open", targetUrl)
+        }
         ProcessBuilder(cmd).start()
       }
       true

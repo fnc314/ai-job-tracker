@@ -187,9 +187,17 @@ internal class ScrapeJobRunner(
           val failure = result.session.portals.failed[portal]
           val succeeded = portal in result.session.portals.succeeded
           progress.copy(
-            status = if (failure != null || !succeeded) "FAILED" else "COMPLETED",
+            status = if (failure != null || !succeeded) {
+              "FAILED"
+            } else {
+              "COMPLETED"
+            },
             completedQueries = progress.totalQueries,
-            error = failure ?: if (succeeded) null else "Portal did not complete.",
+            error = failure ?: if (succeeded) {
+              null
+            } else {
+              "Portal did not complete."
+            },
           )
         },
         sessionId = result.session.sessionId,
@@ -308,7 +316,11 @@ private fun writeScrapeJobDocument(snapshot: ScrapeJobSnapshot) {
 
 private fun readScrapeJobDocument(jobId: String): ScrapeJobSnapshot? {
   val document = BackendService.remoteDatabase.collection(SCRAPE_JOBS_COLLECTION).document(jobId).get().get()
-  return if (!document.exists()) null else document.data?.toScrapeJobSnapshot(jobId)
+  return if (!document.exists()) {
+    null
+  } else {
+    document.data?.toScrapeJobSnapshot(jobId)
+  }
 }
 
 private fun dispatchScrapeCompletion(snapshot: ScrapeJobSnapshot) {

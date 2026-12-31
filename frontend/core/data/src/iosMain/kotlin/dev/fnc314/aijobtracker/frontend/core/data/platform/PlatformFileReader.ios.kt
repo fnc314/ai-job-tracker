@@ -34,7 +34,9 @@ public actual object PlatformFileReader {
   @OptIn(ExperimentalForeignApi::class)
   public actual fun readBytes(path: String): ByteArray? = try {
     val data = NSData.dataWithContentsOfFile(path) ?: return null
-    if (data.length == 0uL) { return ByteArray(0) }
+    if (data.length == 0uL) {
+      return ByteArray(0)
+    }
     val source = data.bytes ?: return null
     ByteArray(data.length.toInt()).also { bytes ->
       bytes.usePinned { destination ->

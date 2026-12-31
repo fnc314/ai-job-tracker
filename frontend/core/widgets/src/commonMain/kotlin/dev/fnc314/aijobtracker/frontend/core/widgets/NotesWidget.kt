@@ -214,7 +214,11 @@ public fun NotesWidget(
           label = "dragElevation",
         )
         val scale by animateFloatAsState(
-          targetValue = if (isDragging) 1.03f else 1f,
+          targetValue = if (isDragging) {
+            1.03f
+          } else {
+            1f
+          },
           label = "dragScale",
         )
 
@@ -224,9 +228,19 @@ public fun NotesWidget(
             .onGloballyPositioned { coordinates ->
               itemHeights[index] = coordinates.size.height
             }
-            .zIndex(if (isDragging) 10f else 0f)
+            .zIndex(
+              if (isDragging) {
+                10f
+              } else {
+                0f
+              },
+            )
             .graphicsLayer {
-              translationY = if (isDragging) draggingItemYOffset else 0f
+              translationY = if (isDragging) {
+                draggingItemYOffset
+              } else {
+                0f
+              }
               scaleX = scale
               scaleY = scale
               shadowElevation = elevation.toPx()
@@ -265,7 +279,11 @@ public fun NotesWidget(
               draggingItemYOffset += dragDelta
               val currentDragging = draggingIndex ?: return@NoteRow
               val currentHeight = (itemHeights[currentDragging] ?: 0).toFloat()
-              val stepThreshold = if (currentHeight > 0) currentHeight * 0.7f else 50f
+              val stepThreshold = if (currentHeight > 0) {
+                currentHeight * 0.7f
+              } else {
+                50f
+              }
 
               if (draggingItemYOffset > stepThreshold && currentDragging < items.lastIndex - 1) {
                 // Swap down
@@ -423,7 +441,11 @@ private fun NoteRow(
                 Text(labelText)
               },
               singleLine = !isFocused,
-              maxLines = if (isFocused) Int.MAX_VALUE else 1,
+              maxLines = if (isFocused) {
+                Int.MAX_VALUE
+              } else {
+                1
+              },
               trailingIcon = {
                 if (isDrafting || isFocused) {
                   IconButton(onClick = onCommit) {

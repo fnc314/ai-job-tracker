@@ -45,7 +45,9 @@ internal object ArtifactJobRunner {
 
   /** Throws [SubmissionImmutableException] if [applicationId] is in a post-submission locked status. */
   internal fun assertMutableForSubmissionArtifacts(applicationId: String, persistToRemote: Boolean) {
-    if (!persistToRemote && ApplyPipelineCoordinator.applicationStatusLookup === ::fetchApplicationStatus) return
+    if (!persistToRemote && ApplyPipelineCoordinator.applicationStatusLookup === ::fetchApplicationStatus) {
+      return
+    }
     val currentStatus = ApplyPipelineCoordinator.applicationStatusLookup(applicationId)
     if (StatusNormalizer.isSubmissionLocked(currentStatus)) {
       throw SubmissionImmutableException(
@@ -251,7 +253,9 @@ internal object ArtifactJobRunner {
     val _ = runCatching {
       val snapshot = outcome.snapshot
       writeArtifactJobDocument(snapshot)
-      if (snapshot.status != "SUCCESS") return@runCatching
+      if (snapshot.status != "SUCCESS") {
+        return@runCatching
+      }
 
       val postingFile = File(context.artifactDir, "job-posting.md").apply { writeText(params.postingText) }
       val uploadTargets = listOfNotNull(
@@ -418,7 +422,11 @@ internal object ArtifactJobRunner {
     jobs[jobId]?.let { return it }
     return runCatching {
       val doc = BackendService.remoteDatabase.collection("artifact_jobs").document(jobId).get().get()
-      val data = if (doc.exists()) doc.data else null
+      val data = if (doc.exists()) {
+        doc.data
+      } else {
+        null
+      }
       data?.let {
         ArtifactJobSnapshot(
           jobId = it["jobId"] as? String ?: jobId,

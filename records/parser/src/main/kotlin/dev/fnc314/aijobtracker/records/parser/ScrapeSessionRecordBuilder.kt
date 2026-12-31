@@ -136,7 +136,9 @@ public object ScrapeSessionRecordBuilder {
   }
 
   private fun formatTimestamp(ts: Timestamp): String {
-    if (ts.seconds == 0L && ts.nanos == 0) { return "" }
+    if (ts.seconds == 0L && ts.nanos == 0) {
+      return ""
+    }
     return Instant.ofEpochSecond(ts.seconds, ts.nanos.toLong()).toString()
   }
 

@@ -13,7 +13,9 @@ internal class StubScrapeResultDataSourceImpl(private val scrapeRepository: Scra
     val sessions = scrapeRepository.getSessions()
     for (session in sessions) {
       val posting = scrapeRepository.getPostings(session.sessionId).firstOrNull { it.postingId == postingId }
-      if (posting != null) return posting.toDetail()
+      if (posting != null) {
+        return posting.toDetail()
+      }
     }
     return null
   }

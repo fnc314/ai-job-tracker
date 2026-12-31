@@ -78,7 +78,11 @@ internal class ApplyAssistantViewModelTest {
     lastEvaluateParams = params
     val initialSession = ApplySessionState(
       id = "sess-1",
-      inputMode = if (params.url != null) ApplyInputMode.URL else ApplyInputMode.DESCRIPTION,
+      inputMode = if (params.url != null) {
+        ApplyInputMode.URL
+      } else {
+        ApplyInputMode.DESCRIPTION
+      },
       postingUrl = params.url.orEmpty(),
       postingText = params.text.orEmpty(),
       company = params.company ?: "Acme FinTech",
@@ -146,7 +150,11 @@ internal class ApplyAssistantViewModelTest {
 
   private fun fakeObserveArtifactJobUseCase(): ObserveArtifactJobUseCase = ObserveArtifactJobUseCase { _ ->
     val err = artifactObserverError
-    if (err != null) flow { throw err } else artifactJobFlow
+    if (err != null) {
+      flow { throw err }
+    } else {
+      artifactJobFlow
+    }
   }
 
   private fun fakeSyncDraftedArtifactsUseCase(): SyncDraftedArtifactsUseCase = SyncDraftedArtifactsUseCase { params ->
@@ -155,7 +163,11 @@ internal class ApplyAssistantViewModelTest {
     val isSuccess = params.jobState.status == "SUCCESS"
     val updated = current.copy(
       evaluation = eval.copy(
-        status = if (isSuccess) TrackerStatus.DRAFTED else eval.status,
+        status = if (isSuccess) {
+          TrackerStatus.DRAFTED
+        } else {
+          eval.status
+        },
       ),
       artifactJob = params.jobState,
       currentStep = if (isSuccess) {
@@ -174,7 +186,11 @@ internal class ApplyAssistantViewModelTest {
       val eval = requireNotNull(current.evaluation)
       val updated = current.copy(
         evaluation = eval.copy(
-          status = if (params.submitted) TrackerStatus.SUBMITTED else TrackerStatus.DRAFTED,
+          status = if (params.submitted) {
+            TrackerStatus.SUBMITTED
+          } else {
+            TrackerStatus.DRAFTED
+          },
         ),
         currentStep = if (params.submitted) {
           ApplyWorkflowStep.SUBMITTED

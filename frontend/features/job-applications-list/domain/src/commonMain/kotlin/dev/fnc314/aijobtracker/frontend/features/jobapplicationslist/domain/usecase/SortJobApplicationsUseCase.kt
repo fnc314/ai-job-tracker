@@ -67,7 +67,11 @@ public fun interface SortJobApplicationsUseCase : UseCase<SortJobApplicationsUse
 
         SortColumn.DATE_UPDATED -> {
           compareBy<JobApplication> {
-            if (it.updatedAt != Instant.DISTANT_PAST) it.updatedAt else it.createdAt
+            if (it.updatedAt != Instant.DISTANT_PAST) {
+              it.updatedAt
+            } else {
+              it.createdAt
+            }
           }.thenBy { it.company }
         }
 
@@ -89,7 +93,11 @@ public fun interface SortJobApplicationsUseCase : UseCase<SortJobApplicationsUse
       }
 
       val sorted = applications.sortedWith(comparator)
-      return if (ascending) sorted else sorted.reversed()
+      return if (ascending) {
+        sorted
+      } else {
+        sorted.reversed()
+      }
     }
   }
 }

@@ -39,7 +39,9 @@ internal object JobInfoExtractor {
       .map { it.trim() }
       .filter { it.isNotEmpty() }
 
-    if (lines.isEmpty()) return JobInfo()
+    if (lines.isEmpty()) {
+      return JobInfo()
+    }
 
     val labeled = extractLabeledHeaders(lines)
     val merged = fillMissingWithHeuristics(lines, labeled)
@@ -65,7 +67,9 @@ internal object JobInfoExtractor {
   }
 
   private fun fillMissingWithHeuristics(lines: List<String>, labeled: JobInfo): JobInfo {
-    if (labeled.company.isNotEmpty() && labeled.role.isNotEmpty()) return labeled
+    if (labeled.company.isNotEmpty() && labeled.role.isNotEmpty()) {
+      return labeled
+    }
     val candidate = lines
       .asSequence()
       .filter { !isLabeledLine(it) && it.length <= MAX_HEURISTIC_LINE_LENGTH }

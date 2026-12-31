@@ -132,7 +132,11 @@ internal object RoadmapApp {
     if (next == "updated") {
       nav.items = reloadItems()
     }
-    nav.currentView = if (next == "updated" || next == "back") "list" else next
+    nav.currentView = if (next == "updated" || next == "back") {
+      "list"
+    } else {
+      next
+    }
     return true
   }
 

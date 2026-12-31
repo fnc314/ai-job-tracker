@@ -94,11 +94,17 @@ internal object DealBreakerEvaluator {
   internal fun isAndroidPrimaryRole(role: String, text: String): Boolean {
     val roleHasAndroid = KeywordMatcher.containsAny(role, ANDROID_CORE_KEYWORDS)
     val roleHasHybrid = KeywordMatcher.containsAny(role, HYBRID_STACK_KEYWORDS)
-    if (roleHasAndroid && !roleHasHybrid) return true
-    if (roleHasHybrid) return false
+    if (roleHasAndroid && !roleHasHybrid) {
+      return true
+    }
+    if (roleHasHybrid) {
+      return false
+    }
 
     val roleHasWeakTech = WEAK_TECH_FAMILIES.any { (_, kws) -> KeywordMatcher.containsAny(role, kws) }
-    if (roleHasWeakTech) return false
+    if (roleHasWeakTech) {
+      return false
+    }
 
     return hasStrongNativeAndroidBody(text) ||
       (KeywordMatcher.containsKeyword(text, "android") && !KeywordMatcher.containsAny(text, HYBRID_STACK_KEYWORDS))
@@ -106,7 +112,9 @@ internal object DealBreakerEvaluator {
 
   /** Identifies non-Android weak-fit technology families referenced in [text] for non-Android-primary roles. */
   internal fun detectWeakTechFamilies(role: String, text: String): List<String> {
-    if (isAndroidPrimaryRole(role, text)) return emptyList()
+    if (isAndroidPrimaryRole(role, text)) {
+      return emptyList()
+    }
     return WEAK_TECH_FAMILIES
       .filter { (_, keywords) -> KeywordMatcher.containsAny(text, keywords) }
       .map { (family, _) -> family }
@@ -114,14 +122,20 @@ internal object DealBreakerEvaluator {
 
   /** Returns `true` if [role] denotes a people-management title without explicit IC exceptions. */
   internal fun isPeopleManagementTitle(role: String): Boolean {
-    if (role.isBlank()) return false
-    if (KeywordMatcher.containsAny(role, IC_ROLE_EXCEPTIONS)) return false
+    if (role.isBlank()) {
+      return false
+    }
+    if (KeywordMatcher.containsAny(role, IC_ROLE_EXCEPTIONS)) {
+      return false
+    }
     return KeywordMatcher.containsAny(role, PEOPLE_MANAGEMENT_TITLE_KEYWORDS)
   }
 
   /** Detects deal-breaker flags (`consulting`, `hybrid_stack`, `people_management`) in [text] and [role]. */
   internal fun checkDealBreakers(text: String, role: String = ""): List<String> {
-    if (text.isBlank()) return emptyList()
+    if (text.isBlank()) {
+      return emptyList()
+    }
     val effectiveRole = role.ifBlank { JobInfoExtractor.extract(text).role }
     val titleCandidate = effectiveRole.ifBlank { firstTitleLikeLine(text) }
 
@@ -162,8 +176,12 @@ internal object DealBreakerEvaluator {
   private fun isHybridStackDealBreaker(title: String, text: String): Boolean {
     val titleHasAndroid = KeywordMatcher.containsAny(title, ANDROID_CORE_KEYWORDS)
     val titleHasHybrid = KeywordMatcher.containsAny(title, HYBRID_STACK_KEYWORDS)
-    if (titleHasHybrid && !titleHasAndroid) return true
-    if (titleHasAndroid) return false
+    if (titleHasHybrid && !titleHasAndroid) {
+      return true
+    }
+    if (titleHasAndroid) {
+      return false
+    }
 
     return KeywordMatcher.containsAny(text, HYBRID_STACK_KEYWORDS) && !hasStrongNativeAndroidBody(text)
   }
@@ -171,16 +189,24 @@ internal object DealBreakerEvaluator {
   private fun isHybridOnlyPenalty(role: String, description: String): Boolean {
     val roleHasHybrid = KeywordMatcher.containsAny(role, HYBRID_STACK_KEYWORDS)
     val roleHasAndroid = KeywordMatcher.containsAny(role, ANDROID_CORE_KEYWORDS)
-    if (roleHasHybrid && !roleHasAndroid) return true
-    if (role.isNotBlank()) return false
+    if (roleHasHybrid && !roleHasAndroid) {
+      return true
+    }
+    if (role.isNotBlank()) {
+      return false
+    }
     return KeywordMatcher.containsAny(description, HYBRID_STACK_KEYWORDS) &&
       !hasStrongNativeAndroidBody(description)
   }
 
   private fun isPeopleManagementDealBreaker(title: String, text: String): Boolean {
-    if (isPeopleManagementTitle(title)) return true
+    if (isPeopleManagementTitle(title)) {
+      return true
+    }
     val hasBodyCue = KeywordMatcher.containsAny(text, PEOPLE_MANAGEMENT_BODY_KEYWORDS)
-    if (!hasBodyCue) return false
+    if (!hasBodyCue) {
+      return false
+    }
     return PEOPLE_MANAGEMENT_NEGATIONS.none { it.containsMatchIn(text) }
   }
 
@@ -192,6 +218,10 @@ internal object DealBreakerEvaluator {
 
   private fun firstTitleLikeLine(text: String): String {
     val first = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
-    return if (first.length <= MAX_TITLE_FALLBACK_LENGTH) first else ""
+    return if (first.length <= MAX_TITLE_FALLBACK_LENGTH) {
+      first
+    } else {
+      ""
+    }
   }
 }

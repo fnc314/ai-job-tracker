@@ -887,7 +887,11 @@ internal fun ColorPickerDialog(
           verticalAlignment = Alignment.CenterVertically,
         ) {
           Text(
-            text = if (isHexMode) "Hex (00–FF)" else "Decimal (0–255)",
+            text = if (isHexMode) {
+              "Hex (00–FF)"
+            } else {
+              "Decimal (0–255)"
+            },
             style = MaterialTheme.typography.labelLarge,
           )
           Switch(
@@ -1038,7 +1042,11 @@ private fun DecimalChannelDropdown(
       singleLine = true,
       keyboardOptions = KeyboardOptions(
         keyboardType = KeyboardType.Number,
-        imeAction = if (isLastInput) ImeAction.Done else ImeAction.Next,
+        imeAction = if (isLastInput) {
+          ImeAction.Done
+        } else {
+          ImeAction.Next
+        },
       ),
     )
     ExposedDropdownMenu(

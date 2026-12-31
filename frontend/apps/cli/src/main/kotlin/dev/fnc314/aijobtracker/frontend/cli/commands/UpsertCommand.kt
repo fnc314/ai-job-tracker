@@ -41,7 +41,11 @@ internal class UpsertCommand : CliktCommand(name = "upsert") {
       RemoteDataSourceProvider.assertWritesAllowed("application upsert")
     }
 
-    val rawContent = if (File(jsonInput).exists()) { File(jsonInput).readText() } else { jsonInput }
+    val rawContent = if (File(jsonInput).exists()) {
+      File(jsonInput).readText()
+    } else {
+      jsonInput
+    }
     try {
       executeUpsert(rawContent, t)
     } catch (e: SerializationException) {
@@ -157,7 +161,9 @@ internal class UpsertCommand : CliktCommand(name = "upsert") {
     }
     return buildMap {
       put("city", trimmed)
-      if (roleLocation != null) { put("roleLocation", roleLocation) }
+      if (roleLocation != null) {
+        put("roleLocation", roleLocation)
+      }
     }
   }
 

@@ -32,7 +32,11 @@ class LeverSearchSkillTest {
       """.trimIndent()
 
     val engine = MockEngine { request ->
-      val body = if (request.url.encodedPath.endsWith("/lev-1")) item else "[$item]"
+      val body = if (request.url.encodedPath.endsWith("/lev-1")) {
+        item
+      } else {
+        "[$item]"
+      }
       respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
     }
 

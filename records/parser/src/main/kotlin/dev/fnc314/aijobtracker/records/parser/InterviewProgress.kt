@@ -41,7 +41,9 @@ public enum class InterviewProgressType {
      * @return Matching [InterviewProgressType] or [UNSPECIFIED].
      */
     public fun fromString(raw: String?): InterviewProgressType {
-      if (raw.isNullOrBlank()) { return UNSPECIFIED }
+      if (raw.isNullOrBlank()) {
+        return UNSPECIFIED
+      }
       val normalized = raw.trim().uppercase().replace("-", "_")
       return entries.find { it.name == normalized } ?: UNSPECIFIED
     }
@@ -101,7 +103,11 @@ public data class InterviewProgress(
   /**
    * Compact status badge string, e.g. "1/3" or "1"
    */
-  public fun roundBadge(): String = if (totalRounds > 0) { "$currentRound/$totalRounds" } else { "$currentRound" }
+  public fun roundBadge(): String = if (totalRounds > 0) {
+    "$currentRound/$totalRounds"
+  } else {
+    "$currentRound"
+  }
 
   /**
    * Serializes this interview progress state into a map structure suitable for Firestore.
@@ -110,8 +116,12 @@ public data class InterviewProgress(
    */
   public fun toMap(): Map<String, Any?> = buildMap {
     put("currentRound", currentRound)
-    if (totalRounds > 0) { put("totalRounds", totalRounds) }
-    if (type != InterviewProgressType.UNSPECIFIED) { put("type", type.name) }
+    if (totalRounds > 0) {
+      put("totalRounds", totalRounds)
+    }
+    if (type != InterviewProgressType.UNSPECIFIED) {
+      put("type", type.name)
+    }
     title?.let { put("title", it) }
     interviewTimestamp?.let { put("interviewTimestamp", it) }
     scheduledAt?.let { put("scheduledAt", it) }
@@ -130,7 +140,9 @@ public data class InterviewProgress(
      * @return Parsed [InterviewProgress] or null if invalid or missing round index.
      */
     public fun fromMap(map: Map<String, Any?>?): InterviewProgress? {
-      if (map == null) { return null }
+      if (map == null) {
+        return null
+      }
       val round =
         (map["currentRound"] as? Number)?.toInt()
           ?: (map["current_round"] as? Number)?.toInt()
