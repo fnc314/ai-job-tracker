@@ -55,6 +55,8 @@ import dev.fnc314.aijobtracker.frontend.features.trackeredits.ui.JobApplicationE
 import org.koin.compose.koinInject
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -63,9 +65,13 @@ import kotlin.time.Duration.Companion.minutes
  * Expects Koin to be initialized before composition via platform startup (`initApp()`) or
  * `KoinIsolatedContext` in previews and tests. Loads visual appearance settings, monitors
  * authentication status, and coordinates navigation across all feature modules.
+ *
+ * @param openSettingsRequests Optional event stream requesting navigation to Settings.
  */
 @Composable
-public fun App() {
+public fun App(
+  openSettingsRequests: Flow<Unit> = emptyFlow(),
+) {
   // Initialize Kermit once to route logs to both platform loggers and KMP Inspector
   remember { AppLogger.init(platformLogWriter(), kmpInspectorLogWriter()) }
   val settingsRepository = koinInject<AppSettingsRepository>()
@@ -151,6 +157,14 @@ public fun App() {
     }
 
   val snackbarHostState = remember { SnackbarHostState() }
+
+  LaunchedEffect(openSettingsRequests, appNavigator, isAuthenticated) {
+    openSettingsRequests.collect {
+      if (isAuthenticated) {
+        appNavigator.navigateToSettings()
+      }
+    }
+  }
 
   // React to authentication changes
   // Guard login() so it only fires during the initial auth transition, not on
