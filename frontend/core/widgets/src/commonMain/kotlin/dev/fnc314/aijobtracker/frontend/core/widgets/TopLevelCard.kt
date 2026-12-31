@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -408,130 +409,43 @@ private fun DirectNavigationCardGrid(
   val hasHeaderslots =
     thumbnail != null || subtitle != null || wideTrailingHeader != null || (isCompact && compactSummary != null)
 
-  Grid(
+  Column(
     modifier = Modifier
       .fillMaxWidth()
       .padding(MaterialTheme.spacing.medium),
-    config = {
-      val totalColumns = when {
-        thumbnail != null && wideTrailingHeader != null -> 3
-        thumbnail != null || wideTrailingHeader != null -> 2
-        else -> 1
-      }
-
-      when {
-        thumbnail != null && wideTrailingHeader != null -> {
-          column(GridTrackSize.MinContent)
-          column(1.fr)
-          column(GridTrackSize.MinContent)
-        }
-
-        thumbnail != null -> {
-          column(GridTrackSize.MinContent)
-          column(1.fr)
-        }
-
-        wideTrailingHeader != null -> {
-          column(1.fr)
-          column(GridTrackSize.MinContent)
-        }
-
-        else -> {
-          column(1.fr)
-        }
-      }
-
-      var currentRow = 0
-      if (hasHeaderslots || wideBody == null) {
-        currentRow++
-        row(GridTrackSize.Auto)
-        when {
-          thumbnail != null && wideTrailingHeader != null -> {
-            area(areaId = AREA_THUMBNAIL, row = currentRow, column = 1)
-            area(areaId = AREA_HEADER_MAIN, row = currentRow, column = 2)
-            area(areaId = AREA_HEADER_TRAILING, row = currentRow, column = 3)
-          }
-
-          thumbnail != null -> {
-            area(areaId = AREA_THUMBNAIL, row = currentRow, column = 1)
-            area(areaId = AREA_HEADER_MAIN, row = currentRow, column = 2)
-          }
-
-          wideTrailingHeader != null -> {
-            area(areaId = AREA_HEADER_MAIN, row = currentRow, column = 1)
-            area(areaId = AREA_HEADER_TRAILING, row = currentRow, column = 2)
-          }
-
-          else -> {
-            area(areaId = AREA_HEADER_MAIN, row = currentRow, column = 1)
-          }
-        }
-      }
-
-      if (wideBody != null) {
-        currentRow++
-        row(GridTrackSize.Auto)
-        area(areaId = AREA_BODY, row = currentRow, column = 1, columnSpan = totalColumns)
-      }
-
-      if (showActions) {
-        currentRow++
-        row(GridTrackSize.Auto)
-        area(areaId = AREA_ACTIONS, row = currentRow, column = 1, columnSpan = totalColumns)
-      }
-
-      gap(column = columnGap, row = rowGap)
-    },
+    verticalArrangement = Arrangement.spacedBy(rowGap),
   ) {
     if (hasHeaderslots || wideBody == null) {
-      if (thumbnail != null) {
-        Box(
-          modifier = Modifier.gridItem(areaId = AREA_THUMBNAIL),
-          contentAlignment = Alignment.Center,
-        ) {
-          thumbnail()
-        }
-      }
-
-      Column(
-        modifier = Modifier
-          .gridItem(areaId = AREA_HEADER_MAIN)
-          .fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(HEADER_STACK_SPACING),
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(columnGap),
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        title()
-        subtitle?.invoke()
-        if (isCompact) {
-          compactSummary?.invoke()
-        }
-      }
+        thumbnail?.invoke()
 
-      if (wideTrailingHeader != null) {
-        Box(
-          modifier = Modifier.gridItem(areaId = AREA_HEADER_TRAILING),
-          contentAlignment = Alignment.TopEnd,
+        Column(
+          modifier = Modifier.weight(1f),
+          verticalArrangement = Arrangement.spacedBy(HEADER_STACK_SPACING),
         ) {
-          wideTrailingHeader()
+          title()
+          subtitle?.invoke()
+          if (isCompact) {
+            compactSummary?.invoke()
+          }
         }
+
+        wideTrailingHeader?.invoke()
       }
     }
 
     if (wideBody != null) {
-      Box(
-        modifier = Modifier
-          .gridItem(areaId = AREA_BODY)
-          .fillMaxWidth(),
-      ) {
+      Box(modifier = Modifier.fillMaxWidth()) {
         wideBody()
       }
     }
 
     if (showActions) {
-      Box(
-        modifier = Modifier
-          .gridItem(areaId = AREA_ACTIONS)
-          .fillMaxWidth(),
-      ) {
+      Box(modifier = Modifier.fillMaxWidth()) {
         TopLevelCardActionsGrid(actions = actions)
       }
     }
