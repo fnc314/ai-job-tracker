@@ -95,6 +95,22 @@ public fun CompanyLogoSize.toTextStyle(): TextStyle = when (this) {
   CompanyLogoSize.Large -> MaterialTheme.typography.headlineSmall
 }
 
+private fun deriveHunterFallbackUrl(logoUrl: String?): String? {
+  val trimmed = logoUrl?.trim().orEmpty()
+  if (trimmed.isEmpty()) return null
+  val withoutScheme = trimmed.removePrefix("https://").removePrefix("http://")
+  if (!withoutScheme.startsWith("logos.hunter.io/")) return null
+  val domain = withoutScheme
+    .removePrefix("logos.hunter.io/")
+    .substringBefore('/')
+    .substringBefore('?')
+    .substringBefore('#')
+    .removePrefix("www.")
+    .lowercase()
+  return domain.takeIf { it.contains('.') && !it.contains(' ') }
+    ?.let { "https://www.google.com/s2/favicons?domain=$it&sz=128" }
+}
+
 private fun isValidLogoSize(intrinsicSize: Size): Boolean {
   if (!intrinsicSize.isSpecified || intrinsicSize.width < MIN_LOGO_DIMENSION_PX ||
     intrinsicSize.height < MIN_LOGO_DIMENSION_PX
@@ -140,8 +156,11 @@ public fun CompanyLogoImage(
   contentScale: ContentScale = ContentScale.Crop,
   textStyle: TextStyle = logoSize.toTextStyle(),
 ) {
-  var usingFallback by remember(logoUrl, fallbackLogoUrl) { mutableStateOf(false) }
-  val effectiveUrl = if (usingFallback) fallbackLogoUrl else logoUrl
+  val resolvedFallbackUrl = remember(logoUrl, fallbackLogoUrl) {
+    fallbackLogoUrl?.takeIf { it.isNotBlank() } ?: deriveHunterFallbackUrl(logoUrl)
+  }
+  var usingFallback by remember(logoUrl, resolvedFallbackUrl) { mutableStateOf(false) }
+  val effectiveUrl = if (usingFallback) resolvedFallbackUrl else logoUrl
   var isValidLogoLoaded by remember(effectiveUrl) { mutableStateOf(false) }
   var isLoading by remember(effectiveUrl) { mutableStateOf(effectiveUrl != null) }
   var isLogoRejected by remember(effectiveUrl) { mutableStateOf(effectiveUrl == null) }
@@ -211,7 +230,7 @@ public fun CompanyLogoImage(
                 isValidLogoLoaded = true
                 hasLoadError = false
                 errorHttpCode = null
-              } else if (!usingFallback && !fallbackLogoUrl.isNullOrBlank()) {
+              } else if (!usingFallback && !resolvedFallbackUrl.isNullOrBlank()) {
                 isValidLogoLoaded = false
                 usingFallback = true
               } else {
@@ -223,7 +242,7 @@ public fun CompanyLogoImage(
             is AsyncImagePainter.State.Error -> {
               isLoading = false
               isValidLogoLoaded = false
-              if (!usingFallback && !fallbackLogoUrl.isNullOrBlank()) {
+              if (!usingFallback && !resolvedFallbackUrl.isNullOrBlank()) {
                 usingFallback = true
               } else {
                 isLogoRejected = true

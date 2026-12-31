@@ -135,8 +135,14 @@ public class DefaultImageLoadEventListener(
   private val onError: OnImageLoadError = OnImageLoadError { url, throwable ->
     val httpCode = extractHttpStatusCode(throwable)
     val statusDetail = httpCode?.let { "HTTP $it" } ?: "NON_HTTP_ERROR"
-    AppLogger.e(tag = "ImageLoader", throwable = throwable) {
-      "Image load failed [$statusDetail] for url=$url: ${throwable.message}"
+    if (throwable is IllegalArgumentException && throwable.message?.contains("Image::makeFromEncoded") == true) {
+      AppLogger.w(tag = "ImageLoader") {
+        "Image decode unsupported [$statusDetail] for url=$url (falling back if available)"
+      }
+    } else {
+      AppLogger.e(tag = "ImageLoader", throwable = throwable) {
+        "Image load failed [$statusDetail] for url=$url: ${throwable.message}"
+      }
     }
   },
   private val onCancel: OnImageLoadCancel = OnImageLoadCancel {},
