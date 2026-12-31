@@ -7,6 +7,12 @@ plugins {
   alias(libs.plugins.composeCompiler)
 }
 
+sourceSets {
+  main {
+    resources.srcDir("src/jvmMain/resources")
+  }
+}
+
 dependencies {
   implementation(projects.apps.core)
   implementation(projects.core.data)
