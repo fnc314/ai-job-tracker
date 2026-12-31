@@ -102,6 +102,7 @@ public fun JobApplicationCard(
         text = roleDesc,
         style = if (isCompact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurface,
+        minLines = if (isCompact) 1 else JOB_TITLE_NUMBER_OF_LINES,
         maxLines = if (isCompact) JOB_TITLE_NUMBER_OF_LINES_COMPACT else JOB_TITLE_NUMBER_OF_LINES,
         overflow = TextOverflow.Ellipsis,
       )
