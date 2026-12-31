@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.9.1 (2026-12-30)
+
+- fix(docs): exclude dokka-gradle-plugin across all dokka configurations
+
 ## version/6.9.0 (2026-12-30)
 
 - feat: add tracker-wide company logo fallback URL and UI retry
