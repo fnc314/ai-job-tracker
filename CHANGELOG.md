@@ -2,6 +2,10 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.10.1 (2026-12-31)
+
+- chore(lint): resolve all detekt, ktlint, and konsist violations across repo
+
 ## version/6.10.0 (2026-12-31)
 
 - fix: package desktop icon resources and dispatch macOS Dock icon update on AWT EDT
