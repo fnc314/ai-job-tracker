@@ -2,6 +2,7 @@ package dev.fnc314.aijobtracker.gradletools.docs
 
 import dev.fnc314.aijobtracker.gradletools.docs.site.BuildDocsSiteTask
 import org.gradle.api.Project
+import org.gradle.api.artifacts.ExternalModuleDependency
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.jetbrains.dokka.gradle.DokkaExtension
 
@@ -33,9 +34,12 @@ public class RootDocsConventionPlugin : DocsConventionPlugin() {
     val docsPlugin = toolsCatalog.findLibrary("tools-plugins-docs").orElseThrow {
       IllegalStateException("Unable to resolve 'tools-plugins-docs' library from version catalogs")
     }
-    val dep = dependencies.create(docsPlugin.get()) as org.gradle.api.artifacts.ExternalModuleDependency
+    val dep = dependencies.create(docsPlugin.get()) as ExternalModuleDependency
     dep.exclude(mapOf("group" to "org.jetbrains.dokka", "module" to "dokka-gradle-plugin"))
     dependencies.add("dokkaPlugin", dep)
+    configurations.matching { it.name.startsWith("dokka") }.configureEach { config ->
+      config.exclude(mapOf("group" to "org.jetbrains.dokka", "module" to "dokka-gradle-plugin"))
+    }
 
     tasks.register("buildDocsSite", BuildDocsSiteTask::class.java) { task ->
       task.group = "documentation"
