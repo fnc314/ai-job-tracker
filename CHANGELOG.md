@@ -2,6 +2,16 @@
 
 All notable changes across tagged `version/X.Y.Z` releases are listed below from newest to oldest. Each release lists up to 20 commit messages, with omitted historical commits summarized on the 21st bullet.
 
+## version/6.9.0 (2026-12-30)
+
+- feat: add tracker-wide company logo fallback URL and UI retry
+- fix(frontend): hash long JVM Preferences keys and align summary menu order
+- feat: embed personal financial parameters in /setup and /apply
+- feat: add Firebase Remote Config across backend, KMP frontend, and iOS mise tasks
+- feat(frontend): top-level navigation dedup and company link
+- log fix
+- frontend/apps/android namespace adjustment
+
 ## version/6.8.0 (2026-12-28)
 
 - chore: fix repo health issues, align docs and .agents, prune stale configs

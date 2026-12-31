@@ -1,5 +1,5 @@
 [versions]
-  version = "6.8.0"
+  version = "6.9.0"
 
 [libraries]
   tools-plugins-settings = { group = "dev.fnc314.ai-job-tracker.gradle.tools", name = "plugins-settings", version.ref = "version" }
