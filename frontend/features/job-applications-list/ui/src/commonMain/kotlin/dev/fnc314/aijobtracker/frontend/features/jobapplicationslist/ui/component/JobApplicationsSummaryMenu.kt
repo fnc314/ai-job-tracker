@@ -32,7 +32,7 @@ import kotlinx.collections.immutable.ImmutableList
 /**
  * Summary dropdown popup content for the Job Applications list screen.
  *
- * Displays total counts broken down by Applied, Interviewing, Rejected, and Draft.
+ * Displays total counts broken down by Interviewing, Draft, Applied, Rejected, and Pulled.
  *
  * @param applications Immutable application items included in the summary counts.
  * @param onDismiss Callback invoked when the summary menu is dismissed.
@@ -43,25 +43,25 @@ public fun JobApplicationsSummaryMenu(
   onDismiss: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val appliedCount = applications.count {
-    it.status == TrackerStatus.Known.SUBMITTED
-  }
   val interviewingCount = applications.count {
     it.status == TrackerStatus.Known.INTERVIEW ||
       it.status == TrackerStatus.Known.OFFER_EXPECTED ||
       it.status == TrackerStatus.Known.HIRED
-  }
-  val rejectedCount = applications.count {
-    it.status == TrackerStatus.Known.REJECTED ||
-      it.status == TrackerStatus.Known.NO_RESPONSE ||
-      it.status == TrackerStatus.Known.APPLICATION_WITHDRAWN ||
-      it.status == TrackerStatus.Known.OFFER_DECLINED
   }
   val draftCount = applications.count {
     it.status == TrackerStatus.Known.DRAFTING ||
       it.status == TrackerStatus.Known.DRAFTED ||
       it.status == TrackerStatus.Known.RANKED ||
       it.status == TrackerStatus.Known.LEAD
+  }
+  val appliedCount = applications.count {
+    it.status == TrackerStatus.Known.SUBMITTED
+  }
+  val rejectedCount = applications.count {
+    it.status == TrackerStatus.Known.REJECTED ||
+      it.status == TrackerStatus.Known.NO_RESPONSE ||
+      it.status == TrackerStatus.Known.APPLICATION_WITHDRAWN ||
+      it.status == TrackerStatus.Known.OFFER_DECLINED
   }
   val pulledCount = applications.count {
     it.status == TrackerStatus.Known.PULLED
@@ -86,27 +86,27 @@ public fun JobApplicationsSummaryMenu(
     Spacer(modifier = Modifier.height(12.dp))
 
     SummaryRow(
-      label = "Applied / Submitted",
-      count = appliedCount,
-      dotColor = BrandPalette.BlueApplied,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    SummaryRow(
       label = "Interviewing",
       count = interviewingCount,
       dotColor = BrandPalette.GreenInterviewing,
     )
     Spacer(modifier = Modifier.height(8.dp))
     SummaryRow(
-      label = "Rejected / Archived",
-      count = rejectedCount,
-      dotColor = BrandPalette.RedRejected,
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-    SummaryRow(
       label = "Draft / Saved",
       count = draftCount,
       dotColor = BrandPalette.AmberDraft,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Applied / Submitted",
+      count = appliedCount,
+      dotColor = BrandPalette.BlueApplied,
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    SummaryRow(
+      label = "Rejected / Archived",
+      count = rejectedCount,
+      dotColor = BrandPalette.RedRejected,
     )
     Spacer(modifier = Modifier.height(8.dp))
     SummaryRow(
