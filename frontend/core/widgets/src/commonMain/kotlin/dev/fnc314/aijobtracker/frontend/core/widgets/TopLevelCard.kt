@@ -419,7 +419,7 @@ private fun DirectNavigationCardGrid(
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(columnGap),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
       ) {
         thumbnail?.invoke()
 

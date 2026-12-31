@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +30,7 @@ import dev.fnc314.aijobtracker.frontend.core.widgets.CompanyMetricsTextRow
 import dev.fnc314.aijobtracker.frontend.core.widgets.TopLevelCard
 import dev.fnc314.aijobtracker.frontend.core.widgets.TopLevelCardAction
 import dev.fnc314.aijobtracker.frontend.core.widgets.TopLevelCardSurfaceVariant
+import dev.fnc314.aijobtracker.frontend.core.widgets.toDp
 import dev.fnc314.aijobtracker.frontend.features.companieslist.ui.CompanyCardUiModel
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.Res
 import dev.fnc314.aijobtracker.frontend.features_companies_list_ui.generated.resources.company_card_action_view_details
@@ -91,17 +94,54 @@ public fun CompanyCard(
       )
     },
     title = {
-      Text(
-        text = model.name,
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = if (isCompact) FontWeight.Normal else FontWeight.Bold,
-        color = MaterialTheme.colorScheme.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+      if (isCompact) {
+        Text(
+          text = model.name,
+          style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.Normal,
+          color = MaterialTheme.colorScheme.onSurface,
+          maxLines = 2,
+          overflow = TextOverflow.Ellipsis,
+        )
+      } else {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = logoSize.toDp()),
+          verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+          Text(
+            text = model.name,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = model.industry
+              ?: stringResource(Res.string.company_card_industry_na),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          if (!model.website.isNullOrBlank()) {
+            AppText(
+              text = model.website,
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.primary,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          } else {
+            Spacer(modifier = Modifier.size(MaterialTheme.spacing.hairline))
+          }
+        }
+      }
     },
-    subtitle = {
-      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)) {
+    subtitle = if (isCompact) {
+      {
         Text(
           text = model.industry
             ?: stringResource(Res.string.company_card_industry_na),
@@ -110,16 +150,9 @@ public fun CompanyCard(
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
         )
-        if (!isCompact && !model.website.isNullOrBlank()) {
-          AppText(
-            text = model.website,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
       }
+    } else {
+      null
     },
 //    compactSummary = {
 //      Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.micro)) {
