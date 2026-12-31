@@ -55,11 +55,11 @@ public actual class PdfDocumentRenderer actual constructor(documentBytes: ByteAr
     targetWidth: Int,
     targetHeight: Int,
   ): ImageBitmap? {
-    if (pageIndex < 0 || pageIndex >= pageCount) return null
+    if (pageIndex < 0 || pageIndex >= pageCount) { return null }
     return try {
       val page = renderer.openPage(pageIndex)
-      val width = if (targetWidth > 0) targetWidth else page.width
-      val height = if (targetHeight > 0) targetHeight else page.height
+      val width = if (targetWidth > 0) { targetWidth } else { page.width }
+      val height = if (targetHeight > 0) { targetHeight } else { page.height }
       val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
       Canvas(bitmap).drawColor(Color.WHITE)
       page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)

@@ -53,8 +53,8 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
     metadataByDomain: MutableMap<String, HunterCompanyInfo?>,
     warnings: MutableSet<String>,
   ): HunterCompanyInfo? {
-    if (domain == null) return null
-    if (metadataByDomain.containsKey(domain)) return metadataByDomain[domain]
+    if (domain == null) { return null }
+    if (metadataByDomain.containsKey(domain)) { return metadataByDomain[domain] }
     if (metadataByDomain.size >= MAX_LOOKUPS) {
       warnings.add(
         "Hunter enrichment stopped after $MAX_LOOKUPS unique company domains; remaining postings were left unchanged.",
@@ -107,7 +107,7 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
   private fun companyDomain(posting: ScrapedPostingRecord): String? {
     val suppliedDomain = posting.company.domain.ifBlank { posting.company.website }
     val suppliedHost = normalizeHost(suppliedDomain)
-    if (suppliedHost != null) return suppliedHost.takeUnless(::isSharedPortalHost)
+    if (suppliedHost != null) { return suppliedHost.takeUnless(::isSharedPortalHost) }
 
     val postingUrl = posting.links.canonicalApply.ifBlank { posting.links.source }
     return normalizeHost(postingUrl)?.takeUnless(::isSharedPortalHost)
@@ -115,9 +115,9 @@ internal class HunterCompanyMetadataEnricher(private val hunterClient: HunterCli
 
   private fun normalizeHost(value: String): String? {
     val raw = value.trim()
-    if (raw.isBlank()) return null
+    if (raw.isBlank()) { return null }
     val uri = try {
-      URI(if (raw.contains("://")) raw else "https://$raw")
+      URI(if (raw.contains("://")) { raw } else { "https://$raw") }
     } catch (_: URISyntaxException) {
       null
     }

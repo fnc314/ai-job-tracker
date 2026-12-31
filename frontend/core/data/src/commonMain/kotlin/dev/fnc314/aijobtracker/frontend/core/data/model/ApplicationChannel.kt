@@ -174,7 +174,7 @@ public sealed interface ApplicationChannel : WireContract {
      * @return The matched [Known] channel or [Unrecognized] containing the raw string.
      */
     public fun fromWireKey(raw: String?): ApplicationChannel {
-      if (raw.isNullOrBlank()) return DEFAULT
+      if (raw.isNullOrBlank()) { return DEFAULT }
       val cleaned = raw.trim().lowercase()
       val normalized = cleaned.removePrefix("channel:").replace(':', '_')
       return lookup[cleaned] ?: lookup[normalized] ?: Unrecognized(raw)

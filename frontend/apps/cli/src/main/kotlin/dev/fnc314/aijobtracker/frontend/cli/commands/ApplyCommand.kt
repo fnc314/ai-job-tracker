@@ -95,8 +95,8 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
 
   private fun resolvePostingTarget(): Pair<String?, String?> {
     val isUrl = target.startsWith("http://") || target.startsWith("https://")
-    val targetFile = if (!isUrl) File(target).takeIf { it.exists() && it.isFile } else null
-    val urlArg = if (isUrl) target else null
+    val targetFile = if (!isUrl) { File(target).takeIf { it.exists() && it.isFile } } else { null }
+    val urlArg = if (isUrl) { target } else { null }
     val textArg = when {
       isUrl -> null
       targetFile != null -> targetFile.readText()
@@ -135,7 +135,7 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
   }
 
   private suspend fun runAiCalibrationIfEnabled(deterministic: DeterministicApplyResponse, t: Terminal) {
-    if (!useAiRank) return
+    if (!useAiRank) { return }
     runCatching {
       ApplyPipelineCoordinator.evaluateWithAi(
         request = AiRankingRequest(
@@ -147,19 +147,19 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
           gaps = deterministic.gaps,
           dealBreakers = deterministic.dealBreakers,
         ),
-        applicationId = if (allowWrites) deterministic.applicationId else null,
+        applicationId = if (allowWrites) { deterministic.applicationId } else { null, }
       )
     }.onSuccess { calibrated ->
       t.println(green("Tier 2 AI Calibrated Score: ${calibrated.score}/100 (${calibrated.verdict})"))
       t.println("Rationale: ${calibrated.aiRationale}")
     }.onFailure { err ->
-      if (err is CancellationException) throw err
+      if (err is CancellationException) { throw err }
       t.println(yellow("Tier 2 AI calibration skipped: ${err.message}"))
     }
   }
 
   private suspend fun draftArtifactsIfRequested(deterministic: DeterministicApplyResponse, t: Terminal) {
-    if (!draftAssets) return
+    if (!draftAssets) { return }
     val snapshot = try {
       ApplyPipelineCoordinator.executeArtifactJob(
         applicationId = deterministic.applicationId,
@@ -189,7 +189,7 @@ internal class ApplyCommand : CliktCommand(name = "apply") {
   }
 
   private suspend fun markSubmittedIfRequested(deterministic: DeterministicApplyResponse, t: Terminal) {
-    if (!markSubmitted || !allowWrites) return
+    if (!markSubmitted || !allowWrites) { return }
     ApplyPipelineCoordinator.markApplicationSubmitted(
       applicationId = deterministic.applicationId,
       note = "Application submitted via CLI apply pipeline",

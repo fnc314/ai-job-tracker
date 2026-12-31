@@ -76,14 +76,14 @@ public class WebBackgroundSyncScheduler(private val coordinator: BackgroundSyncC
   }
 
   private fun attachListeners() {
-    if (listenersAttached) return
+    if (listenersAttached) { return }
     document.addEventListener("visibilitychange", visibilityListener)
     window.addEventListener("online", onlineListener)
     listenersAttached = true
   }
 
   private fun detachListeners() {
-    if (!listenersAttached) return
+    if (!listenersAttached) { return }
     document.removeEventListener("visibilitychange", visibilityListener)
     window.removeEventListener("online", onlineListener)
     listenersAttached = false

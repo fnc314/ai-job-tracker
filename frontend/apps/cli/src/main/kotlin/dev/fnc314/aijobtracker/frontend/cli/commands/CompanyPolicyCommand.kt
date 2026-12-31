@@ -530,7 +530,7 @@ internal object CompanyPolicyInputBuilder {
   }
 
   private fun parseScope(raw: String?): ApplicationLimitScope {
-    if (raw.isNullOrBlank()) return ApplicationLimitScope.COMPANY_WIDE
+    if (raw.isNullOrBlank()) { return ApplicationLimitScope.COMPANY_WIDE }
     val normalized = normalizeEnumToken(raw)
     val parsed = runCatching { ApplicationLimitScope.valueOf(normalized) }.getOrNull()
     require(

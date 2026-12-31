@@ -94,9 +94,9 @@ public data class LocationBonuses(
    * @return List of validation errors (empty when valid).
    */
   public fun validate(): List<String> = buildList {
-    if (tier1 < 0) add("tier1 bonus must be non-negative (got $tier1)")
-    if (tier2 < 0) add("tier2 bonus must be non-negative (got $tier2)")
-    if (tier3 < 0) add("tier3 bonus must be non-negative (got $tier3)")
+    if (tier1 < 0) { add("tier1 bonus must be non-negative (got $tier1)") }
+    if (tier2 < 0) { add("tier2 bonus must be non-negative (got $tier2)") }
+    if (tier3 < 0) { add("tier3 bonus must be non-negative (got $tier3)") }
   }
 }
 
@@ -152,9 +152,9 @@ public data class LocationBaseline(
    * @return List of validation errors (empty when valid).
    */
   public fun validate(): List<String> = buildList {
-    if (population <= 0) add("baseline population must be positive (got $population)")
-    if (landAreaSqMi <= 0.0) add("baseline landAreaSqMi must be positive (got $landAreaSqMi)")
-    if (colIndex <= 0.0) add("baseline colIndex must be positive (got $colIndex)")
+    if (population <= 0) { add("baseline population must be positive (got $population)") }
+    if (landAreaSqMi <= 0.0) { add("baseline landAreaSqMi must be positive (got $landAreaSqMi)") }
+    if (colIndex <= 0.0) { add("baseline colIndex must be positive (got $colIndex)") }
   }
 }
 

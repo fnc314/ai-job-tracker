@@ -68,9 +68,9 @@ public object BrandColorResolver {
    */
   public fun normalizeHex(rawHex: String?): String? {
     val trimmed = rawHex?.trim().orEmpty()
-    if (trimmed.isEmpty()) return null
-    val withHash = if (trimmed.startsWith("#")) trimmed else "#$trimmed"
-    return if (hexColorRegex.matches(withHash)) withHash.uppercase(Locale.US) else null
+    if (trimmed.isEmpty()) { return null }
+    val withHash = if (trimmed.startsWith("#")) { trimmed } else { "#$trimmed" }
+    return if (hexColorRegex.matches(withHash)) { withHash.uppercase(Locale.US) } else { null }
   }
 
   /**

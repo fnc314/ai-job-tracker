@@ -56,7 +56,7 @@ public object LegacyRowProjector {
    * @return The legacy presentation label string, defaulting to `"applied"` if null or unmapped.
    */
   public fun legacyStatus(value: String?): String {
-    if (value.isNullOrBlank()) return "applied"
+    if (value.isNullOrBlank()) { return "applied" }
     return when (value) {
       "LEAD", "status:lead" -> "lead"
       "DRAFTING", "status:drafting" -> "drafting"
@@ -83,7 +83,7 @@ public object LegacyRowProjector {
     val normalizedKind = kind.removePrefix("ARTIFACT_")
     return artifacts
       .firstOrNull { it.kind.name.removePrefix("ARTIFACT_") == normalizedKind }
-      ?.let { if (it.localPath.isNotBlank()) it.localPath else it.externalUrl.ifBlank { null } }
+      ?.let { if (it.localPath.isNotBlank()) { it.localPath } else { it.externalUrl.ifBlank { null } } }
   }
 
   /**

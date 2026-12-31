@@ -209,11 +209,11 @@ public object ScrapeReviewMerger {
    */
   public fun normalizeUrl(raw: String?): String {
     val trimmed = raw?.trim().orEmpty()
-    if (trimmed.isEmpty()) return ""
+    if (trimmed.isEmpty()) { return "" }
     val uri = runCatching { URI(trimmed) }.getOrNull() ?: return trimmed.lowercase(Locale.ROOT).trimEnd('/')
     val scheme = (uri.scheme ?: "https").lowercase(Locale.ROOT)
     val host = (uri.host ?: "").lowercase(Locale.ROOT).removePrefix("www.")
-    if (host.isEmpty()) return trimmed.lowercase(Locale.ROOT).trimEnd('/')
+    if (host.isEmpty()) { return trimmed.lowercase(Locale.ROOT).trimEnd('/') }
     val portPart = if (uri.port > 0 && uri.port != DEFAULT_HTTP_PORT && uri.port != DEFAULT_HTTPS_PORT) {
       ":${uri.port}"
     } else {
@@ -222,7 +222,7 @@ public object ScrapeReviewMerger {
     val path = (uri.rawPath ?: "").trimEnd('/')
     val filteredQuery = filterQueryParams(uri.rawQuery)
     val hashRoute = uri.rawFragment?.takeIf { it.startsWith("/") }?.let { "#$it" }.orEmpty()
-    val queryPart = if (filteredQuery.isEmpty()) "" else "?$filteredQuery"
+    val queryPart = if (filteredQuery.isEmpty()) { "" } else { "?$filteredQuery" }
     return "$scheme://$host$portPart$path$queryPart$hashRoute"
   }
 
@@ -256,7 +256,7 @@ public object ScrapeReviewMerger {
     val hasIsoDashes = trimmed.length >= ISO_DATE_LENGTH &&
       trimmed[ISO_YEAR_DASH_INDEX] == '-' &&
       trimmed[ISO_MONTH_DASH_INDEX] == '-'
-    return if (hasIsoDashes) trimmed.substring(0, ISO_DATE_LENGTH) else ""
+    return if (hasIsoDashes) { trimmed.substring(0, ISO_DATE_LENGTH) } else { "" }
   }
 
   private val appliedStatusTokens: Set<String> = setOf(
@@ -461,18 +461,18 @@ public object ScrapeReviewMerger {
       val isActionable = status == ScrapeReviewPosting.STATUS_NEW || status == ScrapeReviewPosting.STATUS_REVIEWED
       if (isActionable && appStatus == "PULLED") {
         status = ScrapeReviewPosting.STATUS_CLOSED
-        if (rejectionReason.isBlank()) rejectionReason = "Matched PULLED application (${matchedApp.id})"
+        if (rejectionReason.isBlank()) { rejectionReason = "Matched PULLED application (${matchedApp.id})" }
         autoMatched = true
       } else if (isActionable && appStatus !in preAppliedStatuses) {
         status = ScrapeReviewPosting.STATUS_APPLIED
-        if (appliedToId.isBlank()) appliedToId = matchedApp.id
+        if (appliedToId.isBlank()) { appliedToId = matchedApp.id }
         autoMatched = true
       } else if (status == ScrapeReviewPosting.STATUS_APPLIED && appliedToId.isBlank()) {
         appliedToId = matchedApp.id
       }
     }
 
-    val cleanReason = if (manuallyReopened) "" else rejectionReason
+    val cleanReason = if (manuallyReopened) { "" } else { rejectionReason }
     return ResolvedMatchState(status, appliedToId, cleanReason, autoMatched)
   }
 
@@ -585,13 +585,13 @@ public object ScrapeReviewMerger {
     )
 
   private fun filterQueryParams(rawQuery: String?): String {
-    if (rawQuery.isNullOrBlank()) return ""
+    if (rawQuery.isNullOrBlank()) { return "" }
     return rawQuery
       .split("&")
       .filter { it.isNotBlank() }
       .mapNotNull { pair ->
         val key = pair.substringBefore('=').lowercase(Locale.ROOT)
-        if (key in trackingQueryKeys || key.startsWith("utm_")) null else pair
+        if (key in trackingQueryKeys || key.startsWith("utm_")) { null } else { pair }
       }
       .sorted()
       .joinToString("&")
@@ -601,7 +601,7 @@ public object ScrapeReviewMerger {
   internal fun dedupKey(company: String, title: String): String {
     val c = DocumentIdGenerator.slug(company)
     val t = DocumentIdGenerator.slug(title)
-    return if (c.isBlank() || t.isBlank()) "" else "$c--$t"
+    return if (c.isBlank() || t.isBlank()) { "" } else { "$c--$t" }
   }
 
   private fun isClosedReason(lowerReason: String): Boolean = lowerReason.contains("closed") ||
@@ -674,9 +674,9 @@ public object ScrapeReviewMerger {
     }
 
     private fun mergeSeenTimestamp(seenIso: String) {
-      if (seenIso.isBlank()) return
-      if (firstScrapedAt.isBlank() || seenIso < firstScrapedAt) firstScrapedAt = seenIso
-      if (lastScrapedAt.isBlank() || seenIso > lastScrapedAt) lastScrapedAt = seenIso
+      if (seenIso.isBlank()) { return }
+      if (firstScrapedAt.isBlank() || seenIso < firstScrapedAt) { firstScrapedAt = seenIso }
+      if (lastScrapedAt.isBlank() || seenIso > lastScrapedAt) { lastScrapedAt = seenIso }
     }
 
     /** Factory methods constructing [MutableMergedPosting] instances from raw source records. */
@@ -739,7 +739,7 @@ public object ScrapeReviewMerger {
         val isIsoDate = trimmed.length == ISO_DATE_LENGTH &&
           trimmed[ISO_YEAR_DASH_INDEX] == '-' &&
           trimmed[ISO_MONTH_DASH_INDEX] == '-'
-        return if (isIsoDate) "${trimmed}T00:00:00Z" else trimmed
+        return if (isIsoDate) { "${trimmed}T00:00:00Z" } else { trimmed }
       }
     }
   }

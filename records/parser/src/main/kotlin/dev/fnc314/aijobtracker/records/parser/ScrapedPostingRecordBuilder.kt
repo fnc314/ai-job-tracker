@@ -47,7 +47,7 @@ public object ScrapedPostingRecordBuilder {
     fitStatus: ScrapedPostingStatus = ScrapedPostingStatus.SCRAPED_POSTING_STATUS_UNSPECIFIED,
   ): ScrapedPosting {
     val protoNow = currentProtoTimestamp()
-    val uuidVal = if (id.isNotBlank()) id else UuidGenerator.newUuid()
+    val uuidVal = if (id.isNotBlank()) { id } else { UuidGenerator.newUuid() }
     val companySlugVal = DocumentIdGenerator.slug(company)
     val titleSlugVal = DocumentIdGenerator.roleSlug(company, title)
     val dedupKeyVal = "$companySlugVal--$titleSlugVal"

@@ -19,7 +19,7 @@ public object RemotePlatform {
 
   /** Initializes the remote FirebaseApp instance on JVM desktop platform. */
   public fun initialize() {
-    if (initialized) return
+    if (initialized) { return }
     try {
       val credentials = resolveCredentials().createScoped(
         listOf("https://www.googleapis.com/auth/cloud-platform"),

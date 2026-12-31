@@ -28,7 +28,7 @@ public object InstantParser {
 
     is Number -> {
       raw.toLong().let {
-        if (it < EPOCH_MILLIS_THRESHOLD) Instant.fromEpochSeconds(it) else Instant.fromEpochMilliseconds(it)
+        if (it < EPOCH_MILLIS_THRESHOLD) { Instant.fromEpochSeconds(it) } else { Instant.fromEpochMilliseconds(it) }
       }
     }
 
@@ -42,8 +42,8 @@ public object InstantParser {
   }
 
   private fun parseString(value: String, default: Instant): Instant {
-    if (value.isEmpty()) return default
-    val iso = if (DATE_ONLY_REGEX.matches(value)) "${value}T00:00:00Z" else value
+    if (value.isEmpty()) { return default }
+    val iso = if (DATE_ONLY_REGEX.matches(value)) { "${value}T00:00:00Z" } else { value }
     return runCatching { Instant.parse(iso) }.getOrDefault(default)
   }
 }

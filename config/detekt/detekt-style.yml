@@ -20,7 +20,7 @@ style:
   BracesOnIfStatements:
     active: true
     multiLine: "always"
-    singleLine: "never"
+    singleLine: "always"
   BracesOnWhenStatements:
     # Disabled in favor of ktlint's auto-correctable WhenEntryBracing rule
     active: false

@@ -189,7 +189,7 @@ public fun App(
     settings.backgroundSyncEnabled,
     settings.backgroundSyncIntervalMinutes,
   ) {
-    if (isInspectionMode) return@LaunchedEffect
+    if (isInspectionMode) { return@LaunchedEffect }
     if (isAuthenticated && settings.backgroundSyncEnabled) {
       backgroundSyncScheduler.schedulePeriodicSync(
         SyncSchedulePolicy(interval = settings.backgroundSyncIntervalMinutes.minutes),

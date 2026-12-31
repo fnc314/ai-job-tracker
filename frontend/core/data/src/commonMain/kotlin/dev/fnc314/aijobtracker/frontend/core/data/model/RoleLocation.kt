@@ -74,7 +74,7 @@ public sealed interface RoleLocation : WireContract {
      * @return Matching canonical entry, or an unrecognized fallback instance.
      */
     public fun fromWireKey(raw: String?): RoleLocation {
-      if (raw.isNullOrBlank()) return DEFAULT
+      if (raw.isNullOrBlank()) { return DEFAULT }
       val cleaned = raw.trim().lowercase()
       return lookup[cleaned] ?: Unrecognized(raw)
     }

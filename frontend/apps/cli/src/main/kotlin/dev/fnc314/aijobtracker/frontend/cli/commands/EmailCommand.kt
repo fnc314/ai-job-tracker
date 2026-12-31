@@ -180,7 +180,7 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
 
     val effectiveLabels = effectiveLabels()
     val maxResults = max?.toIntOrNull()
-      ?: if (effectiveLabels.isNotEmpty()) DEFAULT_MAX_RESULTS else DEFAULT_MAX_RESULTS * WHOLE_INBOX_MAX_MULTIPLIER
+      ?: if (effectiveLabels.isNotEmpty()) { DEFAULT_MAX_RESULTS } else { DEFAULT_MAX_RESULTS * WHOLE_INBOX_MAX_MULTIPLIER }
     val requestBody = buildFetchRequestBody(fullQuery, maxResults)
     fetchAndStoreInbox(composioBin, requestBody, maxResults, fullQuery, generatedDir, t)
   }
@@ -191,13 +191,13 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   private fun buildSearchQuery(generatedDir: File, t: Terminal): String {
     val effectiveLabels = effectiveLabels()
     val exclusionQuery = " -(from:amazon to:fnc314+1@gmail.com)"
-    val sinceQuery = if (!since.isNullOrBlank()) " after:$since" else ""
+    val sinceQuery = if (!since.isNullOrBlank()) { " after:$since" } else { "" }
     if (effectiveLabels.isNotEmpty()) {
       val labelQuery = effectiveLabels.joinToString(" OR ") { "label:\"$it\"" }
       return "($labelQuery)$exclusionQuery$sinceQuery"
     }
     val jobLabelsFile = File(generatedDir, "gmail-job-labels.json")
-    val labelQuery = if (jobLabelsFile.exists()) readLabelQueryFromCache(jobLabelsFile, t) else "label:JOB"
+    val labelQuery = if (jobLabelsFile.exists()) { readLabelQueryFromCache(jobLabelsFile, t) } else { "label:JOB" }
     val recipientQuery = "(to:fnc314@fnc314.com OR to:fnc314@fnc314.dev OR to:fnc314@gmail.com)"
     return "($labelQuery OR $recipientQuery)$exclusionQuery$sinceQuery"
   }
@@ -205,7 +205,7 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   private fun readLabelQueryFromCache(jobLabelsFile: File, t: Terminal): String = try {
     val parsed = Json.parseToJsonElement(jobLabelsFile.readText()).jsonArray
     val names = parsed.mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull }
-    if (names.isNotEmpty()) names.joinToString(" OR ") { "label:\"$it\"" } else "label:JOB"
+    if (names.isNotEmpty()) { names.joinToString(" OR ") { "label:\"$it\"" } } else { "label:JOB" }
   } catch (e: IOException) {
     t.println(yellow("Warning: could not read cached labels (${e.message}); falling back to label:JOB"))
     "label:JOB"
@@ -311,7 +311,7 @@ internal class EmailReadInboxCommand : CliktCommand(name = "read-inbox") {
   }
 
   private fun stripHtml(raw: String): String {
-    if (raw.isBlank()) return ""
+    if (raw.isBlank()) { return "" }
     val withoutStyles = raw.replace(STYLE_REGEX, "")
       .replace(SCRIPT_REGEX, "")
     val textOnly = withoutStyles.replace(TAG_REGEX, " ")
@@ -353,7 +353,7 @@ internal class EmailCollectCommand : CliktCommand(name = "collect") {
       RemoteDataSourceProvider.assertWritesAllowed("email proposal collection")
     }
 
-    val file = if (jsonPath != null) File(jsonPath) else File(getGeneratedDir(), "gmail-inbox.json")
+    val file = if (jsonPath != null) { File(jsonPath) } else { File(getGeneratedDir(), "gmail-inbox.json") }
     if (!file.exists()) {
       t.println(yellow("Inbox payload file not found: ${file.absolutePath}"))
       t.println("Run 'mise email:read-inbox' first.")
@@ -667,19 +667,19 @@ private fun findProjectRoot(): File {
 
 private fun getGeneratedDir(): File {
   val dir = File(findProjectRoot(), "generated")
-  if (!dir.exists()) dir.mkdirs()
+  if (!dir.exists()) { dir.mkdirs() }
   return dir
 }
 
 private fun findComposioBin(): String? {
   val home = System.getProperty("user.home")
   val defaultPath = "$home/.local/bin/composio"
-  if (File(defaultPath).canExecute()) return defaultPath
+  if (File(defaultPath).canExecute()) { return defaultPath }
 
   val pathDirs = System.getenv("PATH")?.split(":") ?: emptyList()
   for (dir in pathDirs) {
     val bin = File(dir, "composio")
-    if (bin.canExecute()) return bin.absolutePath
+    if (bin.canExecute()) { return bin.absolutePath }
   }
   return null
 }
@@ -694,12 +694,12 @@ private fun extractJsonFromOutput(output: String): String {
     startBracket != -1 -> startBracket
     else -> -1
   }
-  if (startIndex == -1) return "{}"
+  if (startIndex == -1) { return "{}" }
 
   val endBrace = trimmed.lastIndexOf('}')
   val endBracket = trimmed.lastIndexOf(']')
   val endIndex = maxOf(endBrace, endBracket)
-  if (endIndex == -1 || endIndex < startIndex) return "{}"
+  if (endIndex == -1 || endIndex < startIndex) { return "{}" }
 
   val jsonText = trimmed.substring(startIndex, endIndex + 1)
   try {

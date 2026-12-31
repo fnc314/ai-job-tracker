@@ -90,7 +90,7 @@ public object CompanySectorResolver {
    * @return The resolved [CompanySector].
    */
   public fun resolveSector(info: HunterCompanyInfo?): CompanySector {
-    if (info == null) return CompanySector.TECH
+    if (info == null) { return CompanySector.TECH }
 
     // Try sector first, then industry, then subIndustry
     val candidates = listOfNotNull(info.sector, info.industry, info.subIndustry)
@@ -116,7 +116,7 @@ public object CompanySectorResolver {
    * @return The resolved [CompanySector], defaulting to TECH.
    */
   public fun resolveSectorFromText(industryOrSector: String?): CompanySector {
-    if (industryOrSector.isNullOrBlank()) return CompanySector.TECH
+    if (industryOrSector.isNullOrBlank()) { return CompanySector.TECH }
 
     val lower = industryOrSector.lowercase()
     for ((keyword, sector) in sectorKeywords) {

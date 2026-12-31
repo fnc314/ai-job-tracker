@@ -93,7 +93,7 @@ public object ArtifactUtils {
    * @return Normalized kind token, or empty string if null or blank.
    */
   public fun normalizeKind(kind: String?): String {
-    if (kind.isNullOrBlank()) return ""
+    if (kind.isNullOrBlank()) { return "" }
     return kind
       .trim()
       .lowercase()
@@ -110,7 +110,7 @@ public object ArtifactUtils {
    * @return `true` if [kind] is frozen post-submission; `false` for private/mutable kinds (such as `OUTCOME`).
    */
   public fun isSubmissionFrozenKind(kind: String?): Boolean {
-    if (kind.isNullOrBlank()) return false
+    if (kind.isNullOrBlank()) { return false }
     return normalizeKind(kind) in SUBMISSION_FROZEN_KINDS
   }
 

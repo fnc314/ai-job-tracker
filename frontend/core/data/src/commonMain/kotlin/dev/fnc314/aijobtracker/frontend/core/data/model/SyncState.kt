@@ -49,7 +49,7 @@ public sealed interface SyncState : WireContract {
      * @return Matching canonical entry, or an unrecognized fallback instance.
      */
     public fun fromWireKey(raw: String?): SyncState {
-      if (raw.isNullOrBlank()) return DEFAULT
+      if (raw.isNullOrBlank()) { return DEFAULT }
       return lookup[raw.trim().lowercase()] ?: Unrecognized(raw)
     }
   }

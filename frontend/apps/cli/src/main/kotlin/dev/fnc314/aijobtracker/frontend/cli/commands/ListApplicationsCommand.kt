@@ -75,7 +75,7 @@ internal class ListApplicationsCommand : CliktCommand(name = "list") {
       body {
         docs.forEach { doc ->
           val emailList = (doc["emailMessageIds"] as? List<*>) ?: emptyList<Any>()
-          val emailsBadge = if (emailList.isNotEmpty()) green("${emailList.size} linked") else gray("-")
+          val emailsBadge = if (emailList.isNotEmpty()) { green("${emailList.size} linked") } else { gray("-") }
           row(
             doc["id"]?.toString() ?: "",
             doc["company"]?.toString() ?: "",

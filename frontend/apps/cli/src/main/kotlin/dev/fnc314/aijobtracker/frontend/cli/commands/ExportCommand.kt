@@ -40,7 +40,7 @@ public class ExportCommand : CliktCommand(name = "export") {
         apps.forEach { app ->
           val line = headers.map { h ->
             val v = app[h]?.toString() ?: ""
-            if (v.contains(",") || v.contains("\"")) "\"${v.replace("\"", "\"\"")}\"" else v
+            if (v.contains(",") || v.contains("\"")) { "\"${v.replace("\"", "\"\"")}\"" } else { v }
           }.joinToString(",")
           rows.add(line)
         }

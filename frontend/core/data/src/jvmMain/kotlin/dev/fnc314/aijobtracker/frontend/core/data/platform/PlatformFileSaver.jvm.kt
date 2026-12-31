@@ -9,7 +9,7 @@ public actual object PlatformFileSaver {
   public actual suspend fun saveText(content: String, filename: String): Result<Unit> = withContext(Dispatchers.IO) {
     runCatching {
       val downloads = File(System.getProperty("user.home"), "Downloads")
-      if (!downloads.exists()) downloads.mkdirs()
+      if (!downloads.exists()) { downloads.mkdirs() }
       File(downloads, filename).writeText(content)
     }
   }

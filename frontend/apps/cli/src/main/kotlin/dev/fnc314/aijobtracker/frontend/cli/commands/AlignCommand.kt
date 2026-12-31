@@ -94,7 +94,7 @@ internal class AlignCommand : CliktCommand(name = "align") {
         it.prevEventHash == EventChainBuilder.GENESIS_PREV_HASH
     }
     val needsChainRepair = events.size > 1 && (allSameSeq || hasMissingHashes || hasInvalidGenesis)
-    if (!needsChainRepair) return events
+    if (!needsChainRepair) { return events }
 
     val repairedEvents = EventChainBuilder.chainEvents(events, appId)
     if (!dryRun) {

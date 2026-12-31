@@ -75,8 +75,8 @@ internal class ReclassifyCommand : CliktCommand(name = "reclassify") {
       processEmailDoc(doc, appsCollection, stats, t)
     }
 
-    val actionSummary = if (dryRun) "Dry run: scanned" else "Scanned"
-    val resultVerb = if (dryRun) "would be reclassified" else "reclassified"
+    val actionSummary = if (dryRun) { "Dry run: scanned" } else { "Scanned" }
+    val resultVerb = if (dryRun) { "would be reclassified" } else { "reclassified" }
     t.println(
       green("✓ $actionSummary ${stats.totalScanned} CORRESPONDENCE emails, ${stats.reclassified} $resultVerb"),
     )
@@ -89,7 +89,7 @@ internal class ReclassifyCommand : CliktCommand(name = "reclassify") {
     t: Terminal,
   ) {
     val data = doc.data ?: return
-    if (data["status"] as? String != "CORRESPONDENCE") return
+    if (data["status"] as? String != "CORRESPONDENCE") { return }
 
     stats.totalScanned++
     val subject = (data["subject"] as? String).orEmpty()

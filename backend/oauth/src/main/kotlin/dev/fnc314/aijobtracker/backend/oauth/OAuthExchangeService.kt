@@ -177,7 +177,7 @@ public object OAuthExchangeService {
     } else {
       null
     }
-    if (existingByEmail != null) return existingByEmail
+    if (existingByEmail != null) { return existingByEmail }
 
     return try {
       firebaseAuth.getUser(googleSub)

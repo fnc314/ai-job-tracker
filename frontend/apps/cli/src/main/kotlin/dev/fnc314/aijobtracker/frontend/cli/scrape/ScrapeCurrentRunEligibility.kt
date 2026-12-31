@@ -100,9 +100,9 @@ internal object ScrapeCurrentRunEligibility {
     context: DedupContext,
     today: LocalDate,
   ): Classification {
-    if (isDuplicate(posting, context)) return Classification.Duplicate
+    if (isDuplicate(posting, context)) { return Classification.Duplicate }
     val availabilityStatus = posting.availability?.status?.trim()?.uppercase().orEmpty()
-    if (availabilityStatus in CLOSED_AVAILABILITY_STATUSES) return Classification.Closed
+    if (availabilityStatus in CLOSED_AVAILABILITY_STATUSES) { return Classification.Closed }
     val deadline = parseDeadline(posting.dates.deadline)
     if (availabilityStatus in EXPIRED_AVAILABILITY_STATUSES || deadline?.isBefore(today) == true) {
       return Classification.Expired

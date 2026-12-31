@@ -36,7 +36,7 @@ public class SyncJobApplicationsWorker(
 
       is OperationResult.Failure -> {
         AppLogger.w(TAG) { "WorkManager sync failed (attempt=$runAttemptCount): ${result.message}" }
-        if (runAttemptCount < MAX_RETRY_ATTEMPTS) Result.retry() else Result.failure()
+        if (runAttemptCount < MAX_RETRY_ATTEMPTS) { Result.retry() } else { Result.failure() }
       }
     }
   }

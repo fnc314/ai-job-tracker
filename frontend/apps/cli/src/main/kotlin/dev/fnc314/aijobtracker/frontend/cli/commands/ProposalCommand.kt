@@ -178,7 +178,7 @@ internal class ShowProposalCommand : CliktCommand(name = "show") {
   }
 
   private fun renderUnmatched(unmatched: List<Map<String, Any?>>, t: Terminal) {
-    if (unmatched.isEmpty()) return
+    if (unmatched.isEmpty()) { return }
     t.println("\nUnmatched Messages (${unmatched.size}):")
     unmatched.take(UNMATCHED_PREVIEW_LIMIT).forEach { u ->
       val sender = u["sender"] ?: "-"
@@ -390,7 +390,7 @@ internal class ExpireProposalsCommand : CliktCommand(name = "expire") {
   }
 
   private fun parseProposalDueAt(proposalId: String, dueAtStr: String?): Instant? {
-    if (dueAtStr == null) return null
+    if (dueAtStr == null) { return null }
     return try {
       Instant.parse(dueAtStr)
     } catch (e: DateTimeParseException) {

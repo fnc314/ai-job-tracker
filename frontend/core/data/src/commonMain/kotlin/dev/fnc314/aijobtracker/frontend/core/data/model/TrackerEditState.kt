@@ -79,7 +79,7 @@ public sealed interface TrackerEditState : WireContract {
      * @return Matching canonical entry, or an unrecognized fallback instance.
      */
     public fun fromWireKey(raw: String?): TrackerEditState {
-      if (raw.isNullOrBlank()) return DEFAULT
+      if (raw.isNullOrBlank()) { return DEFAULT }
       val cleaned = raw.trim().lowercase()
       return lookup[cleaned] ?: Unrecognized(raw)
     }

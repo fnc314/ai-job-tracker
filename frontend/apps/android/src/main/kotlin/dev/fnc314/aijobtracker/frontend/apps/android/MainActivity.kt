@@ -53,7 +53,7 @@ public class MainActivity : ComponentActivity() {
   }
 
   private fun handleIncomingNotificationIntent(intent: Intent?) {
-    if (intent == null) return
+    if (intent == null) { return }
     val proposalId = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_PROPOSAL_ID)
     val route = intent.getStringExtra(JobTrackerFirebaseMessagingService.EXTRA_NOTIFICATION_ROUTE)
 

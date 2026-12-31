@@ -141,7 +141,7 @@ internal object TrackerStorageHelper {
 
   /** Converts a [JsonArray] of JSON objects into a list of string-keyed maps. */
   internal fun jsonArrayToMapList(arr: JsonArray?): List<Map<String, Any?>> {
-    if (arr == null) return emptyList()
+    if (arr == null) { return emptyList() }
     return arr.mapNotNull { el -> (el as? JsonObject)?.let(::jsonObjectToMap) }
   }
 

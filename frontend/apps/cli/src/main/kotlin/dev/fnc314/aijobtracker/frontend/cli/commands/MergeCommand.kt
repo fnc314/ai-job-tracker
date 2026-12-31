@@ -71,7 +71,7 @@ internal class MergeCommand : CliktCommand(name = "merge") {
   }
 
   private fun previewEmailMoves(newEmails: List<String>, t: Terminal) {
-    if (newEmails.isEmpty()) return
+    if (newEmails.isEmpty()) { return }
     t.println(yellow("  → Moving ${newEmails.size} email(s) from duplicate to canonical"))
     newEmails.forEach { emailId -> t.println(yellow("    - $emailId")) }
   }
@@ -90,7 +90,7 @@ internal class MergeCommand : CliktCommand(name = "merge") {
 
     val eventsCopied = copySubcollection(duplicateRef, canonicalRef, "events") { data ->
       data["ts"] = Timestamp.now()
-      val prefix = if (note.isNullOrBlank()) "" else "$note "
+      val prefix = if (note.isNullOrBlank()) { "" } else { "$note " }
       data["note"] = "$prefix(merged from $duplicateId)"
     }
     val artifactsCopied = copySubcollection(duplicateRef, canonicalRef, "artifacts") { data ->
@@ -125,7 +125,7 @@ internal class MergeCommand : CliktCommand(name = "merge") {
 
   private fun appendMergeEvent(canonicalRef: DocumentReference) {
     val mergeEventRef = canonicalRef.collection("events").document()
-    val noteSuffix = if (note.isNullOrBlank()) "" else ": $note"
+    val noteSuffix = if (note.isNullOrBlank()) { "" } else { ": $note" }
     mergeEventRef.set(
       mapOf(
         "eventId" to mergeEventRef.id,
@@ -144,9 +144,9 @@ internal class MergeCommand : CliktCommand(name = "merge") {
     t: Terminal,
   ) {
     t.println(green("✓ Merged '$duplicateId' into '$canonicalId'"))
-    if (emailCount > 0) t.println(green("  → $emailCount email(s) moved"))
-    if (eventsCopied > 0) t.println(green("  → $eventsCopied event(s) copied"))
-    if (artifactsCopied > 0) t.println(green("  → $artifactsCopied artifact(s) copied"))
+    if (emailCount > 0) { t.println(green("  → $emailCount email(s) moved")) }
+    if (eventsCopied > 0) { t.println(green("  → $eventsCopied event(s) copied")) }
+    if (artifactsCopied > 0) { t.println(green("  → $artifactsCopied artifact(s) copied")) }
     t.println(green("  → Duplicate record deleted"))
   }
 }

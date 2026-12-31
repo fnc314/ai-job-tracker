@@ -252,16 +252,16 @@ public object EmailClassifier {
    */
   public fun companyMatches(text: String, application: Map<String, Any?>): Boolean {
     val company = (application["company"] as? String)?.lowercase()?.trim().orEmpty()
-    if (company.isEmpty()) return false
+    if (company.isEmpty()) { return false }
 
     val escaped = Regex.escape(company)
     val fullMatchRegex = Regex("(?<![a-z0-9])$escaped(?![a-z0-9])", RegexOption.IGNORE_CASE)
-    if (fullMatchRegex.containsMatchIn(text.lowercase())) return true
+    if (fullMatchRegex.containsMatchIn(text.lowercase())) { return true }
 
     val slugWords = DocumentIdGenerator.slug(company)
       .split("-")
       .filter { it.length >= MIN_COMPANY_SLUG_WORD_LENGTH }
-    if (slugWords.isEmpty()) return false
+    if (slugWords.isEmpty()) { return false }
 
     val textLower = text.lowercase()
     return slugWords.all { word ->
@@ -312,7 +312,7 @@ public object EmailClassifier {
         val roleMatches = matches.filter { appId ->
           val app = applications[appId] ?: return@filter false
           val role = (app["role"] as? String)?.lowercase()?.trim().orEmpty()
-          if (role.isEmpty()) return@filter false
+          if (role.isEmpty()) { return@filter false }
           // Look for distinctive tokens from the role name (excluding generic words)
           val stopWords =
             setOf(
@@ -396,11 +396,11 @@ public object EmailClassifier {
         // Title-case each word for proper company names
         val companyTitle = company.split(Regex("\\s+")).joinToString(" ") { word ->
           word.replaceFirstChar { char ->
-            if (char.isLowerCase()) char.titlecase() else char.toString()
+            if (char.isLowerCase()) { char.titlecase() } else { char.toString() }
           }
         }
 
-        if (companyTitle.length >= 2 && isValidCompanyName(companyTitle)) return companyTitle
+        if (companyTitle.length >= 2 && isValidCompanyName(companyTitle)) { return companyTitle }
       }
     }
     return null
@@ -414,20 +414,20 @@ public object EmailClassifier {
     val nameLower = name.lowercase()
 
     // Reject URLs (e.g., "careers.dolby.com")
-    if (urlDomainPattern.matches(nameLower)) return false
+    if (urlDomainPattern.matches(nameLower)) { return false }
 
     // Reject hash-like strings (e.g., "a3c41b8b71eff8c4")
-    if (hashPattern.matches(nameLower)) return false
+    if (hashPattern.matches(nameLower)) { return false }
 
     // Reject non-employer keywords (recruitment agencies, HR phrases, etc.)
-    if (NON_EMPLOYER_KEYWORDS.any { keyword -> nameLower.contains(keyword) }) return false
+    if (NON_EMPLOYER_KEYWORDS.any { keyword -> nameLower.contains(keyword) }) { return false }
 
     // Reject anonymous job postings (e.g., "major polish mobile telecom operator")
-    if (anonymousPostingPattern.containsMatchIn(nameLower)) return false
+    if (anonymousPostingPattern.containsMatchIn(nameLower)) { return false }
 
     // Reject single-word results shorter than 3 characters
     val words = nameLower.split(Regex("\\s+"))
-    if (words.size == 1 && words[0].length < MIN_SINGLE_WORD_COMPANY_LENGTH) return false
+    if (words.size == 1 && words[0].length < MIN_SINGLE_WORD_COMPANY_LENGTH) { return false }
 
     return true
   }

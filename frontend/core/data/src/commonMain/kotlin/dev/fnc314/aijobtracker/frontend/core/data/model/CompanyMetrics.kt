@@ -89,7 +89,7 @@ public data class CompanyMetrics(
      * Safely parses a [CompanyMetrics] instance from a Firestore document map representation.
      */
     public fun fromMap(map: Map<*, *>?): CompanyMetrics? {
-      if (map == null) return null
+      if (map == null) { return null }
       val counts = parseCounts(map["counts"] as? Map<*, *>)
       val percentages = parsePercentages(map["percentages"] as? Map<*, *>)
       val salaryRange = parseSalaryRange((map["salaryRange"] ?: map["salary_range"]) as? Map<*, *>)

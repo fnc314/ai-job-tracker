@@ -79,7 +79,7 @@ public object UrlSanitizer {
   @JvmStatic
   public fun cleanUrl(rawUrl: String?): String? {
     val trimmed = rawUrl?.trim() ?: return null
-    if (trimmed.isEmpty()) return ""
+    if (trimmed.isEmpty()) { return "" }
 
     val uri = runCatching { URI.create(trimmed) }.getOrNull() ?: return trimmed
     val isCompleteUrl = uri.scheme != null || uri.host != null || uri.rawAuthority != null
@@ -103,8 +103,8 @@ public object UrlSanitizer {
     val cleaned =
       pairs.mapNotNull { part ->
         val eqIdx = part.indexOf('=')
-        val rawKey = if (eqIdx >= 0) part.substring(0, eqIdx) else part
-        val rawVal = if (eqIdx >= 0) part.substring(eqIdx + 1) else ""
+        val rawKey = if (eqIdx >= 0) { part.substring(0, eqIdx) } else { part }
+        val rawVal = if (eqIdx >= 0) { part.substring(eqIdx + 1) } else { "" }
 
         val decodedKey =
           runCatching {
@@ -120,7 +120,7 @@ public object UrlSanitizer {
         }
       }
 
-    return if (cleaned.isNotEmpty()) cleaned.joinToString("&") else null
+    return if (cleaned.isNotEmpty()) { cleaned.joinToString("&") } else { null }
   }
 
   private fun reconstructUri(uri: URI, newQuery: String?): String {

@@ -19,7 +19,7 @@ public actual object PlatformFileSaver {
       NSDocumentDirectory,
       NSUserDomainMask,
     )
-    if (urls.isEmpty()) throw IllegalStateException("No document directory")
+    if (urls.isEmpty()) { throw IllegalStateException("No document directory") }
     val docUrl = urls[0] as NSURL
     val fileUrl = docUrl.URLByAppendingPathComponent(filename)
       ?: throw IllegalStateException("Failed to resolve file URL")
@@ -29,7 +29,7 @@ public actual object PlatformFileSaver {
 
   @OptIn(ExperimentalForeignApi::class)
   private fun ByteArray.toNSData(): NSData {
-    if (isEmpty()) return NSData()
+    if (isEmpty()) { return NSData() }
     return usePinned { pinned ->
       NSData.dataWithBytes(pinned.addressOf(0), size.toULong())
     }

@@ -165,7 +165,7 @@ public object StatusNormalizer {
   public fun normalizeStatus(raw: String): String {
     val trimmed = raw.trim()
     val upper = trimmed.uppercase()
-    if (upper in canonicalStatuses) return upper
+    if (upper in canonicalStatuses) { return upper }
     val lower = trimmed.lowercase()
     return legacyStatusMap[lower] ?: UNSPECIFIED_STATUS
   }
@@ -211,7 +211,7 @@ public object StatusNormalizer {
    * @return `true` if submitted/locked; `false` if null, blank, pre-submission, or `PULLED`.
    */
   public fun isSubmissionLocked(status: String?): Boolean {
-    if (status.isNullOrBlank()) return false
+    if (status.isNullOrBlank()) { return false }
     return normalizeStatus(status) in submissionLockedStatuses
   }
 
@@ -222,7 +222,7 @@ public object StatusNormalizer {
    * @return `true` if null, blank, or in [preSubmissionStatuses].
    */
   public fun isPreSubmissionStatus(status: String?): Boolean {
-    if (status.isNullOrBlank()) return true
+    if (status.isNullOrBlank()) { return true }
     return normalizeStatus(status) in preSubmissionStatuses
   }
 

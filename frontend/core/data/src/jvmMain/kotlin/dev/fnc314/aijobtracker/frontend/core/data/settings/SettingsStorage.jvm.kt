@@ -33,7 +33,7 @@ internal class JvmSettingsStorage(
   }
 
   private fun normalizeKey(key: String): String {
-    if (key.length <= Preferences.MAX_KEY_LENGTH) return key
+    if (key.length <= Preferences.MAX_KEY_LENGTH) { return key }
     val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
     val hex = digest.joinToString(separator = "") { byte -> "%02x".format(byte) }
     return "sha256:$hex"

@@ -62,7 +62,7 @@ public enum class EmailStatus {
      * @return Matched [EmailStatus] or [UNCLASSIFIED].
      */
     public fun fromString(raw: String?): EmailStatus {
-      if (raw.isNullOrBlank()) return UNCLASSIFIED
+      if (raw.isNullOrBlank()) { return UNCLASSIFIED }
       val normalized = raw.trim().uppercase().replace("-", "_")
       return entries.firstOrNull { it.name == normalized } ?: UNCLASSIFIED
     }
